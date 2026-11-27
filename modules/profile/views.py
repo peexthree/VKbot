@@ -469,7 +469,14 @@ async def apply_promo_logic(vk_id: int, message: Message, skip_lock: bool = Fals
         is_new = False
         if not user:
             from database import create_user
-            user = await create_user(vk_id, "", "", "")
+            user = await create_user(vk_id=vk_id, first_name="")
+            if not user:
+                from modules.registration import STORAGE_UNAVAILABLE_TEXT, _storage_retry_keyboard
+                await message.answer(
+                    STORAGE_UNAVAILABLE_TEXT,
+                    keyboard=_storage_retry_keyboard(),
+                )
+                return
             is_new = True
 
         purchased = user.get("purchased_sections", {})

@@ -172,7 +172,7 @@ async def _message_event_handler_wrapped(event: dict, skip_lock: bool = False):
             # Обратная совместимость для старых записей и мок-тестов
             is_registered = True
 
-        if not is_registered:
+        if not is_registered or cmd == "start":
             allowed_onboarding_cmds = [
                 "choose_onboarding_skin",
                 "confirm_registration",
@@ -195,9 +195,19 @@ async def _message_event_handler_wrapped(event: dict, skip_lock: bool = False):
                         self.attachments = []
                         self.fwd_messages = []
                         self.reply_message = None
+                        self.payload = None
+                        self.ref = None
+
+                    async def answer(self, message, **kwargs):
+                        return await safe_edit(
+                            peer_id=self.peer_id,
+                            message=message,
+                            conversation_message_id=self.conversation_message_id,
+                            **kwargs,
+                        )
 
                 dummy_msg = DummyMessage(vk_id, peer_id, obj.get("conversation_message_id"))
-                await start_handler(dummy_msg, skip_lock=True)
+                await start_handler(dummy_msg)
                 return
 
         # Специальная обработка для share_click
@@ -562,7 +572,6 @@ async def _message_event_handler_wrapped(event: dict, skip_lock: bool = False):
             )
             original_intent = state_dict.get("original_intent")
 
-            await set_user_state(vk_id, "")
             await safe_edit(
                 peer_id=peer_id,
                 message="✦ СИНХРОНИЗАЦИЯ С МАТРИЦЕЙ...",
@@ -590,8 +599,34 @@ async def _message_event_handler_wrapped(event: dict, skip_lock: bool = False):
             purchased["whisper_fomo_sent"] = False
             updates["purchased_sections"] = purchased
 
-            # Сохраняем всё одним запросом в Supabase
-            await update_user(vk_id, updates)
+            # Сохраняем всё одним запросом в Supabase. FSM очищаем только после
+            # подтвержденной записи, чтобы человек мог повторить действие без
+            # повторного ввода даты, времени и города.
+            saved_user = await update_user(vk_id, updates)
+            if not saved_user:
+                retry_kb = Keyboard(inline=True)
+                retry_kb.add(
+                    Callback("🔄 ПОВТОРИТЬ", payload={"cmd": "confirm_registration"}),
+                    color=KeyboardButtonColor.PRIMARY,
+                )
+                retry_kb.row().add(
+                    Callback("✏️ ИЗМЕНИТЬ", payload={"cmd": "edit_onboarding_data"}),
+                    color=KeyboardButtonColor.SECONDARY,
+                )
+                await safe_edit(
+                    peer_id=peer_id,
+                    conversation_message_id=obj.get("conversation_message_id"),
+                    message=(
+                        "Звезды сегодня туманны, и профиль пока не сохранился. "
+                        "Твои данные остались на месте. Нажми «ПОВТОРИТЬ» через минуту."
+                    ),
+                    keyboard=retry_kb.get_json(),
+                )
+                logger.error(f"Регистрация не сохранена для vk_id={vk_id}")
+                return
+
+            await set_user_state(vk_id, "")
+            user = saved_user
 
             if date and time and city:
                 purchased = user.get("purchased_sections", {}) if user else {}

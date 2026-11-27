@@ -27,6 +27,13 @@ class ThrottleMiddleware(BaseMiddleware[Message]):
             self.stop("Blocked")
             return
 
+        # Старт не должен перехватываться обработчиком незавершенного сценария.
+        from modules.registration import is_start_command, start_handler
+        if is_start_command(self.event):
+            await start_handler(self.event)
+            self.stop("Start handled")
+            return
+
         # Проверка регистрации для предотвращения обхода онбординга
         is_registered = user_data.get("is_registered") if user_data else False
         if user_data and is_registered is None:
@@ -93,7 +100,7 @@ class ThrottleMiddleware(BaseMiddleware[Message]):
                 except:
                     pass
                 from modules.registration import start_handler
-                await start_handler(self.event, skip_lock=True)
+                await start_handler(self.event)
                 self.stop("Redirected to onboarding")
                 return
 

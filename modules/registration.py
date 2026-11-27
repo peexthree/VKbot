@@ -16,6 +16,7 @@ from database import (
     set_user_state,
     update_user,
 )
+from database.core import UserStorageError
 from modules.bot_init import bot
 from modules.utils import (
     get_fsm_step,
@@ -34,6 +35,52 @@ from modules.utils.consts import MYSTIC_STATUS_PHRASES
 import random
 
 labeler = BotLabeler()
+
+START_COMMANDS = {"начать", "start", "/start", "консоль", "console"}
+STORAGE_UNAVAILABLE_TEXT = (
+    "Звезды сегодня туманны, и я не могу надежно сохранить твой профиль. "
+    "Нажми «ПОВТОРИТЬ» через минуту, чтобы открыть настройку снова."
+)
+
+
+def is_start_command(message: Message) -> bool:
+    if message.text and message.text.lower().strip() in START_COMMANDS:
+        return True
+    if not message.payload:
+        return False
+    if isinstance(message.payload, dict):
+        payload = message.payload
+    else:
+        try:
+            payload = json.loads(message.payload)
+        except (TypeError, json.JSONDecodeError):
+            return False
+    return isinstance(payload, dict) and (
+        payload.get("command") == "start" or payload.get("cmd") == "start"
+    )
+
+
+def _storage_retry_keyboard() -> str:
+    keyboard = Keyboard(inline=True)
+    keyboard.add(
+        Callback("🔄 ПОВТОРИТЬ", payload={"cmd": "start"}),
+        color=KeyboardButtonColor.PRIMARY,
+    )
+    return keyboard.get_json()
+
+
+async def _show_storage_error(message: Message):
+    await stop_dynamic_typing(message.from_id)
+    answer = getattr(message, "answer", None)
+    if callable(answer):
+        await answer(STORAGE_UNAVAILABLE_TEXT, keyboard=_storage_retry_keyboard())
+        return
+    await bot.api.messages.send(
+        peer_id=message.peer_id,
+        message=STORAGE_UNAVAILABLE_TEXT,
+        keyboard=_storage_retry_keyboard(),
+        random_id=random.getrandbits(63),
+    )
 
 
 # ==================== СБРОС ====================
@@ -68,19 +115,19 @@ async def reset_user_handler(message: Message):
 
 
 # ==================== ГЛАВНЫЙ СТАРТ ====================
-@labeler.message(func=lambda m: m.text and m.text.lower() in ["начать", "start", "/start", "консоль", "console"])
-@labeler.message(payload={"command": "start"})
+@labeler.message(func=is_start_command)
 async def start_handler(message: Message, skip_lock: bool = False):
     vk_id = message.from_id
 
     # КОНСОЛЬ: Редирект в админку для администратора
-    if message.text and message.text.lower() in ["консоль", "console"]:
+    if message.text and message.text.lower().strip() in ["консоль", "console"]:
         from modules.utils import ADMIN_ID
         if vk_id == ADMIN_ID:
             from modules.admin import show_admin_main
             return await show_admin_main(message.peer_id)
 
     user = await get_user(vk_id)
+
     # Если пользователь уже зарегистрирован, отправляем в главное меню
     if user and user.get("is_registered"):
         # Проверка на сброс контекста из середины сценария (UX аналитика)
@@ -129,12 +176,14 @@ async def start_handler(message: Message, skip_lock: bool = False):
             if info.city and hasattr(info.city, "title"):
                 city = info.city.title
 
-        user = await get_user(vk_id)
+        user = await get_user(vk_id, strict=True)
         if not user:
             user = await create_user(
                 vk_id=vk_id,
                 first_name=first_name
             )
+            if not user:
+                raise UserStorageError("Профиль не создан")
 
             # Трекинг регистрации (событие создается до сохранения ПД в Redis для чистоты истории)
             from database import add_event
@@ -154,13 +203,13 @@ async def start_handler(message: Message, skip_lock: bool = False):
                     "city": city or ""
                 })
 
-
         # Обновляем имя и пол если изменились
-        if user:
-            purchased = user.get("purchased_sections", {})
-            purchased["first_name"] = first_name
-            purchased["sex_val"] = sex
-            await update_user(vk_id, {"purchased_sections": purchased})
+        purchased = user.get("purchased_sections") or {}
+        purchased["first_name"] = first_name
+        purchased["sex_val"] = sex
+        user = await update_user(vk_id, {"purchased_sections": purchased})
+        if not user:
+            raise UserStorageError("Профиль не обновлен")
 
         await stop_dynamic_typing(vk_id)
 
@@ -195,6 +244,9 @@ async def start_handler(message: Message, skip_lock: bool = False):
         await set_last_bot_msg(vk_id, msg_id)
         await set_user_state(vk_id, "onboarding_skin_selection")
 
+    except UserStorageError:
+        logger.error(f"Не удалось сохранить профиль при старте vk_id={vk_id}")
+        await _show_storage_error(message)
     except Exception as e:
         logger.error(f"Ошибка в start_handler: {e}")
         await message.answer("Произошла ошибка при инициализации. Попробуй ещё раз.")
@@ -208,12 +260,15 @@ async def start_handler(message: Message, skip_lock: bool = False):
 
 async def process_onboarding_skin_logic(vk_id: int, peer_id: int, skin: str, conversation_message_id: int = None):
     try:
-        user = await get_user(vk_id)
+        user = await get_user(vk_id, strict=True)
         if not user:
             user = await create_user(vk_id=vk_id, first_name="")
-            if not user: return
+            if not user:
+                raise UserStorageError("Профиль не создан")
 
-        await update_user(vk_id, {"active_skin": skin})
+        user = await update_user(vk_id, {"active_skin": skin})
+        if not user:
+            raise UserStorageError("Выбор проводника не сохранен")
 
         # Получаем временные данные из Redis
         temp_data = await get_temp_birth_data(vk_id) or {}
@@ -255,6 +310,15 @@ async def process_onboarding_skin_logic(vk_id: int, peer_id: int, skin: str, con
         )
 
         await ghost_edit(bot.api, peer_id, text, conversation_message_id=conversation_message_id, keyboard=kb.get_json())
+    except UserStorageError:
+        logger.error(f"Не удалось продолжить онбординг vk_id={vk_id}")
+        await ghost_edit(
+            bot.api,
+            peer_id,
+            STORAGE_UNAVAILABLE_TEXT,
+            conversation_message_id=conversation_message_id,
+            keyboard=_storage_retry_keyboard(),
+        )
     except Exception as e:
         logger.error(f"Error in process_onboarding_skin_logic: {e}")
 
@@ -522,16 +586,15 @@ async def back_to_main_menu(message: Message):
     # Удаляем сообщение пользователя
     asyncio.create_task(delete_bot_message(bot.api, message.peer_id, cmid=message.conversation_message_id))
 
-    await set_user_state(vk_id, "")
-
     if not await acquire_lock(vk_id):
         return
 
     try:
-        user = await get_user(vk_id)
+        user = await get_user(vk_id, strict=True)
         if not user:
-            await message.answer("ДАННЫЕ ОТСУТСТВУЮТ. Напишите 'Начать'.")
+            await message.answer("Профиль не найден. Напиши «Начать», чтобы пройти настройку.")
             return
+        await set_user_state(vk_id, "")
 
         from modules.keyboards import get_main_inline_keyboard, get_main_reply_keyboard
         kb_json = await get_main_inline_keyboard(vk_id, user)
@@ -582,6 +645,9 @@ async def back_to_main_menu(message: Message):
         )
         # Обновляем reply-клавиатуру при возврате в меню
         await send_temp_message(bot.api, message.peer_id, "Я обновила твое меню ✨", delay=3, keyboard=get_main_reply_keyboard(vk_id))
+    except UserStorageError:
+        logger.error(f"Хранилище пользователей недоступно при открытии меню vk_id={vk_id}")
+        await _show_storage_error(message)
     except Exception as e:
         logger.error(f"Ошибка в back_to_main_menu: {e}")
     finally:

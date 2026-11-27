@@ -5,6 +5,7 @@ from vkbottle import Keyboard, KeyboardButtonColor, Callback
 from vkbottle.bot import Message
 from modules.bot_init import bot
 from database import get_user, update_user, set_user_state
+from database.core import UserStorageError
 from cache import acquire_lock, release_lock
 from modules.utils import upload_local_photo, ghost_edit
 from modules.profile.keyboards import (
@@ -227,10 +228,31 @@ async def settings_choose_character_logic(
     if not skip_lock and not await acquire_lock(vk_id):
         return
     try:
-        user = await get_user(vk_id)
+        try:
+            user = await get_user(vk_id)
+            if not user:
+                user = await get_user(vk_id, strict=True)
+        except UserStorageError:
+            logger.error(f"Хранилище пользователей недоступно при открытии проводников vk_id={vk_id}")
+            from modules.registration import STORAGE_UNAVAILABLE_TEXT, _storage_retry_keyboard
+            await ghost_edit(
+                bot.api,
+                peer_id,
+                STORAGE_UNAVAILABLE_TEXT,
+                conversation_message_id=edit_msg_id,
+                keyboard=_storage_retry_keyboard(),
+            )
+            return
         if not user:
-            msg = "ДАННЫЕ ОТСУТСТВУЮТ. Напишите 'Начать'."
-            await ghost_edit(bot.api, peer_id, msg, conversation_message_id=edit_msg_id)
+            from modules.registration import _storage_retry_keyboard
+            msg = "Профиль не найден. Нажми «ПОВТОРИТЬ», чтобы начать настройку."
+            await ghost_edit(
+                bot.api,
+                peer_id,
+                msg,
+                conversation_message_id=edit_msg_id,
+                keyboard=_storage_retry_keyboard(),
+            )
             return
 
         # FIX (аудит 2026-11-10): NULL в БД давал TypeError на проверке `in`
@@ -261,6 +283,16 @@ async def process_skin_action_logic(
     try:
         user = await get_user(vk_id)
         if not user:
+            user = await get_user(vk_id, strict=True)
+        if not user:
+            from modules.registration import STORAGE_UNAVAILABLE_TEXT, _storage_retry_keyboard
+            await ghost_edit(
+                bot.api,
+                peer_id,
+                STORAGE_UNAVAILABLE_TEXT,
+                conversation_message_id=conversation_message_id,
+                keyboard=_storage_retry_keyboard(),
+            )
             return
 
         if not payload and message:
@@ -380,6 +412,16 @@ async def process_skin_action_logic(
             else:
                 msg = f"Недостаточно Энергии звезд. Цена: {price}.\nТВОЙ ТЕКУЩИЙ БАЛАНС: {balance} Энергии звезд."
                 await ghost_edit(bot.api, peer_id, msg, conversation_message_id=conversation_message_id)
+    except UserStorageError:
+        logger.error(f"Хранилище пользователей недоступно при выборе проводника vk_id={vk_id}")
+        from modules.registration import STORAGE_UNAVAILABLE_TEXT, _storage_retry_keyboard
+        await ghost_edit(
+            bot.api,
+            peer_id,
+            STORAGE_UNAVAILABLE_TEXT,
+            conversation_message_id=conversation_message_id,
+            keyboard=_storage_retry_keyboard(),
+        )
     finally:
         if not skip_lock:
             await release_lock(vk_id)
