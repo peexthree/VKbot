@@ -253,7 +253,7 @@ async def yookassa_webhook(request: web.Request):
                         })
                         try:
                             from modules.bot_init import bot
-                            ref_push = f"💸 СИНДИКАТ: Твой агент пополнил баланс на {amount_rub} ₽! Тебе зачислено +{ref_energy} ✨ Энергии (20% от суммы)."
+                            ref_push = f"💸 МОЙ КРУГ: Твой адепт пополнил баланс на {amount_rub} ₽! Тебе зачислено +{ref_energy} ✨ Энергии (20% от суммы)."
                             await bot.api.messages.send(
                                 peer_id=referrer_id,
                                 message=ref_push,

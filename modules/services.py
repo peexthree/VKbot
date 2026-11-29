@@ -108,7 +108,14 @@ async def show_services(vk_id: int, peer_id: int, idx: int = 0, edit_msg_id: int
     # Если мы зашли в раздел услуг, но не выбрали конкретный кабинет/услугу
     if not is_catalog and not filter_val and not target_key:
         from modules.keyboards import services_menu_kb
-        text = "🔮 ВИТРИНА УСЛУГ И ТАЙНЫХ ЗНАНИЙ\n\nДобро пожаловать в единую обитель откровений Анти-Таро. Здесь все наши услуги разложены по тематическим Кабинетам для удобства вашего духовного поиска."
+        text = (
+            "🔮 ВИТРИНА УСЛУГ И ТАЙНЫХ ЗНАНИЙ\n\n"
+            "Добро пожаловать в обитель откровений Анти-Тар. Все практики разделены по тематическим Кабинетам.\n\n"
+            "🔥 Топ-3 для первого шага:\n"
+            "• ✨ Микро-инсайт (100 ✨) — быстрый ответ на ближайший час\n"
+            "• ⚡ Пауза или Конец (400 ✨) — ясность в отношениях\n"
+            "• 👁 Отношение к Вам (500 ✨) — мысли, чувства и планы"
+        )
         header_att = await upload_local_photo(bot.api, "uslugi/main_menu.jpeg", peer_id=vk_id)
         await ghost_edit(bot.api, peer_id, text, keyboard=services_menu_kb(), attachment=header_att, conversation_message_id=edit_msg_id)
         return
@@ -294,8 +301,8 @@ async def show_services(vk_id: int, peer_id: int, idx: int = 0, edit_msg_id: int
         },
         {
             "key": "all",
-            "title": "👑 VIP-Пакет",
-            "desc": "3000 Энергии. Полный разбор Матрицы Судьбы: Совместимость, Карта Судьбы и все 4 тайных раздела натальной карты (Сексуальность, Денежный поток, Тень, Ваш путь). Вечный доступ!",
+            "title": "🔮 Полная Натальная Карта",
+            "desc": "3000 Энергии. Навсегда открывает Совместимость, Карту Судьбы и все 4 тайных раздела натальной карты (Сексуальность, Денежный поток, Тень, Ваш путь).",
             "image_name": "uslugi/VIP.jpeg",
             "category": "energy_sync"
         },
@@ -408,6 +415,21 @@ async def process_synastry_date(message: Message):
             await delete_bot_message(bot.api, message.peer_id, mid=last_mid)
 
         partner_date = message.text.strip()
+        import re
+        if not re.match(r"^\d{1,2}[./-]\d{1,2}[./-]\d{2,4}$", partner_date):
+            kb_cancel = Keyboard(inline=True).add(
+                Callback("⬅️ В МЕНЮ", payload={"cmd": "main_menu"}),
+                color=KeyboardButtonColor.SECONDARY,
+            )
+            resp = await bot.api.messages.send(
+                peer_id=message.peer_id,
+                message="Не похоже на дату рождения ✨ Введи дату в формате ДД.ММ.ГГГГ (например, 15.04.1990):",
+                keyboard=kb_cancel.get_json(),
+                random_id=random.getrandbits(63),
+            )
+            await set_last_bot_msg(vk_id, extract_msg_id(resp))
+            return
+
         state_dict = await get_fsm_step(vk_id)
         partner_name = state_dict.get("partner_name", "Партнер")
 
@@ -480,7 +502,7 @@ async def process_dream_text(message: Message):
     try:
         dream_text = message.text.strip() if message.text else ""
         if len(dream_text) < 15:
-            await message.answer("Пожалуйста, опиши свой сон подробнее (хотя бы пару предложений), чтобы я смог провести глубокий анализ.")
+            await message.answer("Пожалуйста, опиши свой сон подробнее (хотя бы пару предложений), чтобы провести глубокий анализ.")
             return
 
         await set_user_state(vk_id, "")
@@ -643,9 +665,9 @@ async def show_tariffs(vk_id: int, peer_id: int, idx: int = 0, edit_msg_id: int 
     header_att = await upload_local_photo(bot.api, "uslugi/tariffs.jpeg", peer_id=vk_id)
 
     tariffs = [
-        {"key": "topup_tripwire", "title": "⚡️ Стартовый Трипвайер", "desc": "99 руб. Начисляет 1200 ✨ Энергии — ровно на одну флагманскую услугу!", "image_name": "uslugi/7day.jpeg"},
-        {"key": "all", "title": "🔮 Полная Натальная Карта", "desc": "300 руб. (3000 ✨). Навсегда открывает 4 базовых раздела матрицы («Сексуальность», «Богатство», «Тень», «Путь»).", "image_name": "uslugi/WAYLIFE.jpeg"},
-        {"key": "tariff_vip", "title": "👑 VIP-Доступ (30 дней)", "desc": "590 руб. (5900 ✨). Безлимит на ежедневные прогнозы, карту дня и базовые расклады.", "image_name": "uslugi/VIPTOP.jpeg"},
+        {"key": "topup_tripwire", "title": "⚡️ Стартовый импульс", "desc": "99 руб. Начисляет 1200 ✨ Энергии — ровно на одну флагманскую услугу!", "image_name": "uslugi/7day.jpeg"},
+        {"key": "all", "title": "🔮 Полная Натальная Карта", "desc": "300 руб. (3000 ✨). Навсегда открывает Совместимость, Карту Судьбы и 4 раздела матрицы («Сексуальность», «Богатство», «Тень», «Путь»).", "image_name": "uslugi/WAYLIFE.jpeg"},
+        {"key": "tariff_vip", "title": "👑 VIP-Доступ (30 дней)", "desc": "590 руб. (5900 ✨). Безлимит на Хиромантию, Сонник, ежедневные прогнозы и базовые расклады.", "image_name": "uslugi/VIPTOP.jpeg"},
         {"key": "topup_5000", "title": "✨ Пакет 5000 Энергии", "desc": "500 руб. Выгодный старт для глубокого погружения.", "image_name": "uslugi/tariffs.jpeg"},
         {"key": "topup_10000", "title": "✨ Пакет 10000 Энергии", "desc": "1000 руб. Оптимальный выбор для истинных искателей.", "image_name": "uslugi/tariffs.jpeg"},
     ]

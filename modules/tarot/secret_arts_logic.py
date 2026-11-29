@@ -125,7 +125,7 @@ def generate_sigil_image(wish_text: str, output_path: str, background_path: str 
         font_desc = ImageFont.truetype(font_regular_path, 32)
 
         # Текст заголовка
-        title_text = "СА К Р А Л Ь Н Ы Й   С И Г И Л"
+        title_text = "С А К Р А Л Ь Н Ы Й   С И Г И Л"
         w_title = draw_text.textlength(title_text, font=font_title)
         draw_text.text(((width - w_title) // 2, height - 160), title_text, fill=(244, 212, 140, 255), font=font_title)
 

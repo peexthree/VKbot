@@ -291,7 +291,7 @@ async def process_onboarding_skin_logic(vk_id: int, peer_id: int, skin: str, con
             state_dict.update({"step": "waiting_birth_date", "conv_id": conversation_message_id})
             await set_user_state(vk_id, json.dumps(state_dict))
             text = (
-                "Твой выбор согревает сердце. Чтобы я могла настроить твою личную карту звездного неба, "
+                "Твой выбор согревает сердце. Чтобы настроить твою личную карту звездного неба, "
                 "мне нужны твои данные.\n\n"
                 "Напиши свою ДАТУ рождения (например, 15.04.1990):"
             )
@@ -572,8 +572,8 @@ async def send_onboarding_teaser(vk_id: int, peer_id: int, conversation_message_
     final_text = (
         "✨ ТВОЙ ПУТЬ ОТКРЫТ ✨\n\n"
         f"{teaser_text}\n\n"
-        "Я дарю тебе 50 Энергии звезд для первых шагов к познанию себя.\n\n"
-        "С чего начнем наш разговор?"
+        "Я дарю тебе 50 Энергии звезд для первых шагов. Твоя первая Карта дня уже ждет бесплатно — "
+        "жми «🃏 Карта дня», чтобы получить знак Вселенной прямо сейчас!"
     )
 
     from modules.keyboards import get_main_inline_keyboard, get_main_reply_keyboard
@@ -654,7 +654,7 @@ async def back_to_main_menu(message: Message):
             delete_last=True
         )
         # Обновляем reply-клавиатуру при возврате в меню
-        await send_temp_message(bot.api, message.peer_id, "Я обновила твое меню ✨", delay=3, keyboard=get_main_reply_keyboard(vk_id))
+        await send_temp_message(bot.api, message.peer_id, "Меню обновлено ✨", delay=3, keyboard=get_main_reply_keyboard(vk_id))
     except UserStorageError:
         logger.error(f"Хранилище пользователей недоступно при открытии меню vk_id={vk_id}")
         await _show_storage_error(message)

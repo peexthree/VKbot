@@ -1,3 +1,4 @@
+import html
 import os
 import re
 from loguru import logger
@@ -293,7 +294,7 @@ def generate_premium_pdf(
                 return ""
             if isinstance(val, list):
                 val = "\n".join([str(i) for i in val])
-            cleaned_val = clean_slang(str(val))
+            cleaned_val = html.escape(clean_slang(str(val)), quote=False)
             return cleaned_val.replace('\n', '<br>')
 
         formatted_text = safe_br(text_content)
@@ -428,7 +429,7 @@ def generate_premium_pdf(
 
             fm_val = kwargs.get("focus_mantras", "")
             if isinstance(fm_val, list):
-                focus_mantras = "".join([f"<li>{clean_slang(str(m))}</li>" for m in fm_val])
+                focus_mantras = "".join([f"<li>{html.escape(clean_slang(str(m)), quote=False)}</li>" for m in fm_val])
             else:
                 focus_mantras = safe_br(fm_val)
 
@@ -453,7 +454,7 @@ def generate_premium_pdf(
 
             da_val = kwargs.get("daily_affirmations", "")
             if isinstance(da_val, list):
-                daily_affirmations = "".join([f"<li>{clean_slang(str(a))}</li>" for a in da_val])
+                daily_affirmations = "".join([f"<li>{html.escape(clean_slang(str(a)), quote=False)}</li>" for a in da_val])
             else:
                 daily_affirmations = safe_br(da_val)
 

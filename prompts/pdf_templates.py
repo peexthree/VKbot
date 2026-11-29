@@ -19,7 +19,19 @@ GROUP_A_TEMPLATE = """<!DOCTYPE html>
         }
         @page {
             size: A4;
+            margin: 14mm 14mm 16mm 14mm;
+            @bottom-right {
+                content: counter(page);
+                font-family: 'Lora', serif;
+                font-size: 8.5pt;
+                color: rgba(212, 175, 55, 0.5);
+            }
+        }
+        @page :first {
             margin: 0;
+            @bottom-right {
+                content: none;
+            }
         }
         body {
             margin: 0;
@@ -35,10 +47,12 @@ GROUP_A_TEMPLATE = """<!DOCTYPE html>
             box-sizing: border-box;
         }
         .cover {
-            height: 280mm;
+            height: 297mm;
             position: relative;
             padding-top: 40px;
             text-align: center;
+            box-sizing: border-box;
+            overflow: hidden;
         }
         .logo-top {
             display: block;
@@ -171,7 +185,7 @@ GROUP_A_TEMPLATE = """<!DOCTYPE html>
     </div>
 
     <div style="page-break-before: always;"></div>
-    <div class="container" style="text-align: center; padding-top: 60mm; height: 280mm;">
+    <div class="container" style="text-align: center; padding-top: 50mm; height: 260mm; position: relative;">
         <div style="margin-bottom: 40px;">
             <img src="cards/uslugi/logo.png" style="width: 200px; display: block; margin: 0 auto;">
         </div>
@@ -205,7 +219,19 @@ GROUP_B_TEMPLATE = """<!DOCTYPE html>
         }
         @page {
             size: A4;
+            margin: 14mm 14mm 16mm 14mm;
+            @bottom-right {
+                content: counter(page);
+                font-family: 'Lora', serif;
+                font-size: 8.5pt;
+                color: rgba(212, 175, 55, 0.5);
+            }
+        }
+        @page :first {
             margin: 0;
+            @bottom-right {
+                content: none;
+            }
         }
         body {
             margin: 0;
@@ -221,10 +247,12 @@ GROUP_B_TEMPLATE = """<!DOCTYPE html>
             box-sizing: border-box;
         }
         .cover {
-            height: 280mm;
+            height: 297mm;
             position: relative;
             padding-top: 40px;
             text-align: center;
+            box-sizing: border-box;
+            overflow: hidden;
         }
         .logo-top {
             display: block;
@@ -354,7 +382,7 @@ GROUP_B_TEMPLATE = """<!DOCTYPE html>
     </div>
 
     <div style="page-break-before: always;"></div>
-    <div class="container" style="text-align: center; padding-top: 60mm; height: 280mm;">
+    <div class="container" style="text-align: center; padding-top: 50mm; height: 260mm; position: relative;">
         <div style="margin-bottom: 40px;">
             <img src="cards/uslugi/logo.png" style="width: 200px; display: block; margin: 0 auto;">
         </div>
@@ -388,7 +416,19 @@ GROUP_C_TEMPLATE = """<!DOCTYPE html>
         }
         @page {
             size: A4;
+            margin: 14mm 14mm 16mm 14mm;
+            @bottom-right {
+                content: counter(page);
+                font-family: 'Lora', serif;
+                font-size: 8.5pt;
+                color: rgba(212, 175, 55, 0.5);
+            }
+        }
+        @page :first {
             margin: 0;
+            @bottom-right {
+                content: none;
+            }
         }
         body {
             margin: 0;
@@ -404,10 +444,12 @@ GROUP_C_TEMPLATE = """<!DOCTYPE html>
             box-sizing: border-box;
         }
         .cover {
-            height: 280mm;
+            height: 297mm;
             position: relative;
             padding-top: 40px;
             text-align: center;
+            box-sizing: border-box;
+            overflow: hidden;
         }
         .logo-top {
             display: block;
@@ -524,7 +566,7 @@ GROUP_C_TEMPLATE = """<!DOCTYPE html>
     </div>
 
     <div style="page-break-before: always;"></div>
-    <div class="container" style="text-align: center; padding-top: 60mm; height: 280mm;">
+    <div class="container" style="text-align: center; padding-top: 50mm; height: 260mm; position: relative;">
         <div style="margin-bottom: 40px;">
             <img src="cards/uslugi/logo.png" style="width: 200px; display: block; margin: 0 auto;">
         </div>
@@ -558,7 +600,19 @@ GROUP_D_TEMPLATE = """<!DOCTYPE html>
         }
         @page {
             size: A4;
+            margin: 14mm 14mm 16mm 14mm;
+            @bottom-right {
+                content: counter(page);
+                font-family: 'Lora', serif;
+                font-size: 8.5pt;
+                color: rgba(212, 175, 55, 0.5);
+            }
+        }
+        @page :first {
             margin: 0;
+            @bottom-right {
+                content: none;
+            }
         }
         body {
             margin: 0;
@@ -574,10 +628,12 @@ GROUP_D_TEMPLATE = """<!DOCTYPE html>
             box-sizing: border-box;
         }
         .cover {
-            height: 280mm;
+            height: 297mm;
             position: relative;
             padding-top: 40px;
             text-align: center;
+            box-sizing: border-box;
+            overflow: hidden;
         }
         .logo-top {
             display: block;
@@ -708,7 +764,7 @@ GROUP_D_TEMPLATE = """<!DOCTYPE html>
     </div>
 
     <div style="page-break-before: always;"></div>
-    <div class="container" style="text-align: center; padding-top: 60mm; height: 280mm;">
+    <div class="container" style="text-align: center; padding-top: 50mm; height: 260mm; position: relative;">
         <div style="margin-bottom: 40px;">
             <img src="cards/uslugi/logo.png" style="width: 200px; display: block; margin: 0 auto;">
         </div>
@@ -742,7 +798,19 @@ GROUP_E_TEMPLATE = """<!DOCTYPE html>
         }
         @page {
             size: A4;
+            margin: 14mm 14mm 16mm 14mm;
+            @bottom-right {
+                content: counter(page);
+                font-family: 'Lora', serif;
+                font-size: 8.5pt;
+                color: rgba(212, 175, 55, 0.5);
+            }
+        }
+        @page :first {
             margin: 0;
+            @bottom-right {
+                content: none;
+            }
         }
         body {
             margin: 0;
@@ -758,10 +826,12 @@ GROUP_E_TEMPLATE = """<!DOCTYPE html>
             box-sizing: border-box;
         }
         .cover {
-            height: 280mm;
+            height: 297mm;
             position: relative;
             padding-top: 40px;
             text-align: center;
+            box-sizing: border-box;
+            overflow: hidden;
         }
         .logo-top {
             display: block;
@@ -950,7 +1020,7 @@ GROUP_E_TEMPLATE = """<!DOCTYPE html>
     </div>
 
     <div style="page-break-before: always;"></div>
-    <div class="container" style="text-align: center; padding-top: 60mm; height: 280mm;">
+    <div class="container" style="text-align: center; padding-top: 50mm; height: 260mm; position: relative;">
         <div style="margin-bottom: 40px;">
             <img src="cards/uslugi/logo.png" style="width: 200px; display: block; margin: 0 auto;">
         </div>

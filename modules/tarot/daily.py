@@ -120,18 +120,38 @@ async def card_of_day_logic(
             if (
                 datetime.datetime.now(datetime.timezone.utc) - last_time
             ).total_seconds() < 24 * 3600:
-                err_msg = "Ты уже получил напутствие на сегодня. Возвращайся завтра или спроси совета у Оракула ✨"
+                err_msg = (
+                    "Сегодняшнее напутствие уже открыто ✨\n\n"
+                    "Возвращайся завтра за новой картой, а если нужен точный ответ прямо сейчас — "
+                    "загляни в Микро-инсайт или выбери расклад в Услугах."
+                )
+                kb_cd = Keyboard(inline=True)
+                kb_cd.add(
+                    Callback("✨ Микро-инсайт (100 ✨)", payload={"cmd": "secret_arts_item", "key": "micro_insight"}),
+                    color=KeyboardButtonColor.POSITIVE,
+                )
+                kb_cd.row()
+                kb_cd.add(
+                    Callback("🔮 Услуги", payload={"cmd": "services_menu"}),
+                    color=KeyboardButtonColor.PRIMARY,
+                )
+                kb_cd.add(
+                    Callback("🏠 В МЕНЮ", payload={"cmd": "main_menu"}),
+                    color=KeyboardButtonColor.SECONDARY,
+                )
                 await stop_dynamic_typing(peer_id)
                 if conv_msg_id:
                     await bot.api.messages.edit(
                         peer_id=peer_id,
                         conversation_message_id=conv_msg_id,
                         message=err_msg,
+                        keyboard=kb_cd.get_json(),
                     )
                 else:
                     await bot.api.messages.send(
                         peer_id=peer_id,
                         message=err_msg,
+                        keyboard=kb_cd.get_json(),
                         random_id=random.getrandbits(63),
                     )
                 return

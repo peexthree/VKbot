@@ -410,6 +410,21 @@ async def execute_spread_reading(
             color=KeyboardButtonColor.PRIMARY,
         )
         kb.row()
+        love_spreads = {
+            "tarot_pause_end", "tarot_fiance", "tarot_attitude",
+            "tarot_misses", "tarot_future", "tarot_future_love", "tarot_relationship",
+        }
+        if spread_key in love_spreads:
+            kb.add(
+                Callback("❤️ Узнать Совместимость", payload={"cmd": "secret_arts_item", "key": "synastry"}),
+                color=KeyboardButtonColor.PRIMARY,
+            )
+        else:
+            kb.add(
+                Callback("🎨 Создать Сигил на желание", payload={"cmd": "secret_arts_item", "key": "sigil"}),
+                color=KeyboardButtonColor.PRIMARY,
+            )
+        kb.row()
         kb.add(
             Callback("🔮 ДРУГИЕ РАСКЛАДЫ", payload={"cmd": "secret_arts_cat", "cat": "tarot_spreads"}),
             color=KeyboardButtonColor.PRIMARY,
