@@ -511,6 +511,9 @@ def sanitize_photo_sizes(data: dict) -> dict:
         logger.warning(f"Sanitizer error: {e}")
         return data
 
+_active_webhook_tasks: set[asyncio.Task] = set()
+
+
 async def handle_vk_webhook(request):
     from modules.bot_init import bot
     from vkbottle import GroupEventType
@@ -570,7 +573,10 @@ async def handle_vk_webhook(request):
         except Exception as e:
             logger.error(f"Critical error in bot.process_event ({event_type}): {e}. Data: {json.dumps(data, ensure_ascii=False)}")
 
-    asyncio.create_task(_safe_process())
+    # Держим сильную ссылку на таску, чтобы GC в Python 3.12+ не удалил выполняющуюся обработку
+    task = asyncio.create_task(_safe_process())
+    _active_webhook_tasks.add(task)
+    task.add_done_callback(_active_webhook_tasks.discard)
     return web.Response(text="ok")
 
 async def main():

@@ -120,19 +120,27 @@ async def _message_event_handler_wrapped(event: dict, skip_lock: bool = False):
 
         # 1. МГНОВЕННЫЙ ОТВЕТ VK API ДЛЯ СНЯТИЯ СПИННЕРА (<50мс)
         # Определяем текст снэкбара исключительно из payload в оперативной памяти (0 запросов к БД).
-        # ВАЖНО: здесь НЕ должно быть ни одного await к БД/ИИ/Redis до ответа -
-        # get_short_quest_text раньше ходил в БД ДО ответа и вешал спиннер.
+        # ВАЖНО: всегда передаем event_data (show_snackbar), иначе VK Web client оставляет кнопку
+        # в состоянии вечной загрузки и блокирует обновление DOM до следующего стороннего клика!
         nav_msg = None
-        if cmd == "skin_quest":
+        if "spread_card" in payload or "oracle_card" in payload or cmd == "global_draw":
+            nav_msg = "✦ Аркан выбран... 🎴"
+        elif cmd in ["global_cut", "spread_cut", "oracle_cut"]:
+            nav_msg = "✦ Колода снята... ✨"
+        elif cmd == "skin_quest":
             nav_msg = "Квест Проводника открыт... 🎭"
         elif cmd in ["buy", "buy_skin"]:
             nav_msg = "✦ Настраиваю связь со звездами..."
+        elif cmd == "confirm_buy":
+            nav_msg = "✦ Подтверждаю заказ... ✨"
         elif cmd == "share_click":
             nav_msg = "Карточка для пересылки готова!"
         elif cmd == "main_menu":
             nav_msg = "Синхронизация с центром матрицы... ✨"
         elif cmd in ["services_menu", "service_page", "secret_arts_menu"]:
             nav_msg = "Вскрываю витрину глубоких откровений... 🔮"
+        elif cmd in ["secret_arts_cat", "secret_arts_item"]:
+            nav_msg = "Открываю раздел таинств... 🔮"
         elif action == "grimoire" or cmd in ["grimoire_page", "grimoire_cards_list"]:
             nav_msg = "Доступ к Гримуару карт получен... 🃏"
         elif cmd in ["history_menu", "view_history"]:
@@ -141,23 +149,33 @@ async def _message_event_handler_wrapped(event: dict, skip_lock: bool = False):
             nav_msg = "Считывание энергетического потенциала... ✨"
         elif action == "change_skin" or cmd in ["hall_of_prophets", "skin_page", "skins_page"]:
             nav_msg = "Вход в Зал Проводников разблокирован... 🎭"
+        elif cmd in ["profile_menu", "profile_action"]:
+            nav_msg = "Синхронизация с личным профилем... 👤"
+        elif cmd in ["settings_menu", "settings_action"]:
+            nav_msg = "Священные настройки... ⚙️"
+        elif cmd in ["guide", "guide_page"]:
+            nav_msg = "Открываю Путеводитель... 🧭"
+        elif cmd in ["destiny_card_info", "view_card"]:
+            nav_msg = "Изучаю карту судьбы... 🧭"
+        elif cmd in ["get_referral", "syndicate"]:
+            nav_msg = "Священный круг... 👥"
+        elif cmd in ["show_rating", "set_rating", "rate_reading"]:
+            nav_msg = "Оценка принята... ⭐"
+        elif cmd in ["card_of_day_menu", "card_of_day"]:
+            nav_msg = "Считываю карту дня... 🃏"
+        else:
+            nav_msg = "✦ Открываю... ✨"
 
         try:
-            if nav_msg:
-                await bot.api.messages.send_message_event_answer(
-                    event_id=event_id,
-                    user_id=vk_id,
-                    peer_id=peer_id,
-                    event_data=json.dumps(
-                        {"type": "show_snackbar", "text": nav_msg},
-                        ensure_ascii=False,
-                    ),
-                )
-            else:
-                # Универсальный пустой ответ для всех остальных нажатий (снимает спиннер мгновенно)
-                await bot.api.messages.send_message_event_answer(
-                    event_id=event_id, user_id=vk_id, peer_id=peer_id
-                )
+            await bot.api.messages.send_message_event_answer(
+                event_id=event_id,
+                user_id=vk_id,
+                peer_id=peer_id,
+                event_data=json.dumps(
+                    {"type": "show_snackbar", "text": nav_msg},
+                    ensure_ascii=False,
+                ),
+            )
         except Exception as e:
             err_msg = str(e).lower()
             if "invalid event_id" in err_msg or "event_id" in err_msg:
