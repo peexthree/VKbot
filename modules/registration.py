@@ -31,6 +31,7 @@ from modules.utils import (
     delete_bot_message,
     extract_msg_id
 )
+from modules.utils.ui import vk_error_code
 from modules.utils.consts import MYSTIC_STATUS_PHRASES
 import random
 
@@ -72,15 +73,21 @@ def _storage_retry_keyboard() -> str:
 async def _show_storage_error(message: Message):
     await stop_dynamic_typing(message.from_id)
     answer = getattr(message, "answer", None)
-    if callable(answer):
-        await answer(STORAGE_UNAVAILABLE_TEXT, keyboard=_storage_retry_keyboard())
-        return
-    await bot.api.messages.send(
-        peer_id=message.peer_id,
-        message=STORAGE_UNAVAILABLE_TEXT,
-        keyboard=_storage_retry_keyboard(),
-        random_id=random.getrandbits(63),
-    )
+    try:
+        if callable(answer):
+            await answer(STORAGE_UNAVAILABLE_TEXT, keyboard=_storage_retry_keyboard())
+            return
+        await bot.api.messages.send(
+            peer_id=message.peer_id,
+            message=STORAGE_UNAVAILABLE_TEXT,
+            keyboard=_storage_retry_keyboard(),
+            random_id=random.getrandbits(63),
+        )
+    except Exception as e:
+        if vk_error_code(e) in (7, 900, 901, 902):
+            logger.info(f"Cannot send storage error to vk_id={message.from_id}: {e}")
+            return
+        raise
 
 
 # ==================== СБРОС ====================
@@ -147,19 +154,19 @@ async def start_handler(message: Message, skip_lock: bool = False):
         # Мы не делаем return здесь, потому что apply_promo_logic сам вызовет start_handler или back_to_main_menu
         return
 
-    # Интерактивный старт
-    await start_dynamic_typing(bot.api, vk_id)
-    # Удаляем старое меню, если оно было
-    last_mid = await get_last_bot_msg(vk_id)
-    if last_mid:
-        await delete_bot_message(bot.api, vk_id, mid=last_mid)
-
-    await asyncio.sleep(2) # Даем прочувствовать момент
-
+    # Интерактивный старт: сначала берем лок, чтобы параллельный старт не запустил
+    # осиротевший _typing_loop без stop_dynamic_typing.
     if not skip_lock and not await acquire_lock(vk_id):
         return
 
     try:
+        # Удаляем старое меню ДО старта тайпинга, чтобы не удалить само сообщение тайпинга
+        last_mid = await get_last_bot_msg(vk_id)
+        if last_mid:
+            await delete_bot_message(bot.api, vk_id, mid=last_mid)
+
+        await start_dynamic_typing(bot.api, vk_id)
+        await asyncio.sleep(2) # Даем прочувствовать момент
         users_info = await bot.api.users.get(
             user_ids=[vk_id], fields=["sex", "bdate", "city"]
         )
@@ -249,7 +256,10 @@ async def start_handler(message: Message, skip_lock: bool = False):
         await _show_storage_error(message)
     except Exception as e:
         logger.error(f"Ошибка в start_handler: {e}")
-        await message.answer("Произошла ошибка при инициализации. Попробуй ещё раз.")
+        try:
+            await message.answer("Произошла ошибка при инициализации. Попробуй ещё раз.")
+        except Exception as send_err:
+            logger.debug(f"Failed to send start_handler fallback error to vk_id={vk_id}: {send_err}")
     finally:
         if not skip_lock:
             await release_lock(vk_id)

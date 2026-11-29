@@ -189,3 +189,53 @@ async def test_retry_button_routes_registered_user_to_start():
 
     start.assert_awaited_once()
     assert callable(start.await_args.args[0].answer)
+
+
+@pytest.mark.asyncio
+async def test_start_does_not_start_typing_when_lock_is_busy():
+    message = StartMessage()
+    with (
+        patch("modules.registration.get_user", new_callable=AsyncMock, return_value=None),
+        patch("modules.registration.acquire_lock", new_callable=AsyncMock, return_value=False),
+        patch("modules.registration.start_dynamic_typing", new_callable=AsyncMock) as start_typing,
+        patch("modules.registration.release_lock", new_callable=AsyncMock) as release,
+    ):
+        await registration.start_handler(message)
+
+    start_typing.assert_not_awaited()
+    release.assert_not_awaited()
+
+
+@pytest.mark.asyncio
+async def test_show_storage_error_ignores_vk_901_permission_error():
+    class VK901Error(Exception):
+        code = 901
+
+    message = StartMessage()
+    message.answer = AsyncMock(side_effect=VK901Error("Can't send messages for users without permission"))
+    with patch("modules.registration.stop_dynamic_typing", new_callable=AsyncMock):
+        await registration._show_storage_error(message)
+
+
+@pytest.mark.asyncio
+async def test_dynamic_typing_does_not_spam_on_repeated_edit_failures():
+    from modules.utils import ui
+
+    send = AsyncMock(side_effect=[101, 102, 103])
+    edit = AsyncMock(side_effect=RuntimeError("edit failed"))
+    set_activity = AsyncMock()
+    api = SimpleNamespace(
+        messages=SimpleNamespace(send=send, edit=edit, set_activity=set_activity)
+    )
+
+    with (
+        patch("modules.utils.ui.asyncio.sleep", new_callable=AsyncMock),
+        patch("modules.utils.ui.set_last_bot_msg", new_callable=AsyncMock),
+        patch("modules.utils.ui.stop_dynamic_typing", new_callable=AsyncMock),
+    ):
+        task = await ui.start_dynamic_typing(api, 123456)
+        await task
+
+    # 1 initial send + at most 1 fallback send before stopping on repeated edit failure
+    assert send.await_count == 2
+

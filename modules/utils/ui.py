@@ -274,6 +274,10 @@ async def stop_dynamic_typing(peer_id: int) -> int | None:
 
     return msg_id
 
+_TYPING_PERMISSION_ERRORS = (7, 900, 901, 902)
+MAX_TYPING_DURATION = 90.0
+
+
 async def start_dynamic_typing(bot_api, peer_id: int, conversation_message_id: int = None) -> asyncio.Task:
     await stop_dynamic_typing(peer_id)
 
@@ -283,9 +287,14 @@ async def start_dynamic_typing(bot_api, peer_id: int, conversation_message_id: i
         msg_id = None
         if conversation_message_id:
             msg_id = conversation_message_id
+        fallback_sends = 0
+        started_at = asyncio.get_running_loop().time()
 
         try:
             while True:
+                if asyncio.get_running_loop().time() - started_at >= MAX_TYPING_DURATION:
+                    logger.warning(f"Typing loop reached max duration ({MAX_TYPING_DURATION}s) for {peer_id}, stopping")
+                    break
                 try:
                     available_phrases = [p for p in THEATRICAL_PHRASES if p != last_phrase]
                     phrase = random.choice(available_phrases) if available_phrases else random.choice(THEATRICAL_PHRASES)
@@ -303,6 +312,9 @@ async def start_dynamic_typing(bot_api, peer_id: int, conversation_message_id: i
 
                             # Чистим ID перед использованием
                             clean_mid = extract_msg_id(msg_id)
+                            if clean_mid is None:
+                                logger.debug(f"Typing edit skipped for {peer_id}: empty msg_id")
+                                break
 
                             # Если мы редактируем существующее сообщение по CMID
                             if conversation_message_id and clean_mid == conversation_message_id:
@@ -313,17 +325,24 @@ async def start_dynamic_typing(bot_api, peer_id: int, conversation_message_id: i
 
                             await set_last_bot_msg(peer_id, clean_mid)
                         except Exception as edit_err:
-                            if vk_error_code(edit_err) == 9 or "Flood control" in str(edit_err):
+                            err_code = vk_error_code(edit_err)
+                            if err_code in _TYPING_PERMISSION_ERRORS:
+                                logger.info(f"Typing stopped for {peer_id}: permission error {err_code}")
+                                break
+                            if err_code == 9 or "Flood control" in str(edit_err):
                                 logger.warning(f"Flood control in _typing_loop for {peer_id}, waiting 2s...")
                                 await asyncio.sleep(2.0)
-                            # Если не удалось отредактировать (например, сообщение удалено), шлем новое
+                                await asyncio.sleep(4)
+                                continue
+                            if fallback_sends >= 1:
+                                logger.debug(f"Typing edit failed repeatedly for {peer_id}, stopping: {edit_err}")
+                                break
+                            # Если не удалось отредактировать (например, сообщение удалено), шлем новое (не более 1 раза)
+                            fallback_sends += 1
                             logger.debug(f"Typing edit failed for {peer_id}, sending new: {edit_err}")
                             resp = await bot_api.messages.send(peer_id=peer_id, message=phrase, random_id=random.getrandbits(63))
                             msg_id = extract_msg_id(resp) or resp
-
-                            # Важно: если мы перешли на новое сообщение, больше не используем старый conversation_message_id
-                            if conversation_message_id == msg_id:
-                                conversation_message_id = None
+                            conversation_message_id = None
 
                             _typing_msg_ids[peer_id] = msg_id
                             await set_last_bot_msg(peer_id, msg_id)
@@ -332,6 +351,9 @@ async def start_dynamic_typing(bot_api, peer_id: int, conversation_message_id: i
                 except asyncio.CancelledError:
                     raise
                 except Exception as e:
+                    if vk_error_code(e) in _TYPING_PERMISSION_ERRORS:
+                        logger.info(f"Typing stopped for {peer_id}: {e}")
+                        break
                     logger.debug(f"Typing error: {e}")
                 await asyncio.sleep(4)
         finally:
