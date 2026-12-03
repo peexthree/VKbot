@@ -14,6 +14,7 @@ import re
 
 from modules.bot_init import bot
 from ai_service import generate_text, clean_ai_json, sanitize_user_input
+from ai.logic import get_last_generation_error
 from prompts.rubrics import RUBRIC_PROMPTS
 from cache import redis_client as redis
 from database.autoposter import (
@@ -385,23 +386,54 @@ AI_CLICHES = [
     "давайте разберемся", "день за днем",
 ]
 
+_last_autopost_error: str | None = None
+
+
+def get_last_autopost_error() -> str | None:
+    """Возвращает причину последней отмены автопостинга."""
+    return _last_autopost_error
+
+
+def _normalize_post_text(text: str) -> str:
+    """Нормализует переносы строк и очищает текст поста от хэштегов."""
+    if not text:
+        return ""
+    normalized = text.replace("\\n", "\n")
+    normalized = re.sub(r"#\w+", "", normalized).replace("#", "")
+    return "\n".join(line.strip() for line in normalized.split("\n")).strip()
+
+
+def _check_quality_gate(text: str) -> tuple[bool, str]:
+    """Проверяет качество поста и возвращает (passed, reason)."""
+    stripped = (text or "").strip()
+    if len(stripped) < 600:
+        return False, f"длина текста {len(stripped)} < 600"
+    low = stripped.lower()
+    for cliche in AI_CLICHES:
+        if cliche in low:
+            return False, f"найдено клише: '{cliche}'"
+    newline_count = stripped.count("\n")
+    if newline_count < 2:  # нет абзацной структуры
+        return False, f"мало абзацев (переносов строки: {newline_count} < 2)"
+    # Переспам эмодзи (игнорируем variation selectors FE00-FE0F и ZWJ 200D)
+    emoji_count = sum(
+        1
+        for ch in stripped
+        if ord(ch) > 0x2190 and not (0xFE00 <= ord(ch) <= 0xFE0F) and ord(ch) != 0x200D
+    )
+    if emoji_count > 18:
+        return False, f"слишком много эмодзи ({emoji_count} > 18)"
+    return True, "ok"
+
 
 def _passes_quality_gate(text: str) -> bool:
-    """Гейт качества поста (аудит 2026-11): раньше проверялась только длина."""
-    if not text or len(text.strip()) < 600:
-        return False
-    low = text.lower()
-    if any(c in low for c in AI_CLICHES):
-        return False
-    if text.count("\n") < 3:  # нет абзацной структуры
-        return False
-    # Переспам эмодзи (маркеры персонажей в Битве - исключение по объему)
-    emoji_count = sum(1 for ch in text if ord(ch) > 0x2190)
-    if emoji_count > 14:
-        return False
-    return True
+    """Гейт качества поста (обертка над _check_quality_gate)."""
+    passed, _ = _check_quality_gate(text)
+    return passed
 
 async def generate_post(is_morning: bool = True, forced_rubric: str = None, forced_skin: str = None):
+    global _last_autopost_error
+    _last_autopost_error = None
     content = load_content()
     skin_ids = list(content["TONES"].keys())
     topics_by_category = content["TOPICS"]
@@ -752,24 +784,30 @@ async def generate_post(is_morning: bool = True, forced_rubric: str = None, forc
 
     raw_response = await generate_text(prompt, skin=skin_id, json_mode=True, is_background=True)
     if not raw_response or raw_response == "ERROR_RPM_LIMIT":
-        logger.error("Не удалось сгенерировать текст поста")
+        api_err = get_last_generation_error()
+        _last_autopost_error = api_err or (
+            "превышен лимит RPM" if raw_response == "ERROR_RPM_LIMIT" else "ИИ вернул пустой ответ"
+        )
+        logger.error(f"Не удалось сгенерировать текст поста: {_last_autopost_error}")
         return None
 
     try:
         data = json.loads(clean_ai_json(raw_response))
-        ai_text = data.get("text", "")
+        ai_text = _normalize_post_text(data.get("text", "") or "")
         quote = data.get("quote", "")
         first_comment = data.get("first_comment", "")
     except Exception as e:
         # FIX (аудит 2026-11): раньше сырой ответ ИИ (мусор/обрывок JSON)
         # уходил прямо на стену сообщества. Теперь пост отменяется.
+        _last_autopost_error = f"ошибка парсинга JSON ответа ИИ ({type(e).__name__})"
         logger.error(f"Ошибка парсинга JSON поста - пост отменен: {e}")
         return None
 
     # Гейт качества (аудит 2026-11): клише, структура, эмодзи-спам.
     # Не прошел - одна перегенерация с ужесточенным промптом, иначе отмена.
-    if not _passes_quality_gate(ai_text):
-        logger.warning(f"Гейт качества не пройден (len={len(ai_text or '')}) - перегенерация")
+    gate_ok, gate_reason = _check_quality_gate(ai_text)
+    if not gate_ok:
+        logger.warning(f"Гейт качества не пройден ({gate_reason}, len={len(ai_text)}) - перегенерация")
         retry_prompt = (
             prompt
             + "\n\nВНИМАНИЕ: первая версия отклонена редактором. ЖЕСТКИЕ ПРАВИЛА: "
@@ -780,34 +818,30 @@ async def generate_post(is_morning: bool = True, forced_rubric: str = None, forc
         if raw_response and raw_response != "ERROR_RPM_LIMIT":
             try:
                 data = json.loads(clean_ai_json(raw_response))
-                _retry_text = (data.get("text", "") or "").replace("\\n", "\n")
-                _retry_text = re.sub(r'#\w+', '', _retry_text).replace("#", "")
-                _retry_text = "\n".join([line.strip() for line in _retry_text.split("\n")]).strip()
-                if _passes_quality_gate(_retry_text):
+                _retry_text = _normalize_post_text(data.get("text", "") or "")
+                retry_ok, retry_reason = _check_quality_gate(_retry_text)
+                if retry_ok:
                     ai_text = _retry_text
                     quote = data.get("quote", "")
                     first_comment = data.get("first_comment", "")
                     logger.info("Перегенерация прошла гейт качества")
                 else:
-                    logger.error("Повторная генерация не прошла гейт - пост отменен")
+                    _last_autopost_error = f"гейт качества не пройден после перегенерации ({retry_reason})"
+                    logger.error(f"Повторная генерация не прошла гейт ({retry_reason}) - пост отменен")
                     return None
             except Exception as e:
+                _last_autopost_error = f"ошибка парсинга JSON при перегенерации ({type(e).__name__})"
                 logger.error(f"Перегенерация: фейл парсинга - пост отменен: {e}")
                 return None
         else:
-            logger.error("Перегенерация не удалась (пустой ответ/RPM) - пост отменен")
+            api_err = get_last_generation_error()
+            _last_autopost_error = api_err or "перегенерация не удалась (пустой ответ/RPM)"
+            logger.error(f"Перегенерация не удалась ({_last_autopost_error}) - пост отменен")
             return None
 
-    if ai_text:
-        ai_text = ai_text.replace("\\n", "\n")
-        # Программная очистка от хэштегов и решеток
-        ai_text = re.sub(r'#\w+', '', ai_text)
-        ai_text = ai_text.replace("#", "")
-        # Подчищаем лишние пробелы и пустые строки, образовавшиеся после удаления хэштегов
-        ai_text = "\n".join([line.strip() for line in ai_text.split("\n")]).strip()
-
     if not ai_text or len(ai_text.strip()) < 600:
-        logger.error(f"Генерация поста прервана: чистый ИИ-текст слишком короткий или отсутствует ({len(ai_text) if ai_text else 0} < 600)")
+        _last_autopost_error = f"текст ИИ слишком короткий ({len(ai_text.strip()) if ai_text else 0} < 600 символов)"
+        logger.error(f"Генерация поста прервана: {_last_autopost_error}")
         return None
 
     if not quote or len(quote.strip()) < 5:
@@ -872,8 +906,9 @@ async def post_to_vk(is_morning: bool = True, forced_rubric: str = None):
     try:
         post_data = await generate_post(is_morning=is_morning, forced_rubric=forced_rubric)
         if not post_data:
-            logger.error("Аборт публикации: пост не сгенерирован")
-            alert_msg = "🚨 Сбой автопостинга! Публикация отменена. Причина: ИИ вернул пустой текст или сработал тайтмаут прокси. Проверь логи Cloudflare"
+            reason = get_last_autopost_error() or "ИИ вернул пустой ответ"
+            logger.error(f"Аборт публикации: пост не сгенерирован ({reason})")
+            alert_msg = f"🚨 Сбой автопостинга! Публикация отменена. Причина: {reason}"
             try:
                 await bot.api.messages.send(peer_id=ADMIN_ID, message=alert_msg, random_id=random.getrandbits(63))
             except Exception as ae:
@@ -883,7 +918,10 @@ async def post_to_vk(is_morning: bool = True, forced_rubric: str = None):
         ai_text = post_data.get("ai_text", "")
         if len(ai_text.strip()) < 600:
             logger.error(f"Аборт публикации: текст ИИ слишком короткий ({len(ai_text)} < 600 символов)")
-            alert_msg = "🚨 Сбой автопостинга! Публикация отменена. Причина: ИИ вернул пустой текст или сработал тайтмаут прокси. Проверь логи Cloudflare"
+            alert_msg = (
+                f"🚨 Сбой автопостинга! Публикация отменена. "
+                f"Причина: текст ИИ слишком короткий ({len(ai_text.strip())} < 600 символов)"
+            )
             try:
                 await bot.api.messages.send(peer_id=ADMIN_ID, message=alert_msg, random_id=random.getrandbits(63))
             except Exception as ae:

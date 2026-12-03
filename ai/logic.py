@@ -97,6 +97,12 @@ def sanitize_premium_tov(text: str) -> str:
 
 
 _cached_api_keys = None
+_last_generation_error: str | None = None
+
+
+def get_last_generation_error() -> str | None:
+    """Возвращает краткое описание последней ошибки generate_text."""
+    return _last_generation_error
 
 proxy_url = os.getenv("GEMINI_PROXY")
 
@@ -245,6 +251,9 @@ async def generate_text(
     image_urls: list[str] = None,
     is_background: bool = False,
 ) -> str | None:
+    global _last_generation_error
+    _last_generation_error = None
+
     if not json_mode:
         prompt_lower = prompt.lower()
         if any(word in prompt_lower for word in STOP_WORDS_18PLUS):
@@ -252,6 +261,7 @@ async def generate_text(
 
     api_keys = await get_gemini_api_keys()
     if not api_keys:
+        _last_generation_error = "Не заданы GEMINI_API_KEYS / GEMINI_API_KEY"
         logger.error("No API keys provided")
         return None
 
@@ -271,6 +281,7 @@ async def generate_text(
 
     # Один слот RPM на логический запрос (до цикла по моделям и ключам)
     if not await acquire_ai_slot(limit=15, wait=is_background):
+        _last_generation_error = "Превышен локальный RPM-лимит (acquire_ai_slot)"
         return "ERROR_RPM_LIMIT"
 
     # Премиальная инструкция и payload собираются один раз на запрос (включая загрузку фото)
@@ -354,6 +365,7 @@ async def generate_text(
                             except (KeyError, IndexError):
                                 break  # Ошибка формата, ретраи не помогут
                         elif resp.status == 429:
+                            _last_generation_error = f"HTTP 429 (Rate limit) на {model}"
                             logger.warning(
                                 f"Rate limit hit for {model}, switching to next fallback/key"
                             )
@@ -362,6 +374,7 @@ async def generate_text(
                             error_text = await resp.text()
                             cf_ray = resp.headers.get("cf-ray", "N/A")
                             server = resp.headers.get("server", "N/A")
+                            _last_generation_error = f"HTTP {resp.status} на {model}"
                             logger.error(
                                 f"Cloudflare/API Error Status: {resp.status}\n"
                                 f"URL: {safe_url}\n"
@@ -371,6 +384,7 @@ async def generate_text(
                             )
                             break
                 except asyncio.TimeoutError as e:
+                    _last_generation_error = f"Таймаут {req_timeout}с на {model}"
                     logger.error(
                         f"Timeout on {model} after {req_timeout}s to URL {safe_url}: {type(e).__name__}"
                     )
@@ -378,6 +392,7 @@ async def generate_text(
                     model_timed_out = True
                     break
                 except aiohttp.ClientError as e:
+                    _last_generation_error = f"Сетевая ошибка ({type(e).__name__}) на {model}"
                     logger.error(
                         f"Network error on {model} (attempt {attempt + 1}/2) to URL {safe_url}: {type(e).__name__}: {e}"
                     )
@@ -387,6 +402,7 @@ async def generate_text(
                     last_exception = e
                     break
                 except Exception as e:
+                    _last_generation_error = f"{type(e).__name__} на {model}"
                     last_exception = e
                     logger.error(f"Unexpected error on URL {safe_url}: {type(e).__name__}: {e}")
                     break

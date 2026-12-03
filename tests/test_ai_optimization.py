@@ -105,3 +105,13 @@ def test_build_model_payload_variants():
     assert "Ты Олеся" in pg4["contents"][0]["parts"][0]["text"]
     assert "Привет" in pg4["contents"][0]["parts"][0]["text"]
     assert parts[0]["text"] == "Привет"  # исходный список не мутируется
+
+    # Gemini 4 Hydrogen: system_instruction есть, temperature не передается
+    ph4 = build_model_payload("models/gemini-4-hydrogen", parts, sys_text)
+    assert "system_instruction" in ph4
+    assert "temperature" not in ph4["generationConfig"]
+
+    from configs.models import FAST_LITE_MODELS, MODELS
+    assert FAST_LITE_MODELS[0][0] == "models/gemini-3.5-flash-lite"
+    assert MODELS[0][0] == "models/gemini-3.5-flash-lite"
+    assert ("models/gemini-4-hydrogen", "v1beta") in MODELS

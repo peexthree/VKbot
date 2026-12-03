@@ -103,14 +103,15 @@ async def test_autoposter_validation_and_alerting():
     """Тестирует отмену публикации и отправку оповещения админу при некорректной длине текста (< 600 символов)."""
     # 1. Сценарий: ИИ вернул пустой пост (generate_post возвращает None)
     with patch("modules.autoposter.generate_post", return_value=None):
-        with patch("modules.autoposter.bot.api.request", new_callable=AsyncMock) as mock_request:
-            await post_to_vk(is_morning=True)
-            mock_request.assert_called_once()
-            args, kwargs = mock_request.call_args
-            assert args[0] == "messages.send"
-            params = args[1]
-            assert params.get("peer_id") == 27260796
-            assert "🚨 Сбой автопостинга! Публикация отменена. Причина: ИИ вернул пустой текст или сработал тайтмаут прокси. Проверь логи Cloudflare" == params.get("message")
+        with patch("modules.autoposter.get_last_autopost_error", return_value="HTTP 503 на models/gemini-3.5-flash-lite"):
+            with patch("modules.autoposter.bot.api.request", new_callable=AsyncMock) as mock_request:
+                await post_to_vk(is_morning=True)
+                mock_request.assert_called_once()
+                args, kwargs = mock_request.call_args
+                assert args[0] == "messages.send"
+                params = args[1]
+                assert params.get("peer_id") == 27260796
+                assert params.get("message") == "🚨 Сбой автопостинга! Публикация отменена. Причина: HTTP 503 на models/gemini-3.5-flash-lite"
 
     # 2. Сценарий: ИИ вернул текст короче 600 символов
     short_post_data = {
@@ -128,7 +129,7 @@ async def test_autoposter_validation_and_alerting():
             args, kwargs = mock_request.call_args
             assert args[0] == "messages.send"
             params = args[1]
-            assert "🚨 Сбой автопостинга! Публикация отменена. Причина: ИИ вернул пустой текст или сработал тайтмаут прокси. Проверь логи Cloudflare" == params.get("message")
+            assert params.get("message") == "🚨 Сбой автопостинга! Публикация отменена. Причина: текст ИИ слишком короткий (14 < 600 символов)"
 
     # 3. Сценарий: ИИ вернул корректный текст (>= 600 символов)
     long_ai_text = "Это очень глубокий и развернутый разбор космических путей. " * 20 # 60 * 20 = 1200 символов
@@ -275,3 +276,39 @@ async def test_first_comment_with_promo_ps():
         assert "P.S. В тексте этого поста спрятан сакральный шифр на 150 ✨. Нашел? Отправь его мне в личные сообщения." in comment_msg
         # FIX 2026-11-10: промокод сохраняется в БД только после успешной публикации
         mock_save_promo.assert_awaited_once()
+
+
+@pytest.mark.asyncio
+async def test_quality_gate_normalizes_escaped_newlines_and_variation_emojis():
+    """Проверяет, что экранированные \\n и эмодзи с variation selector не валят гейт качества."""
+    from modules.autoposter import _check_quality_gate
+
+    # 10 эмодзи (5 с variation selector \ufe0f, раньше считались как 15 > 14) + 2 переноса строки
+    text_with_vs = (
+        "👁️✨ Теневые стороны характера проявляются там, где ты боишься заглянуть внутрь себя. "
+        + "Признание собственных чувств открывает путь к внутренней целостности и ясности. " * 3
+        + "\n"
+        + "☀️🔮 Когда ты принимаешь свою тень, внутренний конфликт уступает место зрелой силе. "
+        + "Каждый прожитый урок становится фундаментом для уверенного движения вперед. " * 3
+        + "\n"
+        + "⚡🛡️👁️☀️🛡️ Признание собственных слабостей превращает их в точку опоры для нового этапа жизни. "
+        + "Внутренняя честность дает спокойствие и освобождает от навязанных иллюзий."
+    )
+    ok, reason = _check_quality_gate(text_with_vs)
+    assert ok is True, reason
+
+    # Экранированные \\n в JSON не должны вызывать ложную перегенерацию
+    escaped_text = _gate_text().replace("\n\n", "\\n\\n")
+    mock_json = {
+        "text": escaped_text,
+        "quote": "Тень — это ресурс.",
+        "first_comment": "Что ты прячешь от себя?"
+    }
+    with patch("modules.autoposter.get_daily_used_content", return_value=([], [], [])), \
+         patch("modules.autoposter.get_active_poll", return_value=None), \
+         patch("modules.autoposter.pull_next_rubric", return_value="FACT"), \
+         patch("modules.autoposter.save_hidden_promo", return_value=True), \
+         patch("modules.autoposter.generate_text", return_value=json.dumps(mock_json)) as mock_gen:
+        post_data = await generate_post(is_morning=True)
+        assert post_data is not None
+        mock_gen.assert_called_once()
