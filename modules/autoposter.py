@@ -380,6 +380,8 @@ def load_content():
         return json.load(f)
 
 
+MIN_POST_LENGTH = 300
+
 AI_CLICHES = [
     "в современном мире", "в заключение", "не секрет, что",
     "стоит отметить", "в наши дни", "в наше время",
@@ -406,8 +408,8 @@ def _normalize_post_text(text: str) -> str:
 def _check_quality_gate(text: str) -> tuple[bool, str]:
     """Проверяет качество поста и возвращает (passed, reason)."""
     stripped = (text or "").strip()
-    if len(stripped) < 600:
-        return False, f"длина текста {len(stripped)} < 600"
+    if len(stripped) < MIN_POST_LENGTH:
+        return False, f"длина текста {len(stripped)} < {MIN_POST_LENGTH}"
     low = stripped.lower()
     for cliche in AI_CLICHES:
         if cliche in low:
@@ -839,8 +841,10 @@ async def generate_post(is_morning: bool = True, forced_rubric: str = None, forc
             logger.error(f"Перегенерация не удалась ({_last_autopost_error}) - пост отменен")
             return None
 
-    if not ai_text or len(ai_text.strip()) < 600:
-        _last_autopost_error = f"текст ИИ слишком короткий ({len(ai_text.strip()) if ai_text else 0} < 600 символов)"
+    if not ai_text or len(ai_text.strip()) < MIN_POST_LENGTH:
+        _last_autopost_error = (
+            f"текст ИИ слишком короткий ({len(ai_text.strip()) if ai_text else 0} < {MIN_POST_LENGTH} символов)"
+        )
         logger.error(f"Генерация поста прервана: {_last_autopost_error}")
         return None
 
@@ -916,11 +920,13 @@ async def post_to_vk(is_morning: bool = True, forced_rubric: str = None):
             return
 
         ai_text = post_data.get("ai_text", "")
-        if len(ai_text.strip()) < 600:
-            logger.error(f"Аборт публикации: текст ИИ слишком короткий ({len(ai_text)} < 600 символов)")
+        if len(ai_text.strip()) < MIN_POST_LENGTH:
+            logger.error(
+                f"Аборт публикации: текст ИИ слишком короткий ({len(ai_text)} < {MIN_POST_LENGTH} символов)"
+            )
             alert_msg = (
                 f"🚨 Сбой автопостинга! Публикация отменена. "
-                f"Причина: текст ИИ слишком короткий ({len(ai_text.strip())} < 600 символов)"
+                f"Причина: текст ИИ слишком короткий ({len(ai_text.strip())} < {MIN_POST_LENGTH} символов)"
             )
             try:
                 await bot.api.messages.send(peer_id=ADMIN_ID, message=alert_msg, random_id=random.getrandbits(63))

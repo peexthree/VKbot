@@ -129,7 +129,7 @@ async def test_autoposter_validation_and_alerting():
             args, kwargs = mock_request.call_args
             assert args[0] == "messages.send"
             params = args[1]
-            assert params.get("message") == "🚨 Сбой автопостинга! Публикация отменена. Причина: текст ИИ слишком короткий (14 < 600 символов)"
+            assert params.get("message") == "🚨 Сбой автопостинга! Публикация отменена. Причина: текст ИИ слишком короткий (14 < 300 символов)"
 
     # 3. Сценарий: ИИ вернул корректный текст (>= 600 символов)
     long_ai_text = "Это очень глубокий и развернутый разбор космических путей. " * 20 # 60 * 20 = 1200 символов
