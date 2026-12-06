@@ -208,7 +208,7 @@ async def _execute_service_generation(
         tags = user.get("tags") or []
         first_name = user.get("first_name") or ""
 
-        reading = await generate_section(
+        result = await generate_section(
             section=key,
             date=birth_date,
             time=birth_time,
@@ -219,14 +219,18 @@ async def _execute_service_generation(
             partner_date=partner_date,
             skin=skin,
             tags=tags,
+            return_json=True,
             purchased_skins=purchased_skins,
         )
 
-        if (
-            not reading
-            or not isinstance(reading, str)
-            or reading in ("ERROR_RPM_LIMIT", "ERROR_AI_UNAVAILABLE")
-        ):
+        if isinstance(result, dict):
+            reading = str(result.get("text") or "").strip()
+        elif isinstance(result, str):
+            reading = result.strip()
+        else:
+            reading = ""
+
+        if not reading or reading in ("ERROR_RPM_LIMIT", "ERROR_AI_UNAVAILABLE"):
             raise RuntimeError(f"AI generation failed for section={key}: {reading}")
 
         purchased = dict(user.get("purchased_sections") or {})
