@@ -14,8 +14,10 @@ from loguru import logger
 from bots.tg.keyboards import back_to_menu_kb
 from bots.tg.ui import ghost_edit, resolve_asset_path
 from cache import (
+    delete_temp_birth_data,
     get_fsm_state,
     platform_key,
+    redis_client,
     set_fsm_state,
     set_temp_birth_data,
 )
@@ -24,24 +26,31 @@ from database import get_user_by_tg, update_tg_user
 router = Router(name="settings")
 
 _FSM_STEP_EDIT_BIRTH = "tg_waiting_settings_birth"
+_FSM_STEP_WAITING_EMAIL = "tg_waiting_email"
 _BIRTH_INPUT_RE = re.compile(
     r"^\s*(\d{2}\.\d{2}\.\d{4})(?:\s+(\d{1,2}:\d{2}))?(?:\s+(.+?))?\s*$"
 )
+_EMAIL_RE = re.compile(r"^[^\s@]+@[^\s@]+\.[^\s@]+$")
 _CAPTION_MAX_LEN = 950
 
 
-class _WaitingSettingsBirthFilter(BaseFilter):
+class _SettingsFsmFilter(BaseFilter):
+    def __init__(self, step: str) -> None:
+        self.step = step
+
     async def __call__(self, message: Message) -> bool:
         if not message.from_user or not message.text:
+            return False
+        if message.text.startswith("/"):
             return False
         raw = await get_fsm_state(platform_key("tg", message.from_user.id))
         if not raw:
             return False
         try:
             state = json.loads(raw)
-            return state.get("step") == _FSM_STEP_EDIT_BIRTH
+            return state.get("step") == self.step
         except Exception:
-            return raw == _FSM_STEP_EDIT_BIRTH
+            return raw == self.step
 
 
 def _settings_kb(is_subscribed: bool) -> InlineKeyboardMarkup:
@@ -50,13 +59,15 @@ def _settings_kb(is_subscribed: bool) -> InlineKeyboardMarkup:
         inline_keyboard=[
             [InlineKeyboardButton(text="📝 Изменить данные рождения", callback_data="tg:edit_birth")],
             [InlineKeyboardButton(text=whisper_label, callback_data="tg:toggle_whisper")],
+            [InlineKeyboardButton(text="📧 Привязать Email", callback_data="tg:bind_email")],
             [InlineKeyboardButton(text="📜 История разборов", callback_data="tg:history")],
+            [InlineKeyboardButton(text="🔄 Сбросить аккаунт", callback_data="tg:reset_account")],
             [InlineKeyboardButton(text="⬅️ В главное меню", callback_data="tg:menu")],
         ]
     )
 
 
-def _edit_birth_kb() -> InlineKeyboardMarkup:
+def _back_to_settings_kb() -> InlineKeyboardMarkup:
     return InlineKeyboardMarkup(
         inline_keyboard=[
             [InlineKeyboardButton(text="⬅️ Назад к настройкам", callback_data="tg:settings")],
@@ -65,11 +76,11 @@ def _edit_birth_kb() -> InlineKeyboardMarkup:
     )
 
 
-def _history_kb() -> InlineKeyboardMarkup:
+def _reset_confirm_kb() -> InlineKeyboardMarkup:
     return InlineKeyboardMarkup(
         inline_keyboard=[
-            [InlineKeyboardButton(text="⬅️ Назад к настройкам", callback_data="tg:settings")],
-            [InlineKeyboardButton(text="⬅️ В главное меню", callback_data="tg:menu")],
+            [InlineKeyboardButton(text="⚠️ Подтвердить сброс", callback_data="tg:reset_confirm")],
+            [InlineKeyboardButton(text="❌ Отмена", callback_data="tg:settings")],
         ]
     )
 
@@ -78,6 +89,7 @@ def _format_settings_text(user: dict, notice: str = "") -> str:
     birth_date = html.escape(str(user.get("birth_date") or "не указана"))
     birth_time = html.escape(str(user.get("birth_time") or "не указано"))
     birth_city = html.escape(str(user.get("birth_city") or "не указан"))
+    email = html.escape(str(user.get("email") or "не привязан"))
     is_subscribed = bool(user.get("is_subscribed"))
     whisper_status = "🔔 Включён" if is_subscribed else "🔕 Отключён"
 
@@ -88,6 +100,7 @@ def _format_settings_text(user: dict, notice: str = "") -> str:
         f"🎂 Дата рождения: <b>{birth_date}</b>\n"
         f"🕰 Время рождения: <b>{birth_time}</b>\n"
         f"🌆 Город рождения: <b>{birth_city}</b>\n"
+        f"📧 Email: <b>{email}</b>\n"
         f"🌅 Утренний шёпот: <b>{whisper_status}</b>\n\n"
         f"Выбери, что хочешь изменить:"
     )
@@ -112,16 +125,17 @@ async def _show_settings(
     )
 
 
-async def _clear_edit_birth_fsm_if_active(tg_id: int) -> None:
+async def _clear_settings_fsm_if_active(tg_id: int) -> None:
     key = platform_key("tg", tg_id)
     raw = await get_fsm_state(key)
     if not raw:
         return
+    our_steps = {_FSM_STEP_EDIT_BIRTH, _FSM_STEP_WAITING_EMAIL}
     try:
         state = json.loads(raw)
-        is_ours = state.get("step") == _FSM_STEP_EDIT_BIRTH
+        is_ours = state.get("step") in our_steps
     except Exception:
-        is_ours = raw == _FSM_STEP_EDIT_BIRTH
+        is_ours = raw in our_steps
     if is_ours:
         await set_fsm_state(key, "")
 
@@ -133,7 +147,7 @@ async def cb_settings(callback: CallbackQuery) -> None:
         return
 
     tg_id = callback.from_user.id
-    await _clear_edit_birth_fsm_if_active(tg_id)
+    await _clear_settings_fsm_if_active(tg_id)
 
     user = await get_user_by_tg(tg_id)
     if not user:
@@ -203,8 +217,140 @@ async def cb_edit_birth(callback: CallbackQuery) -> None:
         callback.bot,
         callback.message.chat.id,
         text,
-        reply_markup=_edit_birth_kb(),
+        reply_markup=_back_to_settings_kb(),
         photo_path=resolve_asset_path("uslugi/settings.jpeg"),
+        message_id=callback.message.message_id,
+    )
+
+
+@router.callback_query(F.data == "tg:bind_email")
+async def cb_bind_email(callback: CallbackQuery) -> None:
+    await callback.answer()
+    if not callback.from_user or not callback.message or not callback.bot:
+        return
+
+    tg_id = callback.from_user.id
+    await set_fsm_state(
+        platform_key("tg", tg_id),
+        json.dumps({"step": _FSM_STEP_WAITING_EMAIL}),
+    )
+
+    text = (
+        "📧 <b>Привязка Email</b>\n\n"
+        "Отправь свой адрес электронной почты (например, <code>name@example.com</code>):"
+    )
+    await ghost_edit(
+        callback.bot,
+        callback.message.chat.id,
+        text,
+        reply_markup=_back_to_settings_kb(),
+        photo_path=resolve_asset_path("uslugi/settings.jpeg"),
+        message_id=callback.message.message_id,
+    )
+
+
+@router.message(_SettingsFsmFilter(_FSM_STEP_WAITING_EMAIL), F.text)
+async def msg_bind_email(message: Message) -> None:
+    if not message.from_user or not message.bot or not message.text:
+        return
+
+    tg_id = message.from_user.id
+    email = message.text.strip()
+    if not _EMAIL_RE.match(email):
+        await ghost_edit(
+            message.bot,
+            message.chat.id,
+            (
+                "⚠️ Некорректный формат Email.\n"
+                "Адрес должен содержать <code>@</code> и <code>.</code> "
+                "(например, <code>name@example.com</code>). Попробуй ещё раз:"
+            ),
+            reply_markup=_back_to_settings_kb(),
+        )
+        return
+
+    updates = {"email": email, "verification_status": "linked"}
+    try:
+        updated = await update_tg_user(tg_id, updates)
+        await set_fsm_state(platform_key("tg", tg_id), "")
+    except Exception as e:
+        logger.error(f"Ошибка сохранения email для tg_id={tg_id}: {e}")
+        await ghost_edit(
+            message.bot,
+            message.chat.id,
+            "Звёзды сегодня туманны, попробуй через минуту.",
+            reply_markup=_back_to_settings_kb(),
+        )
+        return
+
+    user = updated or await get_user_by_tg(tg_id) or updates
+    await _show_settings(
+        message.bot,
+        message.chat.id,
+        user,
+        notice=f"📧 <b>Email успешно привязан:</b> <code>{html.escape(email)}</code>",
+    )
+
+
+@router.callback_query(F.data == "tg:reset_account")
+async def cb_reset_account(callback: CallbackQuery) -> None:
+    await callback.answer()
+    if not callback.from_user or not callback.message or not callback.bot:
+        return
+
+    await _clear_settings_fsm_if_active(callback.from_user.id)
+    text = (
+        "🔄 <b>Сброс аккаунта</b>\n\n"
+        "Ты уверен, что хочешь сбросить данные рождения и анкету? "
+        "Баланс энергии сохранится, но регистрацию нужно будет пройти заново."
+    )
+    await ghost_edit(
+        callback.bot,
+        callback.message.chat.id,
+        text,
+        reply_markup=_reset_confirm_kb(),
+        photo_path=resolve_asset_path("uslugi/settings.jpeg"),
+        message_id=callback.message.message_id,
+    )
+
+
+@router.callback_query(F.data == "tg:reset_confirm")
+async def cb_reset_confirm(callback: CallbackQuery) -> None:
+    if not callback.from_user or not callback.message or not callback.bot:
+        await callback.answer()
+        return
+
+    tg_id = callback.from_user.id
+    updates = {
+        "birth_date": "",
+        "birth_time": "12:00",
+        "birth_city": "",
+        "core_profile": "",
+        "is_registered": False,
+    }
+    try:
+        await update_tg_user(tg_id, updates)
+        await set_fsm_state(platform_key("tg", tg_id), "")
+        await delete_temp_birth_data(platform_key("tg", tg_id))
+        try:
+            await redis_client.delete(f"tg:last_msg:{tg_id}")
+        except Exception as e:
+            logger.debug(f"Redis delete tg:last_msg error ({tg_id}): {e}")
+    except Exception as e:
+        logger.error(f"Ошибка сброса аккаунта для tg_id={tg_id}: {e}")
+        await callback.answer("Звёзды сегодня туманны, попробуй через минуту.", show_alert=True)
+        return
+
+    await callback.answer("🔄 Аккаунт сброшен")
+    await ghost_edit(
+        callback.bot,
+        callback.message.chat.id,
+        (
+            "🔄 <b>Аккаунт сброшен</b>\n\n"
+            "Данные рождения и профиль очищены. Нажми /start или вернись в главное меню, "
+            "чтобы пройти регистрацию заново."
+        ),
+        reply_markup=back_to_menu_kb(),
         message_id=callback.message.message_id,
     )
 
@@ -229,7 +375,7 @@ def _parse_birth_input(raw_text: str) -> tuple[str, str, str]:
     return date_str, time_str, city_str
 
 
-@router.message(_WaitingSettingsBirthFilter(), F.text)
+@router.message(_SettingsFsmFilter(_FSM_STEP_EDIT_BIRTH), F.text)
 async def msg_edit_birth(message: Message) -> None:
     if not message.from_user or not message.bot or not message.text:
         return
@@ -246,7 +392,7 @@ async def msg_edit_birth(message: Message) -> None:
                 "Отправь в формате <code>ДД.ММ.ГГГГ ЧЧ:ММ Город</code> или просто "
                 "<code>ДД.ММ.ГГГГ</code> (например, <code>15.04.1990 14:30 Москва</code>):"
             ),
-            reply_markup=_edit_birth_kb(),
+            reply_markup=_back_to_settings_kb(),
         )
         return
 
@@ -271,7 +417,7 @@ async def msg_edit_birth(message: Message) -> None:
             message.bot,
             message.chat.id,
             "Звёзды сегодня туманны, попробуй через минуту.",
-            reply_markup=_edit_birth_kb(),
+            reply_markup=_back_to_settings_kb(),
         )
         return
 
@@ -343,7 +489,7 @@ async def cb_history(callback: CallbackQuery) -> None:
         callback.bot,
         callback.message.chat.id,
         text,
-        reply_markup=_history_kb(),
+        reply_markup=_back_to_settings_kb(),
         photo_path=photo_path,
         message_id=callback.message.message_id,
     )

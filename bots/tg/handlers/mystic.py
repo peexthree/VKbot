@@ -10,7 +10,7 @@ from io import BytesIO
 from typing import Optional
 
 import aiohttp
-from aiogram import F, Router
+from aiogram import Bot, F, Router
 from aiogram.filters import BaseFilter
 from aiogram.types import CallbackQuery, InlineKeyboardButton, InlineKeyboardMarkup, Message
 from loguru import logger
@@ -27,7 +27,7 @@ from ai.logic import (
     sanitize_premium_tov,
     sanitize_user_input,
 )
-from bots.tg.ui import ghost_edit, resolve_asset_path, start_dynamic_typing
+from bots.tg.ui import TheatricalLoader, ghost_edit, resolve_asset_path, start_dynamic_typing
 from cache import (
     acquire_distributed_lock,
     get_fsm_state,
@@ -57,6 +57,7 @@ ORACLE_COST = 200
 REFERRAL_BONUS = 150
 
 _STEP_PALM = "tg_waiting_palm_photo"
+_STEP_PALM_2 = "tg_waiting_palm_photo_2"
 _STEP_EYE = "tg_waiting_eye_photo"
 _STEP_DREAM = "tg_waiting_dream_text"
 _STEP_ORACLE = "tg_waiting_oracle_question"
@@ -150,16 +151,16 @@ def _format_reading_html(title: str, raw_text: str) -> str:
     return f"{title}\n\n{safe_body}"
 
 
-async def _generate_vision_text(
+async def _generate_vision_multi(
     prompt: str,
-    image_bytes: bytes,
+    images_bytes_list: list[bytes],
     skin: str = "olesya",
     mime_type: str = "image/jpeg",
 ) -> Optional[str]:
-    """Отправляет изображение (inline_data base64) и промпт в Gemini через общий пайплайн."""
+    """Отправляет 1 или несколько изображений (inline_data base64) и промпт в Gemini."""
     api_keys = await get_gemini_api_keys()
     if not api_keys:
-        logger.error("No Gemini API keys configured for palmistry vision")
+        logger.error("No Gemini API keys configured for vision")
         return None
 
     if not await acquire_ai_slot(limit=15, wait=False):
@@ -173,15 +174,17 @@ async def _generate_vision_text(
     )
     system_instruction_text = f"{tov_instruction}\n{BASE_SYSTEM_INSTRUCTION}\n{premium_context}"
 
-    parts = [
-        {"text": prompt.strip()},
-        {
-            "inline_data": {
-                "mime_type": mime_type,
-                "data": base64.b64encode(image_bytes).decode("utf-8"),
-            }
-        },
-    ]
+    parts: list[dict] = [{"text": prompt.strip()}]
+    for img_bytes in images_bytes_list:
+        if img_bytes:
+            parts.append(
+                {
+                    "inline_data": {
+                        "mime_type": mime_type,
+                        "data": base64.b64encode(img_bytes).decode("utf-8"),
+                    }
+                }
+            )
 
     proxy_enabled_raw = await get_system_config("system_config:proxy_enabled", default="1")
     is_proxy_active = proxy_enabled_raw != "0"
@@ -241,6 +244,21 @@ async def _generate_vision_text(
                 break
 
     return None
+
+
+async def _generate_vision_text(
+    prompt: str,
+    image_bytes: bytes,
+    skin: str = "olesya",
+    mime_type: str = "image/jpeg",
+) -> Optional[str]:
+    """Отправляет одно изображение и промпт в Gemini через общий мульти-пайплайн."""
+    return await _generate_vision_multi(
+        prompt=prompt,
+        images_bytes_list=[image_bytes],
+        skin=skin,
+        mime_type=mime_type,
+    )
 
 
 @router.callback_query(F.data == "tg:mystic")
@@ -535,8 +553,6 @@ async def msg_oculomancy_photo(message: Message) -> None:
             return
         charged = True
 
-        await start_dynamic_typing(message.bot, message.chat.id)
-
         buf = BytesIO()
         await message.bot.download(message.photo[-1], destination=buf)
         image_bytes = buf.getvalue()
@@ -556,7 +572,8 @@ async def msg_oculomancy_photo(message: Message) -> None:
             "Пиши живым русским языком, без markdown-звёздочек (до 2500 символов)."
         )
 
-        reading = await _generate_vision_text(prompt=prompt, image_bytes=image_bytes, skin=skin)
+        async with TheatricalLoader(message.bot, message.chat.id):
+            reading = await _generate_vision_text(prompt=prompt, image_bytes=image_bytes, skin=skin)
         if not reading or reading == "ERROR_RPM_LIMIT":
             raise RuntimeError(f"Oculomancy vision failed: {reading}")
 
@@ -624,27 +641,52 @@ async def cb_palmistry_start(callback: CallbackQuery) -> None:
         callback.message.chat.id,
         "✋ <b>Хиромантия — чтение линий судьбы</b>\n\n"
         f"{price_line}\n\n"
-        "Пришли <b>чёткое фото своей ладони</b> при хорошем освещении, чтобы были видны основные линии.",
+        "Пришли <b>чёткое фото первой ладони</b> (например, левой) при хорошем освещении, чтобы были видны основные линии.\n"
+        "После этого ты сможешь добавить фото второй ладони или запустить анализ по одной.",
         reply_markup=_cancel_to_mystic_kb(),
         message_id=callback.message.message_id,
     )
 
 
-@router.message(_MysticStepFilter(_STEP_PALM), F.photo)
-async def msg_palmistry_photo(message: Message) -> None:
-    if not message.from_user or not message.bot or not message.photo:
-        return
+def _palmistry_second_photo_kb() -> InlineKeyboardMarkup:
+    return InlineKeyboardMarkup(
+        inline_keyboard=[
+            [InlineKeyboardButton(text="✅ Хватит 1 фото", callback_data="tg:palm_analyze_one")],
+            [InlineKeyboardButton(text="⬅️ Назад к тайным знаниям", callback_data="tg:mystic")],
+        ]
+    )
 
-    tg_id = message.from_user.id
-    await set_fsm_state(platform_key("tg", tg_id), "")
 
+def _decode_palm_photos_from_fsm(raw: Optional[str]) -> list[bytes]:
+    if not raw:
+        return []
+    try:
+        state = json.loads(raw)
+        b64_list = state.get("photos") or []
+        result: list[bytes] = []
+        for item in b64_list:
+            if isinstance(item, str) and item:
+                result.append(base64.b64decode(item))
+        return result
+    except Exception:
+        return []
+
+
+async def _run_palmistry_analysis(
+    bot: Bot,
+    chat_id: int,
+    tg_id: int,
+    images_bytes_list: list[bytes],
+    message_id: Optional[int] = None,
+) -> None:
     user = await get_user_by_tg(tg_id, strict=True)
     if not user or not user.get("account_id"):
         await ghost_edit(
-            message.bot,
-            message.chat.id,
+            bot,
+            chat_id,
             "⚠️ Профиль не найден. Нажми /start.",
             reply_markup=_cancel_to_mystic_kb(),
+            message_id=message_id,
         )
         return
 
@@ -654,10 +696,11 @@ async def msg_palmistry_photo(message: Message) -> None:
 
     if not await acquire_distributed_lock(lock_key, ttl=60):
         await ghost_edit(
-            message.bot,
-            message.chat.id,
-            "⏳ Твоя ладонь уже считывается, подожди несколько секунд ✨",
+            bot,
+            chat_id,
+            "⏳ Твои ладони уже считываются, подожди несколько секунд ✨",
             reply_markup=_cancel_to_mystic_kb(),
+            message_id=message_id,
         )
         return
 
@@ -667,57 +710,158 @@ async def msg_palmistry_photo(message: Message) -> None:
             new_balance = await spend_user_balance_by_account(account_id, cost)
             if new_balance is None:
                 await ghost_edit(
-                    message.bot,
-                    message.chat.id,
+                    bot,
+                    chat_id,
                     f"⚠️ Недостаточно энергии для хиромантии (нужно <b>{cost} ✨</b>).",
                     reply_markup=_insufficient_energy_kb(),
+                    message_id=message_id,
                 )
                 return
             charged = True
-
-        await start_dynamic_typing(message.bot, message.chat.id)
-
-        buf = BytesIO()
-        await message.bot.download(message.photo[-1], destination=buf)
-        image_bytes = buf.getvalue()
-        if not image_bytes:
-            raise RuntimeError("Empty image bytes downloaded from Telegram")
 
         skin = user.get("active_skin") or "olesya"
         name = user.get("first_name") or "Путник"
         birth = user.get("birth_date") or "не указана"
 
-        prompt = (
-            f"Проведи глубокий разбор хиромантии по фотографии ладони для пользователя {name} "
-            f"(дата рождения: {birth}).\n"
-            "Опиши главные линии: Линию Жизни, Линию Ума, Линию Сердца, Линию Судьбы (если видна), "
-            "а также форму ладони и особые знаки. Дай бережные, практичные ориентиры и совет.\n"
-            "Если на фото не видно ладони или она слишком размыта, честно и мягко скажи об этом.\n"
-            "Пиши живым русским языком, без markdown-звёздочек (до 2500 символов)."
-        )
+        if len(images_bytes_list) >= 2:
+            prompt = (
+                f"Проведи глубокий разбор хиромантии по двум фотографиям ладоней (левой и правой) для пользователя {name} "
+                f"(дата рождения: {birth}).\n"
+                "Сравни врождённый потенциал и заложенные черты с тем, как человек реализует себя в действии. "
+                "Опиши главные линии: Линию Жизни, Линию Ума, Линию Сердца, Линию Судьбы (если видна), "
+                "а также форму ладоней и особые знаки. Дай бережные, практичные ориентиры и совет.\n"
+                "Если на одном из фото не видно ладони или оно слишком размыто, честно и мягко скажи об этом.\n"
+                "Пиши живым русским языком, без markdown-звёздочек (до 2500 символов)."
+            )
+        else:
+            prompt = (
+                f"Проведи глубокий разбор хиромантии по фотографии ладони для пользователя {name} "
+                f"(дата рождения: {birth}).\n"
+                "Опиши главные линии: Линию Жизни, Линию Ума, Линию Сердца, Линию Судьбы (если видна), "
+                "а также форму ладони и особые знаки. Дай бережные, практичные ориентиры и совет.\n"
+                "Если на фото не видно ладони или она слишком размыта, честно и мягко скажи об этом.\n"
+                "Пиши живым русским языком, без markdown-звёздочек (до 2500 символов)."
+            )
 
-        reading = await _generate_vision_text(prompt=prompt, image_bytes=image_bytes, skin=skin)
+        async with TheatricalLoader(bot, chat_id):
+            reading = await _generate_vision_multi(
+                prompt=prompt,
+                images_bytes_list=images_bytes_list,
+                skin=skin,
+            )
         if not reading or reading == "ERROR_RPM_LIMIT":
             raise RuntimeError(f"Vision generation failed: {reading}")
 
         await ghost_edit(
-            message.bot,
-            message.chat.id,
+            bot,
+            chat_id,
             _format_reading_html("✋ <b>Чтение линий ладони</b>", reading),
             reply_markup=_result_kb(),
+            message_id=message_id,
         )
     except Exception as e:
         logger.error(f"Palmistry error for tg_id={tg_id}: {e}")
         if charged and cost > 0:
             await add_energy_by_account(account_id, cost)
         await ghost_edit(
-            message.bot,
-            message.chat.id,
+            bot,
+            chat_id,
             "Звёзды сегодня туманны, попробуй через минуту. Энергия возвращена на баланс ✨",
             reply_markup=_cancel_to_mystic_kb(),
+            message_id=message_id,
         )
     finally:
         await release_distributed_lock(lock_key)
+
+
+@router.message(_MysticStepFilter(_STEP_PALM), F.photo)
+async def msg_palmistry_photo(message: Message) -> None:
+    if not message.from_user or not message.bot or not message.photo:
+        return
+
+    tg_id = message.from_user.id
+    buf = BytesIO()
+    await message.bot.download(message.photo[-1], destination=buf)
+    image_bytes = buf.getvalue()
+    if not image_bytes:
+        await ghost_edit(
+            message.bot,
+            message.chat.id,
+            "⚠️ Не удалось загрузить фото. Попробуй отправить его ещё раз.",
+            reply_markup=_cancel_to_mystic_kb(),
+        )
+        return
+
+    b64_1 = base64.b64encode(image_bytes).decode("utf-8")
+    await set_fsm_state(
+        platform_key("tg", tg_id),
+        json.dumps({"step": _STEP_PALM_2, "photos": [b64_1]}),
+        ttl=1800,
+    )
+    await ghost_edit(
+        message.bot,
+        message.chat.id,
+        "✋ Первая ладонь принята! Теперь отправь фото второй ладони (или нажми кнопку ниже для анализа по одной ладони):",
+        reply_markup=_palmistry_second_photo_kb(),
+    )
+
+
+@router.message(_MysticStepFilter(_STEP_PALM_2), F.photo)
+async def msg_palmistry_photo_2(message: Message) -> None:
+    if not message.from_user or not message.bot or not message.photo:
+        return
+
+    tg_id = message.from_user.id
+    raw = await get_fsm_state(platform_key("tg", tg_id))
+    images_bytes_list = _decode_palm_photos_from_fsm(raw)
+    await set_fsm_state(platform_key("tg", tg_id), "")
+
+    buf = BytesIO()
+    await message.bot.download(message.photo[-1], destination=buf)
+    image_bytes_2 = buf.getvalue()
+    if image_bytes_2:
+        images_bytes_list.append(image_bytes_2)
+
+    if not images_bytes_list:
+        await ghost_edit(
+            message.bot,
+            message.chat.id,
+            "⚠️ Не удалось загрузить фото. Попробуй начать хиромантию заново.",
+            reply_markup=_cancel_to_mystic_kb(),
+        )
+        return
+
+    await _run_palmistry_analysis(message.bot, message.chat.id, tg_id, images_bytes_list)
+
+
+@router.callback_query(F.data == "tg:palm_analyze_one")
+async def cb_palmistry_analyze_one(callback: CallbackQuery) -> None:
+    await callback.answer()
+    if not callback.from_user or not callback.message or not callback.bot:
+        return
+
+    tg_id = callback.from_user.id
+    raw = await get_fsm_state(platform_key("tg", tg_id))
+    images_bytes_list = _decode_palm_photos_from_fsm(raw)
+    await set_fsm_state(platform_key("tg", tg_id), "")
+
+    if not images_bytes_list:
+        await ghost_edit(
+            callback.bot,
+            callback.message.chat.id,
+            "⚠️ Сессия хиромантии истекла. Начни заново.",
+            reply_markup=_cancel_to_mystic_kb(),
+            message_id=callback.message.message_id,
+        )
+        return
+
+    await _run_palmistry_analysis(
+        callback.bot,
+        callback.message.chat.id,
+        tg_id,
+        images_bytes_list,
+        message_id=callback.message.message_id,
+    )
 
 
 @router.callback_query(F.data == "tg:dream")
@@ -815,8 +959,6 @@ async def msg_dream_text(message: Message) -> None:
                 return
             charged = True
 
-        await start_dynamic_typing(message.bot, message.chat.id)
-
         clean_dream = sanitize_user_input(message.text)
         skin = user.get("active_skin") or "olesya"
         name = user.get("first_name") or "Путник"
@@ -828,7 +970,8 @@ async def msg_dream_text(message: Message) -> None:
             "объясни, что подсознание пытается донести, и дай мягкий совет на ближайшие дни (до 2200 символов)."
         )
 
-        reading = await generate_text(prompt=prompt, skin=skin)
+        async with TheatricalLoader(message.bot, message.chat.id):
+            reading = await generate_text(prompt=prompt, skin=skin)
         if not reading or reading == "ERROR_RPM_LIMIT":
             raise RuntimeError(f"Dream generation failed: {reading}")
 
@@ -941,8 +1084,6 @@ async def msg_oracle_question(message: Message) -> None:
             return
         charged = True
 
-        await start_dynamic_typing(message.bot, message.chat.id)
-
         clean_question = sanitize_user_input(message.text)
         skin = user.get("active_skin") or "olesya"
         name = user.get("first_name") or "Путник"
@@ -955,7 +1096,8 @@ async def msg_oracle_question(message: Message) -> None:
             "на что обратить внимание и какой шаг принесёт лучший результат (до 2000 символов)."
         )
 
-        answer = await generate_text(prompt=prompt, skin=skin)
+        async with TheatricalLoader(message.bot, message.chat.id):
+            answer = await generate_text(prompt=prompt, skin=skin)
         if not answer or answer == "ERROR_RPM_LIMIT":
             raise RuntimeError(f"Oracle generation failed: {answer}")
 

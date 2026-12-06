@@ -211,6 +211,25 @@ async def _credit_tg_payment(
 
     if await add_energy_by_account(account_id, energy_amount):
         await mark_payment_as_processed(payment_id)
+        # Начисление 20% реферальной комиссии пригласившему
+        purchased_sec = user.get("purchased_sections") or {}
+        ref_id = purchased_sec.get("referrer_id")
+        if ref_id:
+            ref_bonus = int(energy_amount * 0.20)
+            if ref_bonus > 0:
+                try:
+                    from database import get_user, get_user_by_tg
+
+                    ref_user = await get_user_by_tg(int(ref_id)) or await get_user(int(ref_id))
+                    if ref_user and ref_user.get("account_id"):
+                        await add_energy_by_account(str(ref_user["account_id"]), ref_bonus)
+                        if ref_user.get("tg_id"):
+                            await bot.send_message(
+                                chat_id=int(ref_user["tg_id"]),
+                                text=f"👥 <b>Реферальный бонус!</b>\nТвой друг пополнил баланс — тебе начислено <b>+{ref_bonus} ✨</b> (20%).",
+                            )
+                except Exception as re_err:
+                    logger.debug(f"TG referral commission error: {re_err}")
         try:
             await add_event(
                 user.get("vk_id") or tg_id,

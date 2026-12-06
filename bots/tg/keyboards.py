@@ -27,6 +27,10 @@ def main_menu_kb(*, is_vk_linked: bool) -> InlineKeyboardMarkup:
             InlineKeyboardButton(text="👥 Мой круг", callback_data="tg:referral"),
         ],
         [
+            InlineKeyboardButton(text="📖 Гид", callback_data="tg:guide"),
+            InlineKeyboardButton(text="📞 Поддержка", callback_data="tg:support"),
+        ],
+        [
             InlineKeyboardButton(text="💎 Пополнить энергию", callback_data="tg:topup"),
         ],
     ]

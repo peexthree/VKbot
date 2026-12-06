@@ -18,9 +18,12 @@ from cache import get_fsm_state, platform_key, set_fsm_state
 from database import (
     add_energy_by_account,
     get_all_users,
+    get_last_feedbacks,
+    get_unposted_feedbacks,
     get_user,
     get_user_by_tg,
     get_user_count,
+    mark_feedbacks_as_posted,
     update_user_by_account_id,
 )
 
@@ -29,6 +32,10 @@ router = Router(name="admin")
 _STEP_SEARCH = "tg_adm_search"
 _STEP_BROADCAST = "tg_adm_broadcast"
 _STEP_BROADCAST_CONFIRM = "tg_adm_broadcast_confirm"
+_STEP_MASS_ENERGY = "tg_adm_mass_energy"
+_STEP_MASS_ENERGY_CONFIRM = "tg_adm_mass_energy_confirm"
+_STEP_FB_VIEW = "tg_adm_fb_view"
+_STEP_REPLY = "tg_adm_reply"
 
 
 def _is_admin(tg_id: int) -> bool:
@@ -98,6 +105,10 @@ def _home_kb() -> InlineKeyboardMarkup:
                 InlineKeyboardButton(text="📢 Рассылка", callback_data="tg_adm:broadcast"),
                 InlineKeyboardButton(text="📣 Пост в TG-канал", callback_data="tg_adm:autopost"),
             ],
+            [
+                InlineKeyboardButton(text="🎁 Массовая энергия", callback_data="tg_adm:mass_energy"),
+                InlineKeyboardButton(text="⭐ Отзывы", callback_data="tg_adm:feedbacks"),
+            ],
             [InlineKeyboardButton(text="⬅️ В главное меню", callback_data="tg:menu")],
         ]
     )
@@ -138,17 +149,20 @@ async def _resolve_user_by_token(token: str) -> Optional[dict]:
 
 def _user_card_kb(user: dict) -> InlineKeyboardMarkup:
     token = _user_target_token(user)
-    return InlineKeyboardMarkup(
-        inline_keyboard=[
-            [InlineKeyboardButton(text="⚡ +1000 ✨", callback_data=f"tg_adm:give1k:{token}")],
-            [InlineKeyboardButton(text="👑 Выдать VIP 30д", callback_data=f"tg_adm:vip30:{token}")],
-            [InlineKeyboardButton(text="🔄 Сбросить КД Карты дня", callback_data=f"tg_adm:reset_cod:{token}")],
-            [
-                InlineKeyboardButton(text="🔍 Другой юзер", callback_data="tg_adm:search"),
-                InlineKeyboardButton(text="⬅️ Назад", callback_data="tg_adm:home"),
-            ],
+    rows = [
+        [InlineKeyboardButton(text="⚡ +1000 ✨", callback_data=f"tg_adm:give1k:{token}")],
+        [InlineKeyboardButton(text="👑 Выдать VIP 30д", callback_data=f"tg_adm:vip30:{token}")],
+        [InlineKeyboardButton(text="🔄 Сбросить КД Карты дня", callback_data=f"tg_adm:reset_cod:{token}")],
+    ]
+    if user.get("tg_id"):
+        rows.append([InlineKeyboardButton(text="💬 Ответить", callback_data=f"tg_adm:reply:{int(user['tg_id'])}")])
+    rows.append(
+        [
+            InlineKeyboardButton(text="🔍 Другой юзер", callback_data="tg_adm:search"),
+            InlineKeyboardButton(text="⬅️ Назад", callback_data="tg_adm:home"),
         ]
     )
+    return InlineKeyboardMarkup(inline_keyboard=rows)
 
 
 def _format_user_card(user: dict, notice: str = "") -> str:
@@ -575,6 +589,297 @@ async def cb_admin_autopost(callback: CallbackQuery) -> None:
         reply_markup=_back_home_kb(),
         message_id=callback.message.message_id,
     )
+
+
+@router.callback_query(F.data == "tg_adm:mass_energy")
+async def cb_admin_mass_energy(callback: CallbackQuery) -> None:
+    if not callback.from_user or not callback.message or not callback.bot:
+        return
+    if not _is_admin(callback.from_user.id):
+        await callback.answer("⛔ Нет доступа.", show_alert=True)
+        return
+
+    await set_fsm_state(
+        platform_key("tg", callback.from_user.id),
+        json.dumps({"step": _STEP_MASS_ENERGY}),
+        ttl=600,
+    )
+    await ghost_edit(
+        callback.bot,
+        callback.message.chat.id,
+        "🎁 <b>Массовое начисление энергии</b>\n\nОтправь целое число энергии (✨), которое начислить всем Telegram-пользователям:",
+        reply_markup=_cancel_kb(),
+        message_id=callback.message.message_id,
+    )
+    await callback.answer()
+
+
+@router.message(_AdminFsmFilter(_STEP_MASS_ENERGY))
+async def msg_admin_mass_energy_amount(message: Message) -> None:
+    if not message.from_user or not message.bot or not message.text:
+        return
+
+    raw = message.text.strip()
+    try:
+        amount = int(raw)
+    except ValueError:
+        amount = 0
+
+    if amount <= 0:
+        await ghost_edit(
+            message.bot,
+            message.chat.id,
+            "⚠️ Ожидается положительное целое число (например, <code>100</code>). Попробуй ещё раз:",
+            reply_markup=_cancel_kb(),
+        )
+        return
+
+    await set_fsm_state(
+        platform_key("tg", message.from_user.id),
+        json.dumps({"step": _STEP_MASS_ENERGY_CONFIRM, "amount": amount}),
+        ttl=600,
+    )
+    kb = InlineKeyboardMarkup(
+        inline_keyboard=[
+            [InlineKeyboardButton(text=f"✅ Начислить +{amount} ✨ всем", callback_data="tg_adm:mass_energy_go")],
+            [InlineKeyboardButton(text="❌ Отмена", callback_data="tg_adm:home")],
+        ]
+    )
+    await ghost_edit(
+        message.bot,
+        message.chat.id,
+        f"🎁 <b>Подтверждение массового начисления</b>\n\nНачислить <b>+{amount} ✨</b> всем пользователям Telegram?",
+        reply_markup=kb,
+    )
+
+
+@router.callback_query(F.data == "tg_adm:mass_energy_go")
+async def cb_admin_mass_energy_go(callback: CallbackQuery) -> None:
+    if not callback.from_user or not callback.message or not callback.bot:
+        return
+    if not _is_admin(callback.from_user.id):
+        await callback.answer("⛔ Нет доступа.", show_alert=True)
+        return
+
+    state = await _get_admin_fsm(callback.from_user.id)
+    amount = state.get("amount") if state.get("step") == _STEP_MASS_ENERGY_CONFIRM else None
+    await _clear_admin_fsm(callback.from_user.id)
+
+    if not isinstance(amount, int) or amount <= 0:
+        await callback.answer("⚠️ Запрос устарел или некорректен.", show_alert=True)
+        await _render_home(callback.bot, callback.message.chat.id, message_id=callback.message.message_id)
+        return
+
+    await callback.answer("⏳ Начисляю энергию...")
+    await ghost_edit(
+        callback.bot,
+        callback.message.chat.id,
+        "⏳ <b>Массовое начисление энергии...</b>\nПожалуйста, подожди.",
+        message_id=callback.message.message_id,
+    )
+
+    users = await get_all_users()
+    account_ids = list({str(u["account_id"]) for u in users if u.get("tg_id") and u.get("account_id")})
+
+    credited = 0
+    failed = 0
+    for acc_id in account_ids:
+        try:
+            ok = await add_energy_by_account(acc_id, amount)
+            if ok:
+                credited += 1
+            else:
+                failed += 1
+        except Exception as e:
+            failed += 1
+            logger.debug(f"Mass energy failed for account={acc_id}: {e}")
+        await asyncio.sleep(0.02)
+
+    logger.info(
+        f"TG Admin {callback.from_user.id} mass energy +{amount} done: credited={credited}, failed={failed}"
+    )
+    await ghost_edit(
+        callback.bot,
+        callback.message.chat.id,
+        (
+            f"🎁 <b>Массовое начисление завершено (+{amount} ✨)</b>\n\n"
+            f"✅ Начислено: <b>{credited}</b>\n"
+            f"❌ Ошибок: <b>{failed}</b>"
+        ),
+        reply_markup=_back_home_kb(),
+        message_id=callback.message.message_id,
+    )
+
+
+def _format_feedback_item(fb: dict) -> str:
+    fb_id = fb.get("id", "—")
+    rating = fb.get("rating", "—")
+    service = html.escape(str(fb.get("service_name") or "Сервис"))
+    user_id = fb.get("user_id", "—")
+    comment = str(fb.get("comment") or "").strip()
+    safe_comment = html.escape(comment) if comment else "<i>без комментария</i>"
+    if len(safe_comment) > 220:
+        safe_comment = safe_comment[:217].rstrip() + "..."
+    return f"• <b>#{fb_id}</b> | ⭐ {rating}/5 | {service} (<code>{user_id}</code>)\n  {safe_comment}"
+
+
+@router.callback_query(F.data == "tg_adm:feedbacks")
+async def cb_admin_feedbacks(callback: CallbackQuery) -> None:
+    if not callback.from_user or not callback.message or not callback.bot:
+        return
+    if not _is_admin(callback.from_user.id):
+        await callback.answer("⛔ Нет доступа.", show_alert=True)
+        return
+
+    await callback.answer()
+    unposted = await get_unposted_feedbacks(limit=5)
+    if unposted:
+        fb_ids = [int(fb["id"]) for fb in unposted if fb.get("id") is not None]
+        await set_fsm_state(
+            platform_key("tg", callback.from_user.id),
+            json.dumps({"step": _STEP_FB_VIEW, "fb_ids": fb_ids}),
+            ttl=600,
+        )
+        lines = [_format_feedback_item(fb) for fb in unposted]
+        text = "⭐ <b>Неопубликованные отзывы</b>\n\n" + "\n\n".join(lines)
+        kb = InlineKeyboardMarkup(
+            inline_keyboard=[
+                [InlineKeyboardButton(text="✅ Отметить опубликованными", callback_data="tg_adm:fb_mark")],
+                [InlineKeyboardButton(text="⬅️ В админ-панель", callback_data="tg_adm:home")],
+            ]
+        )
+    else:
+        await _clear_admin_fsm(callback.from_user.id)
+        recent = await get_last_feedbacks(limit=5)
+        if recent:
+            lines = [_format_feedback_item(fb) for fb in recent]
+            text = "⭐ <b>Все отзывы опубликованы</b>\n\nПоследние отзывы:\n\n" + "\n\n".join(lines)
+        else:
+            text = "⭐ <b>Отзывы</b>\n\nОтзывов пока нет."
+        kb = _back_home_kb()
+
+    await ghost_edit(
+        callback.bot,
+        callback.message.chat.id,
+        text,
+        reply_markup=kb,
+        message_id=callback.message.message_id,
+    )
+
+
+@router.callback_query(F.data == "tg_adm:fb_mark")
+async def cb_admin_feedbacks_mark(callback: CallbackQuery) -> None:
+    if not callback.from_user or not callback.message or not callback.bot:
+        return
+    if not _is_admin(callback.from_user.id):
+        await callback.answer("⛔ Нет доступа.", show_alert=True)
+        return
+
+    state = await _get_admin_fsm(callback.from_user.id)
+    fb_ids = state.get("fb_ids") if state.get("step") == _STEP_FB_VIEW else None
+    await _clear_admin_fsm(callback.from_user.id)
+
+    if not fb_ids:
+        unposted = await get_unposted_feedbacks(limit=5)
+        fb_ids = [int(fb["id"]) for fb in unposted if fb.get("id") is not None]
+
+    if not fb_ids:
+        await callback.answer("ℹ️ Нет неопубликованных отзывов.", show_alert=True)
+        await ghost_edit(
+            callback.bot,
+            callback.message.chat.id,
+            "⭐ <b>Отзывы</b>\n\nНеопубликованных отзывов не найдено.",
+            reply_markup=_back_home_kb(),
+            message_id=callback.message.message_id,
+        )
+        return
+
+    ok = await mark_feedbacks_as_posted(fb_ids)
+    if ok:
+        logger.info(f"TG Admin {callback.from_user.id} marked feedbacks as posted: {fb_ids}")
+        await callback.answer("✅ Отзывы отмечены опубликованными")
+        text = f"✅ <b>Отзывы ({len(fb_ids)}) отмечены как опубликованные.</b>"
+    else:
+        await callback.answer("❌ Не удалось обновить отзывы.", show_alert=True)
+        text = "❌ <b>Не удалось отметить отзывы как опубликованные.</b> Проверь логи."
+
+    await ghost_edit(
+        callback.bot,
+        callback.message.chat.id,
+        text,
+        reply_markup=_back_home_kb(),
+        message_id=callback.message.message_id,
+    )
+
+
+@router.callback_query(F.data.startswith("tg_adm:reply:"))
+async def cb_admin_reply(callback: CallbackQuery) -> None:
+    if not callback.from_user or not callback.message or not callback.bot or not callback.data:
+        return
+    if not _is_admin(callback.from_user.id):
+        await callback.answer("⛔ Нет доступа.", show_alert=True)
+        return
+
+    raw_id = callback.data.removeprefix("tg_adm:reply:").strip()
+    if not raw_id.lstrip("-").isdigit():
+        await callback.answer("⚠️ Некорректный tg_id.", show_alert=True)
+        return
+
+    target_tg_id = int(raw_id)
+    await set_fsm_state(
+        platform_key("tg", callback.from_user.id),
+        json.dumps({"step": _STEP_REPLY, "target_tg_id": target_tg_id}),
+        ttl=600,
+    )
+    await ghost_edit(
+        callback.bot,
+        callback.message.chat.id,
+        f"💬 <b>Ответ пользователю</b> <code>{target_tg_id}</code>\n\nОтправь текст ответа:",
+        reply_markup=_cancel_kb(),
+        message_id=callback.message.message_id,
+    )
+    await callback.answer()
+
+
+@router.message(_AdminFsmFilter(_STEP_REPLY))
+async def msg_admin_reply(message: Message) -> None:
+    if not message.from_user or not message.bot or not message.text:
+        return
+
+    state = await _get_admin_fsm(message.from_user.id)
+    target_tg_id = state.get("target_tg_id")
+    await _clear_admin_fsm(message.from_user.id)
+
+    if not target_tg_id:
+        await ghost_edit(
+            message.bot,
+            message.chat.id,
+            "⚠️ Получатель не найден или сессия ответа истекла.",
+            reply_markup=_back_home_kb(),
+        )
+        return
+
+    try:
+        await message.bot.send_message(
+            chat_id=int(target_tg_id),
+            text=f"💌 <b>Ответ от поддержки:</b>\n\n{html.escape(message.text)}",
+            parse_mode="HTML",
+        )
+        logger.info(f"TG Admin {message.from_user.id} sent support reply to tg_id={target_tg_id}")
+        await ghost_edit(
+            message.bot,
+            message.chat.id,
+            f"✅ <b>Ответ отправлен пользователю</b> <code>{target_tg_id}</code>.",
+            reply_markup=_back_home_kb(),
+        )
+    except Exception as e:
+        logger.error(f"Ошибка отправки ответа поддержки tg_id={target_tg_id}: {e}")
+        await ghost_edit(
+            message.bot,
+            message.chat.id,
+            f"❌ <b>Не удалось отправить ответ пользователю</b> <code>{target_tg_id}</code>.",
+            reply_markup=_back_home_kb(),
+        )
 
 
 @router.message(Command("give"))

@@ -3,7 +3,7 @@
 import html
 from aiogram import F, Router
 from aiogram.filters import Command, CommandObject, CommandStart
-from aiogram.types import CallbackQuery, Message
+from aiogram.types import CallbackQuery, InlineKeyboardButton, InlineKeyboardMarkup, Message
 
 from bots.tg.keyboards import back_to_menu_kb, main_menu_kb
 from bots.tg.profile_utils import (
@@ -106,12 +106,21 @@ async def cmd_start(message: Message, command: CommandObject) -> None:
                     ref_tg_id,
                     {"active_referrals_count": int(ref_user.get("active_referrals_count") or 0) + 1},
                 )
+                purchased = dict(user.get("purchased_sections") or {})
+                purchased["referrer_id"] = ref_tg_id
+                await update_tg_user(tg_id, {"purchased_sections": purchased})
                 if user.get("account_id"):
                     await add_energy_by_account(str(user["account_id"]), 50)
                     user = await get_user_by_tg(tg_id) or user
                 notice = "🎁 <b>Ты пришёл по приглашению!</b> Тебе начислено +50 ✨ энергии."
 
     user = await touch_daily_streak(tg_id, user)
+    if not user.get("is_registered") and not args.startswith("link_"):
+        from bots.tg.handlers.onboarding import start_onboarding
+
+        await start_onboarding(message.bot, message.chat.id, tg_id, first_name=first_name)
+        return
+
     await ghost_edit(
         message.bot,
         message.chat.id,
@@ -133,6 +142,7 @@ async def cmd_menu(message: Message) -> None:
     if not user:
         await message.answer("Звёзды сегодня туманны, попробуй через минуту.")
         return
+    user = await touch_daily_streak(message.from_user.id, user)
     await ghost_edit(
         message.bot,
         message.chat.id,
@@ -211,11 +221,20 @@ async def cb_profile(callback: CallbackQuery) -> None:
         f"⚡ Баланс: <b>{balance} ✨</b>\n"
         f"🃏 Гримуар: <b>{unlocked_cnt}/78</b> <code>[{bar}]</code>"
     )
+    profile_kb = InlineKeyboardMarkup(
+        inline_keyboard=[
+            [
+                InlineKeyboardButton(text="📜 Мой шифр", callback_data="tg:my_seal"),
+                InlineKeyboardButton(text="📖 Гид", callback_data="tg:guide"),
+            ],
+            [InlineKeyboardButton(text="⬅️ В главное меню", callback_data="tg:menu")],
+        ]
+    )
     await ghost_edit(
         callback.bot,
         callback.message.chat.id,
         text,
-        reply_markup=back_to_menu_kb(),
+        reply_markup=profile_kb,
         photo_path=resolve_asset_path("uslugi/settings.jpeg"),
         message_id=callback.message.message_id,
     )
@@ -233,11 +252,20 @@ async def cb_link_info(callback: CallbackQuery) -> None:
         "2. Нажми «Привязать Telegram» в профиле.\n"
         "3. Перейди по полученной ссылке сюда и нажми <b>Start</b>."
     )
+    profile_kb = InlineKeyboardMarkup(
+        inline_keyboard=[
+            [
+                InlineKeyboardButton(text="📜 Мой шифр", callback_data="tg:my_seal"),
+                InlineKeyboardButton(text="📖 Гид", callback_data="tg:guide"),
+            ],
+            [InlineKeyboardButton(text="⬅️ В главное меню", callback_data="tg:menu")],
+        ]
+    )
     await ghost_edit(
         callback.bot,
         callback.message.chat.id,
         text,
-        reply_markup=back_to_menu_kb(),
+        reply_markup=profile_kb,
         photo_path=resolve_asset_path("uslugi/settings.jpeg"),
         message_id=callback.message.message_id,
     )

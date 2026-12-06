@@ -2,6 +2,7 @@
 
 import asyncio
 import os
+import random
 from typing import Optional
 
 from aiogram import Bot
@@ -49,6 +50,109 @@ async def start_dynamic_typing(bot: Bot, chat_id: int) -> None:
         await bot.send_chat_action(chat_id=chat_id, action=ChatAction.TYPING)
     except Exception:
         pass
+
+
+def _get_theatrical_phrases() -> list[str]:
+    """Безопасно загружает THEATRICAL_PHRASES из consts.py без импорта vkbottle."""
+    try:
+        from bots.tg.pdf_helper import get_consts_module
+
+        consts_mod = get_consts_module()
+        phrases = getattr(consts_mod, "THEATRICAL_PHRASES", None)
+        if isinstance(phrases, (list, tuple)) and phrases:
+            cleaned = [str(p).strip() for p in phrases if str(p).strip()]
+            if cleaned:
+                return cleaned
+    except Exception as e:
+        logger.debug(f"Could not load THEATRICAL_PHRASES: {e}")
+    return [
+        "Настраиваюсь на поток...",
+        "Слушаю шёпот пространства...",
+        "Собираю знаки воедино...",
+    ]
+
+
+class TheatricalLoader:
+    """Асинхронный контекстный менеджер театрального ожидания ответа ИИ."""
+
+    def __init__(
+        self,
+        bot: Bot,
+        chat_id: int,
+        initial_text: str = "🔮 Настраиваюсь на поток...",
+        interval: float = 2.5,
+    ) -> None:
+        self.bot = bot
+        self.chat_id = chat_id
+        self.initial_text = initial_text
+        self.interval = interval
+        self._msg: Optional[Message] = None
+        self._task: Optional[asyncio.Task[None]] = None
+
+    async def __aenter__(self) -> "TheatricalLoader":
+        await start_dynamic_typing(self.bot, self.chat_id)
+        try:
+            self._msg = await self.bot.send_message(
+                chat_id=self.chat_id,
+                text=self.initial_text,
+            )
+        except Exception as e:
+            logger.debug(f"TheatricalLoader send_message error ({self.chat_id}): {e}")
+            self._msg = None
+        self._task = asyncio.create_task(self._rotate_loop())
+        return self
+
+    async def _rotate_loop(self) -> None:
+        phrases = _get_theatrical_phrases()
+        last_text = self.initial_text
+        try:
+            while True:
+                await asyncio.sleep(self.interval)
+                await start_dynamic_typing(self.bot, self.chat_id)
+                if self._msg is None or not phrases:
+                    continue
+                candidates = [
+                    p
+                    for p in phrases
+                    if p != last_text and (p if p.startswith("🔮") else f"🔮 {p}") != last_text
+                ]
+                phrase = random.choice(candidates) if candidates else phrases[0]
+                new_text = phrase if phrase.startswith("🔮") else f"🔮 {phrase}"
+                last_text = new_text
+                try:
+                    await self.bot.edit_message_text(
+                        chat_id=self.chat_id,
+                        message_id=self._msg.message_id,
+                        text=new_text,
+                    )
+                except TelegramRetryAfter as e:
+                    await asyncio.sleep(min(float(e.retry_after) + 0.2, 5.0))
+                except TelegramBadRequest:
+                    pass
+                except Exception:
+                    pass
+        except asyncio.CancelledError:
+            return
+
+    async def __aexit__(self, exc_type, exc_val, exc_tb) -> None:
+        if self._task is not None and not self._task.done():
+            self._task.cancel()
+            try:
+                await self._task
+            except asyncio.CancelledError:
+                pass
+            except Exception:
+                pass
+        self._task = None
+        if self._msg is not None:
+            try:
+                await self.bot.delete_message(
+                    chat_id=self.chat_id,
+                    message_id=self._msg.message_id,
+                )
+            except Exception:
+                pass
+            self._msg = None
 
 
 def resolve_asset_path(rel_path: Optional[str]) -> Optional[str]:

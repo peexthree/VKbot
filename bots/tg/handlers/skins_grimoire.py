@@ -1,13 +1,16 @@
 """Зал пророков (скины ИИ-персонажей) и Гримуар (коллекция карт Таро) в Telegram."""
 
+import datetime
 import html
 import os
+import secrets
 
 from aiogram import F, Router
 from aiogram.types import CallbackQuery, InlineKeyboardButton, InlineKeyboardMarkup
 
 from bots.tg.keyboards import back_to_menu_kb
 from bots.tg.pdf_helper import get_consts_module
+from bots.tg.profile_utils import calculate_rank
 from bots.tg.ui import ghost_edit, resolve_asset_path
 from cache import acquire_distributed_lock, release_distributed_lock
 from cards_data import get_card_data, get_tarot_db
@@ -23,6 +26,102 @@ _GRIMOIRE_PAGE_SIZE = 8
 
 def _owned_skins(user: dict) -> set[str]:
     return set(user.get("purchased_skins") or []) | _FREE_SKINS
+
+
+def _progress_bar(current: int, total: int) -> str:
+    if total <= 0:
+        return "░░░░░░░░░░ 0%"
+    percent = min(100, int((current / total) * 100))
+    filled = min(10, int(percent / 10))
+    bar = "▒" * filled + "░" * (10 - filled)
+    return f"{bar} {percent}%"
+
+
+def _is_vip_active(user: dict) -> bool:
+    raw = user.get("vip_unlimited_expires_at")
+    if not raw:
+        return False
+    try:
+        if isinstance(raw, datetime.datetime):
+            expires_at = raw
+        else:
+            expires_at = datetime.datetime.fromisoformat(str(raw).replace("Z", "+00:00"))
+        if expires_at.tzinfo is None:
+            expires_at = expires_at.replace(tzinfo=datetime.timezone.utc)
+        return expires_at > datetime.datetime.now(datetime.timezone.utc)
+    except Exception:
+        return False
+
+
+def _get_skin_quest_progress(user: dict, skin_key: str) -> tuple[bool, str]:
+    """Возвращает (выполнен_ли_квест, текст_прогресса_с_прогресс_баром)."""
+    if skin_key == "fluffy":
+        curr = int(user.get("active_referrals_count") or 0)
+        total = 5
+        return curr >= total, f"Пригласи {total} активных друзей: [{curr}/{total}]\n{_progress_bar(curr, total)}"
+
+    if skin_key == "vanga":
+        curr = int(user.get("visit_streak") or 0)
+        total = 7
+        return curr >= total, f"Заходи {total} дней подряд без пропусков: [{curr}/{total}]\n{_progress_bar(curr, total)}"
+
+    if skin_key == "ai_mom":
+        curr = int(user.get("rituals_count") or 0)
+        total = 30
+        return curr >= total, f"Соверши {total} ритуалов или разборов: [{curr}/{total}]\n{_progress_bar(curr, total)}"
+
+    if skin_key == "honest_oracle":
+        raw_tags = user.get("tags") or []
+        tags = set(raw_tags) if isinstance(raw_tags, (list, tuple, set)) else set()
+        has_crisis = "выход-из-кризиса" in tags
+        has_freedom = "свобода" in tags
+        curr = int(has_crisis) + int(has_freedom)
+        text = (
+            f"Собери комбо тегов:\n"
+            f"• выход-из-кризиса: {'✅' if has_crisis else '⬜'}\n"
+            f"• свобода: {'✅' if has_freedom else '⬜'}\n"
+            f"{_progress_bar(curr, 2)}"
+        )
+        return has_crisis and has_freedom, text
+
+    if skin_key == "saint_germain":
+        active = _is_vip_active(user)
+        status = "✅ активна" if active else "🔒 не активна"
+        return active, f"Путь алхимика: активная VIP-подписка ({status})\n{_progress_bar(1 if active else 0, 1)}"
+
+    if skin_key == "pythia":
+        curr = int(user.get("dreams_analyzed_count") or 0)
+        total = 10
+        return curr >= total, f"Сделай {total} разборов в Соннике: [{curr}/{total}]\n{_progress_bar(curr, total)}"
+
+    if skin_key == "freud":
+        curr = int(user.get("compatibility_partners_count") or 0)
+        total = 3
+        return curr >= total, f"Проверь совместимость с {total} партнёрами: [{curr}/{total}]\n{_progress_bar(curr, total)}"
+
+    if skin_key == "jack_sparrow":
+        curr = int(user.get("total_cards_received") or 0)
+        total = 15
+        return curr >= total, f"Получи {total} карт в Гримуаре: [{curr}/{total}]\n{_progress_bar(curr, total)}"
+
+    if skin_key == "cleopatra":
+        is_reg = bool(user.get("is_registered"))
+        raw_purchased = user.get("purchased_skins") or []
+        skins_count = len(raw_purchased) if isinstance(raw_purchased, (list, tuple, set)) else 0
+        curr = int(is_reg) + min(skins_count, 3)
+        text = (
+            f"Профиль: {'✅ заполнен' if is_reg else '⬜ не заполнен'}\n"
+            f"Открыто проводников: [{skins_count}/3]\n"
+            f"{_progress_bar(curr, 4)}"
+        )
+        return is_reg and skins_count >= 3, text
+
+    if skin_key == "anubis":
+        level, _ = calculate_rank(user)
+        total = 5
+        return level >= total, f"Достигни {total} уровня Гримуара: [{level}/{total}]\n{_progress_bar(level, total)}"
+
+    return False, ""
 
 
 def _skin_label(skin_key: str) -> str:
@@ -113,22 +212,31 @@ async def cb_skin_view(callback: CallbackQuery) -> None:
     balance = int(user.get("balance") or 0)
 
     buttons = []
+    quest_block = ""
     if skin_key == active:
         buttons.append([InlineKeyboardButton(text="✅ Уже активен", callback_data="tg:skins")])
     elif skin_key in purchased:
         buttons.append([InlineKeyboardButton(text="✨ Выбрать проводника", callback_data=f"tg:skin_use:{skin_key}")])
-    elif balance >= SKIN_UNLOCK_COST:
-        buttons.append(
-            [InlineKeyboardButton(text=f"🔓 Открыть за {SKIN_UNLOCK_COST} ✨", callback_data=f"tg:skin_buy:{skin_key}")]
-        )
     else:
-        buttons.append([InlineKeyboardButton(text="💎 Пополнить энергию", callback_data="tg:topup")])
+        is_unlocked_by_quest, quest_text = _get_skin_quest_progress(user, skin_key)
+        if quest_text:
+            quest_block = f"\n\n🎯 <b>Квест проводника:</b>\n{html.escape(quest_text)}"
+        if is_unlocked_by_quest:
+            buttons.append(
+                [InlineKeyboardButton(text="🎁 Забрать бесплатно!", callback_data=f"tg:skin_claim:{skin_key}")]
+            )
+        if balance >= SKIN_UNLOCK_COST:
+            buttons.append(
+                [InlineKeyboardButton(text=f"🔓 Открыть за {SKIN_UNLOCK_COST} ✨", callback_data=f"tg:skin_buy:{skin_key}")]
+            )
+        else:
+            buttons.append([InlineKeyboardButton(text="💎 Пополнить энергию", callback_data="tg:topup")])
     buttons.append([InlineKeyboardButton(text="⬅️ К списку проводников", callback_data="tg:skins")])
 
     desc = html.escape(_skin_desc(skin_key) or "Уникальный стиль ИИ-проводника.")
     text = (
         f"🎭 <b>{html.escape(_skin_label(skin_key))}</b>\n\n"
-        f"{desc}\n\n"
+        f"{desc}{quest_block}\n\n"
         f"⚡ Твой баланс: <b>{balance} ✨</b>"
     )
     await ghost_edit(
@@ -161,6 +269,62 @@ async def cb_skin_use(callback: CallbackQuery) -> None:
     await update_tg_user(callback.from_user.id, {"active_skin": skin_key})
     await callback.answer(f"Проводник {_skin_label(skin_key)} активирован ✨")
     await cb_skins_menu(callback)
+
+
+@router.callback_query(F.data.startswith("tg:skin_claim:"))
+async def cb_skin_claim(callback: CallbackQuery) -> None:
+    if not callback.from_user or not callback.message or not callback.bot:
+        await callback.answer()
+        return
+
+    skin_key = (callback.data or "").split(":", 2)[-1]
+    if skin_key not in SKIN_MAP:
+        await callback.answer()
+        return
+
+    tg_id = callback.from_user.id
+    user = await get_user_by_tg(tg_id, strict=True)
+    if not user:
+        await callback.answer("Профиль не найден, нажми /start", show_alert=True)
+        return
+
+    if skin_key in _owned_skins(user):
+        await update_tg_user(tg_id, {"active_skin": skin_key})
+        await callback.answer("Уже открыт, активирован ✨")
+        await cb_skins_menu(callback)
+        return
+
+    is_unlocked_by_quest, _ = _get_skin_quest_progress(user, skin_key)
+    if not is_unlocked_by_quest:
+        await callback.answer("Условия квеста ещё не выполнены!", show_alert=True)
+        return
+
+    account_id = str(user.get("account_id") or tg_id)
+    lock_key = f"skin_claim:{account_id}"
+    if not await acquire_distributed_lock(lock_key, ttl=15):
+        await callback.answer("Подожди секунду…")
+        return
+
+    try:
+        purchased = list(user.get("purchased_skins") or [])
+        if skin_key not in purchased:
+            purchased.append(skin_key)
+        updated = await update_tg_user(
+            tg_id,
+            {
+                "purchased_skins": purchased,
+                "active_skin": skin_key,
+                "used_skins_count": len(purchased),
+            },
+        )
+        if not updated:
+            await callback.answer("Не удалось сохранить награду, попробуй позже", show_alert=True)
+            return
+
+        await callback.answer(f"Проводник {_skin_label(skin_key)} получен бесплатно! 🎁✨")
+        await cb_skins_menu(callback)
+    finally:
+        await release_distributed_lock(lock_key)
 
 
 @router.callback_query(F.data.startswith("tg:skin_buy:"))
@@ -314,5 +478,36 @@ async def cb_grimoire_card(callback: CallbackQuery) -> None:
         f"🃏 <b>{cname}</b>\n\n{meaning}",
         reply_markup=kb,
         photo_path=photo,
+        message_id=callback.message.message_id,
+    )
+
+
+@router.callback_query(F.data == "tg:my_seal")
+async def cb_my_seal(callback: CallbackQuery) -> None:
+    await callback.answer()
+    if not callback.from_user or not callback.message or not callback.bot:
+        return
+
+    tg_id = callback.from_user.id
+    user = await get_user_by_tg(tg_id, strict=True)
+    if not user:
+        return
+
+    purchased_sections = dict(user.get("purchased_sections") or {})
+    cipher = str(purchased_sections.get("shadow_cipher") or "").strip().upper()
+    if len(cipher) != 6:
+        alphabet = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"
+        cipher = "AT" + "".join(secrets.choice(alphabet) for _ in range(4))
+        purchased_sections["shadow_cipher"] = cipher
+        await update_tg_user(tg_id, {"purchased_sections": purchased_sections})
+
+    await ghost_edit(
+        callback.bot,
+        callback.message.chat.id,
+        f"🔮 <b>Мой шифр</b>\n\n"
+        f"Твой персональный теневой код:\n"
+        f"<code>{html.escape(cipher)}</code>\n\n"
+        f"Нажми на код, чтобы скопировать, и поделись им с друзьями!",
+        reply_markup=back_to_menu_kb(),
         message_id=callback.message.message_id,
     )
