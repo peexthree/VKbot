@@ -965,25 +965,39 @@ document.querySelectorAll('[data-scroll-target]').forEach((btn) => {
 const drawBtn = document.getElementById('drawCardBtn');
 const ritualResult = document.getElementById('ritualResult');
 const ritualCardFlip = document.getElementById('ritualCardFlip');
+let drawRequestId = 0;
 
 if (drawBtn && typeof TAROT_DECK !== 'undefined' && TAROT_DECK.length) {
   drawBtn.addEventListener('click', () => {
-    const nextCard = TAROT_DECK[Math.floor(Math.random() * TAROT_DECK.length)];
-    currentCard = nextCard;
-    cardDrawn = true;
-
-    if (ritualCardFlip) {
-      ritualCardFlip.classList.remove('flipped');
-      setTimeout(() => {
-        renderDrawnCard();
-        ritualCardFlip.classList.add('flipped');
-      }, 180);
-    } else {
-      renderDrawnCard();
+    const reqId = ++drawRequestId;
+    let nextCard = TAROT_DECK[Math.floor(Math.random() * TAROT_DECK.length)];
+    if (TAROT_DECK.length > 1 && currentCard && nextCard.id === currentCard.id) {
+      nextCard = TAROT_DECK[(nextCard.id + 1) % TAROT_DECK.length];
     }
 
-    if (ritualResult) ritualResult.classList.add('visible');
-    drawBtn.textContent = I18N[currentLang].ritual_btn_again;
+    const wasFlipped = ritualCardFlip && ritualCardFlip.classList.contains('flipped');
+    if (ritualCardFlip) ritualCardFlip.classList.remove('flipped');
+    drawBtn.disabled = true;
+    drawBtn.textContent = currentLang === 'ru' ? 'Тяну карту...' : 'Drawing...';
+
+    const minDelay = new Promise((resolve) => setTimeout(resolve, wasFlipped ? 360 : 120));
+    const imgReady = new Promise((resolve) => {
+      const preload = new Image();
+      preload.onload = () => resolve();
+      preload.onerror = () => resolve();
+      preload.src = nextCard.img;
+    });
+
+    Promise.all([minDelay, imgReady]).then(() => {
+      if (reqId !== drawRequestId) return;
+      currentCard = nextCard;
+      cardDrawn = true;
+      renderDrawnCard();
+      if (ritualCardFlip) ritualCardFlip.classList.add('flipped');
+      if (ritualResult) ritualResult.classList.add('visible');
+      drawBtn.disabled = false;
+      drawBtn.textContent = I18N[currentLang].ritual_btn_again;
+    });
   });
 }
 
