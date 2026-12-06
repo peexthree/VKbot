@@ -49,6 +49,9 @@ async def send_reading_pdf(
     section_name: str,
     text_content: str,
     character_name: str = "Проводник",
+    card_id: Optional[str] = None,
+    card_name: Optional[str] = None,
+    card_description: Optional[str] = None,
     caption: str = "📜 Твой персональный PDF-отчёт готов.",
 ) -> bool:
     """Генерирует PDF-отчёт через WeasyPrint (под семафором) и отправляет в Telegram."""
@@ -66,6 +69,9 @@ async def send_reading_pdf(
                 section_name=section_name,
                 text_content=text_content,
                 output_filename=tmp_path,
+                card_id=card_id,
+                card_name=card_name,
+                card_description=card_description,
                 character_name=character_name,
             )
 

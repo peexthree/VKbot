@@ -286,7 +286,7 @@ async def cb_card_of_day_draw(callback: CallbackQuery) -> None:
         purchased = dict(user.get("purchased_sections") or {})
         purchased["card_of_day_last_used"] = datetime.datetime.now(datetime.timezone.utc).isoformat()
         unlocked = dict(user.get("unlocked_cards") or {})
-        unlocked[str(card_id)] = int(unlocked.get(str(card_id), 0)) + 1
+        unlocked[str(card_id)] = card_data.get("name") or f"Аркан #{card_id}"
 
         await update_tg_user(
             tg_id,

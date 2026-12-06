@@ -258,9 +258,10 @@ async def cb_grimoire(callback: CallbackQuery) -> None:
     for cid in chunk:
         cdata = get_card_data(cid)
         cname = cdata.get("name") or f"Аркан #{cid}"
-        cnt = unlocked.get(cid, 1)
+        cnt = unlocked.get(cid)
+        suffix = f" (×{cnt})" if isinstance(cnt, int) and cnt > 1 else ""
         rows.append(
-            [InlineKeyboardButton(text=f"🃏 {cname} (×{cnt})", callback_data=f"tg:grimoire_card:{cid}")]
+            [InlineKeyboardButton(text=f"🃏 {cname}{suffix}", callback_data=f"tg:grimoire_card:{cid}")]
         )
 
     nav = []

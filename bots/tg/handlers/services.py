@@ -288,6 +288,10 @@ async def _execute_service_generation(
         if key == "synastry" and partner_name:
             birth_info = f"{birth_info} | Партнёр: {partner_name} ({partner_date})"
 
+        destiny_data = user.get("destiny_card_data") or {}
+        d_card_id = str(destiny_data.get("card_id")) if isinstance(destiny_data, dict) and destiny_data.get("card_id") is not None else None
+        d_card_name = destiny_data.get("card_name") if isinstance(destiny_data, dict) else None
+
         await send_reading_pdf(
             bot,
             chat_id,
@@ -296,6 +300,8 @@ async def _execute_service_generation(
             section_name=svc["title"],
             text_content=reading.strip(),
             character_name=skin,
+            card_id=d_card_id,
+            card_name=d_card_name,
         )
     except Exception as e:
         logger.error(f"Ошибка генерации услуги ({key}, tg_id={tg_id}): {e}")

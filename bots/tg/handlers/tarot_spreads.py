@@ -7,18 +7,21 @@ import os
 import random
 
 from aiogram import F, Router
-from aiogram.types import CallbackQuery, InlineKeyboardButton, InlineKeyboardMarkup
+from aiogram.types import CallbackQuery, FSInputFile, InlineKeyboardButton, InlineKeyboardMarkup, InputMediaPhoto
 from loguru import logger
 
 from ai.logic import generate_text
 from bots.tg.keyboards import back_to_menu_kb
+from bots.tg.pdf_helper import send_reading_pdf
 from bots.tg.ui import ghost_edit, resolve_asset_path, start_dynamic_typing
 from cache import (
     acquire_distributed_lock,
     get_fsm_state,
+    get_tg_file_id,
     platform_key,
     release_distributed_lock,
     set_fsm_state,
+    set_tg_file_id,
 )
 from cards_data import get_card_data, get_tarot_db
 from configs.tarot_spreads import TAROT_SPREADS
@@ -396,8 +399,8 @@ async def cb_spread_pick(callback: CallbackQuery) -> None:
                 raise RuntimeError("AI returned empty response")
 
             unlocked = dict((user or {}).get("unlocked_cards") or {})
-            for card_id in drawn_cards:
-                unlocked[str(card_id)] = int(unlocked.get(str(card_id), 0)) + 1
+            for idx, card_id in enumerate(drawn_cards):
+                unlocked[str(card_id)] = card_names[idx]
 
             history = list((user or {}).get("readings_history") or [])
             history.append(
@@ -425,6 +428,33 @@ async def cb_spread_pick(callback: CallbackQuery) -> None:
             if new_balance is None:
                 new_balance = int((user or {}).get("balance") or 0)
 
+            # Отправляем изображения выпавших карт альбомом (до 10 фото в media_group)
+            media_items = []
+            media_keys = []
+            for idx, card_id in enumerate(drawn_cards[:10]):
+                card_img_path = resolve_asset_path(f"{card_id}.jpeg")
+                if not card_img_path:
+                    continue
+                asset_key = card_img_path.replace("\\", "/")
+                cached_fid = await get_tg_file_id(asset_key)
+                media_obj = cached_fid if cached_fid else FSInputFile(card_img_path)
+                pos_label = positions[idx] if idx < len(positions) else f"Позиция {idx + 1}"
+                cap = f"🃏 {idx + 1}. {card_names[idx]} — {pos_label}" if idx == 0 else f"🃏 {idx + 1}. {card_names[idx]}"
+                media_items.append(InputMediaPhoto(media=media_obj, caption=cap[:1000]))
+                media_keys.append((asset_key, cached_fid))
+
+            if media_items:
+                try:
+                    sent_msgs = await callback.bot.send_media_group(
+                        chat_id=callback.message.chat.id,
+                        media=media_items,
+                    )
+                    for i, sent_m in enumerate(sent_msgs):
+                        if sent_m.photo and i < len(media_keys) and not media_keys[i][1]:
+                            await set_tg_file_id(media_keys[i][0], sent_m.photo[-1].file_id)
+                except Exception as me:
+                    logger.warning(f"Не удалось отправить альбом карт расклада: {me}")
+
             cards_header = "\n".join(f"• {html.escape(line)}" for line in cards_block_lines)
             full_text = (
                 f"🔮 <b>{html.escape(spread['title'])}</b>\n\n"
@@ -435,13 +465,27 @@ async def cb_spread_pick(callback: CallbackQuery) -> None:
             if len(full_text) > 3900:
                 full_text = full_text[:3900] + "…"
 
-            await ghost_edit(
-                callback.bot,
-                callback.message.chat.id,
-                full_text,
+            await callback.bot.send_message(
+                chat_id=callback.message.chat.id,
+                text=full_text,
                 reply_markup=back_to_menu_kb(),
-                message_id=callback.message.message_id,
             )
+
+            if spread.get("has_pdf") and drawn_cards:
+                first_cid = str(drawn_cards[0])
+                first_cdata = get_card_data(first_cid)
+                await send_reading_pdf(
+                    callback.bot,
+                    callback.message.chat.id,
+                    user_name=name,
+                    birth_info=birth,
+                    section_name=spread["title"],
+                    text_content=reading.strip(),
+                    character_name=skin,
+                    card_id=first_cid,
+                    card_name=card_names[0],
+                    card_description=first_cdata.get("meaning") or first_cdata.get("description") or "",
+                )
         except Exception as e:
             logger.error(f"Ошибка генерации расклада ({spread_key}, tg_id={tg_id}): {e}")
             if cost > 0 and state_account_id:
