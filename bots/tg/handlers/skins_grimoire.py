@@ -31,7 +31,11 @@ def _skin_label(skin_key: str) -> str:
 def _skin_desc(skin_key: str) -> str:
     try:
         consts = get_consts_module()
-        return consts.CHARACTER_DESCRIPTIONS.get(skin_key, "")
+        raw = consts.CHARACTER_DESCRIPTIONS.get(skin_key, "")
+        if isinstance(raw, dict):
+            parts = [raw.get("concept"), raw.get("style"), raw.get("effect")]
+            return "\n\n".join(str(p) for p in parts if p)
+        return str(raw or "")
     except Exception:
         return ""
 

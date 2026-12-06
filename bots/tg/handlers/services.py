@@ -224,7 +224,25 @@ async def _execute_service_generation(
         )
 
         if isinstance(result, dict):
-            reading = str(result.get("text") or "").strip()
+            err_marker = result.get("text")
+            if err_marker in ("ERROR_RPM_LIMIT", "ERROR_AI_UNAVAILABLE"):
+                raise RuntimeError(f"AI generation failed for section={key}: {err_marker}")
+            reading = (
+                result.get("text")
+                or result.get("text_content")
+                or result.get("reading")
+                or result.get("analysis")
+                or result.get("interpretation")
+                or ""
+            )
+            if not isinstance(reading, str) or not reading.strip():
+                str_parts = [
+                    str(v).strip()
+                    for k, v in result.items()
+                    if isinstance(v, str) and len(v.strip()) > 20 and k not in ("star_code",)
+                ]
+                reading = "\n\n".join(str_parts)
+            reading = str(reading).strip()
         elif isinstance(result, str):
             reading = result.strip()
         else:
