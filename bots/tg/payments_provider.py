@@ -1,0 +1,282 @@
+"""Платёжные провайдеры для Telegram-бота: ЮKassa и Lava.top."""
+
+import hmac
+import os
+import uuid
+from typing import Optional
+
+from aiohttp import BasicAuth, ClientSession, web
+from aiogram import Bot
+from loguru import logger
+
+from cache import redis_client
+from database import (
+    add_energy_by_account,
+    add_event,
+    get_user_by_account_id,
+    is_payment_processed,
+    mark_payment_as_processed,
+)
+from modules.payments.yookassa import verify_yookassa_ip, verify_yookassa_payment
+
+ENERGY_TARIFFS: dict[str, dict] = {
+    "topup_tripwire": {"label": "⚡ 1 200 энергии — 99 ₽", "rub": 99, "energy": 1200},
+    "all": {"label": "✨ 3 000 энергии — 299 ₽", "rub": 299, "energy": 3000},
+    "topup_5000": {"label": "💎 5 000 энергии — 490 ₽", "rub": 490, "energy": 5000},
+    "topup_10000": {"label": "👑 10 000 энергии — 990 ₽", "rub": 990, "energy": 10000},
+}
+
+
+def _tg_return_url() -> str:
+    username = os.getenv("TG_BOT_USERNAME", "").strip().lstrip("@")
+    return f"https://t.me/{username}" if username else "https://t.me/"
+
+
+def is_lavatop_configured() -> bool:
+    return bool(os.getenv("LAVATOP_API_KEY", "").strip())
+
+
+async def create_tg_yookassa_payment(
+    *,
+    amount_rub: int,
+    description: str,
+    account_id: str,
+    tg_id: int,
+    energy_amount: int,
+) -> Optional[str]:
+    """Создаёт платёж в ЮKassa с возвратом в Telegram-бота."""
+    shop_id = os.getenv("YOOKASSA_SHOP_ID", "").strip()
+    secret_key = os.getenv("YOOKASSA_SECRET_KEY", "").strip()
+    if not shop_id or not secret_key:
+        logger.error("YOOKASSA_SHOP_ID или YOOKASSA_SECRET_KEY не настроены")
+        return None
+
+    payload = {
+        "amount": {"value": f"{amount_rub}.00", "currency": "RUB"},
+        "confirmation": {"type": "redirect", "return_url": _tg_return_url()},
+        "capture": True,
+        "description": description[:128],
+        "metadata": {
+            "platform": "tg",
+            "account_id": str(account_id),
+            "tg_id": str(tg_id),
+            "energy_amount": str(int(energy_amount)),
+        },
+    }
+    headers = {
+        "Content-Type": "application/json",
+        "Idempotence-Key": str(uuid.uuid4()),
+    }
+
+    try:
+        async with ClientSession() as session:
+            async with session.post(
+                "https://api.yookassa.ru/v3/payments",
+                json=payload,
+                headers=headers,
+                auth=BasicAuth(shop_id, secret_key),
+                timeout=15,
+            ) as resp:
+                if resp.status in (200, 201):
+                    data = await resp.json()
+                    return (data.get("confirmation") or {}).get("confirmation_url")
+                err = await resp.text()
+                logger.error(f"TG Yookassa create error {resp.status}: {err}")
+    except Exception as e:
+        logger.error(f"TG Yookassa request exception: {e}")
+    return None
+
+
+async def create_tg_lavatop_invoice(
+    *,
+    tariff_key: str,
+    account_id: str,
+    tg_id: int,
+    energy_amount: int,
+    email: str = "",
+) -> Optional[str]:
+    """Создаёт счёт на оплату через Lava.top API v2."""
+    api_key = os.getenv("LAVATOP_API_KEY", "").strip()
+    if not api_key:
+        return None
+
+    env_offer_name = f"LAVATOP_OFFER_{tariff_key.upper()}"
+    offer_id = os.getenv(env_offer_name, "").strip() or os.getenv("LAVATOP_DEFAULT_OFFER_ID", "").strip()
+    if not offer_id:
+        logger.warning(f"Не задан {env_offer_name} или LAVATOP_DEFAULT_OFFER_ID для Lava.top")
+        return None
+
+    api_url = os.getenv("LAVATOP_API_URL", "https://gate.lava.top/api/v2/invoice").strip()
+    currency = os.getenv("LAVATOP_CURRENCY", "USD").strip().upper()
+    buyer_email = (email or "").strip() or f"tg_{tg_id}@antitaro.app"
+
+    payload = {
+        "email": buyer_email,
+        "offerId": offer_id,
+        "currency": currency,
+        "buyerLanguage": "RU",
+        "clientUtm": {
+            "utm_source": "tg",
+            "utm_medium": str(account_id),
+            "utm_campaign": str(tg_id),
+            "utm_content": str(int(energy_amount)),
+        },
+    }
+    headers = {
+        "Content-Type": "application/json",
+        "X-Api-Key": api_key,
+    }
+
+    try:
+        async with ClientSession() as session:
+            async with session.post(api_url, json=payload, headers=headers, timeout=15) as resp:
+                if resp.status in (200, 201):
+                    data = await resp.json()
+                    return data.get("paymentUrl") or data.get("url")
+                err = await resp.text()
+                logger.error(f"Lava.top create invoice error {resp.status}: {err}")
+    except Exception as e:
+        logger.error(f"Lava.top request exception: {e}")
+    return None
+
+
+async def _credit_tg_payment(
+    bot: Bot,
+    *,
+    payment_id: str,
+    account_id: str,
+    tg_id: int,
+    energy_amount: int,
+    provider: str,
+    amount_label: str,
+) -> bool:
+    """Идемпотентно начисляет энергию на единый account_id и уведомляет пользователя в TG."""
+    if await is_payment_processed(payment_id):
+        logger.warning(f"Payment {payment_id} already processed (DB)")
+        return True
+
+    lock_key = f"tg_pay_lock:{payment_id}"
+    if not await redis_client.set(lock_key, "1", ex=60, nx=True):
+        logger.warning(f"Payment {payment_id} is already being processed (Redis)")
+        return True
+
+    user = await get_user_by_account_id(account_id, strict=True)
+    if not user:
+        logger.warning(f"Payment {payment_id} for unknown account_id={account_id}")
+        return False
+
+    if await add_energy_by_account(account_id, energy_amount):
+        await mark_payment_as_processed(payment_id)
+        try:
+            await add_event(
+                user.get("vk_id") or tg_id,
+                "payment_success",
+                {"provider": provider, "amount": amount_label, "energy": energy_amount, "platform": "tg"},
+            )
+        except Exception:
+            pass
+        try:
+            await bot.send_message(
+                chat_id=tg_id,
+                text=(
+                    f"💎 <b>Оплата прошла успешно!</b>\n\n"
+                    f"Начислено: <b>+{energy_amount} ✨</b>\n"
+                    f"Платёж: {amount_label} ({provider})"
+                ),
+            )
+        except Exception as e:
+            logger.warning(f"Failed to notify tg_id={tg_id} about payment {payment_id}: {e}")
+        return True
+    return False
+
+
+async def tg_yookassa_webhook(request: web.Request) -> web.Response:
+    """Webhook ЮKassa для Telegram-сервиса."""
+    forwarded_ip = request.headers.get("X-Forwarded-For") or request.remote or ""
+    client_ip = forwarded_ip.split(",")[-1].strip()
+    if not verify_yookassa_ip(client_ip):
+        logger.warning(f"Unauthorized TG Yookassa webhook IP: {client_ip}")
+        return web.Response(status=403, text="Access Denied")
+
+    try:
+        data = await request.json()
+    except Exception:
+        return web.Response(status=400, text="Invalid JSON")
+
+    payment_obj = data.get("object") or {}
+    payment_id = payment_obj.get("id")
+    if not payment_id:
+        return web.Response(status=400, text="Missing payment id")
+
+    verified = await verify_yookassa_payment(payment_id)
+    if verified is None:
+        return web.Response(status=503, text="Verification unavailable")
+
+    if data.get("event") == "payment.succeeded" and verified.get("status") == "succeeded":
+        metadata = verified.get("metadata") or {}
+        account_id = metadata.get("account_id")
+        tg_id_str = metadata.get("tg_id")
+        if not account_id or not tg_id_str:
+            return web.Response(status=200, text="Ignored non-TG payment")
+
+        amount_rub = int(float((verified.get("amount") or {}).get("value", "0")))
+        energy = int(metadata.get("energy_amount") or amount_rub * 10)
+        bot: Bot = request.app["tg_bot"]
+        await _credit_tg_payment(
+            bot,
+            payment_id=f"yk_{payment_id}",
+            account_id=str(account_id),
+            tg_id=int(tg_id_str),
+            energy_amount=energy,
+            provider="ЮKassa",
+            amount_label=f"{amount_rub} ₽",
+        )
+
+    return web.Response(status=200, text="OK")
+
+
+async def tg_lavatop_webhook(request: web.Request) -> web.Response:
+    """Webhook Lava.top для Telegram-сервиса."""
+    expected_secret = os.getenv("LAVATOP_WEBHOOK_SECRET", "").strip()
+    if expected_secret:
+        provided = (
+            request.headers.get("X-Api-Key")
+            or request.headers.get("X-Webhook-Secret")
+            or ""
+        ).strip()
+        if not hmac.compare_digest(provided, expected_secret):
+            logger.warning("Unauthorized Lava.top webhook attempt")
+            return web.Response(status=403, text="Access Denied")
+
+    try:
+        data = await request.json()
+    except Exception:
+        return web.Response(status=400, text="Invalid JSON")
+
+    event_type = (data.get("eventType") or data.get("status") or "").lower()
+    if event_type not in ("payment.success", "completed", "paid", "succeeded"):
+        return web.Response(status=200, text="OK")
+
+    contract_id = str(data.get("contractId") or data.get("id") or "")
+    utm = data.get("clientUtm") or {}
+    account_id = utm.get("utm_medium")
+    tg_id_str = utm.get("utm_campaign")
+    energy_str = utm.get("utm_content")
+
+    if not contract_id or not account_id or not tg_id_str:
+        logger.warning(f"Lava.top webhook missing required UTM/id fields: {contract_id}")
+        return web.Response(status=200, text="Missing metadata")
+
+    amount = data.get("amount") or ""
+    currency = data.get("currency") or ""
+    bot: Bot = request.app["tg_bot"]
+    await _credit_tg_payment(
+        bot,
+        payment_id=f"lava_{contract_id}",
+        account_id=str(account_id),
+        tg_id=int(tg_id_str),
+        energy_amount=int(energy_str or 1200),
+        provider="Lava.top",
+        amount_label=f"{amount} {currency}".strip(),
+    )
+    return web.Response(status=200, text="OK")

@@ -13,6 +13,7 @@ from loguru import logger
 import sentry_sdk
 
 from bots.tg.handlers import get_root_router
+from bots.tg.payments_provider import tg_lavatop_webhook, tg_yookassa_webhook
 from database import close_db, init_db
 
 if os.getenv("SENTRY_DSN"):
@@ -59,7 +60,10 @@ def main() -> None:
     use_webhooks = os.getenv("USE_WEBHOOKS", "false").lower() == "true"
     if use_webhooks:
         app = web.Application()
+        app["tg_bot"] = bot
         app.router.add_get("/", _healthcheck)
+        app.router.add_post("/tg/yookassa_webhook", tg_yookassa_webhook)
+        app.router.add_post("/tg/lavatop_webhook", tg_lavatop_webhook)
 
         webhook_path = os.getenv("TG_WEBHOOK_PATH", "/tg/webhook")
         secret = os.getenv("TG_WEBHOOK_SECRET") or None

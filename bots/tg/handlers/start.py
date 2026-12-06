@@ -4,7 +4,6 @@ import html
 from aiogram import F, Router
 from aiogram.filters import CommandObject, CommandStart
 from aiogram.types import CallbackQuery, Message
-from loguru import logger
 
 from bots.tg.keyboards import back_to_menu_kb, main_menu_kb
 from bots.tg.ui import ghost_edit
@@ -164,9 +163,3 @@ async def cb_link_info(callback: CallbackQuery) -> None:
         reply_markup=back_to_menu_kb(),
         message_id=callback.message.message_id,
     )
-
-
-@router.callback_query(F.data.in_({"tg:tarot_menu", "tg:topup"}))
-async def cb_coming_soon(callback: CallbackQuery) -> None:
-    logger.info(f"TG user {callback.from_user.id} clicked {callback.data}")
-    await callback.answer("Этот раздел подключаем на следующем этапе ✨", show_alert=False)
