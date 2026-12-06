@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="24" height="24" fill="none">
+  <defs>
+    <linearGradient id="antitar-swipe-grad" x1="3" y1="12" x2="21" y2="12" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#a78bfa"/>
+      <stop offset="50%" stop-color="#ebc16c"/>
+      <stop offset="100%" stop-color="#f3cd7a"/>
+    </linearGradient>
+  </defs>
+  <style>
+    .sw-wrap { animation: antitar-sw-sway 2.4s ease-in-out infinite; }
+    .sw-dot { animation: antitar-sw-dot 2.4s ease-in-out infinite; }
+    @keyframes antitar-sw-sway { 0%, 100% { transform: translateX(0px); } 25% { transform: translateX(-2px); } 75% { transform: translateX(2px); } }
+    @keyframes antitar-sw-dot { 0%, 100% { opacity: 0.6; } 50% { opacity: 1; } }
+    @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
+  </style>
+  <g class="sw-wrap">
+    <path d="M7.5 8L3.5 12L7.5 16" stroke="#a78bfa" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M16.5 8L20.5 12L16.5 16" stroke="#f3cd7a" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M4.5 12H19.5" stroke="url(#antitar-swipe-grad)" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+    <circle class="sw-dot" cx="12" cy="12" r="1.6" fill="#ebc16c"/>
+  </g>
+</svg>

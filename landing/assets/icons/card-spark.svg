@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" width="16" height="16" fill="none">
+  <defs>
+    <linearGradient id="antitar-cspark-grad" x1="2" y1="2" x2="14" y2="14" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#f3cd7a"/>
+      <stop offset="65%" stop-color="#ebc16c"/>
+      <stop offset="100%" stop-color="#a78bfa"/>
+    </linearGradient>
+  </defs>
+  <style>
+    .cs-star { transform-box: fill-box; transform-origin: center; animation: antitar-cs-twinkle 2.8s ease-in-out infinite; }
+    @keyframes antitar-cs-twinkle { 0%, 100% { transform: scale(0.88) rotate(0deg); opacity: 0.8; } 50% { transform: scale(1.08) rotate(12deg); opacity: 1; } }
+    @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
+  </style>
+  <path class="cs-star" d="M8 2L9.45 6.55L14 8L9.45 9.45L8 14L6.55 9.45L2 8L6.55 6.55L8 2Z" fill="#ebc16c" fill-opacity="0.22" stroke="url(#antitar-cspark-grad)" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>

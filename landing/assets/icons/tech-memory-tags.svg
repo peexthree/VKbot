@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 40" width="40" height="40" fill="none">
+  <defs>
+    <linearGradient id="antitar-tmem-edge" x1="8" y1="8" x2="32" y2="32" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#8b5cf6"/>
+      <stop offset="100%" stop-color="#ebc16c"/>
+    </linearGradient>
+  </defs>
+  <style>
+    .tm-pulse { stroke-dasharray: 5 18; animation: antitar-tm-flow 2.4s linear infinite; }
+    .tm-n1 { transform-box: fill-box; transform-origin: center; animation: antitar-tm-node 2.4s ease-in-out infinite 0s; }
+    .tm-n2 { transform-box: fill-box; transform-origin: center; animation: antitar-tm-node 2.4s ease-in-out infinite 0.6s; }
+    .tm-n3 { transform-box: fill-box; transform-origin: center; animation: antitar-tm-node 2.4s ease-in-out infinite 1.2s; }
+    .tm-n4 { transform-box: fill-box; transform-origin: center; animation: antitar-tm-node 2.4s ease-in-out infinite 1.8s; }
+    @keyframes antitar-tm-flow { from { stroke-dashoffset: 23; } to { stroke-dashoffset: 0; } }
+    @keyframes antitar-tm-node { 0%, 100% { transform: scale(1); } 35% { transform: scale(1.18); } }
+    @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
+  </style>
+  <path d="M10 11L29 10L30 29L11 28L10 11ZM10 11L30 29M29 10L11 28" stroke="#a19bb3" stroke-opacity="0.3" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+  <path class="tm-pulse" d="M10 11L29 10L30 29L11 28L10 11Z" stroke="#f3cd7a" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+  <path class="tm-pulse" d="M10 11L30 29" stroke="#a78bfa" stroke-width="1.5" stroke-linecap="round"/>
+  <circle class="tm-n1" cx="10" cy="11" r="3.6" fill="#171524" stroke="#ebc16c" stroke-width="1.5"/>
+  <circle class="tm-n2" cx="29" cy="10" r="3.6" fill="#171524" stroke="#a78bfa" stroke-width="1.5"/>
+  <circle class="tm-n3" cx="30" cy="29" r="3.6" fill="#171524" stroke="#f3cd7a" stroke-width="1.5"/>
+  <circle class="tm-n4" cx="11" cy="28" r="3.6" fill="#171524" stroke="#8b5cf6" stroke-width="1.5"/>
+  <circle cx="10" cy="11" r="1.2" fill="#f3cd7a"/>
+  <circle cx="29" cy="10" r="1.2" fill="#a78bfa"/>
+  <circle cx="30" cy="29" r="1.2" fill="#f3cd7a"/>
+  <circle cx="11" cy="28" r="1.2" fill="#a78bfa"/>
+</svg>

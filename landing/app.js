@@ -584,7 +584,7 @@ const I18N = {
     cta_vk_bot: 'Написать боту в VK',
     cta_pricing: 'Цены и бесплатный старт',
     cta_vk_group: 'Сообщество VK',
-    stat_free: 'старт: Карта Дня и 3 скина бесплатно',
+    stat_free: 'старт: 50 ✨, Карта Дня и 3 скина бесплатно',
     stat_personas: 'ИИ-наставников и полная колода Таро',
     stat_antifraud: 'списание строго после ответа ИИ',
     sim_brand: 'АНТИ-ТАР',
@@ -682,6 +682,8 @@ const I18N = {
     f5_d: 'Имболк, Остара, Белтейн, Лита, Лугнасад, Мабон, Самайн и Йоль органично вплетаются в Карту Дня и Шёпот звёзд.',
     f6_t: '4 слоя матрицы и Микро-инсайт',
     f6_d: 'Глубокий расчёт (Сексуальность, Деньги, Тень, Путь) по дате, времени и городу рождения + быстрый инсайт за 100 ✨.',
+    pdf_preview_t: 'Глянцевые PDF-отчёты и Гримуар 0/78',
+    pdf_preview_d: 'Каждый глубокий расклад, Карта Судьбы и 20-арканный VIP-разбор упаковываются в фирменный PDF-документ, который удобно сохранить или распечатать. Нажмите на превью, чтобы рассмотреть детали.',
     faq_kicker: '08 // ЧАСТЫЕ ВОПРОСЫ',
     faq_title: 'Ответы на главные вопросы',
     faq_sub: 'Всё о бесплатном доступе, оплате, приватности данных и работе фото-сканеров.',
@@ -722,7 +724,7 @@ const I18N = {
     cta_vk_bot: 'Message VK Bot',
     cta_pricing: 'Pricing & Free Start',
     cta_vk_group: 'VK Community',
-    stat_free: 'start: Card of the Day & 3 skins free',
+    stat_free: 'start: 50 ✨, Card of the Day & 3 skins free',
     stat_personas: 'AI mentors & full 78-card Tarot deck',
     stat_antifraud: 'rate • charged only after AI reply',
     sim_brand: 'ANTI-TAR',
@@ -820,6 +822,8 @@ const I18N = {
     f5_d: 'Imbolc, Ostara, Beltane, Litha, Lughnasadh, Mabon, Samhain, and Yule weave naturally into Card of the Day & Whisper of Stars.',
     f6_t: '4 Matrix Layers & Micro-Insight',
     f6_d: 'Deep blueprint (Sexuality, Money, Shadow, Path) by birth date, time & city + instant 100 ✨ Micro-Insight.',
+    pdf_preview_t: 'Glossy PDF Reports & Grimoire 0/78',
+    pdf_preview_d: 'Every deep spread, Map of Destiny, and 20-card VIP reading is packaged into a signature PDF document ready to save or print. Click the preview to inspect.',
     faq_kicker: '08 // FAQ',
     faq_title: 'Frequently Asked Questions',
     faq_sub: 'Everything about free access, pricing, data privacy, and photo scanners.',
@@ -1054,6 +1058,7 @@ function renderPersonas() {
         <article class="slide-card">
           <div class="slide-media">
             <img src="${p.img}" alt="${name}" loading="lazy" />
+            <img src="assets/icons/zoom-expand.svg" alt="" width="20" height="20" class="zoom-hint" />
           </div>
           <div class="slide-body">
             <span class="tag-badge ${p.cat}">${catLabel}</span>
@@ -1080,6 +1085,7 @@ function renderServices() {
       <article class="slide-card">
         <div class="slide-media">
           <img src="${s.img}" alt="${title}" loading="lazy" />
+          <img src="assets/icons/zoom-expand.svg" alt="" width="20" height="20" class="zoom-hint" />
         </div>
         <div class="slide-body">
           <span class="tag-badge">${s.tag}</span>
@@ -1113,6 +1119,7 @@ function renderSpreads() {
         <article class="slide-card">
           <div class="slide-media">
             <img src="${sp.img}" alt="${title}" loading="lazy" />
+            <img src="assets/icons/zoom-expand.svg" alt="" width="20" height="20" class="zoom-hint" />
           </div>
           <div class="slide-body">
             <div class="spread-meta">

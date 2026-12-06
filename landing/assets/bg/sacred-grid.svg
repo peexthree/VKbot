@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 240" width="240" height="240" fill="none">
+  <defs>
+    <clipPath id="antitar-sacred-tile-clip">
+      <rect width="240" height="240"/>
+    </clipPath>
+  </defs>
+  <g clip-path="url(#antitar-sacred-tile-clip)" stroke-linecap="round" stroke-linejoin="round">
+    <g stroke="#ebc16c" stroke-opacity="0.045" stroke-width="1">
+      <path d="M0 0L240 240M240 0L0 240"/>
+      <path d="M120 0L240 120L120 240L0 120Z"/>
+      <line x1="120" y1="0" x2="120" y2="240"/>
+      <line x1="0" y1="120" x2="240" y2="120"/>
+    </g>
+    <g stroke="#a78bfa" stroke-opacity="0.048" stroke-width="1">
+      <circle cx="120" cy="120" r="60"/>
+      <circle cx="120" cy="120" r="120"/>
+      <circle cx="120" cy="0" r="60"/>
+      <circle cx="120" cy="240" r="60"/>
+      <circle cx="0" cy="120" r="60"/>
+      <circle cx="240" cy="120" r="60"/>
+      <circle cx="0" cy="0" r="60"/>
+      <circle cx="240" cy="0" r="60"/>
+      <circle cx="0" cy="240" r="60"/>
+      <circle cx="240" cy="240" r="60"/>
+    </g>
+    <g stroke="#f3cd7a" stroke-opacity="0.05" stroke-width="1">
+      <path d="M120 104L124 116L136 120L124 124L120 136L116 124L104 120L116 116Z"/>
+      <path d="M0 16L4 4L16 0M224 0L236 4L240 16M0 224L4 236L16 240M224 240L236 236L240 224"/>
+      <circle cx="120" cy="120" r="2.2" fill="#ebc16c" fill-opacity="0.05"/>
+    </g>
+  </g>
+</svg>

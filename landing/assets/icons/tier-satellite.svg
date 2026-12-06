@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" width="48" height="48" fill="none">
+  <defs>
+    <radialGradient id="antitar-tsat-core" cx="42%" cy="38%" r="58%">
+      <stop offset="0%" stop-color="#f3cd7a" stop-opacity="0.85"/>
+      <stop offset="55%" stop-color="#8b5cf6" stop-opacity="0.45"/>
+      <stop offset="100%" stop-color="#171524" stop-opacity="0.95"/>
+    </radialGradient>
+    <linearGradient id="antitar-tsat-orbit" x1="-18" y1="0" x2="18" y2="0" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#8b5cf6"/>
+      <stop offset="50%" stop-color="#ebc16c"/>
+      <stop offset="100%" stop-color="#a78bfa"/>
+    </linearGradient>
+  </defs>
+  <style>
+    .ts-sat-spin { transform-origin: 0px 0px; animation: antitar-ts-orbit 5.2s linear infinite; }
+    .ts-pulse { transform-box: fill-box; transform-origin: center; animation: antitar-ts-pulse 3s ease-in-out infinite; }
+    @keyframes antitar-ts-orbit { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+    @keyframes antitar-ts-pulse { 0%, 100% { opacity: 0.88; transform: scale(0.96); } 50% { opacity: 1; transform: scale(1.04); } }
+    @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
+  </style>
+  <g transform="translate(24 24) rotate(-24)">
+    <ellipse cx="0" cy="0" rx="18.5" ry="7.6" stroke="url(#antitar-tsat-orbit)" stroke-width="1.5" stroke-dasharray="4 3" stroke-opacity="0.85"/>
+  </g>
+  <g class="ts-pulse">
+    <circle cx="24" cy="24" r="9.2" fill="url(#antitar-tsat-core)" stroke="#ebc16c" stroke-width="1.5"/>
+    <path d="M24 19.4L25.05 22.95L28.6 24L25.05 25.05L24 28.6L22.95 25.05L19.4 24L22.95 22.95L24 19.4Z" stroke="#f4f1ea" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" fill="#f3cd7a" fill-opacity="0.35"/>
+  </g>
+  <g transform="translate(24 24) rotate(-24) scale(1 0.41)">
+    <g class="ts-sat-spin">
+      <g transform="translate(18.5 0) scale(1 2.44)">
+        <circle cx="0" cy="0" r="5" fill="#ebc16c" fill-opacity="0.24"/>
+        <circle cx="0" cy="0" r="2.6" fill="#f3cd7a" stroke="#08070d" stroke-width="1.1"/>
+      </g>
+    </g>
+  </g>
+  <circle cx="10.5" cy="11.5" r="1.1" fill="#a78bfa" fill-opacity="0.85"/>
+  <circle cx="37.5" cy="36" r="1.2" fill="#f3cd7a" fill-opacity="0.85"/>
+</svg>

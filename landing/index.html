@@ -10,8 +10,10 @@
   <meta property="og:description" content="Призрачный интерфейс без спама, память по тегам, честный биллинг (10 ✨ = 1 ₽) и 20 харизматичных ИИ-персонажей в VK." />
   <meta property="og:type" content="website" />
   <meta property="og:url" content="https://antitar.vercel.app/" />
-  <meta property="og:image" content="https://antitar.vercel.app/assets/hero-antitaro.jpeg" />
-  <link rel="icon" type="image/png" href="assets/logo.png" />
+  <meta property="og:image" content="https://antitar.vercel.app/assets/ui/og-cover.jpg" />
+  <link rel="icon" type="image/svg+xml" href="favicon.svg" />
+  <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png" />
+  <link rel="icon" type="image/png" sizes="512x512" href="icon-512.png" />
   <link rel="stylesheet" href="styles.css" />
 
   <script type="application/ld+json">
@@ -129,8 +131,9 @@
             синастрия, генератор сигилов и глянцевые PDF-отчёты. Бесплатная Карта Дня и 3 наставника доступны сразу.
           </p>
           <div class="hero-cta">
-            <a href="https://vk.ru/im/convo/-219181948" target="_blank" rel="noopener" class="btn btn-primary" data-i18n="cta_vk_bot">
-              Написать боту в VK
+            <a href="https://vk.ru/im/convo/-219181948" target="_blank" rel="noopener" class="btn btn-primary">
+              <img src="assets/icons/vk-portal.svg" alt="" width="20" height="20" class="btn-icon" />
+              <span data-i18n="cta_vk_bot">Написать боту в VK</span>
             </a>
             <a href="#pricing" class="btn btn-outline" data-i18n="cta_pricing">
               Цены и бесплатный старт
@@ -141,15 +144,15 @@
           </div>
           <div class="metrics-bar">
             <div class="metric-cell">
-              <strong>0 ₽</strong>
-              <span data-i18n="stat_free">старт: Карта Дня и 3 скина бесплатно</span>
+              <strong class="metric-head"><img src="assets/icons/sparkles-energy.svg" alt="" width="20" height="20" /> 0 ₽</strong>
+              <span data-i18n="stat_free">старт: 50 ✨, Карта Дня и 3 скина бесплатно</span>
             </div>
             <div class="metric-cell">
               <strong>20 / 78</strong>
               <span data-i18n="stat_personas">ИИ-наставников и полная колода Таро</span>
             </div>
             <div class="metric-cell">
-              <strong>10 ✨ = 1 ₽</strong>
+              <strong class="metric-head"><img src="assets/icons/shield-antifraud.svg" alt="" width="20" height="20" /> 10 ✨ = 1 ₽</strong>
               <span data-i18n="stat_antifraud">списание строго после ответа ИИ</span>
             </div>
           </div>
@@ -231,15 +234,27 @@
           </p>
           <div class="demo-steps">
             <div class="demo-step">
-              <strong data-i18n="demo_s1_t">1. Живая смена оптики</strong>
+              <div class="demo-step-head">
+                <img src="assets/icons/ghost-window.svg" alt="" width="28" height="28" />
+                <strong data-i18n="demo_s1_t">1. Живая смена оптики</strong>
+              </div>
               <span data-i18n="demo_s1_d">Переключайтесь между 20 ИИ-персонажами на лету — каждый читает вашу ситуацию по-своему.</span>
             </div>
             <div class="demo-step">
-              <strong data-i18n="demo_s2_t">2. Анализ фото ладони и глаз</strong>
+              <div class="demo-step-head">
+                <span class="demo-dual-icons">
+                  <img src="assets/icons/eye-scan.svg" alt="" width="26" height="26" />
+                  <img src="assets/icons/palm-scan.svg" alt="" width="26" height="26" />
+                </span>
+                <strong data-i18n="demo_s2_t">2. Анализ фото ладони и глаз</strong>
+              </div>
               <span data-i18n="demo_s2_d">Просто отправьте фото в чат: мультимодальный ИИ считает линии и детали.</span>
             </div>
             <div class="demo-step">
-              <strong data-i18n="demo_s3_t">3. Глянцевые PDF и Гримуар</strong>
+              <div class="demo-step-head">
+                <img src="assets/icons/pdf-grimoire.svg" alt="" width="28" height="28" />
+                <strong data-i18n="demo_s3_t">3. Глянцевые PDF и Гримуар</strong>
+              </div>
               <span data-i18n="demo_s3_d">Каждый разбор можно сохранить в коллекцию или скачать в красивом PDF-формате.</span>
             </div>
           </div>
@@ -321,6 +336,7 @@
             <button type="button" class="filter-pill" data-filter="ach" data-i18n="filter_ach">Ачивки (10)</button>
           </div>
           <div class="carousel-nav">
+            <img src="assets/icons/arrow-swipe.svg" alt="" width="22" height="22" class="swipe-icon" />
             <span id="personasCounter" class="carousel-counter">1 / 20</span>
             <button class="nav-circle" type="button" data-scroll-target="personasTrack" data-dir="-1" aria-label="Назад">←</button>
             <button class="nav-circle" type="button" data-scroll-target="personasTrack" data-dir="1" aria-label="Вперёд">→</button>
@@ -344,6 +360,7 @@
             <p data-i18n="services_sub">Листайте карусель, чтобы увидеть реальные модули внутри бота — от окуломантии и хиромантии до Гримуара и Синдиката.</p>
           </div>
           <div class="carousel-nav">
+            <img src="assets/icons/arrow-swipe.svg" alt="" width="22" height="22" class="swipe-icon" />
             <span id="servicesCounter" class="carousel-counter">1 / 19</span>
             <button class="nav-circle" type="button" data-scroll-target="servicesTrack" data-dir="-1" aria-label="Назад">←</button>
             <button class="nav-circle" type="button" data-scroll-target="servicesTrack" data-dir="1" aria-label="Вперёд">→</button>
@@ -373,6 +390,7 @@
             <button type="button" class="filter-pill" data-spread-filter="vip" data-i18n="sp_filter_vip">VIP 20 Арканов + PDF (2)</button>
           </div>
           <div class="carousel-nav">
+            <img src="assets/icons/arrow-swipe.svg" alt="" width="22" height="22" class="swipe-icon" />
             <span id="spreadsCounter" class="carousel-counter">1 / 10</span>
             <button class="nav-circle" type="button" data-scroll-target="spreadsTrack" data-dir="-1" aria-label="Назад">←</button>
             <button class="nav-circle" type="button" data-scroll-target="spreadsTrack" data-dir="1" aria-label="Вперёд">→</button>
@@ -391,7 +409,7 @@
             <div class="card-flip-scene">
               <div id="ritualCardFlip" class="card-flip-inner">
                 <div class="card-face card-front">
-                  <img src="assets/services/cardofday.jpeg" alt="Карта дня АНТИ-ТАР — рубашка" />
+                  <img src="assets/bg/card-back-custom.webp" alt="Карта дня АНТИ-ТАР — рубашка" />
                 </div>
                 <div class="card-face card-back">
                   <img id="ritualCardImg" src="" alt="Вытянутая карта Таро" data-lightbox />
@@ -433,9 +451,12 @@
         </div>
 
         <div class="free-entry-banner">
-          <div>
-            <strong data-i18n="free_banner_t">Вход 0 ₽ — 50 ✨ на старте и ежедневная халява</strong>
-            <p data-i18n="free_banner_d">После быстрого онбординга вы сразу получаете 50 ✨ приветственной энергии, ежедневную «Карту Дня», 3 базовых ИИ-наставника и 10 скинов за достижения. Разовые модули и оракулы стоят от 100 ✨ (10 ₽) до 1 500 ✨ (150 ₽).</p>
+          <div class="free-entry-info">
+            <img src="assets/icons/tier-free.svg" alt="" width="44" height="44" class="tier-icon" />
+            <div>
+              <strong data-i18n="free_banner_t">Вход 0 ₽ — 50 ✨ на старте и ежедневная халява</strong>
+              <p data-i18n="free_banner_d">После быстрого онбординга вы сразу получаете 50 ✨ приветственной энергии, ежедневную «Карту Дня», 3 базовых ИИ-наставника и 10 скинов за достижения. Разовые модули и оракулы стоят от 100 ✨ (10 ₽) до 1 500 ✨ (150 ₽).</p>
+            </div>
           </div>
           <a href="https://vk.ru/im/convo/-219181948" target="_blank" rel="noopener" class="btn btn-primary btn-sm" data-i18n="free_banner_cta">Забрать 50 ✨ в VK</a>
         </div>
@@ -466,8 +487,13 @@
         <div class="pricing-grid">
           <article class="price-card">
             <div class="price-head">
-              <span class="mono-index">7 DAYS // SATELLITE</span>
-              <h3 data-i18n="t1_name">Спутник</h3>
+              <div class="price-title-row">
+                <img src="assets/icons/tier-satellite.svg" alt="" width="42" height="42" />
+                <div>
+                  <span class="mono-index">7 DAYS // SATELLITE</span>
+                  <h3 data-i18n="t1_name">Спутник</h3>
+                </div>
+              </div>
               <div class="price-val">990 ✨ <span>≈ 99 ₽</span></div>
             </div>
             <ul class="price-list">
@@ -480,8 +506,13 @@
 
           <article class="price-card">
             <div class="price-head">
-              <span class="mono-index">30 DAYS // ORACLE</span>
-              <h3 data-i18n="t2_name">Оракул</h3>
+              <div class="price-title-row">
+                <img src="assets/icons/tier-oracle.svg" alt="" width="42" height="42" />
+                <div>
+                  <span class="mono-index">30 DAYS // ORACLE</span>
+                  <h3 data-i18n="t2_name">Оракул</h3>
+                </div>
+              </div>
               <div class="price-val">2 900 ✨ <span>≈ 290 ₽</span></div>
             </div>
             <ul class="price-list">
@@ -494,8 +525,13 @@
 
           <article class="price-card featured">
             <div class="price-head">
-              <span class="mono-index">30 DAYS // VIP ADEPT</span>
-              <h3 data-i18n="t3_name">VIP-Адепт</h3>
+              <div class="price-title-row">
+                <img src="assets/icons/tier-vip.svg" alt="" width="42" height="42" />
+                <div>
+                  <span class="mono-index">30 DAYS // VIP ADEPT</span>
+                  <h3 data-i18n="t3_name">VIP-Адепт</h3>
+                </div>
+              </div>
               <div class="price-val">5 900 ✨ <span>≈ 590 ₽</span></div>
             </div>
             <ul class="price-list">
@@ -525,34 +561,63 @@
         </div>
         <div class="bento-grid bento-6">
           <div class="bento-card">
-            <span class="mono-index">01 // GHOST_UI</span>
+            <div class="bento-head">
+              <img src="assets/icons/tech-ghost-ui.svg" alt="" width="34" height="34" />
+              <span class="mono-index">01 // GHOST_UI</span>
+            </div>
             <h3 data-i18n="f1_t">Призрачный интерфейс</h3>
             <p data-i18n="f1_d">Бот редактирует текущее окно вместо того, чтобы заваливать чат десятками сообщений.</p>
           </div>
           <div class="bento-card">
-            <span class="mono-index">02 // MEMORY_TAGS</span>
+            <div class="bento-head">
+              <img src="assets/icons/tech-memory-tags.svg" alt="" width="34" height="34" />
+              <span class="mono-index">02 // MEMORY_TAGS</span>
+            </div>
             <h3 data-i18n="f2_t">Память и теги</h3>
             <p data-i18n="f2_d">ИИ запоминает ключевые события и прошлые запросы пользователя для точных разборов.</p>
           </div>
           <div class="bento-card">
-            <span class="mono-index">03 // FAIR_BILLING</span>
+            <div class="bento-head">
+              <img src="assets/icons/tech-fair-billing.svg" alt="" width="34" height="34" />
+              <span class="mono-index">03 // FAIR_BILLING</span>
+            </div>
             <h3 data-i18n="f3_t">Анти-фрод и Hook&Pay</h3>
             <p data-i18n="f3_d">Энергия звёзд списывается строго после успешного ответа ИИ, а при доплате за тизер баланс не сгорает.</p>
           </div>
           <div class="bento-card">
-            <span class="mono-index">04 // PDF_GRIMOIRE</span>
+            <div class="bento-head">
+              <img src="assets/icons/tech-pdf-export.svg" alt="" width="34" height="34" />
+              <span class="mono-index">04 // PDF_GRIMOIRE</span>
+            </div>
             <h3 data-i18n="f4_t">Гримуар 0/78 и PDF-книги</h3>
             <p data-i18n="f4_d">Коллекция из 78 карт, уровни и ранги до Теневого Архитектора, плюс глянцевые PDF-отчёты.</p>
           </div>
           <div class="bento-card">
-            <span class="mono-index">05 // SEASONAL_GATES</span>
+            <div class="bento-head">
+              <img src="assets/icons/sparkles-energy.svg" alt="" width="34" height="34" />
+              <span class="mono-index">05 // SEASONAL_GATES</span>
+            </div>
             <h3 data-i18n="f5_t">Сезонный круг «8 Врат»</h3>
             <p data-i18n="f5_d">Имболк, Остара, Белтейн, Лита, Лугнасад, Мабон, Самайн и Йоль органично вплетаются в Карту Дня и Шёпот звёзд.</p>
           </div>
           <div class="bento-card">
-            <span class="mono-index">06 // MATRIX_4_LAYERS</span>
+            <div class="bento-head">
+              <img src="assets/icons/shield-antifraud.svg" alt="" width="34" height="34" />
+              <span class="mono-index">06 // MATRIX_4_LAYERS</span>
+            </div>
             <h3 data-i18n="f6_t">4 слоя матрицы и Микро-инсайт</h3>
             <p data-i18n="f6_d">Глубокий расчёт (Сексуальность, Деньги, Тень, Путь) по дате, времени и городу рождения + быстрый инсайт за 100 ✨.</p>
+          </div>
+        </div>
+
+        <div class="pdf-showcase">
+          <div class="pdf-showcase-copy">
+            <span class="mono-index">PDF_BOOK // GRIMOIRE_PREVIEW</span>
+            <h3 data-i18n="pdf_preview_t">Глянцевые PDF-отчёты и Гримуар 0/78</h3>
+            <p data-i18n="pdf_preview_d">Каждый глубокий расклад, Карта Судьбы и 20-арканный VIP-разбор упаковываются в фирменный PDF-документ, который удобно сохранить или распечатать. Нажмите на превью, чтобы рассмотреть детали.</p>
+          </div>
+          <div class="pdf-showcase-media">
+            <img src="assets/ui/pdf-preview-mockup.webp" alt="Превью глянцевого PDF-отчёта и Гримуара АНТИ-ТАР" data-lightbox />
           </div>
         </div>
       </div>
@@ -630,8 +695,9 @@
           <a href="https://vk.ru/taroanti" target="_blank" rel="noopener">VK</a>
         </div>
       </div>
-      <p class="disclaimer" data-i18n="legal_disclaimer">
-        18+. Сервис «АНТИ-ТАР» носит исключительно развлекательный и информационный характер. Результаты работы ИИ-моделей не являются медицинской, юридической, финансовой или психологической консультацией.
+      <p class="disclaimer disclaimer-row">
+        <img src="assets/icons/age-18.svg" alt="18+" width="24" height="24" />
+        <span data-i18n="legal_disclaimer">18+. Сервис «АНТИ-ТАР» носит исключительно развлекательный и информационный характер. Результаты работы ИИ-моделей не являются медицинской, юридической, финансовой или психологической консультацией.</span>
       </p>
     </div>
   </footer>

@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="24" height="24" fill="none">
+  <defs>
+    <linearGradient id="antitar-age18-frame" x1="2" y1="2" x2="22" y2="22" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#f3cd7a"/>
+      <stop offset="55%" stop-color="#ebc16c"/>
+      <stop offset="100%" stop-color="#a78bfa"/>
+    </linearGradient>
+  </defs>
+  <style>
+    .a18-frame { animation: antitar-a18-glow 4s ease-in-out infinite; }
+    .a18-plus { transform-box: fill-box; transform-origin: center; animation: antitar-a18-plus 4s ease-in-out infinite; }
+    @keyframes antitar-a18-glow { 0%, 100% { stroke-opacity: 0.78; } 50% { stroke-opacity: 1; } }
+    @keyframes antitar-a18-plus { 0%, 100% { opacity: 0.78; transform: scale(1); } 50% { opacity: 1; transform: scale(1.12); } }
+    @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
+  </style>
+  <rect class="a18-frame" x="2.25" y="4.25" width="19.5" height="15.5" rx="4" fill="#11101a" fill-opacity="0.88" stroke="url(#antitar-age18-frame)" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M5.7 10.1L7 9V15M5.7 15H8.3" stroke="#f4f1ea" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+  <rect x="10.4" y="9" width="3.5" height="2.8" rx="1.35" stroke="#f4f1ea" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+  <rect x="10.1" y="11.8" width="4.1" height="3.2" rx="1.55" stroke="#f4f1ea" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+  <path class="a18-plus" d="M17.6 10.2V13.8M15.8 12H19.4" stroke="#ebc16c" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>

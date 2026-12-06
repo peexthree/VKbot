@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="24" height="24" fill="none">
+  <defs>
+    <linearGradient id="antitar-shield-stroke" x1="4" y1="2" x2="20" y2="22" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#f3cd7a"/>
+      <stop offset="65%" stop-color="#ebc16c"/>
+      <stop offset="100%" stop-color="#8b5cf6"/>
+    </linearGradient>
+    <linearGradient id="antitar-shield-glint" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#f3cd7a" stop-opacity="0"/>
+      <stop offset="50%" stop-color="#f4f1ea" stop-opacity="0.88"/>
+      <stop offset="100%" stop-color="#f3cd7a" stop-opacity="0"/>
+    </linearGradient>
+    <clipPath id="antitar-shield-clip">
+      <path d="M12 2.5L4.5 5.6V11.4C4.5 16.3 7.7 20.1 12 21.5C16.3 20.1 19.5 16.3 19.5 11.4V5.6L12 2.5Z"/>
+    </clipPath>
+  </defs>
+  <style>
+    .sh-glint { opacity: 0; animation: antitar-sh-sweep 4s ease-in-out infinite; }
+    .sh-gem { transform-box: fill-box; transform-origin: center; animation: antitar-sh-gem 4s ease-in-out infinite; }
+    @keyframes antitar-sh-sweep {
+      0%, 58% { transform: translate(-22px, -16px) rotate(35deg); opacity: 0; }
+      66% { opacity: 0.92; }
+      88% { transform: translate(24px, 18px) rotate(35deg); opacity: 0.92; }
+      95%, 100% { transform: translate(24px, 18px) rotate(35deg); opacity: 0; }
+    }
+    @keyframes antitar-sh-gem { 0%, 62%, 100% { opacity: 0.88; transform: scale(1); } 76% { opacity: 1; transform: scale(1.08); } }
+    @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
+  </style>
+  <path d="M12 2.5L4.5 5.6V11.4C4.5 16.3 7.7 20.1 12 21.5C16.3 20.1 19.5 16.3 19.5 11.4V5.6L12 2.5Z" fill="#171524" fill-opacity="0.9" stroke="url(#antitar-shield-stroke)" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+  <g class="sh-gem">
+    <path d="M12 7.2L15.4 11.5L12 16.2L8.6 11.5L12 7.2Z" fill="#8b5cf6" fill-opacity="0.28" stroke="#f3cd7a" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M12 7.2V16.2M8.6 11.5H15.4" stroke="#a78bfa" stroke-width="1.1" stroke-linecap="round" stroke-opacity="0.7"/>
+  </g>
+  <g clip-path="url(#antitar-shield-clip)">
+    <rect class="sh-glint" x="9" y="-8" width="4.5" height="38" fill="url(#antitar-shield-glint)" opacity="0"/>
+  </g>
+</svg>
