@@ -27,6 +27,7 @@ from ai.logic import (
     sanitize_premium_tov,
     sanitize_user_input,
 )
+from bots.tg.reading_delivery import deliver_reading
 from bots.tg.ui import TheatricalLoader, ghost_edit, resolve_asset_path, start_dynamic_typing
 from cache import (
     acquire_distributed_lock,
@@ -441,12 +442,17 @@ async def cb_micro_insight(callback: CallbackQuery) -> None:
         if not insight or insight == "ERROR_RPM_LIMIT":
             raise RuntimeError(f"Micro-insight generation failed: {insight}")
 
-        await ghost_edit(
+        await deliver_reading(
             callback.bot,
             callback.message.chat.id,
-            _format_reading_html("✨ <b>Микро-инсайт на ближайшие часы</b>", insight),
-            reply_markup=_result_kb(),
-            message_id=callback.message.message_id,
+            tg_id,
+            section="micro_insight",
+            title="✨ Микро-инсайт на ближайшие часы",
+            reading_text=insight,
+            skin_key=skin,
+            user_name=user.get("first_name") or "Путник",
+            birth_info=user.get("birth_date") or "—",
+            basis_lines=[f"Энергетический срез момента", f"Проводник: {skin}"],
         )
     except Exception as e:
         logger.error(f"Micro-insight error for tg_id={tg_id}: {e}")
@@ -577,11 +583,17 @@ async def msg_oculomancy_photo(message: Message) -> None:
         if not reading or reading == "ERROR_RPM_LIMIT":
             raise RuntimeError(f"Oculomancy vision failed: {reading}")
 
-        await ghost_edit(
+        await deliver_reading(
             message.bot,
             message.chat.id,
-            _format_reading_html("👁 <b>Окуломантия — чтение по глазам</b>", reading),
-            reply_markup=_result_kb(),
+            tg_id,
+            section="oculomancy",
+            title="👁 Окуломантия — чтение по глазам",
+            reading_text=reading,
+            skin_key=skin,
+            user_name=user.get("first_name") or "Путник",
+            birth_info=user.get("birth_date") or "—",
+            basis_lines=["Анализ фотографии глаза (радужка, взгляд, форма)"],
         )
     except Exception as e:
         logger.error(f"Oculomancy error for tg_id={tg_id}: {e}")
@@ -752,12 +764,17 @@ async def _run_palmistry_analysis(
         if not reading or reading == "ERROR_RPM_LIMIT":
             raise RuntimeError(f"Vision generation failed: {reading}")
 
-        await ghost_edit(
+        await deliver_reading(
             bot,
             chat_id,
-            _format_reading_html("✋ <b>Чтение линий ладони</b>", reading),
-            reply_markup=_result_kb(),
-            message_id=message_id,
+            tg_id,
+            section="palmistry",
+            title="✋ Чтение линий ладони",
+            reading_text=reading,
+            skin_key=skin,
+            user_name=user.get("first_name") or "Путник",
+            birth_info=user.get("birth_date") or "—",
+            basis_lines=[f"Анализ линий и холмов по {len(images_bytes_list)} фото ладони"],
         )
     except Exception as e:
         logger.error(f"Palmistry error for tg_id={tg_id}: {e}")
@@ -975,11 +992,17 @@ async def msg_dream_text(message: Message) -> None:
         if not reading or reading == "ERROR_RPM_LIMIT":
             raise RuntimeError(f"Dream generation failed: {reading}")
 
-        await ghost_edit(
+        await deliver_reading(
             message.bot,
             message.chat.id,
-            _format_reading_html("🌙 <b>Толкование сна</b>", reading),
-            reply_markup=_result_kb(),
+            tg_id,
+            section="dream",
+            title="🌙 Толкование сна",
+            reading_text=reading,
+            skin_key=skin,
+            user_name=user.get("first_name") or "Путник",
+            birth_info=user.get("birth_date") or "—",
+            basis_lines=["Разбор символов и сюжета сна"],
         )
     except Exception as e:
         logger.error(f"Dream error for tg_id={tg_id}: {e}")
@@ -1101,11 +1124,17 @@ async def msg_oracle_question(message: Message) -> None:
         if not answer or answer == "ERROR_RPM_LIMIT":
             raise RuntimeError(f"Oracle generation failed: {answer}")
 
-        await ghost_edit(
+        await deliver_reading(
             message.bot,
             message.chat.id,
-            _format_reading_html("🔮 <b>Ответ Оракула</b>", answer),
-            reply_markup=_result_kb(),
+            tg_id,
+            section="oracle",
+            title="🔮 Ответ Оракула",
+            reading_text=answer,
+            skin_key=skin,
+            user_name=user.get("first_name") or "Путник",
+            birth_info=user.get("birth_date") or "—",
+            basis_lines=["Прямой запрос к Оракулу"],
         )
     except Exception as e:
         logger.error(f"Oracle error for tg_id={tg_id}: {e}")

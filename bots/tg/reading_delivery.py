@@ -1,0 +1,236 @@
+"""Единая театральная доставка разборов в Telegram:
+1) Портрет ведущего персонажа
+2) Текст разбора
+3) Выпавшие карты (альбомом) и основа разбора
+4) Кнопки: Сделать PDF-отчёт, Оставить отзыв, Поделиться, Главное меню.
+"""
+
+import html
+import json
+import os
+from typing import Optional
+from urllib.parse import quote
+
+from aiogram import Bot, F, Router
+from aiogram.types import CallbackQuery, FSInputFile, InlineKeyboardButton, InlineKeyboardMarkup, InputMediaPhoto
+from loguru import logger
+
+from bots.tg.pdf_helper import get_consts_module, send_reading_pdf
+from bots.tg.ui import resolve_asset_path
+from cache import get_tg_file_id, redis_client, set_tg_file_id
+from cards_data import get_card_data
+from database import get_user_by_tg
+
+router = Router(name="reading_delivery")
+
+
+def _skin_info(skin_key: str) -> tuple[str, Optional[str]]:
+    """Возвращает (отображаемое имя персонажа, путь к портрету)."""
+    try:
+        consts = get_consts_module()
+        name = consts.SKIN_DISPLAY_NAMES.get(skin_key, skin_key)
+        rel = consts.SKIN_VISUALS.get(skin_key)
+        return name, resolve_asset_path(rel)
+    except Exception:
+        return skin_key, None
+
+
+def reading_actions_kb(*, section: str, tg_id: int, include_pdf: bool = True) -> InlineKeyboardMarkup:
+    """Кнопки продолжения после любого разбора."""
+    bot_username = os.getenv("TG_BOT_USERNAME", "").strip().lstrip("@")
+    share_link = f"https://t.me/{bot_username}?start=ref_{tg_id}" if bot_username else "https://t.me/"
+    share_text = "Смотри, какой точный разбор я получил(а) в АНТИ-ТАР 🔮"
+    share_url = f"https://t.me/share/url?url={quote(share_link)}&text={quote(share_text)}"
+
+    rows = []
+    if include_pdf:
+        rows.append([InlineKeyboardButton(text="📜 Сделать PDF-отчёт", callback_data="tg:make_pdf")])
+    rows.append(
+        [
+            InlineKeyboardButton(text="⭐ Оставить отзыв", callback_data=f"tg:feedback:{section}"),
+            InlineKeyboardButton(text="🔗 Поделиться", url=share_url),
+        ]
+    )
+    rows.append([InlineKeyboardButton(text="⬅️ В главное меню", callback_data="tg:menu")])
+    return InlineKeyboardMarkup(inline_keyboard=rows)
+
+
+async def _send_cached_photo(bot: Bot, chat_id: int, photo_path: str, caption: str) -> None:
+    asset_key = os.path.normpath(photo_path).replace("\\", "/")
+    cached_fid = await get_tg_file_id(asset_key)
+    photo_input = cached_fid if cached_fid else FSInputFile(photo_path)
+    sent = await bot.send_photo(chat_id=chat_id, photo=photo_input, caption=caption[:1000])
+    if sent.photo and not cached_fid:
+        await set_tg_file_id(asset_key, sent.photo[-1].file_id)
+
+
+async def _save_last_reading_for_pdf(tg_id: int, payload: dict) -> None:
+    try:
+        await redis_client.set(
+            f"tg:last_reading:{tg_id}",
+            json.dumps(payload, ensure_ascii=False),
+            ex=86400,
+        )
+    except Exception as e:
+        logger.debug(f"Redis save last_reading error ({tg_id}): {e}")
+
+
+async def deliver_reading(
+    bot: Bot,
+    chat_id: int,
+    tg_id: int,
+    *,
+    section: str,
+    title: str,
+    reading_text: str,
+    skin_key: str,
+    user_name: str,
+    birth_info: str,
+    basis_lines: list[str],
+    card_ids: Optional[list[str]] = None,
+    card_names: Optional[list[str]] = None,
+    footer_note: str = "",
+    include_pdf_button: bool = True,
+) -> None:
+    """Единая последовательность выдачи разбора:
+    1) Картинка персонажа-ведущего
+    2) Текст разбора
+    3) Выпавшие карты (если есть) + на чём основывался разбор
+    4) Кнопки: PDF-отчёт, Отзыв, Поделиться, Главное меню.
+    """
+    skin_name, skin_photo = _skin_info(skin_key)
+    safe_title = html.escape(title)
+    safe_skin = html.escape(skin_name)
+
+    # 1. Портрет персонажа, который вещает
+    if skin_photo:
+        try:
+            await _send_cached_photo(
+                bot,
+                chat_id,
+                skin_photo,
+                f"🔮 <b>{safe_skin}</b>\n<i>{safe_title}</i>",
+            )
+        except Exception as e:
+            logger.warning(f"Не удалось отправить портрет персонажа {skin_key}: {e}")
+
+    # 2. Текст разбора (разбиваем, если длиннее лимита Telegram 4096)
+    clean_reading = html.escape(reading_text.strip())
+    header = f"<b>{safe_title}</b>\n\n" if not skin_photo else ""
+    full_body = f"{header}{clean_reading}"
+    for i in range(0, len(full_body), 3900):
+        chunk = full_body[i : i + 3900]
+        await bot.send_message(chat_id=chat_id, text=chunk)
+
+    # 3. Картинки выпавших карт (если есть)
+    if card_ids:
+        media_items = []
+        media_keys = []
+        for idx, cid in enumerate(card_ids[:10]):
+            card_img_path = resolve_asset_path(f"{cid}.jpeg")
+            if not card_img_path:
+                continue
+            asset_key = card_img_path.replace("\\", "/")
+            cached_fid = await get_tg_file_id(asset_key)
+            media_obj = cached_fid if cached_fid else FSInputFile(card_img_path)
+            cname = card_names[idx] if card_names and idx < len(card_names) else f"Аркан #{cid}"
+            cap = f"🃏 {idx + 1}. {cname}"
+            media_items.append(InputMediaPhoto(media=media_obj, caption=cap[:1000]))
+            media_keys.append((asset_key, cached_fid))
+
+        if media_items:
+            try:
+                sent_msgs = await bot.send_media_group(chat_id=chat_id, media=media_items)
+                for idx, sent_m in enumerate(sent_msgs):
+                    if sent_m.photo and idx < len(media_keys) and not media_keys[idx][1]:
+                        await set_tg_file_id(media_keys[idx][0], sent_m.photo[-1].file_id)
+            except Exception as me:
+                logger.warning(f"Не удалось отправить альбом карт: {me}")
+
+    # Сохраняем контекст разбора для кнопки «Сделать PDF-отчёт»
+    first_cid = str(card_ids[0]) if card_ids else None
+    first_cname = card_names[0] if card_names else None
+    first_cdesc = ""
+    if first_cid:
+        cdata = get_card_data(first_cid)
+        first_cdesc = cdata.get("meaning") or cdata.get("description") or ""
+
+    await _save_last_reading_for_pdf(
+        tg_id,
+        {
+            "user_name": user_name,
+            "birth_info": birth_info,
+            "section_name": title,
+            "text_content": reading_text.strip(),
+            "character_name": skin_name,
+            "card_id": first_cid,
+            "card_name": first_cname,
+            "card_description": first_cdesc,
+        },
+    )
+
+    # 4. На чём основывался разбор + кнопки продолжения
+    basis_block = "\n".join(f"• {html.escape(line)}" for line in basis_lines if line)
+    summary_parts = [f"🧭 <b>Основа разбора:</b>\n{basis_block}" if basis_block else "🧭 <b>Разбор завершён</b>"]
+    if footer_note:
+        summary_parts.append(footer_note)
+
+    await bot.send_message(
+        chat_id=chat_id,
+        text="\n\n".join(summary_parts),
+        reply_markup=reading_actions_kb(
+            section=section,
+            tg_id=tg_id,
+            include_pdf=include_pdf_button,
+        ),
+    )
+
+
+@router.callback_query(F.data == "tg:make_pdf")
+async def cb_make_pdf(callback: CallbackQuery) -> None:
+    if not callback.from_user or not callback.message or not callback.bot:
+        await callback.answer()
+        return
+
+    tg_id = callback.from_user.id
+    try:
+        raw = await redis_client.get(f"tg:last_reading:{tg_id}")
+        if isinstance(raw, bytes):
+            raw = raw.decode("utf-8")
+        data = json.loads(raw) if raw else None
+    except Exception:
+        data = None
+
+    if not data:
+        await callback.answer("Данные последнего разбора устарели. Запусти новый разбор ✨", show_alert=True)
+        return
+
+    await callback.answer("Собираю твой премиум PDF-отчёт 📜")
+
+    # Если card_id нет, подтягиваем Карту Судьбы пользователя
+    if not data.get("card_id"):
+        user = await get_user_by_tg(tg_id)
+        d_data = (user or {}).get("destiny_card_data") or {}
+        if isinstance(d_data, dict) and d_data.get("card_id") is not None:
+            data["card_id"] = str(d_data["card_id"])
+            cdata = get_card_data(data["card_id"])
+            data["card_name"] = d_data.get("card_name") or cdata.get("name")
+            data["card_description"] = cdata.get("meaning") or cdata.get("description") or ""
+
+    ok = await send_reading_pdf(
+        callback.bot,
+        callback.message.chat.id,
+        user_name=data.get("user_name") or "Путник",
+        birth_info=data.get("birth_info") or "—",
+        section_name=data.get("section_name") or "Разбор",
+        text_content=data.get("text_content") or "",
+        character_name=data.get("character_name") or "Проводник",
+        card_id=data.get("card_id"),
+        card_name=data.get("card_name"),
+        card_description=data.get("card_description"),
+    )
+    if not ok:
+        await callback.bot.send_message(
+            chat_id=callback.message.chat.id,
+            text="⚠️ Не удалось сформировать PDF прямо сейчас. Попробуй чуть позже.",
+        )

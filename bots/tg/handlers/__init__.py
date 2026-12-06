@@ -1,5 +1,6 @@
 from aiogram import Router
 
+from bots.tg.reading_delivery import router as reading_delivery_router
 from .admin import router as admin_router
 from .card_of_day import router as card_of_day_router
 from .mystic import router as mystic_router
@@ -27,5 +28,6 @@ def get_root_router() -> Router:
     root.include_router(perks_router)
     root.include_router(settings_router)
     root.include_router(support_guide_router)
+    root.include_router(reading_delivery_router)
     root.include_router(payments_router)
     return root

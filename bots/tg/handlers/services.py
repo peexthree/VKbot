@@ -14,7 +14,7 @@ from loguru import logger
 
 from ai.sections import generate_section
 from bots.tg.keyboards import back_to_menu_kb
-from bots.tg.pdf_helper import send_reading_pdf
+from bots.tg.reading_delivery import deliver_reading
 from bots.tg.ui import ghost_edit, start_dynamic_typing
 from cache import (
     acquire_distributed_lock,
@@ -262,46 +262,32 @@ async def _execute_service_generation(
             },
         )
 
-        partner_header = (
-            f"💞 Партнёр: <b>{html.escape(partner_name)}</b> ({html.escape(partner_date)})\n\n"
-            if key == "synastry" and partner_name
-            else ""
-        )
-        full_text = (
-            f"<b>{html.escape(svc['title'])}</b>\n\n"
-            f"{partner_header}"
-            f"{html.escape(reading.strip())}\n\n"
-            f"⚡ Остаток энергии: <b>{new_balance} ✨</b>"
-        )
-        if len(full_text) > 3900:
-            full_text = full_text[:3900] + "…"
-
-        await ghost_edit(
-            bot,
-            chat_id,
-            full_text,
-            reply_markup=back_to_menu_kb(),
-            message_id=message_id,
-        )
-
         birth_info = f"{birth_date} {birth_time} {birth_city}".strip()
+        basis = [f"Натальная карта: {birth_info}"]
         if key == "synastry" and partner_name:
             birth_info = f"{birth_info} | Партнёр: {partner_name} ({partner_date})"
+            basis.append(f"Партнёр: {partner_name} ({partner_date})")
 
         destiny_data = user.get("destiny_card_data") or {}
         d_card_id = str(destiny_data.get("card_id")) if isinstance(destiny_data, dict) and destiny_data.get("card_id") is not None else None
         d_card_name = destiny_data.get("card_name") if isinstance(destiny_data, dict) else None
+        if d_card_name:
+            basis.append(f"Карта Судьбы: {d_card_name}")
 
-        await send_reading_pdf(
+        await deliver_reading(
             bot,
             chat_id,
+            tg_id,
+            section=key,
+            title=svc["title"],
+            reading_text=reading,
+            skin_key=skin,
             user_name=first_name or "Путник",
             birth_info=birth_info,
-            section_name=svc["title"],
-            text_content=reading.strip(),
-            character_name=skin,
-            card_id=d_card_id,
-            card_name=d_card_name,
+            basis_lines=basis,
+            card_ids=[d_card_id] if d_card_id else None,
+            card_names=[d_card_name] if d_card_name else None,
+            footer_note=f"⚡ Остаток энергии: <b>{new_balance} ✨</b>",
         )
     except Exception as e:
         logger.error(f"Ошибка генерации услуги ({key}, tg_id={tg_id}): {e}")

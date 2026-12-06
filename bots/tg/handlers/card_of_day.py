@@ -16,6 +16,7 @@ from loguru import logger
 from ai.sections import generate_section
 from bots.tg.keyboards import back_to_menu_kb
 from bots.tg.profile_utils import get_lunar_phase_info, get_seasonal_line
+from bots.tg.reading_delivery import deliver_reading
 from bots.tg.ui import ghost_edit, start_dynamic_typing
 from cache import (
     acquire_distributed_lock,
@@ -299,39 +300,27 @@ async def cb_card_of_day_draw(callback: CallbackQuery) -> None:
             },
         )
 
-        card_img = f"cards/{card_id}.jpeg"
-        if not os.path.exists(card_img):
-            card_img = None
-
-        safe_reading = html.escape(reading.strip())
-        caption = (
-            f"🃏 <b>Карта дня: {card_name}</b>\n\n"
-            f"{safe_reading}\n\n"
-            f"⚡ <i>Награда за ритуал: +100 энергии</i>"
+        lunar_name, _ = get_lunar_phase_info()
+        basis = [
+            f"Выпавшая карта: {card_data.get('name') or f'Аркан #{card_id}'}",
+            f"Натальные данные: {birth_date}",
+            f"Астрофон: {lunar_name}",
+        ]
+        await deliver_reading(
+            callback.bot,
+            callback.message.chat.id,
+            tg_id,
+            section="card_of_day",
+            title=f"Карта дня: {card_data.get('name') or f'Аркан #{card_id}'}",
+            reading_text=reading,
+            skin_key=skin,
+            user_name=user.get("first_name") or "Путник",
+            birth_info=f"{birth_date} {birth_time} {birth_city}".strip(),
+            basis_lines=basis,
+            card_ids=[str(card_id)],
+            card_names=[card_data.get("name") or f"Аркан #{card_id}"],
+            footer_note="⚡ <i>Награда за ритуал: +100 энергии</i>",
         )
-        # Лимит подписи к фото в Telegram — 1024 символа
-        if card_img and len(caption) > 1000:
-            await ghost_edit(
-                callback.bot,
-                callback.message.chat.id,
-                f"🃏 <b>Карта дня: {card_name}</b>",
-                photo_path=card_img,
-                message_id=callback.message.message_id,
-            )
-            await callback.bot.send_message(
-                chat_id=callback.message.chat.id,
-                text=f"{safe_reading}\n\n⚡ <i>Награда за ритуал: +100 энергии</i>",
-                reply_markup=back_to_menu_kb(),
-            )
-        else:
-            await ghost_edit(
-                callback.bot,
-                callback.message.chat.id,
-                caption,
-                reply_markup=back_to_menu_kb(),
-                photo_path=card_img,
-                message_id=callback.message.message_id,
-            )
     except Exception as e:
         logger.error(f"Ошибка cb_card_of_day_draw (tg_id={tg_id}): {e}")
         await ghost_edit(
