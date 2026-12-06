@@ -1382,7 +1382,8 @@ if (drawBtn && typeof TAROT_DECK !== 'undefined' && TAROT_DECK.length) {
 }
 
 document.querySelectorAll('[data-modal]').forEach((trigger) => {
-  trigger.addEventListener('click', () => {
+  trigger.addEventListener('click', (e) => {
+    e.preventDefault();
     const modal = document.getElementById(trigger.dataset.modal);
     if (modal) modal.classList.add('open');
   });
