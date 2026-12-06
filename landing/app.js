@@ -359,6 +359,54 @@ const SERVICES = [
     desc_ru: 'Многоуровневая реферальная система, ежедневные стрики и награды за активность.',
     desc_en: 'Multi-level referral system, daily streaks, and activity rewards.',
   },
+  {
+    img: 'assets/services/Fluffy_pointing_at_constellation_202607122311.jpeg',
+    tag: 'ORACLE • 500 ✨',
+    title_ru: 'Спроси у звёзд',
+    title_en: 'Ask the Stars',
+    desc_ru: 'Прямой и точный ответ от звёздного Оракула на ваш самый важный, волнующий вопрос.',
+    desc_en: 'Direct, precise answer from the Star Oracle to your most pressing question.',
+  },
+  {
+    img: 'assets/services/ANTITARO.jpeg',
+    tag: 'ANTI-TAROT • 500 ✨',
+    title_ru: 'Анти-Таро',
+    title_en: 'Anti-Tarot',
+    desc_ru: 'Трезвый и честный разбор ситуации без приукрашиваний и розовых очков с планом действий.',
+    desc_en: 'Sober, unfiltered reality check with zero sugarcoating and a clear action plan.',
+  },
+  {
+    img: 'assets/services/Fluffy_holding_sacred_seal_202607122311.jpeg',
+    tag: 'FAST • 100 ✨',
+    title_ru: 'Микро-инсайт',
+    title_en: 'Micro-Insight',
+    desc_ru: 'Сверхбыстрый точечный совет от вашего ИИ-проводника на ближайший час всего за 10 ₽.',
+    desc_en: 'Ultra-fast precision advice from your AI mentor for the next hour for just 10 ₽.',
+  },
+  {
+    img: 'assets/services/DEMONS.jpeg',
+    tag: 'SHADOW • 700 ✨',
+    title_ru: 'Ваши демоны / Тень',
+    title_en: 'Your Demons / Shadow',
+    desc_ru: 'Встреча с тем, что скрыто в глубине вас: осознание и принятие теневой стороны для обретения силы.',
+    desc_en: 'Confront what is hidden within: decode your shadow traits to unlock inner strength.',
+  },
+  {
+    img: 'assets/services/WAYLIFE.jpeg',
+    tag: 'PATH • 1200 ✨',
+    title_ru: 'Ваш путь в жизни',
+    title_en: 'Your Life Path',
+    desc_ru: 'Главный вектор жизни, долгосрочные цели и предназначение души в этом воплощении.',
+    desc_en: 'Your core life vector, long-term goals, and soul purpose in this lifetime.',
+  },
+  {
+    img: 'assets/services/VIP.jpeg',
+    tag: 'ALL-IN • 3000 ✨',
+    title_ru: 'Полная Натальная Карта',
+    title_en: 'Full Natal Chart',
+    desc_ru: 'Вечный пакет: Совместимость, Карта Судьбы и все 4 слоя матрицы (Сексуальность, Деньги, Тень, Путь).',
+    desc_en: 'Lifetime bundle: Synastry, Map of Destiny, and all 4 matrix layers (Passion, Money, Shadow, Path).',
+  },
 ];
 
 const PERSONA_QUOTES_EN = {
@@ -1232,6 +1280,67 @@ document.querySelectorAll('[data-scroll-target]').forEach((btn) => {
     track.addEventListener('scroll', () => updateCarouselCounter(trackId, counterId), { passive: true });
   }
 });
+
+// Smart auto-scroll for all carousels (pauses on hover/touch/focus, respects reduced-motion)
+function setupCarouselAutoScroll(trackId, delayOffsetMs = 0) {
+  const track = document.getElementById(trackId);
+  if (!track || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+
+  let isPaused = false;
+  let isVisible = false;
+  let resumeTimer = null;
+
+  const pauseTemporarily = (ms = 5000) => {
+    isPaused = true;
+    if (resumeTimer) clearTimeout(resumeTimer);
+    resumeTimer = setTimeout(() => {
+      isPaused = false;
+    }, ms);
+  };
+
+  track.addEventListener('mouseenter', () => {
+    isPaused = true;
+    if (resumeTimer) clearTimeout(resumeTimer);
+  });
+  track.addEventListener('mouseleave', () => pauseTemporarily(1800));
+  track.addEventListener('focusin', () => {
+    isPaused = true;
+    if (resumeTimer) clearTimeout(resumeTimer);
+  });
+  track.addEventListener('focusout', () => pauseTemporarily(2500));
+  track.addEventListener('touchstart', () => pauseTemporarily(6000), { passive: true });
+  track.addEventListener('pointerdown', () => pauseTemporarily(6000), { passive: true });
+
+  if ('IntersectionObserver' in window) {
+    const io = new IntersectionObserver(
+      (entries) => {
+        isVisible = entries[0]?.isIntersecting ?? true;
+      },
+      { threshold: 0.25 }
+    );
+    io.observe(track);
+  } else {
+    isVisible = true;
+  }
+
+  setTimeout(() => {
+    setInterval(() => {
+      if (isPaused || !isVisible || document.hidden) return;
+      const firstCard = track.querySelector('.slide-card');
+      const step = (firstCard ? firstCard.offsetWidth : 300) + 18;
+      const atEnd = track.scrollLeft + track.clientWidth >= track.scrollWidth - 12;
+      if (atEnd) {
+        track.scrollTo({ left: 0, behavior: 'smooth' });
+      } else {
+        track.scrollBy({ left: step, behavior: 'smooth' });
+      }
+    }, 3600);
+  }, delayOffsetMs);
+}
+
+setupCarouselAutoScroll('personasTrack', 400);
+setupCarouselAutoScroll('servicesTrack', 1500);
+setupCarouselAutoScroll('spreadsTrack', 2600);
 
 const drawBtn = document.getElementById('drawCardBtn');
 const ritualResult = document.getElementById('ritualResult');
