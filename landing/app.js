@@ -510,8 +510,8 @@ const I18N = {
     faq4_a: 'Вместо того чтобы заваливать диалог десятками сообщений, бот редактирует одно активное окно с иллюстрацией и кнопками. Чат остаётся чистым, как в мобильном приложении.',
     faq5_q: 'Как работают окуломантия и хиромантия по фото?',
     faq5_a: 'Вы отправляете чёткое фото глаз или ведущей ладони при дневном освещении прямо в чат VK. Мультимодальный ИИ анализирует линии, детали и формирует подробный разбор.',
-    faq6_q: 'Что происходит с моими личными данными и датой рождения?',
-    faq6_a: 'Вводные данные (имя, дата и место рождения, текст вопроса или сна) временно хранятся в оперативной памяти (Redis) не более 24 часов и автоматически удаляются. Вы также можете в любой момент очистить их командой «Сброс аккаунта».',
+    faq6_q: 'Собирает ли бот персональные данные и фото?',
+    faq6_a: 'Нет. Сервис не запрашивает ФИО, паспорт, телефон, email или данные банковских карт. Используются только обезличенный числовой ID диалога VK и параметры запроса, которые хранятся в оперативной памяти до 24 часов и удаляются автоматически (или мгновенно командой «Сброс аккаунта»). Фото для окуломантии и хиромантии не используются для биометрии и не сохраняются.',
     cta_title: 'Готовы заглянуть за занавес?',
     cta_desc: 'Запустите АНТИ-ТАР в ВКонтакте прямо сейчас — первая Карта Дня и 3 базовых наставника доступны сразу.',
     footer_requisites: 'Оператор сервиса: Сычёв Игорь Матвеевич (самозанятый, НПД, ФЗ № 422-ФЗ) • ИНН: 026906141678 • <a href="mailto:security@appseal.online">security@appseal.online</a> • <a href="https://vk.ru/taroanti" target="_blank" rel="noopener">vk.ru/taroanti</a>',
@@ -626,8 +626,8 @@ const I18N = {
     faq4_a: 'Instead of flooding your chat with dozens of messages, the bot edits a single active window with artwork and inline buttons — keeping your chat clean like a native app.',
     faq5_q: 'How do eye and palm photo readings work?',
     faq5_a: 'Send a clear daylight photo of your eyes or dominant palm directly in VK chat. Multimodal AI reads lines and details to generate a tailored breakdown.',
-    faq6_q: 'What happens to my personal data and birth date?',
-    faq6_a: 'Input data (name, birth date/place, question or dream text) is stored temporarily in RAM (Redis) for up to 24 hours and deleted automatically. You can also wipe it anytime with the «Reset Account» command.',
+    faq6_q: 'Does the bot collect personal data or store photos?',
+    faq6_a: 'No. The service never asks for your full legal name, ID, phone, email, or card details. Only an anonymized VK dialog ID and your prompt parameters are cached in RAM for up to 24 hours and erased automatically (or instantly via «Reset Account»). Uploaded photos are not used for biometric identification and are not stored.',
     cta_title: 'Ready to look behind the curtain?',
     cta_desc: 'Launch ANTI-TAR in VK right now — your first Card of the Day and 3 base mentors are free.',
     footer_requisites: 'Operator: Igor Matveevich Sychev (Self-employed, Federal Law No. 422-FZ) • INN: 026906141678 • <a href="mailto:security@appseal.online">security@appseal.online</a> • <a href="https://vk.ru/taroanti" target="_blank" rel="noopener">vk.ru/taroanti</a>',
@@ -655,25 +655,23 @@ const LEGAL_HTML = {
       <p>2.3. Материалы Системы не являются и не могут служить заменой медицинской, психологической, юридической, финансовой или любой иной профессиональной консультации.</p>
       <p>2.4. Пользователь самостоятельно принимает все жизненные решения и несёт полную личную ответственность за любые действия или бездействие, совершённые на основе полученной информации.</p>
       <p>2.5. Исполнитель не несёт ответственности за любые прямые, косвенные, случайные, специальные или иные убытки (включая упущенную выгоду, моральный вред, конфликты в отношениях, финансовые потери, эмоциональный дискомфорт).</p>
-      <p>2.6. Все ИИ-персонажи (скины, визуальные и текстовые стили оформления), доступные в Системе, являются исключительно цифровыми вымышленными образами, пародиями и сатирическими стилизациями, созданными в развлекательных целях. Оплата за доступ к премиум-скинам является компенсацией расходов на серверные мощности, API нейросетей и разработку текстовых промптов.</p>
-      <p>2.7. Пользователь отказывается от любых претензий к Исполнителю и обязуется возместить убытки, штрафы и расходы, возникшие в результате претензий третьих лиц, связанных с действиями Пользователя в Системе.</p>
-      <p>2.8. Услуга предназначена только для лиц, достигших совершеннолетия (18 лет). Используя бота, Пользователь подтверждает достижение 18-летнего возраста.</p>
+      <p>2.6. Все ИИ-персонажи (скины, имена, манера речи и визуальные стили) являются вымышленными собирательными художественно-сатирическими образами и добросовестными пародиями (ст. 1274 ГК РФ). Система не использует реальные персональные данные, оригинальный голос или биометрию каких-либо живых лиц; любые совпадения случайны. Оплата премиум-скинов компенсирует расходы на серверные мощности, API нейросетей и разработку промптов.</p>
+      <p>2.7. Сервис предназначен исключительно для совершеннолетних лиц (18+). Используя бота, Пользователь подтверждает достижение 18-летнего возраста.</p>
       <h4>3. Порядок оплаты и возврат средств</h4>
       <p>3.1. Оплата платных функций (внутренней валюты «энергии» или премиум-скинов) производится Пользователем добровольно через встроенные платёжные системы VK Pay, ЮKassa или VK Donut.</p>
       <p>3.2. Поскольку услуга представляет собой предоставление доступа к цифровому контенту, который генерируется и доставляется в интерфейс мгновенно после запроса Пользователя, возврат денежных средств не производится после фактического оказания услуги (в соответствии с законодательством РФ о цифровых товарах).</p>
       <p>3.3. В Системе полностью отсутствуют скрытые автоматические подписки и рекуррентные (регулярные) платежи. Все списания происходят исключительно по явному, разовому подтверждению Пользователя.</p>
-      <h4>4. Персональные данные</h4>
-      <p>4.1. Для генерации персонализированных ответов Пользователь добровольно предоставляет вводные данные (имя, дата, время и место рождения, текст вопроса или описание сна).</p>
-      <p>4.2. Указанные данные обрабатываются исключительно в момент генерации ответа и не хранятся постоянно в базе данных Исполнителя.</p>
-      <p>4.3. Данные временно сохраняются только в оперативной памяти (Redis) на срок не более 24 часов для удобства повторных запросов.</p>
-      <p>4.4. По истечении 24 часов или при использовании команды «Сброс аккаунта» все введённые персональные данные полностью и безвозвратно удаляются.</p>
-      <p>4.5. Исполнитель не передаёт персональные данные третьим лицам и не использует их для каких-либо целей, кроме генерации ответа в Системе.</p>
-      <h4>5. Прочие условия</h4>
-      <p>5.1. Исполнитель имеет право вносить изменения в настоящую Оферту в одностороннем порядке. Актуальная версия всегда доступна по постоянной ссылке в Системе.</p>
-      <p>5.2. Исполнитель вправе ограничить доступ или заблокировать Пользователя без возврата средств при спаме, попытках декомпиляции кода, взлома базы данных и атаках Prompt Injection / Jailbreak.</p>
-      <p>5.3. К отношениям применяется законодательство Российской Федерации. Все споры подлежат обязательному досудебному урегулированию (срок ответа на претензию — 30 дней).</p>
-      <p>5.4. Исполнитель не несёт ответственности за технические сбои на стороне ВКонтакте, хостинга, Upstash Redis, Supabase, Gemini API и иные форс-мажорные обстоятельства.</p>
-      <p><em>Дата последней редакции: 31 мая 2026 г.</em></p>
+      <h4>4. Отсутствие сбора персональных данных</h4>
+      <p>4.1. Сервис работает по принципу минимизации и не собирает, не накапливает и не хранит персональные данные Пользователя в смысле Федерального закона № 152-ФЗ (ФИО, паспортные данные, адрес, номер телефона, email или платёжные реквизиты не запрашиваются).</p>
+      <p>4.2. Для работы интерфейса используется только обезличенный технический идентификатор диалога платформы ВКонтакте (цифровой ID) и добровольно вводимые Пользователем обезличенные параметры развлекательного сценария (произвольный псевдоним, дата или текст вопроса без привязки к документам или реальной личности).</p>
+      <p>4.3. Указанные обезличенные параметры временно кэшируются в оперативной памяти (Redis) не более чем на 24 часа для удобства диалога и автоматически удаляются по истечении этого срока либо мгновенно при нажатии команды «Сброс аккаунта».</p>
+      <p>4.4. Фотографии, отправляемые Пользователем в модулях «Окуломантия» и «Хиромантия», обрабатываются исключительно потоково для генерации развлекательного текстового описания, не используются для биометрической идентификации личности (ст. 11 ФЗ № 152-ФЗ) и не сохраняются на серверах Исполнителя.</p>
+      <h4>5. Прочие условия и разрешение споров</h4>
+      <p>5.1. Исполнитель вправе вносить изменения в настоящую Оферту в одностороннем порядке путём публикации новой редакции по постоянной ссылке в Системе и на сайте.</p>
+      <p>5.2. Исполнитель вправе ограничить доступ Пользователя при спаме, попытках взлома, обхода системных промптов (Prompt Injection / Jailbreak) или нарушения правил платформы ВКонтакте.</p>
+      <p>5.3. К отношениям сторон применяется законодательство Российской Федерации. До обращения в суд обязателен досудебный претензионный порядок (обращение направляется на <a href="mailto:security@appseal.online">security@appseal.online</a>, срок рассмотрения — до 30 календарных дней).</p>
+      <p>5.4. Исполнитель не несёт ответственности за сбои на стороне платформы ВКонтакте, платёжных провайдеров или облачных инфраструктурных сервисов (форс-мажор).</p>
+      <p><em>Дата последней редакции: 6 декабря 2026 г.</em></p>
       <div class="legal-requisites">
         <strong>Оператор сервиса:</strong><br/>
         Сычёв Игорь Матвеевич — самозанятый, применяющий специальный налоговый режим «Налог на профессиональный доход» (Федеральный закон № 422-ФЗ).<br/>
@@ -683,18 +681,16 @@ const LEGAL_HTML = {
       </div>
     `,
     en: `
-      <p>This document is an official Public Offer under Article 437 of the Civil Code of the Russian Federation for the digital entertainment service <strong>ANTI-TAR (VK Esoteric Bot)</strong>.</p>
-      <p><strong>Important Disclaimer:</strong> All forecasts, Tarot spreads, and AI outputs are strictly for entertainment, informational, and satirical purposes. The Operator bears no liability for decisions made by the User.</p>
-      <h4>1. Subject of the Offer</h4>
-      <p>The Operator provides access to free and paid features of the interactive VKontakte chatbot («System»), generating AI-powered entertainment readings digitally inside VK.</p>
-      <h4>2. Limitation of Liability & 18+</h4>
-      <p>Outputs do not constitute medical, psychological, legal, or financial advice. All 20 AI personas are fictional satirical characters. The service is strictly for Users aged 18+.</p>
-      <h4>3. Payments & Refunds</h4>
-      <p>Optional payments for Star Energy (10 ✨ = 1 ₽) and plans are processed voluntarily via VK Pay, YooKassa, or VK Donut. No hidden recurring subscriptions or auto-charges exist. Once digital content is generated and delivered, refunds do not apply.</p>
-      <h4>4. Personal Data</h4>
-      <p>Voluntary inputs (name, birth date/place, question or dream text) are processed solely to generate responses, cached in RAM (Redis) for up to 24 hours, and permanently erased thereafter or immediately via the «Reset Account» command.</p>
-      <h4>5. Governing Law & Operator Details</h4>
-      <p>Governed by the laws of the Russian Federation (30-day mandatory pre-trial claim period). Last updated: May 31, 2026.</p>
+      <p>This document is an official Public Offer under Article 437 of the Civil Code of the Russian Federation for the digital entertainment service <strong>ANTI-TAR</strong>.</p>
+      <p><strong>Important Disclaimer:</strong> All forecasts, Tarot spreads, and AI outputs are strictly for entertainment, artistic, and satirical purposes. Outputs do not constitute medical, psychological, legal, or financial advice. The service is strictly for Users aged 18+.</p>
+      <h4>1. Subject & AI Personas</h4>
+      <p>The Operator provides digital entertainment features inside VKontakte. All 20 AI personas are fictional satirical archetypes and fair-use parodies (Art. 1274 of the Civil Code of the RF) using no real personal data or biometrics.</p>
+      <h4>2. Payments & Refunds</h4>
+      <p>Optional Star Energy top-ups (10 ✨ = 1 ₽) and access plans are processed voluntarily via YooKassa (NCO «YooMoney» LLC), VK Pay, or VK Donut. No hidden subscriptions or auto-charges exist. Energy is deducted only after a successful AI reply; once digital content is delivered, refunds do not apply.</p>
+      <h4>3. No Personal Data Collection</h4>
+      <p>The service never asks for your full legal name, ID, phone, email, or payment card details. Only an anonymized VK dialog ID and voluntary scenario inputs are cached in RAM (Redis) for up to 24 hours and deleted automatically (or instantly via «Reset Account»). Uploaded photos are not used for biometric identification and are never stored.</p>
+      <h4>4. Governing Law & Disputes</h4>
+      <p>Governed by the laws of the Russian Federation with a mandatory 30-day pre-trial claim procedure via <a href="mailto:security@appseal.online">security@appseal.online</a>. Last updated: December 6, 2026.</p>
       <div class="legal-requisites">
         <strong>Service Operator & Contact:</strong><br/>
         Igor Matveevich Sychev — self-employed under the Special Tax Regime «Professional Income Tax» (Federal Law No. 422-FZ).<br/>
@@ -706,13 +702,17 @@ const LEGAL_HTML = {
   },
   privacy: {
     ru: `
-      <p>Сервис «АНТИ-ТАР» уважает приватность пользователей и обрабатывает только минимально необходимые данные для работы бота в ВКонтакте.</p>
-      <h4>1. Какие данные обрабатываются</h4>
-      <p>Идентификатор пользователя VK ID, добровольно указанные вводные данные (имя, дата, время и место рождения, текст вопроса или сна), а также баланс внутренней энергии и коллекция карт («Гримуар»).</p>
-      <h4>2. Срок хранения и удаление</h4>
-      <p>Персональные вводные данные не хранятся постоянно в базе данных: они временно размещаются в оперативной памяти (Redis) на срок не более 24 часов и затем автоматически удаляются. Вы также можете удалить их мгновенно командой «Сброс аккаунта».</p>
-      <h4>3. Передача третьим лицам</h4>
-      <p>Персональные данные не продаются и не передаются третьим лицам, за исключением обезличенных запросов к API языковых моделей (Gemini), необходимых для генерации ответа.</p>
+      <p>Сервис «АНТИ-ТАР» придерживается принципа полной анонимности: мы <strong>не собираем, не запрашиваем и не храним персональные данные</strong> пользователей в смысле Федерального закона № 152-ФЗ «О персональных данных».</p>
+      <h4>1. Какие данные НЕ запрашиваются</h4>
+      <p>Сервис не запрашивает и не собирает ваши ФИО, паспортные данные, номер телефона, адрес электронной почты, адрес проживания, реквизиты банковских карт и биометрические данные. Приём платежей и выдача чеков полностью выполняются на стороне платёжного оператора ООО НКО «ЮМани» (ЮKassa) / VK Pay / VK Donut.</p>
+      <h4>2. Какие обезличенные технические данные используются</h4>
+      <p>Для отображения интерфейса в диалоге ВКонтакте используется исключительно обезличенный числовой идентификатор диалога платформы VK, а также добровольно вводимые вами обезличенные параметры игрового сценария (произвольный псевдоним, дата для расчёта или текст вопроса), которые не позволяют установить вашу реальную личность.</p>
+      <h4>3. Фотографии в модулях сканирования</h4>
+      <p>Изображения, отправленные для развлекательных модулей («Окуломантия», «Хиромантия»), обрабатываются потоково исключительно для генерации художественного описания, не используются для биометрической идентификации личности (ст. 11 ФЗ № 152-ФЗ) и не сохраняются после формирования ответа.</p>
+      <h4>4. Временное кэширование и мгновенное удаление</h4>
+      <p>Обезличенные параметры сценария не хранятся постоянно: они временно размещаются в оперативной памяти (Redis) на срок до 24 часов и удаляются автоматически, а также могут быть мгновенно удалены вами в любой момент командой «Сброс аккаунта».</p>
+      <h4>5. Сайт и аналитика</h4>
+      <p>Лендинг не использует сторонние рекламные трекеры и не собирает cookie-профили пользователей.</p>
       <div class="legal-requisites">
         <strong>Оператор персональных данных и контакты:</strong><br/>
         Сычёв Игорь Матвеевич (самозанятый, НПД, ФЗ № 422-ФЗ) • ИНН: 026906141678<br/>
@@ -720,13 +720,13 @@ const LEGAL_HTML = {
       </div>
     `,
     en: `
-      <p>ANTI-TAR respects user privacy and processes only the minimum data required to operate the VKontakte bot.</p>
-      <h4>1. Data Processed</h4>
-      <p>VK user ID, voluntary reading inputs (name, birth date/time/place, question or dream text), internal Star Energy balance, and Grimoire card collection.</p>
-      <h4>2. Retention & Erasure</h4>
-      <p>Personal reading inputs are never stored permanently in the database — they are cached temporarily in RAM (Redis) for up to 24 hours and deleted automatically, or immediately via «Reset Account».</p>
-      <h4>3. Third-Party Sharing</h4>
-      <p>Data is never sold or shared with third parties, except anonymized prompts sent to LLM APIs solely to generate your reading.</p>
+      <p>ANTI-TAR follows strict data minimization: we <strong>do not collect, request, or store personal data</strong> under Federal Law No. 152-FZ.</p>
+      <h4>1. Data Never Collected</h4>
+      <p>We never ask for your full legal name, ID, phone number, email, home address, payment card details, or biometrics. All payment processing and receipts are handled directly by NCO «YooMoney» LLC (YooKassa), VK Pay, or VK Donut.</p>
+      <h4>2. Anonymized Technical Inputs</h4>
+      <p>Only an anonymized numeric VK dialog ID and voluntary scenario inputs (a nickname, date, or question text that cannot identify a real person) are used to render the chat interface.</p>
+      <h4>3. Photos & Temporary Cache</h4>
+      <p>Photos uploaded for entertainment modules are processed in-stream only, never used for biometric identification, and never stored. Scenario inputs are cached in RAM (Redis) for up to 24 hours and erased automatically or instantly via «Reset Account». This landing page uses no third-party ad trackers.</p>
       <div class="legal-requisites">
         <strong>Data Controller & Contact:</strong><br/>
         Igor Matveevich Sychev (Self-employed, Federal Law No. 422-FZ) • INN: 026906141678<br/>
