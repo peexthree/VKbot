@@ -4,20 +4,30 @@ import os
 from aiogram.types import InlineKeyboardButton, InlineKeyboardMarkup, WebAppInfo
 
 
+def build_tma_url(view: str = "", tab: str = "") -> str:
+    """Возвращает URL Mini App с опциональным сфокусированным разделом."""
+    base = os.getenv("TG_TMA_URL", "https://antitar.vercel.app/tma/").strip()
+    params = []
+    if view:
+        params.append(f"view={view}")
+    if tab:
+        params.append(f"tab={tab}")
+    if not params:
+        return base
+    sep = "&" if "?" in base else "?"
+    return f"{base}{sep}{'&'.join(params)}"
+
+
 def main_menu_kb(*, is_vk_linked: bool) -> InlineKeyboardMarkup:
     """Компактное главное меню Telegram-бота."""
-    tma_url = os.getenv("TG_TMA_URL", "https://antitar.vercel.app/tma/").strip()
     rows = [
-        [
-            InlineKeyboardButton(text="✨ Открыть Mini App", web_app=WebAppInfo(url=tma_url)),
-        ],
         [
             InlineKeyboardButton(text="🃏 Карта дня", callback_data="tg:card_of_day"),
             InlineKeyboardButton(text="🔮 Каталог и Услуги", callback_data="tg:catalog"),
         ],
         [
             InlineKeyboardButton(text="👤 Мой профиль", callback_data="tg:profile"),
-            InlineKeyboardButton(text="📖 Гримуар", callback_data="tg:grimoire"),
+            InlineKeyboardButton(text="📖 Гримуар", web_app=WebAppInfo(url=build_tma_url("grimoire"))),
         ],
         [
             InlineKeyboardButton(text="💎 Энергия и VIP", callback_data="tg:wallet"),

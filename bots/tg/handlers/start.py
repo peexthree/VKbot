@@ -3,10 +3,11 @@
 import html
 from aiogram import F, Router
 from aiogram.filters import Command, CommandObject, CommandStart
-from aiogram.types import CallbackQuery, InlineKeyboardButton, InlineKeyboardMarkup, Message
+from aiogram.types import CallbackQuery, InlineKeyboardButton, InlineKeyboardMarkup, Message, WebAppInfo
 
 from bots.tg.keyboards import (
     back_to_menu_kb,
+    build_tma_url,
     catalog_hub_kb,
     community_hub_kb,
     main_menu_kb,
@@ -230,7 +231,7 @@ async def cb_profile(callback: CallbackQuery) -> None:
     profile_kb = InlineKeyboardMarkup(
         inline_keyboard=[
             [
-                InlineKeyboardButton(text="🎭 Зал пророков", callback_data="tg:skins"),
+                InlineKeyboardButton(text="🎭 Зал пророков", web_app=WebAppInfo(url=build_tma_url("guides"))),
                 InlineKeyboardButton(text="⚙️ Настройки", callback_data="tg:settings"),
             ],
             [
@@ -316,7 +317,7 @@ async def cb_link_info(callback: CallbackQuery) -> None:
     profile_kb = InlineKeyboardMarkup(
         inline_keyboard=[
             [
-                InlineKeyboardButton(text="🎭 Зал пророков", callback_data="tg:skins"),
+                InlineKeyboardButton(text="🎭 Зал пророков", web_app=WebAppInfo(url=build_tma_url("guides"))),
                 InlineKeyboardButton(text="⚙️ Настройки", callback_data="tg:settings"),
             ],
             [

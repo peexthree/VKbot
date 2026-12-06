@@ -6,9 +6,9 @@ import os
 import secrets
 
 from aiogram import F, Router
-from aiogram.types import CallbackQuery, InlineKeyboardButton, InlineKeyboardMarkup
+from aiogram.types import CallbackQuery, InlineKeyboardButton, InlineKeyboardMarkup, WebAppInfo
 
-from bots.tg.keyboards import back_to_menu_kb
+from bots.tg.keyboards import back_to_menu_kb, build_tma_url
 from bots.tg.pdf_helper import get_consts_module
 from bots.tg.profile_utils import calculate_rank
 from bots.tg.ui import ghost_edit, resolve_asset_path
@@ -166,7 +166,9 @@ async def cb_skins_menu(callback: CallbackQuery) -> None:
     active = user.get("active_skin") or "olesya"
     purchased = _owned_skins(user)
 
-    rows = []
+    rows = [
+        [InlineKeyboardButton(text="✨ Открыть галерею (Mini App)", web_app=WebAppInfo(url=build_tma_url("guides")))],
+    ]
     for skin_key in SKIN_MAP.keys():
         name = _skin_label(skin_key)
         if skin_key == active:
@@ -397,6 +399,7 @@ async def cb_grimoire_hub(callback: CallbackQuery) -> None:
 
     kb = InlineKeyboardMarkup(
         inline_keyboard=[
+            [InlineKeyboardButton(text="✨ Открыть Гримуар (Mini App)", web_app=WebAppInfo(url=build_tma_url("grimoire")))],
             [InlineKeyboardButton(text=f"🃏 Собранные карты ({unlocked_cnt}/78)", callback_data="tg:grimoire_cards")],
             [InlineKeyboardButton(text=f"📜 История разборов ({history_cnt})", callback_data="tg:history")],
             [InlineKeyboardButton(text="⬅️ В главное меню", callback_data="tg:menu")],

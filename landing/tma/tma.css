@@ -1075,6 +1075,14 @@ body {
 }
 
 /* Bottom Navigation */
+body.focused-view .bottom-nav {
+  display: none;
+}
+
+body.focused-view .app-shell {
+  padding-bottom: calc(20px + env(safe-area-inset-bottom, 0px));
+}
+
 .bottom-nav {
   position: fixed;
   bottom: 0;

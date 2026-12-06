@@ -896,9 +896,9 @@
   }
 
   /* Navigation & Segmented Control */
-  function switchTab(tabName) {
-    if (state.activeTab === tabName) return;
-    haptic("select");
+  function switchTab(tabName, opts = {}) {
+    if (state.activeTab === tabName && !opts.force) return;
+    if (!opts.silent) haptic("select");
     state.activeTab = tabName;
 
     document.querySelectorAll(".tab-panel").forEach((panel) => {
@@ -909,7 +909,7 @@
     });
 
     const activePanel = document.getElementById(`tab-${tabName}`);
-    if (window.gsap && activePanel && !window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+    if (!opts.silent && window.gsap && activePanel && !window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
       window.gsap.fromTo(
         activePanel,
         { opacity: 0, y: 10 },
@@ -918,8 +918,8 @@
     }
   }
 
-  function switchGrimoireSeg(seg) {
-    haptic("select");
+  function switchGrimoireSeg(seg, opts = {}) {
+    if (!opts.silent) haptic("select");
     state.grimoireSeg = seg;
     document.querySelectorAll(".seg-btn").forEach((btn) => {
       const active = btn.dataset.seg === seg;
@@ -956,12 +956,38 @@
     });
   }
 
+  function applyInitialView() {
+    const params = new URLSearchParams(window.location.search || "");
+    const rawView = (params.get("view") || "").trim().toLowerCase();
+    const rawTab = (params.get("tab") || "").trim().toLowerCase();
+    const focusedSubtitles = {
+      guides: "Зал пророков",
+      grimoire: "Гримуар Арканов",
+      spreads: "Ритуал Таро",
+    };
+
+    if (focusedSubtitles[rawView]) {
+      document.body.classList.add("focused-view");
+      const subEl = document.getElementById("header-subtitle");
+      if (subEl) subEl.textContent = focusedSubtitles[rawView];
+      switchTab(rawView, { silent: true, force: true });
+      if (rawView === "grimoire" && (rawTab === "history" || rawTab === "cards")) {
+        switchGrimoireSeg(rawTab, { silent: true });
+      }
+    } else if (rawView === "oracle") {
+      switchTab("oracle", { silent: true, force: true });
+    }
+  }
+
   function runEntranceAnimation() {
     if (!window.gsap || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-    window.gsap.from("#tab-oracle .anim-in", {
+    const target = document.querySelector(`#tab-${state.activeTab} .anim-in`)
+      ? `#tab-${state.activeTab} .anim-in`
+      : `#tab-${state.activeTab}`;
+    window.gsap.from(target, {
       opacity: 0,
       y: 16,
-      duration: 0.45,
+      duration: 0.4,
       stagger: 0.08,
       ease: "power2.out",
       clearProps: "transform"
@@ -981,6 +1007,7 @@
     }
 
     bindEvents();
+    applyInitialView();
 
     const initData = getInitData();
     if (!initData) {
