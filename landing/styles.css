@@ -1816,6 +1816,37 @@ main > .section:nth-of-type(even) {
   line-height: 1.55;
 }
 
+.footer-bottom {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.footer-bottom .disclaimer {
+  flex: 1 1 320px;
+}
+
+.footer-appseal {
+  display: inline-flex;
+  align-items: center;
+  flex-shrink: 0;
+  transition: opacity 0.2s ease, transform 0.2s ease;
+}
+
+.footer-appseal:hover {
+  opacity: 0.9;
+  transform: translateY(-1px);
+}
+
+.footer-appseal img {
+  height: 44px;
+  width: auto;
+  object-fit: contain;
+  border-radius: 8px;
+}
+
 /* Modal & Lightbox */
 .modal-backdrop {
   position: fixed;
