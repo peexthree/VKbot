@@ -765,27 +765,27 @@ img {
   cursor: zoom-in;
 }
 
-.zoom-hint {
+.slide-media .zoom-hint {
   position: absolute;
   top: 16px;
   right: 16px;
-  width: 28px;
-  height: 28px;
+  width: 26px;
+  height: 26px;
   padding: 4px;
   border-radius: 8px;
-  background: rgba(8, 7, 13, 0.78);
+  background: rgba(8, 7, 13, 0.8);
   border: 1px solid rgba(235, 193, 108, 0.35);
-  opacity: 0.72;
+  opacity: 0;
   transition: opacity 0.15s ease, transform 0.15s ease;
   pointer-events: none;
 }
 
 .slide-card:hover .zoom-hint {
-  opacity: 1;
+  opacity: 0.92;
   transform: scale(1.06);
 }
 
-.slide-media img {
+.slide-media img:not(.zoom-hint) {
   width: 100%;
   height: auto;
   max-height: 320px;
