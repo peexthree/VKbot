@@ -19,8 +19,8 @@
   --bg-surface: #11101a;
   --bg-surface-2: #171524;
   --bg-muted: #1b1829;
-  --border: rgba(255, 255, 255, 0.08);
-  --border-strong: rgba(235, 193, 108, 0.28);
+  --border: rgba(255, 255, 255, 0.12);
+  --border-strong: rgba(235, 193, 108, 0.34);
   --text: #f4f1ea;
   --text-muted: #a19bb3;
   --accent: #8b5cf6;
@@ -65,9 +65,16 @@ body::after {
   position: fixed;
   inset: 0;
   background: url('assets/bg/noise-overlay.png') repeat;
-  opacity: 0.45;
+  opacity: 0.28;
   pointer-events: none;
-  z-index: 95;
+  z-index: 0;
+}
+
+header,
+main,
+footer {
+  position: relative;
+  z-index: 1;
 }
 
 a {
@@ -408,8 +415,12 @@ img {
 
 /* Sections */
 .section {
-  padding: 72px 0;
-  border-bottom: 1px solid var(--border);
+  padding: 68px 0;
+  border-bottom: 1px solid rgba(235, 193, 108, 0.14);
+}
+
+main > .section:nth-of-type(even) {
+  background: rgba(17, 16, 26, 0.56);
 }
 
 .section-header {
@@ -1561,8 +1572,15 @@ img {
   .bento-grid.bento-6 {
     grid-template-columns: repeat(2, 1fr);
   }
-  .bento-card {
+  .bento-grid.bento-6 .bento-card {
+    border-right: 1px solid var(--border);
     border-bottom: 1px solid var(--border);
+  }
+  .bento-grid.bento-6 .bento-card:nth-child(2n) {
+    border-right: 0;
+  }
+  .bento-grid.bento-6 .bento-card:nth-last-child(-n+2) {
+    border-bottom: 0;
   }
   .nav {
     display: none;
@@ -1570,25 +1588,214 @@ img {
 }
 
 @media (max-width: 600px) {
+  body::after {
+    display: none;
+  }
+  .container {
+    padding: 0 16px;
+  }
+  .header-inner {
+    height: 60px;
+    gap: 8px;
+  }
+  .brand {
+    gap: 8px;
+    font-size: 0.92rem;
+    letter-spacing: 0.05em;
+  }
+  .brand img {
+    width: 32px;
+    height: 32px;
+  }
+  .lang-btn {
+    padding: 4px 8px;
+    font-size: 0.7rem;
+  }
+  .header-actions .btn-sm {
+    padding: 7px 11px;
+    font-size: 0.78rem;
+  }
+  .hero {
+    padding: 28px 0 36px;
+  }
+  .hero-grid {
+    gap: 24px;
+  }
+  .hero h1 {
+    font-size: 1.95rem;
+    line-height: 1.1;
+    margin-bottom: 12px;
+  }
+  .hero-sub {
+    font-size: 0.94rem;
+    margin-bottom: 20px;
+  }
+  .hero-cta {
+    gap: 8px;
+    margin-bottom: 22px;
+  }
+  .hero-cta .btn {
+    width: 100%;
+    padding: 11px 16px;
+  }
+  .section {
+    padding: 42px 0;
+  }
+  .section-header {
+    margin-bottom: 20px;
+    gap: 12px;
+  }
+  .section-header h2,
+  .demo-grid h2,
+  .ritual-panel h2,
+  .cta-box h2 {
+    font-size: 1.55rem;
+    line-height: 1.15;
+  }
+  .demo-grid {
+    gap: 26px;
+  }
+  .phone-stage::before {
+    width: 220px;
+    height: 220px;
+  }
+  .phone-device {
+    max-width: 332px;
+    padding: 10px;
+    border-radius: 28px;
+  }
+  .phone-screen {
+    min-height: 380px;
+    padding: 12px;
+    border-radius: 20px;
+  }
+  .vk-msg-img img {
+    max-height: 140px;
+  }
+  .carousel-toolbar {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 12px;
+    margin-bottom: 16px;
+  }
+  .filter-pills {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    padding-bottom: 4px;
+    scrollbar-width: none;
+  }
+  .filter-pills::-webkit-scrollbar {
+    display: none;
+  }
+  .filter-pill {
+    flex-shrink: 0;
+    font-size: 0.78rem;
+    padding: 6px 12px;
+  }
+  .carousel-nav {
+    width: 100%;
+    justify-content: flex-end;
+  }
+  .carousel-counter {
+    margin-right: auto;
+  }
+  .slide-card {
+    flex: 0 0 78vw;
+    max-width: 295px;
+    border-color: rgba(255, 255, 255, 0.14);
+  }
+  .slide-media img:not(.zoom-hint) {
+    max-height: 220px;
+  }
+  .ritual-panel {
+    padding: 18px;
+    gap: 20px;
+    border-radius: 16px;
+  }
+  .card-flip-scene {
+    max-width: 230px;
+    max-height: 310px;
+    margin: 0 auto;
+  }
+  #drawCardBtn {
+    width: 100%;
+  }
+  .free-entry-banner {
+    padding: 18px;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 14px;
+  }
+  .free-entry-info {
+    min-width: 0;
+    align-items: flex-start;
+    gap: 12px;
+  }
+  .free-entry-banner .btn {
+    width: 100%;
+  }
+  .free-perks-grid {
+    grid-template-columns: repeat(2, 1fr);
+    gap: 10px;
+    margin-bottom: 18px;
+  }
+  .perk-card {
+    padding: 12px;
+  }
+  .perk-card h4 {
+    font-size: 0.88rem;
+  }
+  .perk-card p {
+    font-size: 0.78rem;
+  }
+  .price-card {
+    padding: 18px;
+    gap: 14px;
+  }
   .bento-grid,
   .bento-grid.bento-6,
-  .metrics-bar,
-  .free-perks-grid {
+  .metrics-bar {
     grid-template-columns: 1fr;
   }
   .bento-card,
+  .bento-grid.bento-6 .bento-card,
+  .bento-grid.bento-6 .bento-card:nth-child(2n),
+  .bento-grid.bento-6 .bento-card:nth-last-child(-n+2),
   .metric-cell {
     border-right: 0;
     border-bottom: 1px solid var(--border);
+    padding: 18px;
   }
   .bento-card:last-child,
+  .bento-grid.bento-6 .bento-card:last-child,
   .metric-cell:last-child {
     border-bottom: 0;
   }
-  .slide-card {
-    flex: 0 0 82vw;
+  .pdf-showcase {
+    padding: 18px;
+    gap: 16px;
   }
-  .ritual-panel {
-    padding: 22px;
+  .faq-item {
+    padding: 14px 16px;
+  }
+  .faq-item summary {
+    font-size: 0.92rem;
+  }
+  .cta-box {
+    padding: 24px 18px;
+    gap: 16px;
+  }
+  .cta-actions {
+    width: 100%;
+  }
+  .cta-actions .btn {
+    width: 100%;
+  }
+  .footer {
+    padding: 32px 0 40px;
+  }
+  .footer-top {
+    flex-direction: column;
+    gap: 14px;
   }
 }
