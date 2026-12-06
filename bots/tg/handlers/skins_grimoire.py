@@ -17,7 +17,12 @@ from prompts.personas import SKIN_MAP
 router = Router(name="skins_grimoire")
 
 SKIN_UNLOCK_COST = 500
+_FREE_SKINS = {"olesya", "sheps_alex", "messing"}
 _GRIMOIRE_PAGE_SIZE = 8
+
+
+def _owned_skins(user: dict) -> set[str]:
+    return set(user.get("purchased_skins") or []) | _FREE_SKINS
 
 
 def _skin_label(skin_key: str) -> str:
@@ -59,12 +64,12 @@ async def cb_skins_menu(callback: CallbackQuery) -> None:
     if not callback.from_user or not callback.message or not callback.bot:
         return
 
-    user = await get_user_by_tg(callback.from_user.id)
+    user = await get_user_by_tg(callback.from_user.id, strict=True)
     if not user:
         return
 
     active = user.get("active_skin") or "olesya"
-    purchased = set(user.get("purchased_skins") or ["olesya"])
+    purchased = _owned_skins(user)
 
     rows = []
     for skin_key in SKIN_MAP.keys():
@@ -101,12 +106,12 @@ async def cb_skin_view(callback: CallbackQuery) -> None:
     if skin_key not in SKIN_MAP:
         return
 
-    user = await get_user_by_tg(callback.from_user.id)
+    user = await get_user_by_tg(callback.from_user.id, strict=True)
     if not user:
         return
 
     active = user.get("active_skin") or "olesya"
-    purchased = set(user.get("purchased_skins") or ["olesya"])
+    purchased = _owned_skins(user)
     balance = int(user.get("balance") or 0)
 
     buttons = []
@@ -150,7 +155,7 @@ async def cb_skin_use(callback: CallbackQuery) -> None:
         await callback.answer()
         return
 
-    purchased = set(user.get("purchased_skins") or ["olesya"])
+    purchased = _owned_skins(user)
     if skin_key not in purchased:
         await callback.answer("Сначала открой этого проводника!", show_alert=True)
         return
