@@ -906,6 +906,64 @@ async def create_vk_poll(options: list):
         logger.error(f"Ошибка при создании опроса: {e}")
     return None
 
+async def _mirror_post_to_tg_channel(text: str, photo_filename: str | None = None) -> None:
+    """Дублирует готовый пост из VK в Telegram-канал без повторных вызовов Gemini."""
+    tg_token = os.getenv("TG_BOT_TOKEN", "").strip()
+    tg_channel = os.getenv("TG_CHANNEL_ID", "").strip()
+    if not tg_token or not tg_channel:
+        return
+
+    import aiohttp
+    tg_username = os.getenv("TG_BOT_USERNAME", "").strip().lstrip("@")
+    clean_text = re.sub(r"\[club\d+\|([^\]]+)\]", r"\1", text).strip()
+    reply_markup = (
+        {"inline_keyboard": [[{"text": "🔮 Открыть Оракула", "url": f"https://t.me/{tg_username}"}]]}
+        if tg_username
+        else None
+    )
+
+    photo_path = None
+    if photo_filename:
+        candidate = os.path.join("cards", "uslugi", photo_filename)
+        if os.path.exists(candidate):
+            photo_path = candidate
+
+    try:
+        async with aiohttp.ClientSession() as sess:
+            if photo_path and len(clean_text) <= 1000:
+                form = aiohttp.FormData()
+                form.add_field("chat_id", tg_channel)
+                form.add_field("caption", clean_text)
+                if reply_markup:
+                    form.add_field("reply_markup", json.dumps(reply_markup, ensure_ascii=False))
+                with open(photo_path, "rb") as f:
+                    form.add_field("photo", f, filename=os.path.basename(photo_path))
+                    async with sess.post(
+                        f"https://api.telegram.org/bot{tg_token}/sendPhoto",
+                        data=form,
+                        timeout=20,
+                    ) as resp:
+                        if resp.status == 200:
+                            logger.info(f"Пост продублирован с фото в TG-канал {tg_channel}")
+                            return
+                        logger.warning(f"TG channel sendPhoto error {resp.status}: {await resp.text()}")
+
+            payload: dict = {"chat_id": tg_channel, "text": clean_text[:4090]}
+            if reply_markup:
+                payload["reply_markup"] = reply_markup
+            async with sess.post(
+                f"https://api.telegram.org/bot{tg_token}/sendMessage",
+                json=payload,
+                timeout=15,
+            ) as resp:
+                if resp.status == 200:
+                    logger.info(f"Пост продублирован текстом в TG-канал {tg_channel}")
+                else:
+                    logger.warning(f"TG channel sendMessage error {resp.status}: {await resp.text()}")
+    except Exception as e:
+        logger.warning(f"Ошибка кросс-постинга в TG-канал: {e}")
+
+
 async def post_to_vk(is_morning: bool = True, forced_rubric: str = None):
     try:
         post_data = await generate_post(is_morning=is_morning, forced_rubric=forced_rubric)
@@ -1036,6 +1094,9 @@ async def post_to_vk(is_morning: bool = True, forced_rubric: str = None):
         hidden_code = post_data.get("hidden_code")
         if hidden_code:
             await save_hidden_promo(hidden_code, post_data.get("energy_reward", 0))
+
+        # Кросс-постинг в Telegram-канал (0 лишних токенов Gemini)
+        await _mirror_post_to_tg_channel(text, SKIN_VISUALS.get(skin_id, "main_menu.jpeg"))
 
         # Сторис (аудит 2026-11): дублируем арт поста в истории сообщества
         # со ссылкой на бота. Best-effort: отсутствие права stories в токене

@@ -94,9 +94,6 @@ def start_tg_scheduler(bot: Bot) -> AsyncIOScheduler:
         max_instances=1,
         coalesce=True,
     )
-    from bots.tg.autoposter import register_autoposter_job
-
-    register_autoposter_job(_scheduler, bot)
     _scheduler.start()
     logger.info("TG scheduler started (daily whisper at 06:00 UTC / 09:00 MSK)")
     return _scheduler
