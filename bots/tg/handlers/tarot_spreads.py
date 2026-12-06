@@ -1,6 +1,8 @@
 """Расклады Таро для Telegram-бота АНТИ-ТАР."""
 
+import datetime
 import html
+import json
 import os
 import random
 
@@ -11,7 +13,13 @@ from loguru import logger
 from ai.logic import generate_text
 from bots.tg.keyboards import back_to_menu_kb
 from bots.tg.ui import ghost_edit, resolve_asset_path, start_dynamic_typing
-from cache import acquire_distributed_lock, release_distributed_lock
+from cache import (
+    acquire_distributed_lock,
+    get_fsm_state,
+    platform_key,
+    release_distributed_lock,
+    set_fsm_state,
+)
 from cards_data import get_card_data, get_tarot_db
 from configs.tarot_spreads import TAROT_SPREADS
 from database import (
@@ -48,9 +56,27 @@ def _spread_detail_kb(key: str, cost: int, can_afford: bool) -> InlineKeyboardMa
     return InlineKeyboardMarkup(inline_keyboard=rows)
 
 
-@router.callback_query(F.data == "tg:tarot_menu")
-async def cb_tarot_menu(callback: CallbackQuery) -> None:
-    await callback.answer()
+def _cut_deck_kb(key: str) -> InlineKeyboardMarkup:
+    return InlineKeyboardMarkup(
+        inline_keyboard=[
+            [InlineKeyboardButton(text="✦ СНЯТЬ КОЛОДУ", callback_data=f"tg:spread_cut:{key}")],
+            [InlineKeyboardButton(text="❌ Отмена", callback_data="tg:spread_cancel")],
+        ]
+    )
+
+
+def _pick_cards_kb(pool: list[str], allow_cancel: bool = False) -> InlineKeyboardMarkup:
+    buttons = [
+        InlineKeyboardButton(text="🎴", callback_data=f"tg:spread_pick:{cid}")
+        for cid in pool
+    ]
+    rows = [buttons[i : i + 5] for i in range(0, len(buttons), 5)]
+    if allow_cancel:
+        rows.append([InlineKeyboardButton(text="❌ Отмена", callback_data="tg:spread_cancel")])
+    return InlineKeyboardMarkup(inline_keyboard=rows)
+
+
+async def _show_tarot_menu(callback: CallbackQuery) -> None:
     if not callback.message or not callback.bot:
         return
     text = (
@@ -65,6 +91,12 @@ async def cb_tarot_menu(callback: CallbackQuery) -> None:
         photo_path=resolve_asset_path("uslugi/tarot_cat.jpg"),
         message_id=callback.message.message_id,
     )
+
+
+@router.callback_query(F.data == "tg:tarot_menu")
+async def cb_tarot_menu(callback: CallbackQuery) -> None:
+    await callback.answer()
+    await _show_tarot_menu(callback)
 
 
 @router.callback_query(F.data.startswith("tg:spread:"))
@@ -152,78 +184,41 @@ async def cb_spread_execute(callback: CallbackQuery) -> None:
             return
         charged = True
 
-        await start_dynamic_typing(callback.bot, callback.message.chat.id)
         db = get_tarot_db()
-        count = int(spread.get("cards_count") or 3)
-        all_ids = list(db.keys())
-        if len(all_ids) < count:
+        all_ids = [str(cid) for cid in db.keys()]
+        if not all_ids:
             raise RuntimeError("Tarot DB is empty")
 
-        chosen_ids = random.sample(all_ids, count)
-        positions = spread.get("positions") or []
+        pool = random.sample(all_ids, min(10, len(all_ids)))
+        state_payload = {
+            "step": "tg_spread_cut",
+            "spread_key": key,
+            "pool": pool,
+            "drawn_cards": [],
+            "cost": cost,
+            "new_balance": new_balance,
+            "account_id": account_id,
+        }
+        await set_fsm_state(platform_key("tg", tg_id), json.dumps(state_payload))
 
-        cards_block_lines = []
-        for idx, cid in enumerate(chosen_ids):
-            cdata = get_card_data(cid)
-            cname = cdata.get("name") or f"Аркан #{cid}"
-            pos_label = positions[idx] if idx < len(positions) else f"Позиция {idx + 1}"
-            cards_block_lines.append(f"{idx + 1}. {pos_label} — Карта: {cname}")
-
-        skin = user.get("active_skin") or "olesya"
-        name = user.get("first_name") or "Путник"
-        birth = user.get("birth_date") or "не указана"
-
-        prompt = (
-            f"Ты проводишь сакральный расклад Таро «{spread['title']}» для пользователя {name} "
-            f"(дата рождения: {birth}).\n"
-            f"Выпавшие карты по позициям:\n" + "\n".join(cards_block_lines) + "\n\n"
-            f"Сделай глубокий, точный и поддерживающий разбор каждой позиции и общий вывод-совет. "
-            f"Пиши живым русским языком, без markdown-решёток и лишней воды (до 2500 символов)."
+        text = (
+            f"✨ <b>РИТУАЛ РАСКЛАДА: {html.escape(spread['title'])}</b>\n\n"
+            f"Колода перетасована и ждёт твоего прикосновения.\n"
+            f"Сосредоточься на своём запросе и сними колоду.\n\n"
+            f"⚡ Списано: <b>{cost} ✨</b> | Остаток: <b>{new_balance} ✨</b>"
         )
-
-        reading = await generate_text(
-            prompt=prompt,
-            skin=skin,
-        )
-        if not reading:
-            raise RuntimeError("AI returned empty response")
-
-        # Обновляем коллекцию карт и статистику
-        unlocked = dict(user.get("unlocked_cards") or {})
-        for cid in chosen_ids:
-            unlocked[str(cid)] = int(unlocked.get(str(cid), 0)) + 1
-
-        await update_tg_user(
-            tg_id,
-            {
-                "unlocked_cards": unlocked,
-                "rituals_count": int(user.get("rituals_count") or 0) + 1,
-                "total_cards_received": int(user.get("total_cards_received") or 0) + len(chosen_ids),
-            },
-        )
-
-        cards_header = "\n".join(f"• {html.escape(line)}" for line in cards_block_lines)
-        full_text = (
-            f"🔮 <b>{html.escape(spread['title'])}</b>\n\n"
-            f"{cards_header}\n\n"
-            f"{html.escape(reading.strip())}\n\n"
-            f"⚡ Остаток энергии: <b>{new_balance} ✨</b>"
-        )
-        # Лимит одного сообщения в Telegram — 4096 символов
-        if len(full_text) > 3900:
-            full_text = full_text[:3900] + "…"
-
         await ghost_edit(
             callback.bot,
             callback.message.chat.id,
-            full_text,
-            reply_markup=back_to_menu_kb(),
+            text,
+            reply_markup=_cut_deck_kb(key),
             message_id=callback.message.message_id,
         )
     except Exception as e:
         logger.error(f"Ошибка в cb_spread_execute ({key}, tg_id={tg_id}): {e}")
-        if charged:
+        if charged and cost > 0:
             await add_energy_by_account(account_id, cost)
+        await set_fsm_state(platform_key("tg", tg_id), "")
         await ghost_edit(
             callback.bot,
             callback.message.chat.id,
@@ -234,3 +229,263 @@ async def cb_spread_execute(callback: CallbackQuery) -> None:
         )
     finally:
         await release_distributed_lock(lock_key)
+
+
+@router.callback_query(F.data.startswith("tg:spread_cut:"))
+async def cb_spread_cut(callback: CallbackQuery) -> None:
+    if not callback.from_user or not callback.message or not callback.bot:
+        await callback.answer()
+        return
+
+    tg_id = callback.from_user.id
+    key = (callback.data or "").split(":", 2)[-1]
+    raw = await get_fsm_state(platform_key("tg", tg_id))
+    try:
+        state = json.loads(raw) if raw else {}
+    except Exception:
+        state = {}
+
+    if not isinstance(state, dict) or state.get("step") != "tg_spread_cut":
+        await callback.answer("Сессия расклада истекла. Начни заново ✨", show_alert=True)
+        await _show_tarot_menu(callback)
+        return
+
+    spread_key = state.get("spread_key") or key
+    spread = TAROT_SPREADS.get(spread_key)
+    if not spread:
+        await callback.answer("Расклад не найден", show_alert=True)
+        await set_fsm_state(platform_key("tg", tg_id), "")
+        await _show_tarot_menu(callback)
+        return
+
+    pool = [str(cid) for cid in (state.get("pool") or [])]
+    if not pool:
+        db = get_tarot_db()
+        all_ids = [str(cid) for cid in db.keys()]
+        pool = random.sample(all_ids, min(10, len(all_ids)))
+
+    state["step"] = "tg_spread_pick"
+    state["pool"] = pool
+    await set_fsm_state(platform_key("tg", tg_id), json.dumps(state))
+
+    cards_count = int(spread.get("cards_count") or 3)
+    await callback.answer("Колода снята ✨ Выбирай карты")
+    text = (
+        f"🔮 <b>{html.escape(spread['title'])}</b>\n\n"
+        f"Доверься интуиции и выбери карты из колоды.\n"
+        f"Выбрано <b>0 из {cards_count}</b>"
+    )
+    await ghost_edit(
+        callback.bot,
+        callback.message.chat.id,
+        text,
+        reply_markup=_pick_cards_kb(pool, allow_cancel=True),
+        message_id=callback.message.message_id,
+    )
+
+
+@router.callback_query(F.data.startswith("tg:spread_pick:"))
+async def cb_spread_pick(callback: CallbackQuery) -> None:
+    if not callback.from_user or not callback.message or not callback.bot:
+        await callback.answer()
+        return
+
+    tg_id = callback.from_user.id
+    cid = (callback.data or "").split(":", 2)[-1]
+
+    user = await get_user_by_tg(tg_id, strict=True)
+    account_id = str((user or {}).get("account_id") or tg_id)
+    lock_key = f"spread:{account_id}"
+
+    if not await acquire_distributed_lock(lock_key, ttl=45):
+        await callback.answer("Подожди секунду, обрабатываю выбор ✨")
+        return
+
+    try:
+        raw = await get_fsm_state(platform_key("tg", tg_id))
+        try:
+            state = json.loads(raw) if raw else {}
+        except Exception:
+            state = {}
+
+        if not isinstance(state, dict) or state.get("step") != "tg_spread_pick":
+            await callback.answer("Сессия расклада истекла ✨", show_alert=True)
+            await _show_tarot_menu(callback)
+            return
+
+        spread_key = str(state.get("spread_key") or "")
+        spread = TAROT_SPREADS.get(spread_key)
+        if not spread:
+            await set_fsm_state(platform_key("tg", tg_id), "")
+            await callback.answer("Расклад не найден", show_alert=True)
+            await _show_tarot_menu(callback)
+            return
+
+        pool = [str(x) for x in (state.get("pool") or [])]
+        drawn_cards = [str(x) for x in (state.get("drawn_cards") or [])]
+        cards_count = int(spread.get("cards_count") or 3)
+        cost = int(state.get("cost") or 0)
+        new_balance = state.get("new_balance")
+        state_account_id = str(state.get("account_id") or account_id)
+
+        if cid not in pool:
+            await callback.answer("Эта карта уже выбрана ✨")
+            return
+
+        pool.remove(cid)
+        drawn_cards.append(cid)
+        state["pool"] = pool
+        state["drawn_cards"] = drawn_cards
+
+        if len(drawn_cards) < cards_count:
+            if not pool:
+                db = get_tarot_db()
+                remaining = [str(k) for k in db.keys() if str(k) not in drawn_cards]
+                pool = random.sample(remaining, min(10, len(remaining)))
+                state["pool"] = pool
+
+            await set_fsm_state(platform_key("tg", tg_id), json.dumps(state))
+            await callback.answer(f"Карта выбрана ({len(drawn_cards)}/{cards_count}) ✨")
+            text = (
+                f"🔮 <b>{html.escape(spread['title'])}</b>\n\n"
+                f"Доверься интуиции и выбери карты из колоды.\n"
+                f"Выбрано <b>{len(drawn_cards)} из {cards_count}</b>"
+            )
+            await ghost_edit(
+                callback.bot,
+                callback.message.chat.id,
+                text,
+                reply_markup=_pick_cards_kb(pool, allow_cancel=False),
+                message_id=callback.message.message_id,
+            )
+            return
+
+        # Все карты выбраны — очищаем FSM и запускаем чтение
+        await set_fsm_state(platform_key("tg", tg_id), "")
+        await callback.answer("Все карты выбраны! Раскрываю знаки ✨")
+        await start_dynamic_typing(callback.bot, callback.message.chat.id)
+
+        try:
+            positions = spread.get("positions") or []
+            cards_block_lines = []
+            card_names = []
+            for idx, card_id in enumerate(drawn_cards):
+                cdata = get_card_data(card_id)
+                cname = cdata.get("name") or f"Аркан #{card_id}"
+                card_names.append(cname)
+                pos_label = positions[idx] if idx < len(positions) else f"Позиция {idx + 1}"
+                cards_block_lines.append(f"{idx + 1}. {pos_label} — Карта: {cname}")
+
+            skin = (user or {}).get("active_skin") or "olesya"
+            name = (user or {}).get("first_name") or "Путник"
+            birth = (user or {}).get("birth_date") or "не указана"
+
+            prompt = (
+                f"Ты проводишь сакральный расклад Таро «{spread['title']}» для пользователя {name} "
+                f"(дата рождения: {birth}).\n"
+                f"Выпавшие карты по позициям:\n" + "\n".join(cards_block_lines) + "\n\n"
+                f"Сделай глубокий, точный и поддерживающий разбор каждой позиции и общий вывод-совет. "
+                f"Пиши живым русским языком, без markdown-решёток и лишней воды (до 2500 символов)."
+            )
+
+            reading = await generate_text(
+                prompt=prompt,
+                skin=skin,
+            )
+            if not reading or not isinstance(reading, str):
+                raise RuntimeError("AI returned empty response")
+
+            unlocked = dict((user or {}).get("unlocked_cards") or {})
+            for card_id in drawn_cards:
+                unlocked[str(card_id)] = int(unlocked.get(str(card_id), 0)) + 1
+
+            history = list((user or {}).get("readings_history") or [])
+            history.append(
+                {
+                    "section": spread_key,
+                    "title": spread["title"],
+                    "cards": card_names,
+                    "summary": reading.strip()[:300],
+                    "created_at": datetime.datetime.now(datetime.timezone.utc).isoformat(),
+                }
+            )
+            history = history[-10:]
+
+            await update_tg_user(
+                tg_id,
+                {
+                    "unlocked_cards": unlocked,
+                    "rituals_count": int((user or {}).get("rituals_count") or 0) + 1,
+                    "total_cards_received": int((user or {}).get("total_cards_received") or 0)
+                    + len(drawn_cards),
+                    "readings_history": history,
+                },
+            )
+
+            if new_balance is None:
+                new_balance = int((user or {}).get("balance") or 0)
+
+            cards_header = "\n".join(f"• {html.escape(line)}" for line in cards_block_lines)
+            full_text = (
+                f"🔮 <b>{html.escape(spread['title'])}</b>\n\n"
+                f"{cards_header}\n\n"
+                f"{html.escape(reading.strip())}\n\n"
+                f"⚡ Остаток энергии: <b>{new_balance} ✨</b>"
+            )
+            if len(full_text) > 3900:
+                full_text = full_text[:3900] + "…"
+
+            await ghost_edit(
+                callback.bot,
+                callback.message.chat.id,
+                full_text,
+                reply_markup=back_to_menu_kb(),
+                message_id=callback.message.message_id,
+            )
+        except Exception as e:
+            logger.error(f"Ошибка генерации расклада ({spread_key}, tg_id={tg_id}): {e}")
+            if cost > 0 and state_account_id:
+                await add_energy_by_account(state_account_id, cost)
+            await ghost_edit(
+                callback.bot,
+                callback.message.chat.id,
+                "Звезды сегодня туманны, попробуй через минуту ✨\n"
+                "<i>(Списанная энергия автоматически возвращена на баланс.)</i>",
+                reply_markup=back_to_menu_kb(),
+                message_id=callback.message.message_id,
+            )
+    finally:
+        await release_distributed_lock(lock_key)
+
+
+@router.callback_query(F.data == "tg:spread_cancel")
+async def cb_spread_cancel(callback: CallbackQuery) -> None:
+    if not callback.from_user or not callback.message or not callback.bot:
+        await callback.answer()
+        return
+
+    tg_id = callback.from_user.id
+    raw = await get_fsm_state(platform_key("tg", tg_id))
+    try:
+        state = json.loads(raw) if raw else {}
+    except Exception:
+        state = {}
+
+    refunded = False
+    if isinstance(state, dict) and state.get("step") in ("tg_spread_cut", "tg_spread_pick"):
+        drawn_cards = state.get("drawn_cards") or []
+        cost = int(state.get("cost") or 0)
+        if not drawn_cards and cost > 0:
+            account_id = state.get("account_id")
+            if not account_id:
+                user = await get_user_by_tg(tg_id, strict=True)
+                account_id = (user or {}).get("account_id")
+            if account_id:
+                await add_energy_by_account(str(account_id), cost)
+                refunded = True
+                await callback.answer(f"Расклад отменён, возвращено {cost} ✨")
+
+    await set_fsm_state(platform_key("tg", tg_id), "")
+    if not refunded:
+        await callback.answer("Расклад отменён")
+    await _show_tarot_menu(callback)

@@ -20,6 +20,10 @@ def main_menu_kb(*, is_vk_linked: bool) -> InlineKeyboardMarkup:
         ],
         [
             InlineKeyboardButton(text="✨ Профиль", callback_data="tg:profile"),
+            InlineKeyboardButton(text="⚙️ Настройки", callback_data="tg:settings"),
+        ],
+        [
+            InlineKeyboardButton(text="👑 VIP и Бонусы", callback_data="tg:vip_store"),
             InlineKeyboardButton(text="👥 Мой круг", callback_data="tg:referral"),
         ],
         [
