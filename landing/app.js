@@ -361,25 +361,75 @@ const SERVICES = [
   },
 ];
 
+const PERSONA_QUOTES_EN = {
+  olesya: '«Pure Gemini frequency distortion, girls!»',
+  sheps_alex: '«Whispers of the stars and mirrors of the soul»',
+  messing: '«Subconscious impulses never lie»',
+  guzeeva: '«I see right through you. Go work!»',
+  cherevatov: '«Tolik whispered: claim your power»',
+  nostradamus: '«The great planetary cycle is already in motion»',
+  rasputin: '«Command over fate and the code of blood»',
+  kaliostro: '«The formula of gold and a game with fortune»',
+  blinovskaya: '«Your inner blocks are holding back your wealth»',
+  professor: '«Mathematical probability and orbital shift»',
+  fluffy: '«Hehe, smell that? Luck is nearby!»',
+  vanga: '«Nothing is random, a sacred knot is tied...»',
+  ai_mom: '«Put on your hat, I told you so!»',
+  honest_oracle: '«Sacred clarity and path calibration»',
+  saint_germain: '«Mon cher, this is pure alchemy of fate»',
+  pythia: '«I see through the veil: the die is cast»',
+  freud: '«A Freudian slip is never an accident»',
+  jack_sparrow: '«The compass points wherever I want»',
+  cleopatra: '«The gold of Egypt and your throne await»',
+  anubis: '«The feather of Ma’at will weigh your shadow»',
+};
+
+const MARQUEE_PHRASES = {
+  ru: [
+    '✦ Настраиваюсь на твой поток...',
+    '✦ Открываю тайный гримуар...',
+    '✦ Развязываю кармические узлы...',
+    '✦ Слушаю шёпот твоей души...',
+    '✦ Приподнимаю завесу тайны...',
+    '✦ Извлекаю скрытые смыслы твоего пути...',
+  ],
+  en: [
+    '✦ Tuning into your energy flow...',
+    '✦ Opening the secret grimoire...',
+    '✦ Untying karmic knots...',
+    '✦ Listening to the whisper of your soul...',
+    '✦ Lifting the veil of mystery...',
+    '✦ Extracting hidden meanings of your path...',
+  ],
+};
+
 const I18N = {
   ru: {
+    page_title: 'АНТИ-ТАР — 20 ИИ-наставников, Таро, Окуломантия и Хиромантия',
     nav_demo: 'Интерфейс',
+    nav_examples: 'Примеры ИИ',
     nav_personas: '20 Персонажей',
-    nav_services: 'Услуги и Оракулы',
-    nav_ritual: 'Карта дня',
-    nav_tech: 'Архитектура',
+    nav_services: 'Услуги',
+    nav_pricing: 'Тарифы',
+    nav_faq: 'FAQ',
     btn_start_vk: 'Открыть в VK',
     hero_badge: 'SaaS-платформа • Призрачный интерфейс • ИИ-память',
     hero_title: 'Не просто бот, а <span>целая ИИ-экосистема</span> для разборов судьбы',
     hero_sub:
-      '20 харизматичных ИИ-наставников, анализ по фото ладони и глаз (окуломантия), авторские расклады Таро, синастрия, генератор сигилов и глянцевые PDF-отчёты. Работает как нативное приложение внутри чата.',
+      '20 харизматичных ИИ-наставников, анализ по фото ладони и глаз (окуломантия), авторские расклады Таро, синастрия, генератор сигилов и глянцевые PDF-отчёты. Бесплатная Карта Дня и 3 наставника доступны сразу.',
     cta_vk_bot: 'Написать боту в VK',
+    cta_pricing: 'Цены и бесплатный старт',
     cta_vk_group: 'Сообщество VK',
-    cta_tg_soon: 'Telegram (Скоро)',
-    stat_personas: 'ИИ-персонажей с уникальной оптикой',
-    stat_services: 'оракулов, ритуалов и раскладов',
-    stat_antifraud: 'списание энергии только после ответа',
-    demo_eyebrow: 'Интерактивное превью • 3D-макет',
+    stat_free: 'старт: Карта Дня и 3 скина бесплатно',
+    stat_personas: 'ИИ-наставников и полная колода Таро',
+    stat_antifraud: 'списание строго после ответа ИИ',
+    sim_brand: 'АНТИ-ТАР',
+    sim_btn_olesya: '🌸 Олеся',
+    sim_btn_cherevatov: '🕯 Череватов',
+    sim_btn_oculomancy: '👁 Окуломантия',
+    sim_btn_hiro: '✋ Хиромантия',
+    sim_btn_launch: '⚡ Запустить настоящего бота в VK',
+    demo_eyebrow: '01 // ИНТЕРАКТИВНОЕ ПРЕВЬЮ',
     demo_title: 'Покликайте, как работает «Призрачный интерфейс»',
     demo_sub: 'В отличие от обычных ботов, которые заваливают переписку десятками сообщений, АНТИ-ТАР редактирует одно активное окно и ведёт вас как полноценное мобильное приложение.',
     demo_s1_t: '1. Живая смена оптики',
@@ -388,22 +438,55 @@ const I18N = {
     demo_s2_d: 'Просто отправьте фото в чат: мультимодальный ИИ считает линии и детали.',
     demo_s3_t: '3. Глянцевые PDF и Гримуар',
     demo_s3_d: 'Каждый разбор можно сохранить в коллекцию или скачать в красивом PDF-формате.',
-    personas_eyebrow: 'Персонализация • 20 скинов',
+    examples_kicker: '02 // ПРИМЕРЫ ОТВЕТОВ ИИ',
+    examples_title: 'Один вопрос — три абсолютно разных разбора',
+    examples_sub: 'Скины в АНТИ-ТАР — не просто картинки. Они полностью меняют стиль мышления, лексику и подачу нейросети.',
+    examples_prompt: 'Запрос: «Что он ко мне чувствует и стоит ли писать первой?»',
+    tag_base: 'Базовый',
+    tag_premium: 'Премиум',
+    ex1_name: 'Олеся Ивонченко',
+    ex1_text: '«Девочки-и-и, выдохни! По раскладу тут не холод, а классический ступор: он сам не понимает, как к тебе подступиться без потери лица. Писать первой можно, но не с допросом „что между нами“, а лёгким поводом — дай ему зацепку, и поток сам сдвинется с мёртвой точки.»',
+    ex2_name: 'Лариса Гузиева',
+    ex2_text: '«Дорогая, давай снимем розовые очки прямо сейчас. Если человек хочет быть рядом — он находит время, а не пропадает на три дня с „загрузом на работе“. У него к тебе интерес на уровне эго: приятно, что ты ждёшь. Не пиши первой. Займись собой — и увидишь реальную цену его чувств за 48 часов.»',
+    ex3_name: 'Влад Череватов',
+    ex3_text: '«Толик мне тут сразу карту перевернул: тяга есть, причём жгучая, но мужик боится потерять контроль и показать слабость. Если напишешь с позиции просителя — сольёшь силу. Бей коротко и уверенно, без оправданий, либо выдержи паузу и заставь его самого выйти на связь.»',
+    personas_eyebrow: '03 // 20 ИИ-ПЕРСОНАЖЕЙ',
     personas_title: 'Все 20 ИИ-наставников АНТИ-ТАР',
-    personas_sub: 'Каждый персонаж меняет стиль, лексику и угол зрения — от мягкой поддержки до хирургического психоанализа и чернокнижия.',
+    personas_sub: 'Каждый персонаж меняет стиль, лексику и угол зрения — от мягкой поддержки до хирургического психоанализа и чернокнижия. Нажмите на любую иллюстрацию, чтобы открыть целиком.',
     filter_all: 'Все (20)',
     filter_base: 'Базовые (3)',
     filter_premium: 'Премиум (7)',
     filter_ach: 'Ачивки (10)',
-    services_eyebrow: 'Каталог возможностей',
+    services_eyebrow: '04 // КАТАЛОГ МОДУЛЕЙ',
     services_title: 'Оракулы, сканеры по фото и авторские расклады',
     services_sub: 'Листайте карусель, чтобы увидеть реальные модули внутри бота — от окуломантии и хиромантии до Гримуара и Синдиката.',
-    ritual_badge: 'Бесплатный ритуал',
-    ritual_title: 'Вытяни свою Карту Дня прямо сейчас',
-    ritual_desc: 'Попробуй механику на сайте и забери глубокий персональный разбор с учётом твоего профиля и выбранного наставника в боте.',
+    ritual_badge: '05 // БЕСПЛАТНЫЙ РИТУАЛ (78 КАРТ)',
+    ritual_title: 'Вытяни свою Карту Дня из полной колоды',
+    ritual_desc: 'Нажмите на кнопку — система вытянет случайный Аркан из 78 карт колоды АНТИ-ТАР с 3D-переворотом. Полный персональный разбор с учётом вашей даты рождения ждёт в VK.',
     ritual_btn: 'Вытянуть карту',
+    ritual_btn_again: 'Вытянуть другую карту',
     ritual_continue: 'Получить полный разбор в VK',
-    tech_eyebrow: 'Инженерный уровень',
+    pricing_kicker: '06 // ЧЕСТНАЯ ЭКОНОМИКА',
+    pricing_title: 'Бесплатный старт и прозрачные тарифы',
+    pricing_sub: 'Никаких скрытых подписок и автосписаний. Вы сами решаете, оставаться на бесплатном доступе или открывать глубокие модули по курсу 10 ✨ = 1 ₽.',
+    free_banner_t: 'Вход 0 ₽ — попробуйте без оплаты',
+    free_banner_d: 'Сразу после старта в VK доступны бесплатная ежедневная «Карта Дня», 3 базовых ИИ-наставника и 10 скинов за достижения и квесты. Разовые модули и оракулы стоят от 100 ✨ (10 ₽) до 1 500 ✨ (150 ₽).',
+    free_banner_cta: 'Начать бесплатно в VK',
+    t1_name: 'Спутник',
+    t1_f1: 'Ежедневный «Шёпот звёзд» на 7 дней',
+    t1_f2: 'Личный навигатор матрицы каждое утро',
+    t1_f3: 'Скин «Граф Сен-Жермен» в подарок',
+    t2_name: 'Оракул',
+    t2_f1: 'Ежедневный «Шёпот звёзд» на 30 дней',
+    t2_f2: 'Персональные транзиты и советы дня',
+    t2_f3: 'Скин «Граф Сен-Жермен» в подарок',
+    t3_name: 'VIP-Адепт',
+    t3_f1: '«Шёпот звёзд» на 30 дней + скин Сен-Жермена',
+    t3_f2: 'Полный безлимит на ИИ-Сонник и Хиромантию',
+    t3_f3: 'Вечный доступ к полной Натальной карте',
+    t_btn: 'Подключить в VK',
+    pricing_note: 'Пакеты пополнения энергии: от 99 ₽ (трипваер) и 500 ₽ (5 000 ✨) до 3 500 ₽ (50 000 ✨ — выгода 30%). Оплата через VK Pay, ЮKassa или VK Donut.',
+    tech_eyebrow: '07 // ИНЖЕНЕРНЫЙ УРОВЕНЬ',
     tech_title: 'Почему АНТИ-ТАР работает как SaaS',
     tech_sub: 'Под капотом — асинхронный движок, Redis-блокировки, память контекста и анти-фрод биллинг.',
     f1_t: 'Призрачный интерфейс',
@@ -414,31 +497,55 @@ const I18N = {
     f3_d: 'Энергия звёзд списывается строго после успешной генерации ответа ИИ.',
     f4_t: 'PDF-отчёты и Гримуар',
     f4_d: 'Генерация глянцевых PDF-документов, коллекция карт, ранги и квесты.',
+    faq_kicker: '08 // ЧАСТЫЕ ВОПРОСЫ',
+    faq_title: 'Ответы на главные вопросы',
+    faq_sub: 'Всё о бесплатном доступе, оплате, приватности данных и работе фото-сканеров.',
+    faq1_q: 'Можно ли пользоваться ботом АНТИ-ТАР бесплатно?',
+    faq1_a: 'Да. Ежедневная «Карта Дня» и 3 базовых ИИ-наставника (Олеся Ивонченко, Александр Шеппс, Вольф Мессинг) доступны бесплатно сразу после запуска. Ещё 10 скинов можно открыть за активность и квесты.',
+    faq2_q: 'Сколько стоят платные разборы и тарифы?',
+    faq2_a: 'Внутренняя валюта — Энергия звёзд по курсу 10 ✨ = 1 ₽. Разовые расклады и оракулы стоят от 100 ✨ (10 ₽) до 1 500 ✨ (150 ₽). Тарифы «Шёпота звёзд»: Спутник (7 дней) — 990 ✨, Оракул (30 дней) — 2 900 ✨, VIP-Адепт (30 дней с безлимитом на Сонник и Хиромантию) — 5 900 ✨.',
+    faq3_q: 'Есть ли скрытые подписки или автосписания?',
+    faq3_a: 'Нет. В системе полностью отсутствуют скрытые регулярные платежи и автосписания. Энергия списывается только по вашему явному подтверждению и строго после успешной генерации ответа ИИ.',
+    faq4_q: 'Что такое «Призрачный интерфейс»?',
+    faq4_a: 'Вместо того чтобы заваливать диалог десятками сообщений, бот редактирует одно активное окно с иллюстрацией и кнопками. Чат остаётся чистым, как в мобильном приложении.',
+    faq5_q: 'Как работают окуломантия и хиромантия по фото?',
+    faq5_a: 'Вы отправляете чёткое фото глаз или ведущей ладони при дневном освещении прямо в чат VK. Мультимодальный ИИ анализирует линии, детали и формирует подробный разбор.',
+    faq6_q: 'Что происходит с моими личными данными и датой рождения?',
+    faq6_a: 'Вводные данные (имя, дата и место рождения, текст вопроса или сна) временно хранятся в оперативной памяти (Redis) не более 24 часов и автоматически удаляются. Вы также можете в любой момент очистить их командой «Сброс аккаунта».',
     cta_title: 'Готовы заглянуть за занавес?',
     cta_desc: 'Запустите АНТИ-ТАР в ВКонтакте прямо сейчас — первая Карта Дня и 3 базовых наставника доступны сразу.',
+    footer_requisites: 'Оператор сервиса: Сычёв Игорь Матвеевич (самозанятый, НПД, ФЗ № 422-ФЗ) • ИНН: 026906141678 • <a href="mailto:security@appseal.online">security@appseal.online</a> • <a href="https://vk.ru/taroanti" target="_blank" rel="noopener">vk.ru/taroanti</a>',
     legal_offer: 'Публичная оферта',
     legal_privacy: 'Политика конфиденциальности',
     legal_disclaimer:
       '18+. Сервис «АНТИ-ТАР» носит исключительно развлекательный и информационный характер. Результаты работы ИИ-моделей не являются медицинской, юридической, финансовой или психологической консультацией.',
   },
   en: {
+    page_title: 'ANTI-TAR — 20 AI Mentors, Tarot, Oculomancy & Palmistry',
     nav_demo: 'Interface',
+    nav_examples: 'AI Examples',
     nav_personas: '20 Personas',
-    nav_services: 'Services & Oracles',
-    nav_ritual: 'Card of the Day',
-    nav_tech: 'Architecture',
+    nav_services: 'Services',
+    nav_pricing: 'Pricing',
+    nav_faq: 'FAQ',
     btn_start_vk: 'Open in VK',
     hero_badge: 'SaaS Platform • Ghost UI • AI Memory',
     hero_title: 'Not just a bot — <span>a full AI ecosystem</span> for destiny readings',
     hero_sub:
-      '20 charismatic AI mentors, eye & palm reading by photo, signature Tarot spreads, synastry, sigil generator, and glossy PDF reports. Works like a native app inside chat.',
+      '20 charismatic AI mentors, eye & palm reading by photo, signature Tarot spreads, synastry, sigil generator, and glossy PDF reports. Free Card of the Day & 3 base mentors included.',
     cta_vk_bot: 'Message VK Bot',
+    cta_pricing: 'Pricing & Free Start',
     cta_vk_group: 'VK Community',
-    cta_tg_soon: 'Telegram (Soon)',
-    stat_personas: 'AI personas with unique lenses',
-    stat_services: 'oracles, rituals & spreads',
-    stat_antifraud: 'energy charged only after AI reply',
-    demo_eyebrow: 'Interactive Preview • 3D Mockup',
+    stat_free: 'start: Card of the Day & 3 skins free',
+    stat_personas: 'AI mentors & full 78-card Tarot deck',
+    stat_antifraud: 'rate • charged only after AI reply',
+    sim_brand: 'ANTI-TAR',
+    sim_btn_olesya: '🌸 Olesya',
+    sim_btn_cherevatov: '🕯 Cherevatov',
+    sim_btn_oculomancy: '👁 Oculomancy',
+    sim_btn_hiro: '✋ Palmistry',
+    sim_btn_launch: '⚡ Launch Live Bot in VK',
+    demo_eyebrow: '01 // INTERACTIVE PREVIEW',
     demo_title: 'Click through the «Ghost Interface»',
     demo_sub: 'Unlike noisy bots that flood your chat, ANTI-TAR edits a single active window and behaves like a native mobile app.',
     demo_s1_t: '1. Live lens switching',
@@ -447,22 +554,55 @@ const I18N = {
     demo_s2_d: 'Just send a photo in chat: multimodal AI reads lines and subtle details.',
     demo_s3_t: '3. Glossy PDFs & Grimoire',
     demo_s3_d: 'Save any reading to your collection or download a styled PDF report.',
-    personas_eyebrow: 'Personalization • 20 Skins',
+    examples_kicker: '02 // REAL AI SAMPLES',
+    examples_title: 'One question — three completely different readings',
+    examples_sub: 'Skins in ANTI-TAR are not just avatars. They transform the AI’s reasoning style, vocabulary, and delivery.',
+    examples_prompt: 'Prompt: «What does he feel for me and should I text first?»',
+    tag_base: 'Base',
+    tag_premium: 'Premium',
+    ex1_name: 'Olesya Ivonchenko',
+    ex1_text: '«Breathe out, girl! The spread shows no coldness here — just classic freeze mode: he doesn’t know how to approach without losing face. Texting first is totally fine, just skip the heavy interrogation and drop a light hook so the flow starts moving.»',
+    ex2_name: 'Larisa Guzeeva',
+    ex2_text: '«Darling, let’s take off the rose-colored glasses right now. When a person wants to be around, they find time instead of vanishing for three days. His interest is pure ego: he likes that you wait. Do not text first. Focus on yourself and watch his real value show in 48 hours.»',
+    ex3_name: 'Vlad Cherevatov',
+    ex3_text: '«Tolik flipped the card immediately: the pull is real and fierce, but the guy is terrified of losing control. If you text from a needy position, you leak your power. Strike short and confident, or hold silence and force him to break first.»',
+    personas_eyebrow: '03 // 20 AI MENTORS',
     personas_title: 'All 20 AI Mentors of ANTI-TAR',
-    personas_sub: 'Each persona transforms tone, vocabulary, and analytical lens — from gentle support to surgical psychoanalysis.',
+    personas_sub: 'Each persona transforms tone, vocabulary, and analytical lens — from gentle support to surgical psychoanalysis. Click any artwork to inspect it in full.',
     filter_all: 'All (20)',
     filter_base: 'Base (3)',
     filter_premium: 'Premium (7)',
     filter_ach: 'Achievements (10)',
-    services_eyebrow: 'Feature Catalog',
+    services_eyebrow: '04 // FEATURE CATALOG',
     services_title: 'Oracles, Photo Scanners & Signature Spreads',
     services_sub: 'Scroll the carousel to explore real modules inside the bot — from oculomancy and palmistry to Grimoire and Syndicate.',
-    ritual_badge: 'Free Ritual',
-    ritual_title: 'Draw your Card of the Day right now',
-    ritual_desc: 'Try the mechanic on the site and claim a deep personal breakdown from your chosen mentor inside the bot.',
+    ritual_badge: '05 // FREE RITUAL (78 CARDS)',
+    ritual_title: 'Draw your Card of the Day from the full deck',
+    ritual_desc: 'Click the button to draw a random Arcana from all 78 cards of the ANTI-TAR deck with a 3D flip. Claim a deep personal breakdown in VK.',
     ritual_btn: 'Draw a Card',
+    ritual_btn_again: 'Draw Another Card',
     ritual_continue: 'Get Full Reading in VK',
-    tech_eyebrow: 'Engineering Craft',
+    pricing_kicker: '06 // TRANSPARENT PRICING',
+    pricing_title: 'Free Entry & Clear Plans',
+    pricing_sub: 'No hidden subscriptions or auto-charges. Stay on the free tier as long as you like, or unlock deep modules at 10 ✨ = 1 ₽.',
+    free_banner_t: '0 ₽ Entry — Try Without Paying',
+    free_banner_d: 'Right after starting in VK you get a free daily Card of the Day, 3 base AI mentors, and 10 unlockable achievement skins. One-off modules start at 100 ✨ (10 ₽) up to 1 500 ✨ (150 ₽).',
+    free_banner_cta: 'Start Free in VK',
+    t1_name: 'Satellite',
+    t1_f1: 'Daily «Whisper of Stars» for 7 days',
+    t1_f2: 'Personal matrix navigator every morning',
+    t1_f3: 'Bonus «Count Saint-Germain» skin',
+    t2_name: 'Oracle',
+    t2_f1: 'Daily «Whisper of Stars» for 30 days',
+    t2_f2: 'Personal transits & daily guidance',
+    t2_f3: 'Bonus «Count Saint-Germain» skin',
+    t3_name: 'VIP Adept',
+    t3_f1: '30-day «Whisper of Stars» + Saint-Germain skin',
+    t3_f2: 'Unlimited AI Dream Book & Palmistry',
+    t3_f3: 'Lifetime access to full Natal Chart',
+    t_btn: 'Activate in VK',
+    pricing_note: 'Energy top-up packs: from 99 ₽ (starter) and 500 ₽ (5 000 ✨) up to 3 500 ₽ (50 000 ✨ — 30% bonus). Pay via VK Pay, YooKassa, or VK Donut.',
+    tech_eyebrow: '07 // ENGINEERING CRAFT',
     tech_title: 'Why ANTI-TAR runs like a true SaaS',
     tech_sub: 'Powered by an async engine, Redis locks, context tag memory, and anti-fraud billing.',
     f1_t: 'Ghost Interface',
@@ -473,8 +613,24 @@ const I18N = {
     f3_d: 'Energy is deducted strictly after a successful AI generation.',
     f4_t: 'PDF Reports & Grimoire',
     f4_d: 'Glossy PDF generation, card collection, ranks, and quests.',
+    faq_kicker: '08 // FAQ',
+    faq_title: 'Frequently Asked Questions',
+    faq_sub: 'Everything about free access, pricing, data privacy, and photo scanners.',
+    faq1_q: 'Can I use ANTI-TAR for free?',
+    faq1_a: 'Yes. The daily Card of the Day and 3 base AI mentors (Olesya Ivonchenko, Alexander Shepps, Wolf Messing) are free right after launch. 10 more skins can be unlocked through quests and activity.',
+    faq2_q: 'How much do paid readings and plans cost?',
+    faq2_a: 'Internal currency is Star Energy at 10 ✨ = 1 ₽. Single spreads and oracles cost 100 ✨ (10 ₽) to 1 500 ✨ (150 ₽). Plans: Satellite (7 days) — 990 ✨, Oracle (30 days) — 2 900 ✨, VIP Adept (30 days with unlimited Dreams & Palmistry) — 5 900 ✨.',
+    faq3_q: 'Are there any hidden subscriptions or auto-charges?',
+    faq3_a: 'No. There are zero hidden recurring payments or auto-charges. Energy is deducted only upon your explicit confirmation and strictly after a successful AI reply.',
+    faq4_q: 'What is the «Ghost Interface»?',
+    faq4_a: 'Instead of flooding your chat with dozens of messages, the bot edits a single active window with artwork and inline buttons — keeping your chat clean like a native app.',
+    faq5_q: 'How do eye and palm photo readings work?',
+    faq5_a: 'Send a clear daylight photo of your eyes or dominant palm directly in VK chat. Multimodal AI reads lines and details to generate a tailored breakdown.',
+    faq6_q: 'What happens to my personal data and birth date?',
+    faq6_a: 'Input data (name, birth date/place, question or dream text) is stored temporarily in RAM (Redis) for up to 24 hours and deleted automatically. You can also wipe it anytime with the «Reset Account» command.',
     cta_title: 'Ready to look behind the curtain?',
     cta_desc: 'Launch ANTI-TAR in VK right now — your first Card of the Day and 3 base mentors are free.',
+    footer_requisites: 'Operator: Igor Matveevich Sychev (Self-employed, Federal Law No. 422-FZ) • INN: 026906141678 • <a href="mailto:security@appseal.online">security@appseal.online</a> • <a href="https://vk.ru/taroanti" target="_blank" rel="noopener">vk.ru/taroanti</a>',
     legal_offer: 'Public Offer',
     legal_privacy: 'Privacy Policy',
     legal_disclaimer:
@@ -482,30 +638,195 @@ const I18N = {
   },
 };
 
-const DAILY_CARDS = {
-  ru: [
-    { name: 'XVII — Звезда', text: 'Время ясного вектора. То, что казалось далёким, начинает складываться в единый маршрут. Не суетитесь — действуйте спокойно.' },
-    { name: 'I — Маг', text: 'Все инструменты уже у вас в руках. Сегодня выигрывает инициатива, а не ожидание идеального момента.' },
-    { name: 'X — Колесо Фортуны', text: 'Поворот цикла. Случайная встреча или новость сегодня может открыть дверь, о которой вы не думали.' },
-    { name: 'XIX — Солнце', text: 'Энергия ясности и видимости. Отличный день, чтобы заявить о себе, закрыть сделку или прояснить отношения.' },
-    { name: 'IX — Отшельник', text: 'Пора отсечь лишний шум. Ответ, который вы ищете вовне, уже созрел внутри — дайте себе час тишины.' },
-  ],
-  en: [
-    { name: 'XVII — The Star', text: 'A clear vector emerges. What seemed distant starts aligning into a single path. Stay calm and steady.' },
-    { name: 'I — The Magician', text: 'All tools are already in your hands. Today rewards initiative over waiting for a perfect moment.' },
-    { name: 'X — Wheel of Fortune', text: 'A cycle turns. A random message or meeting today may open a door you had not considered.' },
-    { name: 'XIX — The Sun', text: 'Clarity and visibility. A great day to speak up, close a deal, or bring honesty to a relationship.' },
-    { name: 'IX — The Hermit', text: 'Cut out the noise. The answer you seek outside is already ripe within — give yourself an hour of silence.' },
-  ],
+const LEGAL_HTML = {
+  offer: {
+    ru: `
+      <p>Настоящий документ является официальным предложением (Публичной офертой) Исполнителя в соответствии со статьёй 437 Гражданского кодекса Российской Федерации.</p>
+      <p><strong>VK Esoteric Bot — Таро • Астрология • Магия • АНТИ-ТАРО</strong></p>
+      <p><strong>Важный дисклеймер:</strong> Все материалы, прогнозы, расклады и ответы Системы носят исключительно развлекательно-информационный и юмористический характер. Исполнитель не несёт никакой ответственности за любые последствия использования Системы.</p>
+      <p>Факт использования бота, нажатие кнопки запуска («Начать» / «/Start»), любых других кнопок внутри интерфейса или совершение оплаты означает полное, информированное и безоговорочное согласие Пользователя со всеми условиями настоящей Оферты (акцепт Оферты). Пользователь также подтверждает, что ознакомлен с Политикой обработки персональных данных.</p>
+      <h4>1. Предмет оферты</h4>
+      <p>1.1. Исполнитель предоставляет Пользователю доступ к платному и бесплатному функционалу интерактивного чат-бота (далее — «Система»).</p>
+      <p>1.2. Система генерирует информационно-развлекательные тексты на основе астрологических, нумерологических и таро-алгоритмов с применением технологий искусственного интеллекта (нейросетей Gemini).</p>
+      <p>1.3. Все услуги предоставляются исключительно в цифровом виде непосредственно в интерфейсе мессенджера ВКонтакте.</p>
+      <h4>2. Отказ от ответственности и ограничение ответственности</h4>
+      <p>2.1. Все расклады, прогнозы, карты дня, синастрии (совместимость), толкования снов, профили и иные генерируемые Системой материалы носят исключительно развлекательный, ознакомительный и юмористический характер.</p>
+      <p>2.2. Исполнитель не гарантирует точность, достоверность, полноту, совпадение с реальностью или применимость в жизни любой сгенерированной информации.</p>
+      <p>2.3. Материалы Системы не являются и не могут служить заменой медицинской, психологической, юридической, финансовой или любой иной профессиональной консультации.</p>
+      <p>2.4. Пользователь самостоятельно принимает все жизненные решения и несёт полную личную ответственность за любые действия или бездействие, совершённые на основе полученной информации.</p>
+      <p>2.5. Исполнитель не несёт ответственности за любые прямые, косвенные, случайные, специальные или иные убытки (включая упущенную выгоду, моральный вред, конфликты в отношениях, финансовые потери, эмоциональный дискомфорт).</p>
+      <p>2.6. Все ИИ-персонажи (скины, визуальные и текстовые стили оформления), доступные в Системе, являются исключительно цифровыми вымышленными образами, пародиями и сатирическими стилизациями, созданными в развлекательных целях. Оплата за доступ к премиум-скинам является компенсацией расходов на серверные мощности, API нейросетей и разработку текстовых промптов.</p>
+      <p>2.7. Пользователь отказывается от любых претензий к Исполнителю и обязуется возместить убытки, штрафы и расходы, возникшие в результате претензий третьих лиц, связанных с действиями Пользователя в Системе.</p>
+      <p>2.8. Услуга предназначена только для лиц, достигших совершеннолетия (18 лет). Используя бота, Пользователь подтверждает достижение 18-летнего возраста.</p>
+      <h4>3. Порядок оплаты и возврат средств</h4>
+      <p>3.1. Оплата платных функций (внутренней валюты «энергии» или премиум-скинов) производится Пользователем добровольно через встроенные платёжные системы VK Pay, ЮKassa или VK Donut.</p>
+      <p>3.2. Поскольку услуга представляет собой предоставление доступа к цифровому контенту, который генерируется и доставляется в интерфейс мгновенно после запроса Пользователя, возврат денежных средств не производится после фактического оказания услуги (в соответствии с законодательством РФ о цифровых товарах).</p>
+      <p>3.3. В Системе полностью отсутствуют скрытые автоматические подписки и рекуррентные (регулярные) платежи. Все списания происходят исключительно по явному, разовому подтверждению Пользователя.</p>
+      <h4>4. Персональные данные</h4>
+      <p>4.1. Для генерации персонализированных ответов Пользователь добровольно предоставляет вводные данные (имя, дата, время и место рождения, текст вопроса или описание сна).</p>
+      <p>4.2. Указанные данные обрабатываются исключительно в момент генерации ответа и не хранятся постоянно в базе данных Исполнителя.</p>
+      <p>4.3. Данные временно сохраняются только в оперативной памяти (Redis) на срок не более 24 часов для удобства повторных запросов.</p>
+      <p>4.4. По истечении 24 часов или при использовании команды «Сброс аккаунта» все введённые персональные данные полностью и безвозвратно удаляются.</p>
+      <p>4.5. Исполнитель не передаёт персональные данные третьим лицам и не использует их для каких-либо целей, кроме генерации ответа в Системе.</p>
+      <h4>5. Прочие условия</h4>
+      <p>5.1. Исполнитель имеет право вносить изменения в настоящую Оферту в одностороннем порядке. Актуальная версия всегда доступна по постоянной ссылке в Системе.</p>
+      <p>5.2. Исполнитель вправе ограничить доступ или заблокировать Пользователя без возврата средств при спаме, попытках декомпиляции кода, взлома базы данных и атаках Prompt Injection / Jailbreak.</p>
+      <p>5.3. К отношениям применяется законодательство Российской Федерации. Все споры подлежат обязательному досудебному урегулированию (срок ответа на претензию — 30 дней).</p>
+      <p>5.4. Исполнитель не несёт ответственности за технические сбои на стороне ВКонтакте, хостинга, Upstash Redis, Supabase, Gemini API и иные форс-мажорные обстоятельства.</p>
+      <p><em>Дата последней редакции: 31 мая 2026 г.</em></p>
+      <div class="legal-requisites">
+        <strong>Оператор сервиса:</strong><br/>
+        Сычёв Игорь Матвеевич — самозанятый, применяющий специальный налоговый режим «Налог на профессиональный доход» (Федеральный закон № 422-ФЗ).<br/>
+        ИНН: 026906141678 · e-mail: <a href="mailto:security@appseal.online">security@appseal.online</a><br/>
+        Сообщество VK: <a href="https://vk.ru/taroanti" target="_blank" rel="noopener">https://vk.ru/taroanti</a><br/><br/>
+        <em>Реквизиты указаны в соответствии с ч. 4 ст. 4 Федерального закона № 422-ФЗ. Платежи обрабатывает ООО НКО «ЮМани» (ЮKassa), ОГРН 1127711000031, лицензия Банка России № 3510-К; чек направляется плательщику автоматически.</em>
+      </div>
+    `,
+    en: `
+      <p>This document is an official Public Offer under Article 437 of the Civil Code of the Russian Federation for the digital entertainment service <strong>ANTI-TAR (VK Esoteric Bot)</strong>.</p>
+      <p><strong>Important Disclaimer:</strong> All forecasts, Tarot spreads, and AI outputs are strictly for entertainment, informational, and satirical purposes. The Operator bears no liability for decisions made by the User.</p>
+      <h4>1. Subject of the Offer</h4>
+      <p>The Operator provides access to free and paid features of the interactive VKontakte chatbot («System»), generating AI-powered entertainment readings digitally inside VK.</p>
+      <h4>2. Limitation of Liability & 18+</h4>
+      <p>Outputs do not constitute medical, psychological, legal, or financial advice. All 20 AI personas are fictional satirical characters. The service is strictly for Users aged 18+.</p>
+      <h4>3. Payments & Refunds</h4>
+      <p>Optional payments for Star Energy (10 ✨ = 1 ₽) and plans are processed voluntarily via VK Pay, YooKassa, or VK Donut. No hidden recurring subscriptions or auto-charges exist. Once digital content is generated and delivered, refunds do not apply.</p>
+      <h4>4. Personal Data</h4>
+      <p>Voluntary inputs (name, birth date/place, question or dream text) are processed solely to generate responses, cached in RAM (Redis) for up to 24 hours, and permanently erased thereafter or immediately via the «Reset Account» command.</p>
+      <h4>5. Governing Law & Operator Details</h4>
+      <p>Governed by the laws of the Russian Federation (30-day mandatory pre-trial claim period). Last updated: May 31, 2026.</p>
+      <div class="legal-requisites">
+        <strong>Service Operator & Contact:</strong><br/>
+        Igor Matveevich Sychev — self-employed under the Special Tax Regime «Professional Income Tax» (Federal Law No. 422-FZ).<br/>
+        Tax ID (INN): 026906141678 · e-mail: <a href="mailto:security@appseal.online">security@appseal.online</a><br/>
+        VK Community: <a href="https://vk.ru/taroanti" target="_blank" rel="noopener">https://vk.ru/taroanti</a><br/><br/>
+        <em>Details provided pursuant to Part 4, Art. 4 of Federal Law No. 422-FZ. Payments are processed by NCO «YooMoney» LLC (YooKassa), OGRN 1127711000031, Bank of Russia License No. 3510-K; a receipt is sent to the payer automatically.</em>
+      </div>
+    `,
+  },
+  privacy: {
+    ru: `
+      <p>Сервис «АНТИ-ТАР» уважает приватность пользователей и обрабатывает только минимально необходимые данные для работы бота в ВКонтакте.</p>
+      <h4>1. Какие данные обрабатываются</h4>
+      <p>Идентификатор пользователя VK ID, добровольно указанные вводные данные (имя, дата, время и место рождения, текст вопроса или сна), а также баланс внутренней энергии и коллекция карт («Гримуар»).</p>
+      <h4>2. Срок хранения и удаление</h4>
+      <p>Персональные вводные данные не хранятся постоянно в базе данных: они временно размещаются в оперативной памяти (Redis) на срок не более 24 часов и затем автоматически удаляются. Вы также можете удалить их мгновенно командой «Сброс аккаунта».</p>
+      <h4>3. Передача третьим лицам</h4>
+      <p>Персональные данные не продаются и не передаются третьим лицам, за исключением обезличенных запросов к API языковых моделей (Gemini), необходимых для генерации ответа.</p>
+      <div class="legal-requisites">
+        <strong>Оператор персональных данных и контакты:</strong><br/>
+        Сычёв Игорь Матвеевич (самозанятый, НПД, ФЗ № 422-ФЗ) • ИНН: 026906141678<br/>
+        e-mail: <a href="mailto:security@appseal.online">security@appseal.online</a> • VK: <a href="https://vk.ru/taroanti" target="_blank" rel="noopener">https://vk.ru/taroanti</a>
+      </div>
+    `,
+    en: `
+      <p>ANTI-TAR respects user privacy and processes only the minimum data required to operate the VKontakte bot.</p>
+      <h4>1. Data Processed</h4>
+      <p>VK user ID, voluntary reading inputs (name, birth date/time/place, question or dream text), internal Star Energy balance, and Grimoire card collection.</p>
+      <h4>2. Retention & Erasure</h4>
+      <p>Personal reading inputs are never stored permanently in the database — they are cached temporarily in RAM (Redis) for up to 24 hours and deleted automatically, or immediately via «Reset Account».</p>
+      <h4>3. Third-Party Sharing</h4>
+      <p>Data is never sold or shared with third parties, except anonymized prompts sent to LLM APIs solely to generate your reading.</p>
+      <div class="legal-requisites">
+        <strong>Data Controller & Contact:</strong><br/>
+        Igor Matveevich Sychev (Self-employed, Federal Law No. 422-FZ) • INN: 026906141678<br/>
+        e-mail: <a href="mailto:security@appseal.online">security@appseal.online</a> • VK: <a href="https://vk.ru/taroanti" target="_blank" rel="noopener">https://vk.ru/taroanti</a>
+      </div>
+    `,
+  },
 };
 
 let currentLang = 'ru';
 let currentPersonaFilter = 'all';
+let currentSimKey = 'olesya';
+let currentCard = null;
+let cardDrawn = false;
 
 const CAT_LABELS = {
   ru: { base: 'Базовый', premium: 'Премиум', ach: 'Ачивка' },
   en: { base: 'Base', premium: 'Premium', ach: 'Achievement' },
 };
+
+const SIM_STATES = {
+  olesya: {
+    img: 'assets/personas/o.png',
+    title_ru: '🌸 Олеся Ивонченко на связи',
+    title_en: '🌸 Olesya Ivonchenko Online',
+    text_ru: '«Девочки-и-и! Выбери любой раздел прямо здесь — окно обновится на месте, без спама в чате.»',
+    text_en: '«Hey there! Pick any section right here — the window updates in place with zero chat spam.»',
+    status: 'GHOST_UI // OLESYA',
+  },
+  cherevatov: {
+    img: 'assets/personas/grok-2a2bd6a5-79e8-4a4a-ac02-133893f07f50.jpg',
+    title_ru: '🕯 Влад Череватов • Скин активен',
+    title_en: '🕯 Vlad Cherevatov • Skin Active',
+    text_ru: '«Толик нашептал: хватит ходить вокруг да около. Задай прямой вопрос и забери свою силу.»',
+    text_en: '«Tolik whispered: stop beating around the bush. Ask directly and claim your power.»',
+    status: 'GHOST_UI // CHEREVATOV',
+  },
+  oculomancy: {
+    img: 'assets/services/Purple_demon_performing_oculomancy_202607121938.jpeg',
+    title_ru: '👁 Окуломантия: Зеркало души',
+    title_en: '👁 Oculomancy: Mirror of the Soul',
+    text_ru: '«Загрузи чёткое фото своих глаз при дневном свете — ИИ считает уровень напряжения и скрытый ресурс.»',
+    text_en: '«Upload a clear daylight photo of your eyes — AI reads tension levels and hidden reserves.»',
+    status: 'GHOST_UI // PHOTO_SCAN',
+  },
+  hiro: {
+    img: 'assets/services/hiro.jpeg',
+    title_ru: '✋ Хиромантия по фото',
+    title_en: '✋ Palm Reading by Photo',
+    text_ru: '«Сфотографируй ведущую ладонь — я разберу линии жизни, ума, сердца и ключевые развилки.»',
+    text_en: '«Snap a photo of your dominant palm — I will read your life, head, and heart lines.»',
+    status: 'GHOST_UI // PALM_AI',
+  },
+};
+
+function renderSim(key) {
+  currentSimKey = key;
+  const state = SIM_STATES[key];
+  if (!state) return;
+  document.querySelectorAll('[data-sim]').forEach((b) => b.classList.toggle('active', b.dataset.sim === key));
+  const img = document.getElementById('simImg');
+  const title = document.getElementById('simTitle');
+  const text = document.getElementById('simText');
+  const status = document.getElementById('simStatus');
+  if (img) img.src = state.img;
+  if (title) title.textContent = currentLang === 'ru' ? state.title_ru : state.title_en;
+  if (text) text.textContent = currentLang === 'ru' ? state.text_ru : state.text_en;
+  if (status) status.textContent = state.status;
+}
+
+function renderMarquee() {
+  const track = document.getElementById('marqueeTrack');
+  if (!track) return;
+  const phrases = MARQUEE_PHRASES[currentLang];
+  const doubled = [...phrases, ...phrases];
+  track.innerHTML = doubled.map((p) => `<span>${p}</span>`).join('');
+}
+
+function renderLegalModals() {
+  const offerBody = document.getElementById('offerBody');
+  const privacyBody = document.getElementById('privacyBody');
+  if (offerBody) offerBody.innerHTML = LEGAL_HTML.offer[currentLang];
+  if (privacyBody) privacyBody.innerHTML = LEGAL_HTML.privacy[currentLang];
+}
+
+function updateCarouselCounter(trackId, counterId) {
+  const track = document.getElementById(trackId);
+  const counter = document.getElementById(counterId);
+  if (!track || !counter) return;
+  const cards = track.querySelectorAll('.slide-card');
+  const total = cards.length;
+  if (!total) {
+    counter.textContent = '0 / 0';
+    return;
+  }
+  const firstCard = cards[0];
+  const step = (firstCard ? firstCard.offsetWidth : 300) + 18;
+  const current = Math.min(total, Math.max(1, Math.round(track.scrollLeft / step) + 1));
+  counter.textContent = `${current} / ${total}`;
+}
 
 function renderPersonas() {
   const track = document.getElementById('personasTrack');
@@ -519,6 +840,7 @@ function renderPersonas() {
     .map((p) => {
       const name = currentLang === 'ru' ? p.name_ru : p.name_en;
       const desc = currentLang === 'ru' ? p.desc_ru : p.desc_en;
+      const quote = currentLang === 'ru' ? p.quote : (PERSONA_QUOTES_EN[p.id] || p.quote);
       const catLabel = CAT_LABELS[currentLang][p.cat];
       return `
         <article class="slide-card">
@@ -529,12 +851,14 @@ function renderPersonas() {
             <span class="tag-badge ${p.cat}">${catLabel}</span>
             <h3>${name}</h3>
             <p>${desc}</p>
-            <div class="slide-quote">${p.quote}</div>
+            <div class="slide-quote">${quote}</div>
           </div>
         </article>
       `;
     })
     .join('');
+
+  updateCarouselCounter('personasTrack', 'personasCounter');
 }
 
 function renderServices() {
@@ -557,21 +881,51 @@ function renderServices() {
       </article>
     `;
   }).join('');
+
+  updateCarouselCounter('servicesTrack', 'servicesCounter');
+}
+
+function renderDrawnCard() {
+  if (!currentCard) return;
+  const nameEl = document.getElementById('ritualCardName');
+  const subEl = document.getElementById('ritualCardSub');
+  const textEl = document.getElementById('ritualCardText');
+  const imgEl = document.getElementById('ritualCardImg');
+  if (imgEl) {
+    imgEl.src = currentCard.img;
+    imgEl.alt = currentLang === 'ru' ? currentCard.name_ru : currentCard.name_en;
+  }
+  if (subEl) subEl.textContent = currentLang === 'ru' ? currentCard.sub_ru : currentCard.sub_en;
+  if (nameEl) nameEl.textContent = currentLang === 'ru' ? currentCard.name_ru : currentCard.name_en;
+  if (textEl) textEl.textContent = currentLang === 'ru' ? currentCard.desc_ru : currentCard.desc_en;
 }
 
 function applyLanguage(lang) {
   currentLang = lang;
   document.documentElement.lang = lang;
   const dict = I18N[lang];
+  if (dict.page_title) document.title = dict.page_title;
+
   document.querySelectorAll('[data-i18n]').forEach((el) => {
     const key = el.getAttribute('data-i18n');
     if (dict[key]) el.innerHTML = dict[key];
   });
+
+  if (cardDrawn) {
+    const drawBtn = document.getElementById('drawCardBtn');
+    if (drawBtn && dict.ritual_btn_again) drawBtn.textContent = dict.ritual_btn_again;
+  }
+
   document.querySelectorAll('.lang-btn').forEach((btn) => {
     btn.classList.toggle('active', btn.dataset.lang === lang);
   });
+
+  renderMarquee();
+  renderSim(currentSimKey);
   renderPersonas();
   renderServices();
+  renderDrawnCard();
+  renderLegalModals();
 }
 
 document.querySelectorAll('.lang-btn').forEach((btn) => {
@@ -594,22 +948,42 @@ document.querySelectorAll('[data-scroll-target]').forEach((btn) => {
     const track = document.getElementById(btn.dataset.scrollTarget);
     if (!track) return;
     const dir = Number(btn.dataset.dir || 1);
-    track.scrollBy({ left: dir * 340, behavior: 'smooth' });
+    track.scrollBy({ left: dir * 320, behavior: 'smooth' });
   });
+});
+
+[
+  ['personasTrack', 'personasCounter'],
+  ['servicesTrack', 'servicesCounter'],
+].forEach(([trackId, counterId]) => {
+  const track = document.getElementById(trackId);
+  if (track) {
+    track.addEventListener('scroll', () => updateCarouselCounter(trackId, counterId), { passive: true });
+  }
 });
 
 const drawBtn = document.getElementById('drawCardBtn');
 const ritualResult = document.getElementById('ritualResult');
-const ritualCardName = document.getElementById('ritualCardName');
-const ritualCardText = document.getElementById('ritualCardText');
+const ritualCardFlip = document.getElementById('ritualCardFlip');
 
-if (drawBtn) {
+if (drawBtn && typeof TAROT_DECK !== 'undefined' && TAROT_DECK.length) {
   drawBtn.addEventListener('click', () => {
-    const pool = DAILY_CARDS[currentLang];
-    const card = pool[Math.floor(Math.random() * pool.length)];
-    ritualCardName.textContent = card.name;
-    ritualCardText.textContent = card.text;
-    ritualResult.classList.add('visible');
+    const nextCard = TAROT_DECK[Math.floor(Math.random() * TAROT_DECK.length)];
+    currentCard = nextCard;
+    cardDrawn = true;
+
+    if (ritualCardFlip) {
+      ritualCardFlip.classList.remove('flipped');
+      setTimeout(() => {
+        renderDrawnCard();
+        ritualCardFlip.classList.add('flipped');
+      }, 180);
+    } else {
+      renderDrawnCard();
+    }
+
+    if (ritualResult) ritualResult.classList.add('visible');
+    drawBtn.textContent = I18N[currentLang].ritual_btn_again;
   });
 }
 
@@ -628,50 +1002,16 @@ document.querySelectorAll('.modal-backdrop').forEach((backdrop) => {
   });
 });
 
+document.querySelectorAll('[data-sim]').forEach((btn) => {
+  btn.addEventListener('click', () => renderSim(btn.dataset.sim));
+});
+
 // Initial render
+renderMarquee();
+renderSim('olesya');
 renderPersonas();
 renderServices();
-
-// 3D Phone Mockup Simulator (mockup-device-3d skill)
-const SIM_STATES = {
-  olesya: {
-    img: 'assets/personas/o.png',
-    title: '🌸 Олеся Ивонченко на связи',
-    text: '«Девочки-и-и! Выбери любой раздел прямо здесь — окно обновится на месте, без спама в чате.»',
-    status: 'GHOST_UI // OLESYA',
-  },
-  cherevatov: {
-    img: 'assets/personas/grok-2a2bd6a5-79e8-4a4a-ac02-133893f07f50.jpg',
-    title: '🕯 Влад Череватов • Скин активен',
-    text: '«Толик нашептал: хватит ходить вокруг да около. Задай прямой вопрос и забери свою силу.»',
-    status: 'GHOST_UI // CHEREVATOV',
-  },
-  oculomancy: {
-    img: 'assets/services/Purple_demon_performing_oculomancy_202607121938.jpeg',
-    title: '👁 Окуломантия: Зеркало души',
-    text: '«Загрузи чёткое фото своих глаз при дневном свете — ИИ считает уровень напряжения и скрытый ресурс.»',
-    status: 'GHOST_UI // PHOTO_SCAN',
-  },
-  hiro: {
-    img: 'assets/services/hiro.jpeg',
-    title: '✋ Хиромантия по фото',
-    text: '«Сфотографируй ведущую ладонь — я разберу линии жизни, ума, сердца и ключевые развилки.»',
-    status: 'GHOST_UI // PALM_AI',
-  },
-};
-
-document.querySelectorAll('[data-sim]').forEach((btn) => {
-  btn.addEventListener('click', () => {
-    const state = SIM_STATES[btn.dataset.sim];
-    if (!state) return;
-    document.querySelectorAll('[data-sim]').forEach((b) => b.classList.remove('active'));
-    btn.classList.add('active');
-    document.getElementById('simImg').src = state.img;
-    document.getElementById('simTitle').textContent = state.title;
-    document.getElementById('simText').textContent = state.text;
-    document.getElementById('simStatus').textContent = state.status;
-  });
-});
+renderLegalModals();
 
 // Subtle 3D tilt on desktop hover
 const phoneDevice = document.getElementById('phoneDevice');
@@ -699,7 +1039,7 @@ document.addEventListener('click', (e) => {
   }
 });
 
-// GSAP ScrollTrigger animations (gsap-core + gsap-scrolltrigger + gsap-performance)
+// GSAP ScrollTrigger animations (self-hosted vendor/gsap.min.js)
 if (typeof gsap !== 'undefined' && typeof ScrollTrigger !== 'undefined') {
   gsap.registerPlugin(ScrollTrigger);
   const mm = gsap.matchMedia();
@@ -717,31 +1057,34 @@ if (typeof gsap !== 'undefined' && typeof ScrollTrigger !== 'undefined') {
     });
 
     gsap.from('.hero-copy > *', {
-      y: 22,
+      y: 20,
       opacity: 0,
-      duration: 0.65,
+      duration: 0.6,
       stagger: 0.08,
       ease: 'power2.out',
     });
 
     gsap.from('.hero-frame', {
-      y: 24,
+      y: 22,
       opacity: 0,
-      duration: 0.8,
-      delay: 0.15,
+      duration: 0.75,
+      delay: 0.12,
       ease: 'power2.out',
     });
 
     gsap.utils.toArray('.section').forEach((sec) => {
-      gsap.from(sec.querySelectorAll('.section-header, .demo-grid, .ritual-panel, .bento-card, .cta-box'), {
-        y: 24,
+      const targets = sec.querySelectorAll('.section-header, .demo-grid, .examples-grid, .ritual-panel, .pricing-grid, .bento-card, .faq-list, .cta-box');
+      if (!targets.length) return;
+      gsap.from(targets, {
+        y: 22,
         opacity: 0,
-        duration: 0.6,
-        stagger: 0.08,
+        duration: 0.55,
+        stagger: 0.07,
         ease: 'power2.out',
+        clearProps: 'opacity,transform',
         scrollTrigger: {
           trigger: sec,
-          start: 'top 84%',
+          start: 'top 86%',
           once: true,
         },
       });
