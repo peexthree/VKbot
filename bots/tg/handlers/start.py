@@ -5,7 +5,13 @@ from aiogram import F, Router
 from aiogram.filters import Command, CommandObject, CommandStart
 from aiogram.types import CallbackQuery, InlineKeyboardButton, InlineKeyboardMarkup, Message
 
-from bots.tg.keyboards import back_to_menu_kb, main_menu_kb
+from bots.tg.keyboards import (
+    back_to_menu_kb,
+    catalog_hub_kb,
+    community_hub_kb,
+    main_menu_kb,
+    wallet_hub_kb,
+)
 from bots.tg.profile_utils import (
     calculate_rank,
     get_lunar_phase_info,
@@ -224,6 +230,10 @@ async def cb_profile(callback: CallbackQuery) -> None:
     profile_kb = InlineKeyboardMarkup(
         inline_keyboard=[
             [
+                InlineKeyboardButton(text="🎭 Зал пророков", callback_data="tg:skins"),
+                InlineKeyboardButton(text="⚙️ Настройки", callback_data="tg:settings"),
+            ],
+            [
                 InlineKeyboardButton(text="📜 Мой шифр", callback_data="tg:my_seal"),
                 InlineKeyboardButton(text="📖 Гид", callback_data="tg:guide"),
             ],
@@ -236,6 +246,57 @@ async def cb_profile(callback: CallbackQuery) -> None:
         text,
         reply_markup=profile_kb,
         photo_path=resolve_asset_path("uslugi/settings.jpeg"),
+        message_id=callback.message.message_id,
+    )
+
+
+@router.callback_query(F.data == "tg:catalog")
+async def cb_catalog_hub(callback: CallbackQuery) -> None:
+    await callback.answer()
+    if not callback.message or not callback.bot:
+        return
+    await ghost_edit(
+        callback.bot,
+        callback.message.chat.id,
+        "🔮 <b>Каталог практик и услуг</b>\n\n"
+        "Выбери направление:",
+        reply_markup=catalog_hub_kb(),
+        photo_path=resolve_asset_path("uslugi/services.jpeg"),
+        message_id=callback.message.message_id,
+    )
+
+
+@router.callback_query(F.data == "tg:wallet")
+async def cb_wallet_hub(callback: CallbackQuery) -> None:
+    await callback.answer()
+    if not callback.from_user or not callback.message or not callback.bot:
+        return
+    user = await get_user_by_tg(callback.from_user.id)
+    balance = int((user or {}).get("balance") or 0)
+    await ghost_edit(
+        callback.bot,
+        callback.message.chat.id,
+        f"💎 <b>Энергия и VIP</b>\n\n"
+        f"⚡ Твой баланс: <b>{balance} ✨</b>\n"
+        f"Выбери действие:",
+        reply_markup=wallet_hub_kb(),
+        photo_path=resolve_asset_path("uslugi/tariffs.jpeg"),
+        message_id=callback.message.message_id,
+    )
+
+
+@router.callback_query(F.data == "tg:community")
+async def cb_community_hub(callback: CallbackQuery) -> None:
+    await callback.answer()
+    if not callback.message or not callback.bot:
+        return
+    await ghost_edit(
+        callback.bot,
+        callback.message.chat.id,
+        "🤝 <b>Круг и Помощь</b>\n\n"
+        "Приглашай друзей за +150 ✨ и 20% от их покупок, читай гид или пиши в поддержку:",
+        reply_markup=community_hub_kb(),
+        photo_path=resolve_asset_path("uslugi/syndicate.jpeg"),
         message_id=callback.message.message_id,
     )
 
@@ -255,6 +316,10 @@ async def cb_link_info(callback: CallbackQuery) -> None:
     profile_kb = InlineKeyboardMarkup(
         inline_keyboard=[
             [
+                InlineKeyboardButton(text="🎭 Зал пророков", callback_data="tg:skins"),
+                InlineKeyboardButton(text="⚙️ Настройки", callback_data="tg:settings"),
+            ],
+            [
                 InlineKeyboardButton(text="📜 Мой шифр", callback_data="tg:my_seal"),
                 InlineKeyboardButton(text="📖 Гид", callback_data="tg:guide"),
             ],
@@ -267,5 +332,56 @@ async def cb_link_info(callback: CallbackQuery) -> None:
         text,
         reply_markup=profile_kb,
         photo_path=resolve_asset_path("uslugi/settings.jpeg"),
+        message_id=callback.message.message_id,
+    )
+
+
+@router.callback_query(F.data == "tg:catalog")
+async def cb_catalog_hub(callback: CallbackQuery) -> None:
+    await callback.answer()
+    if not callback.message or not callback.bot:
+        return
+    await ghost_edit(
+        callback.bot,
+        callback.message.chat.id,
+        "🔮 <b>Каталог практик и услуг</b>\n\n"
+        "Выбери направление:",
+        reply_markup=catalog_hub_kb(),
+        photo_path=resolve_asset_path("uslugi/services.jpeg"),
+        message_id=callback.message.message_id,
+    )
+
+
+@router.callback_query(F.data == "tg:wallet")
+async def cb_wallet_hub(callback: CallbackQuery) -> None:
+    await callback.answer()
+    if not callback.from_user or not callback.message or not callback.bot:
+        return
+    user = await get_user_by_tg(callback.from_user.id)
+    balance = int((user or {}).get("balance") or 0)
+    await ghost_edit(
+        callback.bot,
+        callback.message.chat.id,
+        f"💎 <b>Энергия и VIP</b>\n\n"
+        f"⚡ Твой баланс: <b>{balance} ✨</b>\n"
+        f"Выбери действие:",
+        reply_markup=wallet_hub_kb(),
+        photo_path=resolve_asset_path("uslugi/tariffs.jpeg"),
+        message_id=callback.message.message_id,
+    )
+
+
+@router.callback_query(F.data == "tg:community")
+async def cb_community_hub(callback: CallbackQuery) -> None:
+    await callback.answer()
+    if not callback.message or not callback.bot:
+        return
+    await ghost_edit(
+        callback.bot,
+        callback.message.chat.id,
+        "🤝 <b>Круг и Помощь</b>\n\n"
+        "Приглашай друзей за +150 ✨ и 20% от их покупок, читай гид или пиши в поддержку:",
+        reply_markup=community_hub_kb(),
+        photo_path=resolve_asset_path("uslugi/syndicate.jpeg"),
         message_id=callback.message.message_id,
     )
