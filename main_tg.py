@@ -16,6 +16,7 @@ import sentry_sdk
 from bots.tg.handlers import get_root_router
 from bots.tg.payments_provider import tg_lavatop_webhook, tg_yookassa_webhook
 from bots.tg.scheduler import start_tg_scheduler, stop_tg_scheduler
+from bots.tg.tma_api import register_tma_routes
 from database import close_db, init_db
 
 if os.getenv("SENTRY_DSN"):
@@ -77,6 +78,7 @@ def main() -> None:
         app.router.add_get("/", _healthcheck)
         app.router.add_post("/tg/yookassa_webhook", tg_yookassa_webhook)
         app.router.add_post("/tg/lavatop_webhook", tg_lavatop_webhook)
+        register_tma_routes(app)
 
         webhook_path = os.getenv("TG_WEBHOOK_PATH", "/tg/webhook")
         secret = os.getenv("TG_WEBHOOK_SECRET") or None

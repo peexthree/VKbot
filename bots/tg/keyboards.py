@@ -1,11 +1,16 @@
 """Inline-клавиатуры для Telegram-бота АНТИ-ТАР (компактная иерархия)."""
 
-from aiogram.types import InlineKeyboardButton, InlineKeyboardMarkup
+import os
+from aiogram.types import InlineKeyboardButton, InlineKeyboardMarkup, WebAppInfo
 
 
 def main_menu_kb(*, is_vk_linked: bool) -> InlineKeyboardMarkup:
     """Компактное главное меню Telegram-бота."""
+    tma_url = os.getenv("TG_TMA_URL", "https://antitar.vercel.app/tma/").strip()
     rows = [
+        [
+            InlineKeyboardButton(text="✨ Открыть Mini App", web_app=WebAppInfo(url=tma_url)),
+        ],
         [
             InlineKeyboardButton(text="🃏 Карта дня", callback_data="tg:card_of_day"),
             InlineKeyboardButton(text="🔮 Каталог и Услуги", callback_data="tg:catalog"),

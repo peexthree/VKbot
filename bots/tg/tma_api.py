@@ -1,0 +1,649 @@
+"""Authenticated aiohttp REST API for the Telegram Mini App (TMA)."""
+
+import datetime
+import hashlib
+import hmac
+import json
+import os
+import random
+import time
+import urllib.parse
+from typing import Any, Optional
+
+from aiohttp import web
+from loguru import logger
+
+from ai.logic import generate_text
+from ai.sections import generate_section
+from bots.tg.pdf_helper import get_consts_module
+from bots.tg.profile_utils import calculate_rank, get_lunar_phase_info, get_seasonal_line
+from cache import acquire_distributed_lock, release_distributed_lock
+from cards_data import get_card_data, get_tarot_db
+from configs.tarot_spreads import TAROT_SPREADS
+from database import (
+    add_energy_by_account,
+    create_tg_user,
+    get_user_by_tg,
+    spend_user_balance_by_account,
+    update_tg_user,
+)
+from prompts.personas import SKIN_MAP
+
+_FREE_SKINS = {"olesya", "sheps_alex", "messing"}
+SKIN_UNLOCK_COST = 500
+_INIT_DATA_MAX_AGE_SECONDS = 86400
+
+
+def _verify_tg_init_data(init_data: str, bot_token: str) -> dict | None:
+    """Verify Telegram WebApp initData using official HMAC-SHA256 algorithm."""
+    if not init_data or not bot_token:
+        return None
+
+    try:
+        pairs = urllib.parse.parse_qsl(init_data, strict_parsing=True)
+    except ValueError:
+        return None
+
+    parsed = dict(pairs)
+    received_hash = parsed.pop("hash", None)
+    auth_date_raw = parsed.get("auth_date")
+    if not received_hash or not auth_date_raw:
+        return None
+
+    try:
+        auth_date = int(auth_date_raw)
+    except (TypeError, ValueError):
+        return None
+
+    if time.time() - auth_date > _INIT_DATA_MAX_AGE_SECONDS:
+        return None
+
+    data_check_string = "\n".join(f"{k}={v}" for k, v in sorted(parsed.items()))
+    secret_key = hmac.new(b"WebAppData", bot_token.encode(), hashlib.sha256).digest()
+    computed_hash = hmac.new(
+        secret_key, data_check_string.encode(), hashlib.sha256
+    ).hexdigest()
+
+    if not hmac.compare_digest(computed_hash, received_hash):
+        return None
+
+    user_raw = parsed.get("user")
+    if not user_raw:
+        return None
+
+    try:
+        user_obj = json.loads(user_raw)
+    except (TypeError, ValueError):
+        return None
+
+    if not isinstance(user_obj, dict) or "id" not in user_obj:
+        return None
+
+    return user_obj
+
+
+def _cors_headers(request: web.Request) -> dict[str, str]:
+    """Return CORS headers for allowed Telegram Mini App origins."""
+    configured_origin = (
+        os.getenv("TG_TMA_ORIGIN", "https://antitar.vercel.app").strip()
+        or "https://antitar.vercel.app"
+    )
+    allowed_origins = {
+        configured_origin,
+        "https://antitar.vercel.app",
+        "https://web.telegram.org",
+    }
+    origin = request.headers.get("Origin", "").strip()
+    allow_origin = origin if origin in allowed_origins else configured_origin
+    return {
+        "Access-Control-Allow-Origin": allow_origin,
+        "Access-Control-Allow-Headers": "Content-Type, X-Telegram-Init-Data",
+        "Access-Control-Allow-Methods": "GET, POST, OPTIONS",
+        "Access-Control-Max-Age": "86400",
+        "Vary": "Origin",
+    }
+
+
+def _json_response(
+    request: web.Request, payload: dict[str, Any], status: int = 200
+) -> web.Response:
+    return web.json_response(payload, status=status, headers=_cors_headers(request))
+
+
+def _json_error(
+    request: web.Request, message: str, status: int = 400, **extra: Any
+) -> web.Response:
+    body: dict[str, Any] = {"ok": False, "error": message}
+    body.update(extra)
+    return _json_response(request, body, status=status)
+
+
+def _get_bot_token(request: web.Request) -> str:
+    token = os.getenv("TG_BOT_TOKEN", "").strip()
+    if token:
+        return token
+    bot = request.app.get("tg_bot")
+    return getattr(bot, "token", "") or ""
+
+
+def _authenticate(request: web.Request) -> tuple[Optional[dict], Optional[web.Response]]:
+    init_data = request.headers.get("X-Telegram-Init-Data", "").strip()
+    bot_token = _get_bot_token(request)
+    tg_user = _verify_tg_init_data(init_data, bot_token)
+    if not tg_user:
+        return None, _json_error(request, "Unauthorized", status=401)
+    try:
+        int(tg_user["id"])
+    except (TypeError, ValueError):
+        return None, _json_error(request, "Unauthorized", status=401)
+    return tg_user, None
+
+
+def _is_vip_active(user: dict) -> bool:
+    raw = user.get("vip_unlimited_expires_at")
+    if not raw:
+        return False
+    try:
+        if isinstance(raw, datetime.datetime):
+            expires_at = raw
+        else:
+            expires_at = datetime.datetime.fromisoformat(str(raw).replace("Z", "+00:00"))
+        if expires_at.tzinfo is None:
+            expires_at = expires_at.replace(tzinfo=datetime.timezone.utc)
+        return expires_at > datetime.datetime.now(datetime.timezone.utc)
+    except Exception:
+        return False
+
+
+def _owned_skins_list(user: dict) -> list[str]:
+    purchased = list(user.get("purchased_skins") or [])
+    return list(dict.fromkeys(purchased + sorted(_FREE_SKINS)))
+
+
+def _check_card_of_day_cooldown(user: dict) -> Optional[int]:
+    """Return remaining hours if card_of_day is on 24h cooldown, else None."""
+    purchased = user.get("purchased_sections") or {}
+    last_used_str = purchased.get("card_of_day_last_used") if isinstance(purchased, dict) else None
+    if not last_used_str:
+        return None
+    try:
+        last_time = datetime.datetime.fromisoformat(str(last_used_str))
+        if last_time.tzinfo is None:
+            last_time = last_time.replace(tzinfo=datetime.timezone.utc)
+        elapsed = (datetime.datetime.now(datetime.timezone.utc) - last_time).total_seconds()
+        if elapsed < 24 * 3600:
+            return max(1, int((24 * 3600 - elapsed) // 3600))
+    except Exception:
+        pass
+    return None
+
+
+def _build_personas_payload() -> list[dict[str, Any]]:
+    consts = get_consts_module()
+    names_map = getattr(consts, "SKIN_DISPLAY_NAMES", {})
+    descs_map = getattr(consts, "CHARACTER_DESCRIPTIONS", {})
+    visuals_map = getattr(consts, "SKIN_VISUALS", {})
+
+    personas: list[dict[str, Any]] = []
+    for key in SKIN_MAP:
+        raw_desc = descs_map.get(key, "")
+        if isinstance(raw_desc, dict):
+            parts = [raw_desc.get("concept"), raw_desc.get("style"), raw_desc.get("effect")]
+            desc_text = "\n\n".join(str(p) for p in parts if p)
+        else:
+            desc_text = str(raw_desc or "")
+        personas.append(
+            {
+                "key": key,
+                "name": names_map.get(key, key),
+                "description": desc_text,
+                "visual": visuals_map.get(key, ""),
+                "is_free": key in _FREE_SKINS,
+                "cost": 0 if key in _FREE_SKINS else SKIN_UNLOCK_COST,
+            }
+        )
+    return personas
+
+
+async def handle_tma_options(request: web.Request) -> web.Response:
+    """Handle CORS preflight requests for /tg/api/*."""
+    return web.Response(status=204, headers=_cors_headers(request))
+
+
+async def handle_tma_me(request: web.Request) -> web.Response:
+    """GET /tg/api/me — return TG user profile, lunar/seasonal context, spreads, and personas."""
+    tg_user, err = _authenticate(request)
+    if err is not None or tg_user is None:
+        return err  # type: ignore[return-value]
+
+    tg_id = int(tg_user["id"])
+    user = await get_user_by_tg(tg_id)
+    if not user:
+        user = await create_tg_user(
+            tg_id,
+            first_name=str(tg_user.get("first_name") or ""),
+            tg_username=str(tg_user.get("username") or ""),
+        )
+    if not user:
+        return _json_error(request, "Не удалось загрузить профиль", status=500)
+
+    level, rank = calculate_rank(user)
+    purchased_sections = user.get("purchased_sections") or {}
+    has_full_chart = bool(
+        user.get("has_full_chart")
+        or (isinstance(purchased_sections, dict) and purchased_sections.get("all"))
+    )
+    lunar_name, lunar_hint = get_lunar_phase_info()
+
+    profile = {
+        "tg_id": tg_id,
+        "first_name": user.get("first_name") or tg_user.get("first_name") or "Путник",
+        "balance": int(user.get("balance") or 0),
+        "level": level,
+        "rank": rank,
+        "visit_streak": int(user.get("visit_streak") or 0),
+        "active_skin": user.get("active_skin") or "olesya",
+        "purchased_skins": _owned_skins_list(user),
+        "unlocked_cards": user.get("unlocked_cards") or {},
+        "readings_history": user.get("readings_history") or [],
+        "destiny_card_data": user.get("destiny_card_data") or {},
+        "is_vip": _is_vip_active(user),
+        "has_full_chart": has_full_chart,
+        "vk_linked": bool(user.get("vk_id")),
+    }
+
+    return _json_response(
+        request,
+        {
+            "ok": True,
+            "profile": profile,
+            "lunar": {"name": lunar_name, "hint": lunar_hint},
+            "seasonal": get_seasonal_line(),
+            "spreads": TAROT_SPREADS,
+            "personas": _build_personas_payload(),
+        },
+    )
+
+
+async def handle_tma_skin(request: web.Request) -> web.Response:
+    """POST /tg/api/skin — switch to an owned skin or buy and activate a new one."""
+    tg_user, err = _authenticate(request)
+    if err is not None or tg_user is None:
+        return err  # type: ignore[return-value]
+
+    try:
+        body = await request.json()
+    except Exception:
+        return _json_error(request, "Некорректный JSON", status=400)
+
+    skin_key = str((body or {}).get("skin") or "").strip()
+    if skin_key not in SKIN_MAP:
+        return _json_error(request, "Неизвестный проводник", status=400)
+
+    tg_id = int(tg_user["id"])
+    user = await get_user_by_tg(tg_id, strict=True)
+    if not user or not user.get("account_id"):
+        return _json_error(request, "Профиль не найден", status=404)
+
+    purchased = list(user.get("purchased_skins") or [])
+    if skin_key in (set(purchased) | _FREE_SKINS):
+        updated = await update_tg_user(tg_id, {"active_skin": skin_key})
+        final_user = updated or user
+        return _json_response(
+            request,
+            {
+                "ok": True,
+                "active_skin": skin_key,
+                "purchased_skins": _owned_skins_list(final_user),
+                "balance": int(final_user.get("balance") or 0),
+            },
+        )
+
+    account_id = str(user["account_id"])
+    lock_key = f"skin_buy:{account_id}"
+    if not await acquire_distributed_lock(lock_key, ttl=15):
+        return _json_error(request, "Подожди секунду…", status=429)
+
+    try:
+        fresh_user = await get_user_by_tg(tg_id, strict=True) or user
+        fresh_purchased = list(fresh_user.get("purchased_skins") or [])
+        if skin_key in (set(fresh_purchased) | _FREE_SKINS):
+            updated = await update_tg_user(tg_id, {"active_skin": skin_key})
+            final_user = updated or fresh_user
+            return _json_response(
+                request,
+                {
+                    "ok": True,
+                    "active_skin": skin_key,
+                    "purchased_skins": _owned_skins_list(final_user),
+                    "balance": int(final_user.get("balance") or 0),
+                },
+            )
+
+        new_balance = await spend_user_balance_by_account(account_id, SKIN_UNLOCK_COST)
+        if new_balance is None:
+            return _json_error(request, "Недостаточно энергии", status=402)
+
+        fresh_purchased.append(skin_key)
+        updated = await update_tg_user(
+            tg_id,
+            {
+                "purchased_skins": fresh_purchased,
+                "active_skin": skin_key,
+                "used_skins_count": len(fresh_purchased),
+            },
+        )
+        if not updated:
+            await add_energy_by_account(account_id, SKIN_UNLOCK_COST)
+            return _json_error(request, "Ошибка сохранения, энергия возвращена", status=500)
+
+        return _json_response(
+            request,
+            {
+                "ok": True,
+                "active_skin": skin_key,
+                "purchased_skins": _owned_skins_list(updated),
+                "balance": int(new_balance),
+            },
+        )
+    finally:
+        await release_distributed_lock(lock_key)
+
+
+async def handle_tma_daily_bonus(request: web.Request) -> web.Response:
+    """POST /tg/api/daily_bonus — claim daily energy bonus once per UTC day."""
+    tg_user, err = _authenticate(request)
+    if err is not None or tg_user is None:
+        return err  # type: ignore[return-value]
+
+    tg_id = int(tg_user["id"])
+    user = await get_user_by_tg(tg_id, strict=True)
+    if not user or not user.get("account_id"):
+        return _json_error(request, "Профиль не найден", status=404)
+
+    today_utc = datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%d")
+    if user.get("last_daily_bonus_date") == today_utc:
+        return _json_error(request, "Ежедневный бонус уже получен сегодня", status=409)
+
+    account_id = str(user["account_id"])
+    lock_key = f"daily:{account_id}"
+    if not await acquire_distributed_lock(lock_key, ttl=15):
+        return _json_error(request, "Бонус уже начисляется, подожди секунду", status=429)
+
+    try:
+        fresh_user = await get_user_by_tg(tg_id, strict=True) or user
+        if fresh_user.get("last_daily_bonus_date") == today_utc:
+            return _json_error(request, "Ежедневный бонус уже получен сегодня", status=409)
+
+        streak = int(fresh_user.get("visit_streak") or 0)
+        bonus = 50 + min(streak, 7) * 10
+        added = await add_energy_by_account(account_id, bonus)
+        if not added:
+            return _json_error(request, "Не удалось начислить бонус", status=500)
+
+        new_streak = streak + 1
+        updated = await update_tg_user(
+            tg_id,
+            {
+                "last_daily_bonus_date": today_utc,
+                "visit_streak": new_streak,
+            },
+        )
+        new_balance = int(
+            (updated or {}).get("balance") or (int(fresh_user.get("balance") or 0) + bonus)
+        )
+        return _json_response(
+            request,
+            {
+                "ok": True,
+                "bonus": bonus,
+                "balance": new_balance,
+                "visit_streak": new_streak,
+            },
+        )
+    finally:
+        await release_distributed_lock(lock_key)
+
+
+async def handle_tma_card_of_day(request: web.Request) -> web.Response:
+    """POST /tg/api/card_of_day — draw daily card with 24h cooldown and +100 energy."""
+    tg_user, err = _authenticate(request)
+    if err is not None or tg_user is None:
+        return err  # type: ignore[return-value]
+
+    tg_id = int(tg_user["id"])
+    user = await get_user_by_tg(tg_id, strict=True)
+    if not user or not user.get("account_id"):
+        return _json_error(request, "Профиль не найден", status=404)
+
+    account_id = str(user["account_id"])
+    lock_key = f"card_of_day:{account_id}"
+    if not await acquire_distributed_lock(lock_key, ttl=30):
+        return _json_error(request, "Карта уже открывается, подожди пару секунд", status=429)
+
+    try:
+        fresh_user = await get_user_by_tg(tg_id, strict=True) or user
+        rem_h = _check_card_of_day_cooldown(fresh_user)
+        if rem_h is not None:
+            return _json_error(
+                request,
+                f"Сегодняшняя карта уже открыта. Возвращайся через {rem_h} ч.",
+                status=429,
+                remaining_hours=rem_h,
+            )
+
+        db = get_tarot_db()
+        if not db:
+            return _json_error(request, "Колода временно недоступна", status=503)
+
+        card_id = str(random.choice(list(db.keys())))
+        card_data = get_card_data(card_id)
+        card_name = card_data.get("name") or f"Аркан #{card_id}"
+
+        reading = await generate_section(
+            section="card_of_day",
+            date=fresh_user.get("birth_date") or "01.01.1995",
+            time=fresh_user.get("birth_time") or "12:00",
+            city=fresh_user.get("birth_city") or "",
+            core_profile=fresh_user.get("core_profile") or "",
+            first_name=fresh_user.get("first_name") or "",
+            skin=fresh_user.get("active_skin") or "olesya",
+            card_id=card_id,
+            card_data=card_data,
+            tags=fresh_user.get("tags") or [],
+            purchased_skins=fresh_user.get("purchased_skins") or ["olesya"],
+        )
+        if not reading or not isinstance(reading, str):
+            return _json_error(
+                request, "Звезды сегодня туманны, попробуй через минуту", status=502
+            )
+
+        await add_energy_by_account(account_id, 100)
+
+        purchased = dict(fresh_user.get("purchased_sections") or {})
+        purchased["card_of_day_last_used"] = datetime.datetime.now(
+            datetime.timezone.utc
+        ).isoformat()
+        unlocked = dict(fresh_user.get("unlocked_cards") or {})
+        unlocked[card_id] = card_name
+
+        updated = await update_tg_user(
+            tg_id,
+            {
+                "purchased_sections": purchased,
+                "unlocked_cards": unlocked,
+                "visit_streak": int(fresh_user.get("visit_streak") or 0) + 1,
+                "rituals_count": int(fresh_user.get("rituals_count") or 0) + 1,
+                "total_cards_received": int(fresh_user.get("total_cards_received") or 0) + 1,
+            },
+        )
+        new_balance = int(
+            (updated or {}).get("balance") or (int(fresh_user.get("balance") or 0) + 100)
+        )
+        return _json_response(
+            request,
+            {
+                "ok": True,
+                "card_id": card_id,
+                "card_name": card_name,
+                "reading": reading,
+                "balance": new_balance,
+            },
+        )
+    except Exception as e:
+        logger.error(f"Ошибка TMA card_of_day (tg_id={tg_id}): {e}")
+        return _json_error(
+            request, "Звезды сегодня туманны, попробуй через минуту", status=500
+        )
+    finally:
+        await release_distributed_lock(lock_key)
+
+
+async def handle_tma_spread(request: web.Request) -> web.Response:
+    """POST /tg/api/spread — perform a paid tarot spread with auto-refund on AI failure."""
+    tg_user, err = _authenticate(request)
+    if err is not None or tg_user is None:
+        return err  # type: ignore[return-value]
+
+    try:
+        body = await request.json()
+    except Exception:
+        return _json_error(request, "Некорректный JSON", status=400)
+
+    spread_key = str((body or {}).get("spread_key") or "").strip()
+    spread = TAROT_SPREADS.get(spread_key)
+    if not spread:
+        return _json_error(request, "Расклад не найден", status=400)
+
+    raw_selected = (body or {}).get("selected_cards") or []
+    if not isinstance(raw_selected, list):
+        return _json_error(request, "selected_cards должен быть списком", status=400)
+
+    tg_id = int(tg_user["id"])
+    user = await get_user_by_tg(tg_id, strict=True)
+    if not user or not user.get("account_id"):
+        return _json_error(request, "Профиль не найден", status=404)
+
+    account_id = str(user["account_id"])
+    lock_key = f"spread:{account_id}"
+    if not await acquire_distributed_lock(lock_key, ttl=45):
+        return _json_error(request, "Расклад уже выполняется, подожди секунду", status=429)
+
+    try:
+        db = get_tarot_db()
+        if not db:
+            return _json_error(request, "Колода временно недоступна", status=503)
+
+        cards_count = int(spread.get("cards_count") or 3)
+        valid_keys = {str(k) for k in db.keys()}
+        drawn_cards: list[str] = []
+        for item in raw_selected:
+            cid = str(item)
+            if cid in valid_keys and cid not in drawn_cards:
+                drawn_cards.append(cid)
+            if len(drawn_cards) >= cards_count:
+                break
+
+        if len(drawn_cards) < cards_count:
+            remaining = [k for k in valid_keys if k not in drawn_cards]
+            need = min(cards_count - len(drawn_cards), len(remaining))
+            if need > 0:
+                drawn_cards.extend(random.sample(remaining, need))
+
+        fresh_user = await get_user_by_tg(tg_id, strict=True) or user
+        cost = int(spread.get("cost") or 0)
+        new_balance: Optional[int]
+        if cost > 0:
+            new_balance = await spend_user_balance_by_account(account_id, cost)
+            if new_balance is None:
+                return _json_error(request, "Недостаточно энергии", status=402)
+        else:
+            new_balance = int(fresh_user.get("balance") or 0)
+
+        positions = spread.get("positions") or []
+        cards_out: list[dict[str, str]] = []
+        cards_block_lines: list[str] = []
+        card_names: list[str] = []
+
+        for idx, cid in enumerate(drawn_cards):
+            cdata = get_card_data(cid)
+            cname = cdata.get("name") or f"Аркан #{cid}"
+            pos_label = positions[idx] if idx < len(positions) else f"Позиция {idx + 1}"
+            card_names.append(cname)
+            cards_out.append({"id": cid, "name": cname, "position": pos_label})
+            cards_block_lines.append(f"{idx + 1}. {pos_label} — Карта: {cname}")
+
+        skin = fresh_user.get("active_skin") or "olesya"
+        name = fresh_user.get("first_name") or "Путник"
+        birth = fresh_user.get("birth_date") or "не указана"
+
+        prompt = (
+            f"Ты проводишь сакральный расклад Таро «{spread['title']}» для пользователя {name} "
+            f"(дата рождения: {birth}).\n"
+            f"Выпавшие карты по позициям:\n" + "\n".join(cards_block_lines) + "\n\n"
+            f"Сделай глубокий, точный и поддерживающий разбор каждой позиции и общий вывод-совет. "
+            f"Пиши живым русским языком, без markdown-решёток и лишней воды (до 2500 символов)."
+        )
+
+        try:
+            reading = await generate_text(prompt=prompt, skin=skin)
+            if not reading or not isinstance(reading, str):
+                raise RuntimeError("AI returned empty response")
+        except Exception as e:
+            logger.error(f"Ошибка генерации TMA расклада ({spread_key}, tg_id={tg_id}): {e}")
+            if cost > 0:
+                await add_energy_by_account(account_id, cost)
+            return _json_error(
+                request,
+                "Звезды сегодня туманны, попробуй через минуту (энергия возвращена)",
+                status=502,
+            )
+
+        unlocked = dict(fresh_user.get("unlocked_cards") or {})
+        for idx, cid in enumerate(drawn_cards):
+            unlocked[cid] = card_names[idx]
+
+        history = list(fresh_user.get("readings_history") or [])
+        history.append(
+            {
+                "section": spread_key,
+                "title": spread["title"],
+                "cards": card_names,
+                "summary": reading.strip()[:300],
+                "created_at": datetime.datetime.now(datetime.timezone.utc).isoformat(),
+            }
+        )
+        history = history[-10:]
+
+        await update_tg_user(
+            tg_id,
+            {
+                "unlocked_cards": unlocked,
+                "rituals_count": int(fresh_user.get("rituals_count") or 0) + 1,
+                "total_cards_received": int(fresh_user.get("total_cards_received") or 0)
+                + len(drawn_cards),
+                "readings_history": history,
+            },
+        )
+
+        return _json_response(
+            request,
+            {
+                "ok": True,
+                "cards": cards_out,
+                "reading": reading,
+                "balance": int(new_balance),
+            },
+        )
+    finally:
+        await release_distributed_lock(lock_key)
+
+
+def register_tma_routes(app: web.Application) -> None:
+    """Register all Telegram Mini App REST endpoints on the aiohttp application."""
+    app.router.add_route("OPTIONS", "/tg/api/{tail:.*}", handle_tma_options)
+    app.router.add_get("/tg/api/me", handle_tma_me)
+    app.router.add_post("/tg/api/skin", handle_tma_skin)
+    app.router.add_post("/tg/api/daily_bonus", handle_tma_daily_bonus)
+    app.router.add_post("/tg/api/card_of_day", handle_tma_card_of_day)
+    app.router.add_post("/tg/api/spread", handle_tma_spread)

@@ -19,7 +19,24 @@
       ]
     },
     {
-      "source": "/(.*)",
+      "source": "/tma(.*)",
+      "headers": [
+        {
+          "key": "Content-Security-Policy",
+          "value": "default-src 'self'; script-src 'self' https://telegram.org; style-src 'self'; img-src 'self' data: https://*.telegram.org; font-src 'self'; connect-src 'self' https://anti-taro-tg.onrender.com; frame-ancestors https://web.telegram.org https://*.telegram.org https://t.me; base-uri 'self'; form-action 'self'; object-src 'none'; upgrade-insecure-requests"
+        },
+        {
+          "key": "X-Content-Type-Options",
+          "value": "nosniff"
+        },
+        {
+          "key": "Referrer-Policy",
+          "value": "strict-origin-when-cross-origin"
+        }
+      ]
+    },
+    {
+      "source": "/((?!tma(?:/|$)).*)",
       "headers": [
         {
           "key": "Content-Security-Policy",

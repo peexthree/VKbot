@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <meta name="theme-color" content="#07080f">
+  <title>АНТИ-ТАР · Святилище Оракула</title>
+  <link rel="stylesheet" href="tma.css">
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
+  <script src="../vendor/gsap.min.js" defer></script>
+  <script src="../tarot_deck.js" defer></script>
+  <script src="tma.js" defer></script>
+</head>
+<body>
+  <div class="ambient-glow" aria-hidden="true"></div>
+  <div class="sacred-grid" aria-hidden="true"></div>
+
+  <div id="app" class="app-shell">
+    <!-- Offline / Browser Preview Banner -->
+    <div id="offline-banner" class="offline-banner hidden" role="status">
+      <span class="offline-dot" aria-hidden="true"></span>
+      <span>Открой внутри Telegram для синхронизации баланса и ИИ-раскладов</span>
+    </div>
+
+    <!-- Top Compact Header -->
+    <header class="top-bar">
+      <div class="brand-lockup">
+        <img src="../assets/logo.png" alt="АНТИ-ТАР" class="brand-logo">
+        <div class="brand-text">
+          <span class="brand-title">АНТИ-ТАР</span>
+          <span class="brand-subtitle" id="header-subtitle">Святилище Оракула</span>
+        </div>
+      </div>
+      <div class="top-pills">
+        <div class="pill pill-energy" title="Энергия">
+          <span aria-hidden="true">⚡</span>
+          <span id="hdr-energy">—</span>
+        </div>
+        <div class="pill pill-streak" title="Серия дней">
+          <span aria-hidden="true">🔥</span>
+          <span id="hdr-streak">0</span>
+        </div>
+      </div>
+    </header>
+
+    <!-- Main Tab Views -->
+    <main class="main-content" id="main-content">
+      <!-- TAB 1: ОРАКУЛ -->
+      <section id="tab-oracle" class="tab-panel active" aria-labelledby="nav-oracle">
+        <!-- Hero Status Card -->
+        <article class="glass-card hero-status-card anim-in">
+          <div class="hero-top-row">
+            <div class="hero-identity">
+              <div class="hero-avatar-ring">
+                <img id="hero-guide-mini" src="../assets/personas/o.webp" alt="Проводник" class="hero-avatar-img">
+              </div>
+              <div>
+                <h1 class="hero-name" id="user-name">Искатель</h1>
+                <div class="hero-rank-row">
+                  <span class="badge badge-gold" id="user-rank">Неофит</span>
+                  <span class="hero-level" id="user-level">Ур. 1</span>
+                </div>
+              </div>
+            </div>
+            <button type="button" id="btn-daily-bonus" class="btn-bonus">
+              <span class="btn-bonus-icon" aria-hidden="true">✨</span>
+              <span id="btn-bonus-label">Бонус дня</span>
+            </button>
+          </div>
+
+          <div class="cosmic-grid">
+            <div class="cosmic-chip">
+              <span class="cosmic-label">Лунная фаза</span>
+              <span class="cosmic-val" id="lunar-phase">🌙 Растущая луна</span>
+            </div>
+            <div class="cosmic-chip">
+              <span class="cosmic-label">Сезонные врата</span>
+              <span class="cosmic-val" id="seasonal-gate">✦ Врата Интуиции</span>
+            </div>
+          </div>
+        </article>
+
+        <!-- Daily Card 3D Flip Widget -->
+        <article class="glass-card daily-card-section anim-in">
+          <div class="section-head">
+            <div>
+              <h2 class="section-title">Карта дня</h2>
+              <p class="section-desc" id="daily-card-hint">Коснись рубашки, чтобы открыть аркан сегодняшнего дня</p>
+            </div>
+            <span class="badge badge-violet" id="daily-status-badge">Готова</span>
+          </div>
+
+          <div class="daily-flip-stage">
+            <button type="button" id="daily-flip-btn" class="card-3d-wrap" aria-label="Открыть карту дня">
+              <div class="card-3d-inner" id="daily-card-inner">
+                <div class="card-face card-back">
+                  <img src="../assets/bg/card-back-custom.webp" alt="Рубашка карты Таро" class="card-art-img">
+                  <div class="card-back-overlay">
+                    <span class="card-tap-prompt">Нажми, чтобы открыть</span>
+                  </div>
+                </div>
+                <div class="card-face card-front">
+                  <img id="daily-front-img" src="../assets/cards/0.webp" alt="Карта дня" class="card-art-img">
+                </div>
+              </div>
+            </button>
+          </div>
+
+          <div id="daily-reading-box" class="daily-reading-box hidden">
+            <div class="daily-card-meta">
+              <h3 id="daily-card-name" class="daily-card-name">—</h3>
+              <span id="daily-card-sub" class="daily-card-sub">—</span>
+            </div>
+            <p id="daily-card-desc" class="daily-card-desc"></p>
+          </div>
+        </article>
+
+        <!-- Active Guide Card -->
+        <article class="glass-card active-guide-card anim-in">
+          <div class="section-head">
+            <h2 class="section-title">Активный проводник</h2>
+            <button type="button" id="btn-go-guides" class="btn-link">Сменить →</button>
+          </div>
+          <div class="active-guide-body">
+            <div class="guide-thumb-box">
+              <img id="active-guide-img" src="../assets/personas/o.webp" alt="Активный проводник" class="guide-thumb-img">
+            </div>
+            <div class="active-guide-info">
+              <div class="active-guide-name-row">
+                <span id="active-guide-emoji" aria-hidden="true">⚡</span>
+                <h3 id="active-guide-name" class="active-guide-name">Олеся Ивонченко</h3>
+              </div>
+              <p id="active-guide-quote" class="active-guide-quote">«Твой проводник в потоке. Что на душе?»</p>
+            </div>
+          </div>
+        </article>
+      </section>
+
+      <!-- TAB 2: РАСКЛАДЫ -->
+      <section id="tab-spreads" class="tab-panel" aria-labelledby="nav-spreads">
+        <div class="panel-header">
+          <h2 class="panel-title">Ритуальные расклады</h2>
+          <p class="panel-subtitle">Выбери расклад и вытяни карты интуитивно</p>
+        </div>
+
+        <!-- Spread Selector List -->
+        <div id="spreads-list" class="spreads-list"></div>
+
+        <!-- Interactive 20-Card Picker Stage -->
+        <article id="spread-stage" class="glass-card spread-stage hidden">
+          <div class="spread-stage-head">
+            <div>
+              <span class="badge badge-gold" id="selected-spread-cost">⚡ 0</span>
+              <h3 id="selected-spread-title" class="stage-title">Расклад</h3>
+            </div>
+            <button type="button" id="btn-spread-back" class="btn-ghost-sm">Назад</button>
+          </div>
+
+          <label for="spread-question" class="input-label">Твой запрос или ситуация (необязательно)</label>
+          <textarea id="spread-question" class="ritual-input" rows="2" maxlength="240" placeholder="О чём хочешь спросить арканы?"></textarea>
+
+          <div class="pick-progress-row">
+            <span id="pick-progress-text">Выбери карты: 0 из 3</span>
+            <button type="button" id="btn-reset-picks" class="btn-link hidden">Сбросить</button>
+          </div>
+
+          <!-- 20-Card Interactive Grid -->
+          <div id="spread-deck-grid" class="spread-deck-grid" aria-label="Колода для выбора карт"></div>
+
+          <div class="spread-actions">
+            <button type="button" id="btn-submit-spread" class="btn-primary" disabled>
+              Получить толкование ИИ
+            </button>
+          </div>
+        </article>
+
+        <!-- Spread Result View -->
+        <article id="spread-result" class="glass-card spread-result hidden">
+          <div class="spread-stage-head">
+            <h3 id="result-spread-title" class="stage-title">Откровение</h3>
+            <button type="button" id="btn-new-spread" class="btn-ghost-sm">Новый расклад</button>
+          </div>
+          <div id="result-cards-row" class="result-cards-row"></div>
+          <div id="result-reading-text" class="result-reading-text"></div>
+        </article>
+      </section>
+
+      <!-- TAB 3: ГРИМУАР -->
+      <section id="tab-grimoire" class="tab-panel" aria-labelledby="nav-grimoire">
+        <div class="panel-header">
+          <div class="panel-header-row">
+            <h2 class="panel-title">Гримуар</h2>
+            <span class="badge badge-gold" id="grimoire-count">0 / 78</span>
+          </div>
+          <p class="panel-subtitle">Собранные арканы колоды и архив твоих разборов</p>
+        </div>
+
+        <div class="segmented-control" role="tablist" aria-label="Разделы гримуара">
+          <button type="button" class="seg-btn active" data-seg="cards" role="tab" aria-selected="true">Собранные карты</button>
+          <button type="button" class="seg-btn" data-seg="history" role="tab" aria-selected="false">История разборов</button>
+        </div>
+
+        <div id="grimoire-cards-view" class="grimoire-view active">
+          <div id="grimoire-cards-grid" class="grimoire-cards-grid"></div>
+        </div>
+
+        <div id="grimoire-history-view" class="grimoire-view hidden">
+          <div id="grimoire-history-list" class="history-list"></div>
+        </div>
+      </section>
+
+      <!-- TAB 4: ПРОВОДНИКИ -->
+      <section id="tab-guides" class="tab-panel" aria-labelledby="nav-guides">
+        <div class="panel-header">
+          <h2 class="panel-title">Проводники</h2>
+          <p class="panel-subtitle">20 голосов Оракула — выбери своего наставника</p>
+        </div>
+        <div id="guides-grid" class="guides-grid"></div>
+      </section>
+    </main>
+
+    <!-- Bottom Navigation -->
+    <nav class="bottom-nav" aria-label="Основная навигация">
+      <button type="button" id="nav-oracle" class="nav-item active" data-tab="oracle">
+        <span class="nav-icon" aria-hidden="true">🔮</span>
+        <span class="nav-label">Оракул</span>
+      </button>
+      <button type="button" id="nav-spreads" class="nav-item" data-tab="spreads">
+        <span class="nav-icon" aria-hidden="true">🃏</span>
+        <span class="nav-label">Расклады</span>
+      </button>
+      <button type="button" id="nav-grimoire" class="nav-item" data-tab="grimoire">
+        <span class="nav-icon" aria-hidden="true">📖</span>
+        <span class="nav-label">Гримуар</span>
+      </button>
+      <button type="button" id="nav-guides" class="nav-item" data-tab="guides">
+        <span class="nav-icon" aria-hidden="true">👁</span>
+        <span class="nav-label">Проводники</span>
+      </button>
+    </nav>
+  </div>
+
+  <!-- Modal Overlay -->
+  <div id="modal-backdrop" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+    <div class="modal-sheet">
+      <div class="modal-header">
+        <h3 id="modal-title" class="modal-title">Детали</h3>
+        <button type="button" id="modal-close" class="modal-close" aria-label="Закрыть">✕</button>
+      </div>
+      <div id="modal-body" class="modal-body"></div>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="toast hidden" role="alert" aria-live="polite"></div>
+</body>
+</html>

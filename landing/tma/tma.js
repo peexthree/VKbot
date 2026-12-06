@@ -1,0 +1,954 @@
+(function () {
+  "use strict";
+
+  const API_BASE = "https://anti-taro-tg.onrender.com";
+
+  const DEFAULT_SPREADS = [
+    {
+      id: "three_arcana",
+      title: "Три Аркана",
+      description: "Прошлое, настоящее и вектор ближайшего будущего",
+      cards_count: 3,
+      cost: 50
+    },
+    {
+      id: "union_mirror",
+      title: "Зеркало Союза",
+      description: "Истинные мотивы партнёра, чувства и точка притяжения",
+      cards_count: 3,
+      cost: 75
+    },
+    {
+      id: "abundance_path",
+      title: "Путь Изобилия",
+      description: "Финансовые блоки, скрытый ресурс и шаг к росту",
+      cards_count: 3,
+      cost: 75
+    },
+    {
+      id: "shadow_core",
+      title: "Разбор Тени",
+      description: "Что ты вытесняешь и где скрыта твоя главная сила",
+      cards_count: 2,
+      cost: 60
+    },
+    {
+      id: "quick_advice",
+      title: "Совет Оракула",
+      description: "Быстрый фокус-ответ на один конкретный вопрос",
+      cards_count: 1,
+      cost: 30
+    }
+  ];
+
+  const DEFAULT_GUIDES = [
+    { id: "olesya", name: "Олеся Ивонченко", emoji: "⚡", img: "o.webp", price: 0, quote: "Твой проводник в потоке. Что на душе?", desc: "Тёплая, искренняя и слегка ироничная подруга-астролог. Бережно подсвечивает перекосы и помогает увидеть выход." },
+    { id: "sheps_alex", name: "Александр Шеппс", emoji: "🌑", img: "grok-8ddec6de-9040-4ea2-9612-81285a73bf2c.webp", price: 0, quote: "Арканы шепчут твое имя. Давай заглянем за грань.", desc: "Медиум и мастер готической глубины. Образная, поэтичная речь и работа с тонким миром." },
+    { id: "messing", name: "Вольф Мессинг", emoji: "🧠", img: "grok-19bdb5c3-18cd-4ba4-90e3-dea42e808bc2.webp", price: 0, quote: "Я знаю истину. Твой мозг транслирует ее мне.", desc: "Менталист и аналитик подсознания. Переводит символы Таро на язык скрытых мотивов и паттернов." },
+    { id: "guzeeva", name: "Лариса Гузиева", emoji: "👠", img: "grok-image-19cf0e49-9c5c-412b-a727-bddf96cb34dd.jpg_202605312156.webp", price: 500, quote: "Хватит витать в облаках. Пора снимать розовые очки.", desc: "Острая, ироничная и предельно трезвая жизненная экспертиза. Безжалостна к иллюзиям." },
+    { id: "cherevatov", name: "Влад Череватов", emoji: "💀", img: "grok-2a2bd6a5-79e8-4a4a-ac02-133893f07f50.webp", price: 500, quote: "Вся твоя магия в тебе. Проснись.", desc: "Дерзкий практик, вскрывающий теневые стороны любой ситуации и возвращающий ощущение силы." },
+    { id: "nostradamus", name: "Мишель Нострадамус", emoji: "🔮", img: "grok-defaa571-a6a1-4182-bf59-c1592a75a019.webp", price: 500, quote: "Знамение небес уже начертано. Открой книгу судьбы.", desc: "Величественный астроном и летописец длинных циклов времени." },
+    { id: "rasputin", name: "Григорий Распутин", emoji: "🕯", img: "grok-953c845e-5b0e-4ad4-bf7a-50ec13fe9795.webp", price: 500, quote: "Твоя воля — твоя власть. Покажи свою силу.", desc: "Первобытная воля, харизма и мощная внутренняя энергия. Будит решимость действовать." },
+    { id: "kaliostro", name: "Граф Калиостро", emoji: "🍷", img: "grok-20421352-508a-46f8-97a0-790f48196803.webp", price: 500, quote: "Действуй дерзко! Фортуна любит смелых.", desc: "Аристократ и алхимик большого масштаба. Учит мыслить стратегически и забирать возможности." },
+    { id: "blinovskaya", name: "Елена Бленовская", emoji: "🎈", img: "grok-1701b066-6654-4266-91f0-b7315ed74c1c.webp", price: 500, quote: "Отпускай в космос. Твои мысли формируют реальность.", desc: "Коуч по масштабу мышления и снятию внутренних финансовых потолков." },
+    { id: "professor", name: "Профессор Астрономии", emoji: "🎓", img: "grok-1087c3a9-350c-427b-9adf-6122a9ead487.webp", price: 500, quote: "Вероятность успеха вычислена. Начнем анализ.", desc: "Структурный системный аналитик. Переводит расклады на язык вероятностей и фактов." },
+    { id: "fluffy", name: "Демон Флаффи", emoji: "😈", img: "magistr.webp", price: 500, quote: "Чуешь этот запах удачи? Топай вперед, мой смертный.", desc: "Обаятельный трикстер-талисман проекта. Подначивает на смелые шаги с лёгкой хитринкой." },
+    { id: "vanga", name: "Баба Ванга", emoji: "👁", img: "ba.webp", price: 500, quote: "Вижу твое сердце. Всё наладится, детка.", desc: "Мудрая народная провидица, видящая переплетение судеб как светящиеся нити." },
+    { id: "ai_mom", name: "Нейро-Мама", emoji: "🥘", img: "grok-c1659a87-d624-42a7-9476-a53a821cc414.webp", price: 500, quote: "Надень шапку и послушай меня, детка моя.", desc: "Заботливая и бесконечно любящая житейская мудрость, заземляющая в любой шторм." },
+    { id: "honest_oracle", name: "Честный Оракул", emoji: "🚬", img: "grok-6f2c9910-83b9-4369-94c9-c0ac9d0fe245.webp", price: 500, quote: "Сакральная ясность. Пора посмотреть правде в лицо.", desc: "Кристально ясный и спокойный голос истины без иллюзий и прикрас." },
+    { id: "saint_germain", name: "Граф Сен-Жермен", emoji: "🎭", img: "grok-e66e97ee-00e4-49dd-9ed8-3b3ff44a85f7.webp", price: 500, quote: "Свинец трудностей станет золотом успеха. C'est la vie.", desc: "Утончённый европейский алхимик, превращающий сложный опыт в ресурс." },
+    { id: "pythia", name: "Дельфийская Пифия", emoji: "🏺", img: "grok-aa818cdc-d677-48ad-b6e0-ff08a452d375.webp", price: 500, quote: "Дым шепчет... Я вижу сквозь завесу времен.", desc: "Древнегреческая жрица, вещающая глубокие прорицания сквозь дым храма Аполлона." },
+    { id: "freud", name: "Зигмунд Фрейд", emoji: "🛋", img: "grok-77beeb16-d777-4f57-9738-352c5bd84b99.webp", price: 500, quote: "Подавленное бессознательное не дремлет. Что тебе снилось?", desc: "Мастер клинического психоанализа, расшифровывающий арканы как проекции бессознательного." },
+    { id: "jack_sparrow", name: "Капитан Джек Соловей", emoji: "⚓", img: "jak.webp", price: 500, quote: "Компас показывает туда, куда я хочу! На абордаж!", desc: "Харизматичный авантюрист, дающий точные советы о свободе, гибкости и смелости." },
+    { id: "cleopatra", name: "Клеопатра", emoji: "👑", img: "cleo.webp", price: 500, quote: "Моя воля священна. Твой трон ждет.", desc: "Царственная правительница, помогающая вернуть чувство собственной ценности и влияния." },
+    { id: "anubis", name: "Анубис", emoji: "⚖", img: "anubis.webp", price: 500, quote: "Твоя тень говорит со мной. Взвесим твое сердце.", desc: "Страж вечности. Самые фундаментальные напутствия о предназначении и кармическом пути." }
+  ];
+
+  const state = {
+    offline: false,
+    user: {
+      name: "Искатель",
+      rank: "Неофит",
+      level: 1,
+      energy: 500,
+      streak: 1,
+      lunar_phase: "🌙 Растущая луна",
+      seasonal_gate: "✦ Врата Интуиции",
+      active_skin: "olesya",
+      unlocked_skins: ["olesya", "sheps_alex", "messing"],
+      unlocked_cards: [0, 1, 2, 3, 6, 9, 17, 19, 21],
+      daily_bonus_claimed: false,
+      daily_card: null
+    },
+    spreads: DEFAULT_SPREADS.slice(),
+    guides: DEFAULT_GUIDES.map((g) => ({ ...g })),
+    history: [],
+    activeTab: "oracle",
+    grimoireSeg: "cards",
+    selectedSpread: null,
+    deckPool: [],
+    pickedCards: [],
+    isSubmittingSpread: false
+  };
+
+  const tg = window.Telegram && window.Telegram.WebApp ? window.Telegram.WebApp : null;
+
+  function getInitData() {
+    return tg && typeof tg.initData === "string" ? tg.initData : "";
+  }
+
+  function haptic(type, style) {
+    try {
+      const hf = tg && tg.HapticFeedback;
+      if (!hf) return;
+      if (type === "impact" && hf.impactOccurred) {
+        hf.impactOccurred(style || "light");
+      } else if (type === "notify" && hf.notificationOccurred) {
+        hf.notificationOccurred(style || "success");
+      } else if (type === "select" && hf.selectionChanged) {
+        hf.selectionChanged();
+      }
+    } catch (_) {
+      // Ignore haptic errors on unsupported clients
+    }
+  }
+
+  function el(tag, className, text) {
+    const node = document.createElement(tag);
+    if (className) node.className = className;
+    if (text !== undefined && text !== null) node.textContent = String(text);
+    return node;
+  }
+
+  function resolveCardImg(cardId) {
+    const id = Number(cardId);
+    const safeId = Number.isFinite(id) ? id : 0;
+    return `../assets/cards/${safeId}.webp`;
+  }
+
+  function resolvePersonaImg(filename) {
+    if (!filename) return "../assets/personas/o.webp";
+    const clean = String(filename).replace(/^.*[\\/]/, "");
+    const webp = clean.replace(/\.(jpe?g|png)$/i, ".webp");
+    return `../assets/personas/${webp}`;
+  }
+
+  function attachImgFallback(imgEl, fallbackSrc) {
+    imgEl.addEventListener("error", function onErr() {
+      imgEl.removeEventListener("error", onErr);
+      imgEl.src = fallbackSrc;
+    });
+  }
+
+  let toastTimer = null;
+  function showToast(msg) {
+    const toast = document.getElementById("toast");
+    if (!toast) return;
+    toast.textContent = msg;
+    toast.classList.remove("hidden");
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => {
+      toast.classList.add("hidden");
+    }, 2800);
+  }
+
+  async function apiFetch(path, options) {
+    const opts = options || {};
+    const headers = Object.assign(
+      {
+        "Content-Type": "application/json",
+        "X-Telegram-Init-Data": getInitData()
+      },
+      opts.headers || {}
+    );
+    const res = await fetch(`${API_BASE}${path}`, {
+      method: opts.method || "GET",
+      headers,
+      body: opts.body ? JSON.stringify(opts.body) : undefined
+    });
+    const text = await res.text();
+    let data = {};
+    try {
+      data = text ? JSON.parse(text) : {};
+    } catch (_) {
+      data = { detail: text };
+    }
+    if (!res.ok) {
+      const errMsg = data.detail || data.error || `HTTP ${res.status}`;
+      throw new Error(errMsg);
+    }
+    return data;
+  }
+
+  function getDeck() {
+    return Array.isArray(window.TAROT_DECK) ? window.TAROT_DECK : [];
+  }
+
+  function findCardById(id) {
+    const deck = getDeck();
+    return deck.find((c) => Number(c.id) === Number(id)) || deck[0] || {
+      id: 0,
+      name_ru: "Шут",
+      sub_ru: "Новые начала",
+      desc_ru: "Спонтанность, риск, прыжок веры.",
+      name_en: "The Fool"
+    };
+  }
+
+  function getGuideById(id) {
+    return state.guides.find((g) => g.id === id) || state.guides[0];
+  }
+
+  function mergeMePayload(data) {
+    if (!data || typeof data !== "object") return;
+    const u = data.user || data;
+    state.user.name = u.name || u.first_name || state.user.name;
+    state.user.rank = u.rank || state.user.rank;
+    if (u.level !== undefined) state.user.level = u.level;
+    if (u.energy !== undefined) state.user.energy = u.energy;
+    if (u.streak !== undefined) state.user.streak = u.streak;
+    if (u.lunar_phase) state.user.lunar_phase = u.lunar_phase;
+    if (u.seasonal_gate) state.user.seasonal_gate = u.seasonal_gate;
+    if (u.active_skin) state.user.active_skin = u.active_skin;
+    if (Array.isArray(u.unlocked_skins)) state.user.unlocked_skins = u.unlocked_skins;
+    if (Array.isArray(u.unlocked_cards)) state.user.unlocked_cards = u.unlocked_cards.map(Number);
+    if (u.daily_bonus_claimed !== undefined) state.user.daily_bonus_claimed = Boolean(u.daily_bonus_claimed);
+    if (u.daily_card) state.user.daily_card = u.daily_card;
+
+    if (Array.isArray(data.spreads) && data.spreads.length > 0) {
+      state.spreads = data.spreads;
+    }
+    if (Array.isArray(data.history)) {
+      state.history = data.history;
+    }
+    if (Array.isArray(data.skins) && data.skins.length > 0) {
+      state.guides = data.skins.map((s) => {
+        const local = DEFAULT_GUIDES.find((d) => d.id === s.id) || {};
+        return {
+          id: s.id,
+          name: s.name || local.name || s.id,
+          emoji: s.emoji || local.emoji || "✨",
+          img: s.img || s.image || local.img || "o.webp",
+          price: s.price !== undefined ? s.price : (local.price ?? 500),
+          quote: s.quote || local.quote || "",
+          desc: s.desc || s.description || local.desc || ""
+        };
+      });
+    }
+  }
+
+  function enableOfflinePreview() {
+    state.offline = true;
+    const banner = document.getElementById("offline-banner");
+    if (banner) banner.classList.remove("hidden");
+
+    const tgUser = tg && tg.initDataUnsafe && tg.initDataUnsafe.user;
+    if (tgUser && tgUser.first_name) {
+      state.user.name = tgUser.first_name;
+    } else {
+      state.user.name = "Искатель";
+    }
+    state.user.rank = "Хранитель Арканов";
+    state.user.level = 3;
+    state.user.energy = 1200;
+    state.user.streak = 5;
+    state.history = [
+      {
+        id: "demo-1",
+        spread_title: "Три Аркана",
+        created_at: "Сегодня",
+        cards: [2, 17, 19],
+        reading: "Жрица, Звезда и Солнце складываются в редкий поток ясности: твоя интуиция уже знает ответ, а впереди — светлый выход из затянувшейся неопределённости."
+      }
+    ];
+  }
+
+  function renderHeaderAndOracle() {
+    document.getElementById("hdr-energy").textContent = state.user.energy;
+    document.getElementById("hdr-streak").textContent = state.user.streak;
+    document.getElementById("user-name").textContent = state.user.name;
+    document.getElementById("user-rank").textContent = state.user.rank;
+    document.getElementById("user-level").textContent = `Ур. ${state.user.level}`;
+    document.getElementById("lunar-phase").textContent = state.user.lunar_phase;
+    document.getElementById("seasonal-gate").textContent = state.user.seasonal_gate;
+
+    const bonusBtn = document.getElementById("btn-daily-bonus");
+    const bonusLabel = document.getElementById("btn-bonus-label");
+    if (state.user.daily_bonus_claimed) {
+      bonusBtn.disabled = true;
+      bonusLabel.textContent = "Получен ✓";
+    } else {
+      bonusBtn.disabled = false;
+      bonusLabel.textContent = "Бонус дня";
+    }
+
+    const guide = getGuideById(state.user.active_skin);
+    const guideSrc = resolvePersonaImg(guide.img);
+    const miniImg = document.getElementById("hero-guide-mini");
+    const activeImg = document.getElementById("active-guide-img");
+    miniImg.src = guideSrc;
+    activeImg.src = guideSrc;
+    attachImgFallback(miniImg, "../assets/personas/o.webp");
+    attachImgFallback(activeImg, "../assets/personas/o.webp");
+
+    document.getElementById("active-guide-emoji").textContent = guide.emoji || "✨";
+    document.getElementById("active-guide-name").textContent = guide.name;
+    document.getElementById("active-guide-quote").textContent = guide.quote ? `«${guide.quote}»` : "";
+
+    renderDailyCardState();
+  }
+
+  function renderDailyCardState() {
+    const inner = document.getElementById("daily-card-inner");
+    const readingBox = document.getElementById("daily-reading-box");
+    const statusBadge = document.getElementById("daily-status-badge");
+    const hint = document.getElementById("daily-card-hint");
+
+    if (state.user.daily_card) {
+      const dc = state.user.daily_card;
+      const cardObj = findCardById(dc.card_id !== undefined ? dc.card_id : dc.id);
+      const frontImg = document.getElementById("daily-front-img");
+      frontImg.src = resolveCardImg(cardObj.id);
+      attachImgFallback(frontImg, "../assets/cards/0.webp");
+
+      document.getElementById("daily-card-name").textContent = cardObj.name_ru;
+      document.getElementById("daily-card-sub").textContent = cardObj.sub_ru;
+      document.getElementById("daily-card-desc").textContent = dc.reading || cardObj.desc_ru;
+
+      inner.classList.add("is-flipped");
+      readingBox.classList.remove("hidden");
+      statusBadge.textContent = "Открыта";
+      hint.textContent = "Аркан дня уже синхронизирован с твоим потоком";
+    } else {
+      inner.classList.remove("is-flipped");
+      readingBox.classList.add("hidden");
+      statusBadge.textContent = "Готова";
+      hint.textContent = "Коснись рубашки, чтобы открыть аркан сегодняшнего дня";
+    }
+  }
+
+  async function handleDailyFlip() {
+    if (state.user.daily_card) {
+      haptic("impact", "light");
+      const cardObj = findCardById(state.user.daily_card.card_id !== undefined ? state.user.daily_card.card_id : state.user.daily_card.id);
+      openCardModal(cardObj);
+      return;
+    }
+
+    haptic("impact", "medium");
+    let cardData = null;
+
+    if (!state.offline) {
+      try {
+        const res = await apiFetch("/tg/api/card_of_day", { method: "POST", body: {} });
+        cardData = res.daily_card || res;
+        if (res.energy !== undefined) state.user.energy = res.energy;
+      } catch (err) {
+        showToast(`Не удалось получить карту: ${err.message}`);
+        return;
+      }
+    } else {
+      const deck = getDeck();
+      const pick = deck[Math.floor(Math.random() * deck.length)] || { id: 0 };
+      cardData = {
+        card_id: pick.id,
+        reading: `${pick.desc_ru} Совет дня: доверься знакам и сделай один осознанный шаг.`
+      };
+    }
+
+    const cid = Number(cardData.card_id !== undefined ? cardData.card_id : cardData.id);
+    if (!state.user.unlocked_cards.includes(cid)) {
+      state.user.unlocked_cards.push(cid);
+    }
+    state.user.daily_card = cardData;
+    renderHeaderAndOracle();
+    renderGrimoire();
+    haptic("notify", "success");
+  }
+
+  async function handleDailyBonus() {
+    if (state.user.daily_bonus_claimed) return;
+    haptic("impact", "medium");
+
+    if (!state.offline) {
+      try {
+        const res = await apiFetch("/tg/api/daily_bonus", { method: "POST", body: {} });
+        if (res.energy !== undefined) state.user.energy = res.energy;
+        else state.user.energy += Number(res.bonus || 50);
+        if (res.streak !== undefined) state.user.streak = res.streak;
+        state.user.daily_bonus_claimed = true;
+        showToast(`+${res.bonus || 50} ⚡ начислено!`);
+      } catch (err) {
+        showToast(err.message || "Бонус уже получен сегодня");
+        return;
+      }
+    } else {
+      state.user.energy += 50;
+      state.user.streak += 1;
+      state.user.daily_bonus_claimed = true;
+      showToast("+50 ⚡ начислено (предпросмотр)");
+    }
+
+    haptic("notify", "success");
+    renderHeaderAndOracle();
+  }
+
+  /* Tab 2: Spreads */
+  function renderSpreadsList() {
+    const list = document.getElementById("spreads-list");
+    list.innerHTML = "";
+
+    state.spreads.forEach((sp) => {
+      const btn = el("button", "spread-item");
+      btn.type = "button";
+
+      const info = el("div", "spread-item-info");
+      info.appendChild(el("div", "spread-item-title", sp.title));
+      info.appendChild(el("div", "spread-item-desc", sp.description || ""));
+
+      const meta = el("div", "spread-item-meta");
+      meta.appendChild(el("span", "badge badge-gold", `⚡ ${sp.cost || 0}`));
+      const count = Math.min(sp.cards_count || 3, 3);
+      meta.appendChild(el("span", "spread-cards-count", `${count} карт.`));
+
+      btn.appendChild(info);
+      btn.appendChild(meta);
+      btn.addEventListener("click", () => openSpreadStage(sp));
+      list.appendChild(btn);
+    });
+  }
+
+  function shuffleArray(arr) {
+    const copy = arr.slice();
+    for (let i = copy.length - 1; i > 0; i -= 1) {
+      const j = Math.floor(Math.random() * (i + 1));
+      const tmp = copy[i];
+      copy[i] = copy[j];
+      copy[j] = tmp;
+    }
+    return copy;
+  }
+
+  function openSpreadStage(spread) {
+    haptic("impact", "light");
+    state.selectedSpread = spread;
+    state.pickedCards = [];
+
+    const deck = getDeck();
+    state.deckPool = shuffleArray(deck).slice(0, 20);
+
+    document.getElementById("spreads-list").classList.add("hidden");
+    document.getElementById("spread-result").classList.add("hidden");
+    document.getElementById("spread-stage").classList.remove("hidden");
+
+    document.getElementById("selected-spread-cost").textContent = `⚡ ${spread.cost || 0}`;
+    document.getElementById("selected-spread-title").textContent = spread.title;
+    document.getElementById("spread-question").value = "";
+
+    renderSpreadDeckGrid();
+    updateSpreadPickProgress();
+  }
+
+  function renderSpreadDeckGrid() {
+    const grid = document.getElementById("spread-deck-grid");
+    grid.innerHTML = "";
+
+    state.deckPool.forEach((cardObj, idx) => {
+      const btn = el("button", "pick-card");
+      btn.type = "button";
+      btn.setAttribute("aria-label", `Выбрать карту ${idx + 1}`);
+
+      const inner = el("div", "pick-card-inner");
+      const back = el("div", "pick-card-face");
+      const backImg = el("img", "pick-card-img");
+      backImg.src = "../assets/bg/card-back-custom.webp";
+      backImg.alt = "Рубашка";
+      back.appendChild(backImg);
+
+      const front = el("div", "pick-card-face pick-card-front");
+      const frontImg = el("img", "pick-card-img");
+      frontImg.src = resolveCardImg(cardObj.id);
+      frontImg.alt = cardObj.name_ru || "Аркан";
+      attachImgFallback(frontImg, "../assets/cards/0.webp");
+      front.appendChild(frontImg);
+
+      inner.appendChild(back);
+      inner.appendChild(front);
+      btn.appendChild(inner);
+
+      btn.addEventListener("click", () => handlePickCard(btn, cardObj));
+      grid.appendChild(btn);
+    });
+  }
+
+  function handlePickCard(btnEl, cardObj) {
+    if (!state.selectedSpread || state.isSubmittingSpread) return;
+    const maxPick = Math.min(state.selectedSpread.cards_count || 3, 3);
+    const already = state.pickedCards.some((c) => c.id === cardObj.id);
+    if (already) return;
+    if (state.pickedCards.length >= maxPick) {
+      showToast(`Уже выбрано ${maxPick} карт.`);
+      return;
+    }
+
+    haptic("select");
+    state.pickedCards.push(cardObj);
+    btnEl.classList.add("is-picked");
+    updateSpreadPickProgress();
+  }
+
+  function updateSpreadPickProgress() {
+    const maxPick = state.selectedSpread ? Math.min(state.selectedSpread.cards_count || 3, 3) : 3;
+    const current = state.pickedCards.length;
+    document.getElementById("pick-progress-text").textContent = `Выбери карты: ${current} из ${maxPick}`;
+    document.getElementById("btn-reset-picks").classList.toggle("hidden", current === 0);
+    document.getElementById("btn-submit-spread").disabled = current < maxPick || state.isSubmittingSpread;
+  }
+
+  async function handleSubmitSpread() {
+    if (!state.selectedSpread || state.isSubmittingSpread) return;
+    const maxPick = Math.min(state.selectedSpread.cards_count || 3, 3);
+    if (state.pickedCards.length < maxPick) return;
+
+    state.isSubmittingSpread = true;
+    const submitBtn = document.getElementById("btn-submit-spread");
+    submitBtn.disabled = true;
+    submitBtn.textContent = "Проводник читает арканы...";
+    haptic("impact", "medium");
+
+    const question = document.getElementById("spread-question").value.trim();
+    const cardIds = state.pickedCards.map((c) => Number(c.id));
+    let readingText = "";
+
+    if (!state.offline) {
+      try {
+        const res = await apiFetch("/tg/api/spread", {
+          method: "POST",
+          body: {
+            spread_id: state.selectedSpread.id,
+            cards: cardIds,
+            card_ids: cardIds,
+            question
+          }
+        });
+        readingText = res.reading || res.interpretation || res.text || "Расклад завершён.";
+        if (res.energy !== undefined) state.user.energy = res.energy;
+        if (Array.isArray(res.unlocked_cards)) state.user.unlocked_cards = res.unlocked_cards.map(Number);
+      } catch (err) {
+        showToast(`Ошибка расклада: ${err.message}`);
+        state.isSubmittingSpread = false;
+        submitBtn.disabled = false;
+        submitBtn.textContent = "Получить толкование ИИ";
+        return;
+      }
+    } else {
+      const guide = getGuideById(state.user.active_skin);
+      const cardNames = state.pickedCards.map((c) => `${c.name_ru} (${c.sub_ru})`).join(" · ");
+      const summary = state.pickedCards.map((c) => `• ${c.name_ru}: ${c.desc_ru}`).join("\n");
+      readingText = `${guide.emoji} ${guide.name} настраивается на расклад «${state.selectedSpread.title}»:\n\nВыпавшие арканы: ${cardNames}.\n\n${summary}\n\n(Режим предпросмотра: открой мини-приложение в Telegram для живого толкования ИИ.)`;
+    }
+
+    cardIds.forEach((cid) => {
+      if (!state.user.unlocked_cards.includes(cid)) state.user.unlocked_cards.push(cid);
+    });
+
+    state.history.unshift({
+      id: `local-${Date.now()}`,
+      spread_title: state.selectedSpread.title,
+      created_at: "Только что",
+      cards: cardIds,
+      reading: readingText
+    });
+
+    renderSpreadResult(state.selectedSpread.title, state.pickedCards, readingText);
+    renderHeaderAndOracle();
+    renderGrimoire();
+    haptic("notify", "success");
+
+    state.isSubmittingSpread = false;
+    submitBtn.textContent = "Получить толкование ИИ";
+  }
+
+  function renderSpreadResult(title, cards, readingText) {
+    document.getElementById("spread-stage").classList.add("hidden");
+    const resultBox = document.getElementById("spread-result");
+    resultBox.classList.remove("hidden");
+
+    document.getElementById("result-spread-title").textContent = title;
+    const row = document.getElementById("result-cards-row");
+    row.innerHTML = "";
+
+    cards.forEach((c) => {
+      const chip = el("div", "result-card-chip");
+      const wrap = el("div", "result-card-img-wrap");
+      const img = el("img", "result-card-img");
+      img.src = resolveCardImg(c.id);
+      img.alt = c.name_ru;
+      attachImgFallback(img, "../assets/cards/0.webp");
+      wrap.appendChild(img);
+      chip.appendChild(wrap);
+      chip.appendChild(el("div", "result-card-label", c.name_ru));
+      row.appendChild(chip);
+    });
+
+    document.getElementById("result-reading-text").textContent = readingText;
+  }
+
+  function resetToSpreadList() {
+    state.selectedSpread = null;
+    state.pickedCards = [];
+    document.getElementById("spread-stage").classList.add("hidden");
+    document.getElementById("spread-result").classList.add("hidden");
+    document.getElementById("spreads-list").classList.remove("hidden");
+  }
+
+  /* Tab 3: Grimoire */
+  function renderGrimoire() {
+    const deck = getDeck();
+    const unlockedSet = new Set(state.user.unlocked_cards.map(Number));
+    document.getElementById("grimoire-count").textContent = `${unlockedSet.size} / ${deck.length || 78}`;
+
+    const grid = document.getElementById("grimoire-cards-grid");
+    grid.innerHTML = "";
+
+    deck.forEach((cardObj) => {
+      const isUnlocked = unlockedSet.has(Number(cardObj.id));
+      const tile = el("button", `grimoire-card-tile ${isUnlocked ? "is-unlocked" : "is-locked"}`);
+      tile.type = "button";
+
+      const wrap = el("div", "grimoire-tile-img-wrap");
+      const img = el("img", "grimoire-tile-img");
+      img.src = resolveCardImg(cardObj.id);
+      img.alt = cardObj.name_ru;
+      img.loading = "lazy";
+      attachImgFallback(img, "../assets/cards/0.webp");
+      wrap.appendChild(img);
+
+      tile.appendChild(wrap);
+      tile.appendChild(el("div", "grimoire-tile-name", cardObj.name_ru));
+      if (!isUnlocked) {
+        tile.appendChild(el("span", "lock-badge", "🔒"));
+      }
+
+      tile.addEventListener("click", () => {
+        haptic("impact", "light");
+        if (isUnlocked) {
+          openCardModal(cardObj);
+        } else {
+          showToast("Аркан ещё не открыт — вытяни его в раскладе или Карте дня");
+        }
+      });
+
+      grid.appendChild(tile);
+    });
+
+    renderHistoryList();
+  }
+
+  function renderHistoryList() {
+    const list = document.getElementById("grimoire-history-list");
+    list.innerHTML = "";
+
+    if (!state.history.length) {
+      list.appendChild(el("div", "empty-state", "Здесь появятся твои сохранённые расклады и откровения."));
+      return;
+    }
+
+    state.history.forEach((item) => {
+      const btn = el("button", "history-item");
+      btn.type = "button";
+
+      const top = el("div", "history-item-top");
+      top.appendChild(el("span", "history-item-title", item.spread_title || "Расклад"));
+      top.appendChild(el("span", "history-item-date", item.created_at || ""));
+
+      const snippet = el("div", "history-item-snippet", item.reading || "");
+      btn.appendChild(top);
+      btn.appendChild(snippet);
+
+      btn.addEventListener("click", () => {
+        haptic("impact", "light");
+        openHistoryModal(item);
+      });
+      list.appendChild(btn);
+    });
+  }
+
+  /* Tab 4: Guides */
+  function renderGuidesGrid() {
+    const grid = document.getElementById("guides-grid");
+    grid.innerHTML = "";
+    const unlockedSet = new Set(state.user.unlocked_skins || []);
+
+    state.guides.forEach((g) => {
+      const isActive = state.user.active_skin === g.id;
+      const isUnlocked = isActive || unlockedSet.has(g.id) || Number(g.price) === 0;
+
+      const card = el("button", `guide-card ${isActive ? "is-active" : ""}`);
+      card.type = "button";
+
+      const wrap = el("div", "guide-card-img-wrap");
+      const img = el("img", "guide-card-img");
+      img.src = resolvePersonaImg(g.img);
+      img.alt = g.name;
+      img.loading = "lazy";
+      attachImgFallback(img, "../assets/personas/o.webp");
+      wrap.appendChild(img);
+
+      card.appendChild(wrap);
+      card.appendChild(el("div", "guide-card-name", `${g.emoji || ""} ${g.name}`.trim()));
+
+      let statusClass = "status-locked";
+      let statusLabel = `${g.price || 500} ✨`;
+      if (isActive) {
+        statusClass = "status-active";
+        statusLabel = "Активен";
+      } else if (isUnlocked) {
+        statusClass = "status-unlocked";
+        statusLabel = "Открыт";
+      }
+      card.appendChild(el("span", `guide-card-status ${statusClass}`, statusLabel));
+
+      card.addEventListener("click", () => {
+        haptic("impact", "light");
+        openGuideModal(g, isActive, isUnlocked);
+      });
+      grid.appendChild(card);
+    });
+  }
+
+  /* Modals */
+  function openModal(title, contentNodes) {
+    document.getElementById("modal-title").textContent = title;
+    const body = document.getElementById("modal-body");
+    body.innerHTML = "";
+    contentNodes.forEach((n) => body.appendChild(n));
+    document.getElementById("modal-backdrop").classList.remove("hidden");
+  }
+
+  function closeModal() {
+    document.getElementById("modal-backdrop").classList.add("hidden");
+  }
+
+  function openCardModal(cardObj) {
+    const artWrap = el("div", "modal-art-wrap");
+    const img = el("img", "modal-art-img");
+    img.src = resolveCardImg(cardObj.id);
+    img.alt = cardObj.name_ru;
+    attachImgFallback(img, "../assets/cards/0.webp");
+    artWrap.appendChild(img);
+
+    const sub = el("div", "modal-sub", `${cardObj.sub_ru} · ${cardObj.name_en || ""}`);
+    const desc = el("p", "modal-text", cardObj.desc_ru);
+
+    openModal(cardObj.name_ru, [artWrap, sub, desc]);
+  }
+
+  function openHistoryModal(item) {
+    const nodes = [];
+    if (Array.isArray(item.cards) && item.cards.length > 0) {
+      const row = el("div", "result-cards-row");
+      item.cards.forEach((cid) => {
+        const c = findCardById(cid);
+        const chip = el("div", "result-card-chip");
+        const wrap = el("div", "result-card-img-wrap");
+        const img = el("img", "result-card-img");
+        img.src = resolveCardImg(c.id);
+        img.alt = c.name_ru;
+        attachImgFallback(img, "../assets/cards/0.webp");
+        wrap.appendChild(img);
+        chip.appendChild(wrap);
+        chip.appendChild(el("div", "result-card-label", c.name_ru));
+        row.appendChild(chip);
+      });
+      nodes.push(row);
+    }
+    nodes.push(el("p", "modal-text", item.reading || ""));
+    openModal(item.spread_title || "Архив разбора", nodes);
+  }
+
+  function openGuideModal(guide, isActive, isUnlocked) {
+    const artWrap = el("div", "modal-art-wrap");
+    const img = el("img", "modal-art-img");
+    img.src = resolvePersonaImg(guide.img);
+    img.alt = guide.name;
+    attachImgFallback(img, "../assets/personas/o.webp");
+    artWrap.appendChild(img);
+
+    const nodes = [artWrap];
+    if (guide.quote) {
+      nodes.push(el("div", "modal-quote", `«${guide.quote}»`));
+    }
+    if (guide.desc) {
+      nodes.push(el("p", "modal-text", guide.desc));
+    }
+
+    if (isActive) {
+      const btn = el("button", "btn-gold", "Сейчас активен ✓");
+      btn.type = "button";
+      btn.disabled = true;
+      nodes.push(btn);
+    } else {
+      const label = isUnlocked
+        ? "Активировать проводника"
+        : `Открыть за ${guide.price || 500} ⚡`;
+      const btn = el("button", isUnlocked ? "btn-primary" : "btn-gold", label);
+      btn.type = "button";
+      btn.addEventListener("click", () => handleSelectOrUnlockGuide(guide, btn));
+      nodes.push(btn);
+    }
+
+    openModal(`${guide.emoji || ""} ${guide.name}`.trim(), nodes);
+  }
+
+  async function handleSelectOrUnlockGuide(guide, btn) {
+    btn.disabled = true;
+    haptic("impact", "medium");
+
+    if (!state.offline) {
+      try {
+        const res = await apiFetch("/tg/api/skin", {
+          method: "POST",
+          body: { skin_id: guide.id }
+        });
+        if (res.energy !== undefined) state.user.energy = res.energy;
+        if (Array.isArray(res.unlocked_skins)) state.user.unlocked_skins = res.unlocked_skins;
+        state.user.active_skin = res.active_skin || guide.id;
+      } catch (err) {
+        showToast(err.message || "Недостаточно энергии");
+        btn.disabled = false;
+        return;
+      }
+    } else {
+      const unlocked = state.user.unlocked_skins;
+      if (!unlocked.includes(guide.id) && Number(guide.price) > 0) {
+        if (state.user.energy < Number(guide.price)) {
+          showToast("Недостаточно энергии ⚡");
+          btn.disabled = false;
+          return;
+        }
+        state.user.energy -= Number(guide.price);
+        unlocked.push(guide.id);
+      }
+      state.user.active_skin = guide.id;
+    }
+
+    haptic("notify", "success");
+    closeModal();
+    renderHeaderAndOracle();
+    renderGuidesGrid();
+    showToast(`Проводник ${guide.name} активирован`);
+  }
+
+  /* Navigation & Segmented Control */
+  function switchTab(tabName) {
+    if (state.activeTab === tabName) return;
+    haptic("select");
+    state.activeTab = tabName;
+
+    document.querySelectorAll(".tab-panel").forEach((panel) => {
+      panel.classList.toggle("active", panel.id === `tab-${tabName}`);
+    });
+    document.querySelectorAll(".nav-item").forEach((btn) => {
+      btn.classList.toggle("active", btn.dataset.tab === tabName);
+    });
+
+    const activePanel = document.getElementById(`tab-${tabName}`);
+    if (window.gsap && activePanel && !window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      window.gsap.fromTo(
+        activePanel,
+        { opacity: 0, y: 10 },
+        { opacity: 1, y: 0, duration: 0.28, ease: "power2.out" }
+      );
+    }
+  }
+
+  function switchGrimoireSeg(seg) {
+    haptic("select");
+    state.grimoireSeg = seg;
+    document.querySelectorAll(".seg-btn").forEach((btn) => {
+      const active = btn.dataset.seg === seg;
+      btn.classList.toggle("active", active);
+      btn.setAttribute("aria-selected", active ? "true" : "false");
+    });
+    document.getElementById("grimoire-cards-view").classList.toggle("hidden", seg !== "cards");
+    document.getElementById("grimoire-history-view").classList.toggle("hidden", seg !== "history");
+  }
+
+  function bindEvents() {
+    document.querySelectorAll(".nav-item").forEach((btn) => {
+      btn.addEventListener("click", () => switchTab(btn.dataset.tab));
+    });
+
+    document.getElementById("btn-go-guides").addEventListener("click", () => switchTab("guides"));
+    document.getElementById("daily-flip-btn").addEventListener("click", handleDailyFlip);
+    document.getElementById("btn-daily-bonus").addEventListener("click", handleDailyBonus);
+
+    document.getElementById("btn-spread-back").addEventListener("click", resetToSpreadList);
+    document.getElementById("btn-new-spread").addEventListener("click", resetToSpreadList);
+    document.getElementById("btn-reset-picks").addEventListener("click", () => {
+      if (state.selectedSpread) openSpreadStage(state.selectedSpread);
+    });
+    document.getElementById("btn-submit-spread").addEventListener("click", handleSubmitSpread);
+
+    document.querySelectorAll(".seg-btn").forEach((btn) => {
+      btn.addEventListener("click", () => switchGrimoireSeg(btn.dataset.seg));
+    });
+
+    document.getElementById("modal-close").addEventListener("click", closeModal);
+    document.getElementById("modal-backdrop").addEventListener("click", (e) => {
+      if (e.target.id === "modal-backdrop") closeModal();
+    });
+  }
+
+  function runEntranceAnimation() {
+    if (!window.gsap || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    window.gsap.from("#tab-oracle .anim-in", {
+      opacity: 0,
+      y: 16,
+      duration: 0.45,
+      stagger: 0.08,
+      ease: "power2.out",
+      clearProps: "transform"
+    });
+  }
+
+  async function init() {
+    if (tg) {
+      try {
+        tg.ready();
+        tg.expand();
+        if (tg.setHeaderColor) tg.setHeaderColor("#07080f");
+        if (tg.setBackgroundColor) tg.setBackgroundColor("#07080f");
+      } catch (_) {
+        // Ignore Telegram SDK styling errors
+      }
+    }
+
+    bindEvents();
+
+    const initData = getInitData();
+    if (!initData) {
+      enableOfflinePreview();
+    } else {
+      try {
+        const me = await apiFetch("/tg/api/me");
+        mergeMePayload(me);
+      } catch (_) {
+        enableOfflinePreview();
+      }
+    }
+
+    renderHeaderAndOracle();
+    renderSpreadsList();
+    renderGrimoire();
+    renderGuidesGrid();
+    runEntranceAnimation();
+  }
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", init);
+  } else {
+    init();
+  }
+})();
