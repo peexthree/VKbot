@@ -77,7 +77,7 @@ async def cb_skins_menu(callback: CallbackQuery) -> None:
         if skin_key == active:
             badge = "✅"
         elif skin_key in purchased:
-            badge = "🔓"
+            badge = "✨"
         else:
             badge = f"🔒 {SKIN_UNLOCK_COST}✨"
         rows.append(
@@ -90,6 +90,7 @@ async def cb_skins_menu(callback: CallbackQuery) -> None:
         callback.message.chat.id,
         f"🎭 <b>Зал пророков</b>\n\n"
         f"Сейчас тебя ведёт: <b>{html.escape(_skin_label(active))}</b>\n"
+        f"✅ — активен  |  ✨ — открыт  |  🔒 — закрыт\n\n"
         f"Выбери проводника, чтобы посмотреть описание, активировать или открыть:",
         reply_markup=InlineKeyboardMarkup(inline_keyboard=rows),
         message_id=callback.message.message_id,
