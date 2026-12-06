@@ -78,8 +78,20 @@ async def ghost_edit(
     message_id: Optional[int] = None,
     parse_mode: str = ParseMode.HTML,
 ) -> Optional[Message]:
-    """Реализует «Призрачный интерфейс» в Telegram: обновляет текущее сообщение без спама."""
-    target_msg_id = message_id or await get_last_bot_msg_id(chat_id)
+    """Реализует «Призрачный интерфейс» в Telegram:
+    - При клике по inline-кнопке (передан message_id) редактирует сообщение на месте.
+    - При новом сообщении/команде от пользователя (message_id=None) удаляет старое
+      меню бота и отправляет новое внизу чата (чтобы меню не уезжало наверх и
+      работало даже после очистки истории чата).
+    """
+    target_msg_id = message_id
+    if target_msg_id is None:
+        prev_msg_id = await get_last_bot_msg_id(chat_id)
+        if prev_msg_id:
+            try:
+                await bot.delete_message(chat_id=chat_id, message_id=prev_msg_id)
+            except Exception:
+                pass
 
     for attempt in range(2):
         try:

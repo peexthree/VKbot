@@ -8,6 +8,7 @@ from aiohttp import web
 from aiogram import Bot, Dispatcher
 from aiogram.client.default import DefaultBotProperties
 from aiogram.enums import ParseMode
+from aiogram.types import BotCommand
 from aiogram.webhook.aiohttp_server import SimpleRequestHandler, setup_application
 from loguru import logger
 import sentry_sdk
@@ -38,6 +39,15 @@ async def _on_startup(bot: Bot) -> None:
         else:
             logger.warning("USE_WEBHOOKS=true, но WEBHOOK_BASE_URL / RENDER_EXTERNAL_URL не заданы")
     start_tg_scheduler(bot)
+    try:
+        await bot.set_my_commands(
+            [
+                BotCommand(command="start", description="Запустить / Перезагрузить бота"),
+                BotCommand(command="menu", description="Открыть главное меню"),
+            ]
+        )
+    except Exception as e:
+        logger.warning(f"Failed to set TG bot commands: {e}")
     logger.success("Telegram-бот АНТИ-ТАР запущен")
 
 

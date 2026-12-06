@@ -2,7 +2,7 @@
 
 import html
 from aiogram import F, Router
-from aiogram.filters import CommandObject, CommandStart
+from aiogram.filters import Command, CommandObject, CommandStart
 from aiogram.types import CallbackQuery, Message
 
 from bots.tg.keyboards import back_to_menu_kb, main_menu_kb
@@ -100,6 +100,26 @@ async def cmd_start(message: Message, command: CommandObject) -> None:
         message.bot,
         message.chat.id,
         _format_menu_text(user, notice=notice),
+        reply_markup=main_menu_kb(is_vk_linked=bool(user.get("vk_id"))),
+    )
+
+
+@router.message(Command("menu"))
+async def cmd_menu(message: Message) -> None:
+    if not message.from_user or not message.bot:
+        return
+    user = await _ensure_tg_user(
+        message.from_user.id,
+        first_name=message.from_user.first_name or "",
+        tg_username=message.from_user.username or "",
+    )
+    if not user:
+        await message.answer("Звёзды сегодня туманны, попробуй через минуту.")
+        return
+    await ghost_edit(
+        message.bot,
+        message.chat.id,
+        _format_menu_text(user),
         reply_markup=main_menu_kb(is_vk_linked=bool(user.get("vk_id"))),
     )
 
