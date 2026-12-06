@@ -168,6 +168,72 @@ async def yookassa_webhook(request: web.Request):
     logger.info(f"Yookassa webhook verified: {safe_log_data}")
 
     if event == "payment.succeeded" and verified.get("status") == "succeeded":
+        if metadata.get("platform") == "tg":
+            account_id = metadata.get("account_id")
+            tg_id_str = metadata.get("tg_id")
+            if not account_id or not tg_id_str:
+                logger.error(f"Yookassa TG payment {payment_id} missing account_id/tg_id")
+                return web.Response(status=200)
+
+            from database import (
+                add_energy_by_account,
+                add_event,
+                get_user_by_account_id,
+                is_payment_processed,
+                mark_payment_as_processed,
+            )
+            from cache import redis_client
+
+            yk_key = f"yk_{payment_id}"
+            if await is_payment_processed(yk_key):
+                logger.warning(f"TG payment {payment_id} already processed (DB check)")
+                return web.Response(status=200)
+            if not await redis_client.set(f"tg_pay_lock:{yk_key}", "1", ex=60, nx=True):
+                return web.Response(status=200)
+
+            user = await get_user_by_account_id(str(account_id), strict=True)
+            if not user:
+                logger.warning(f"TG payment {payment_id} for non-existent account_id={account_id}")
+                return web.Response(status=200)
+
+            amount_rub = int(float(amount_value))
+            try:
+                energy_bonus = int(metadata.get("energy_amount")) if metadata.get("energy_amount") else amount_rub * 10
+            except (ValueError, TypeError):
+                energy_bonus = amount_rub * 10
+
+            if await add_energy_by_account(str(account_id), energy_bonus):
+                await mark_payment_as_processed(yk_key)
+                try:
+                    await add_event(
+                        user.get("vk_id") or int(tg_id_str),
+                        "payment_success",
+                        {"provider": "ЮKassa", "amount": f"{amount_rub} ₽", "energy": energy_bonus, "platform": "tg"},
+                    )
+                except Exception:
+                    pass
+                tg_token = os.getenv("TG_BOT_TOKEN", "").strip()
+                if tg_token:
+                    try:
+                        async with ClientSession() as tg_sess:
+                            await tg_sess.post(
+                                f"https://api.telegram.org/bot{tg_token}/sendMessage",
+                                json={
+                                    "chat_id": int(tg_id_str),
+                                    "text": (
+                                        f"💎 <b>Оплата прошла успешно!</b>\n\n"
+                                        f"Начислено: <b>+{energy_bonus} ✨</b>\n"
+                                        f"Платёж: {amount_rub} ₽ (ЮKassa)"
+                                    ),
+                                    "parse_mode": "HTML",
+                                },
+                                timeout=10,
+                            )
+                    except Exception as e:
+                        logger.warning(f"Failed to notify TG user {tg_id_str}: {e}")
+                logger.info(f"ЮKassa TG УСПЕХ: +{energy_bonus} ✨ для account_id={account_id}")
+            return web.Response(status=200)
+
         user_id_str = metadata.get("user_id")
 
         if not user_id_str:
