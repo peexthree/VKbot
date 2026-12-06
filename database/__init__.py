@@ -1,16 +1,24 @@
-from .core import init_db, close_db, get_user, get_all_users, get_user_by_cipher, call_rpc
-from .users import create_user, update_user, delete_user, get_user_count, get_users_paginated, add_energy, spend_user_balance
+from .core import init_db, close_db, get_user, get_user_by_tg, get_user_by_account_id, get_all_users, get_user_by_cipher, call_rpc
+from .users import (
+    create_user, create_tg_user, update_user, update_tg_user, update_user_by_account_id,
+    delete_user, delete_tg_user, get_user_count, get_users_paginated,
+    add_energy, spend_user_balance, add_energy_by_account, spend_user_balance_by_account,
+    link_tg_to_vk_account,
+)
 from .states import get_user_state, set_user_state, check_and_save_transaction
 from .events import add_event, is_first_payment
 from .payments import is_payment_processed, mark_payment_as_processed
 from .feedbacks import save_feedback, get_last_feedbacks, get_unposted_feedbacks, mark_feedbacks_as_posted
 
 __all__ = [
-    "init_db", "close_db", "get_user", "get_all_users", "get_user_by_cipher", "call_rpc",
-    "create_user", "update_user", "delete_user", "get_user_count",
+    "init_db", "close_db", "get_user", "get_user_by_tg", "get_user_by_account_id",
+    "get_all_users", "get_user_by_cipher", "call_rpc",
+    "create_user", "create_tg_user", "update_user", "update_tg_user", "update_user_by_account_id",
+    "delete_user", "delete_tg_user", "get_user_count",
     "get_user_state", "set_user_state", "check_and_save_transaction",
-    "add_event", "is_first_payment", "get_users_paginated", "add_energy",
-    "spend_user_balance",
+    "add_event", "is_first_payment", "get_users_paginated",
+    "add_energy", "spend_user_balance", "add_energy_by_account", "spend_user_balance_by_account",
+    "link_tg_to_vk_account",
     "is_payment_processed", "mark_payment_as_processed",
     "save_feedback", "get_last_feedbacks", "get_unposted_feedbacks", "mark_feedbacks_as_posted"
 ]

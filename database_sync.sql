@@ -71,6 +71,11 @@ ALTER TABLE vk_esoteric_users ADD COLUMN IF NOT EXISTS level_3_counted BOOLEAN D
 -- is_vip_unlimited (utils/logic.py), но отсутствовала в схеме - PATCH падал 400 (PGRST204),
 -- весь VIP-безлимит не работал
 ALTER TABLE vk_esoteric_users ADD COLUMN IF NOT EXISTS vip_unlimited_expires_at TEXT;
+-- Unified Account (VK + Telegram): см. также database/tg_unified_account_migration.sql
+ALTER TABLE vk_esoteric_users ADD COLUMN IF NOT EXISTS account_id UUID DEFAULT gen_random_uuid();
+ALTER TABLE vk_esoteric_users ADD COLUMN IF NOT EXISTS tg_id BIGINT;
+ALTER TABLE vk_esoteric_users ADD COLUMN IF NOT EXISTS tg_username TEXT DEFAULT '';
+ALTER TABLE vk_esoteric_users ADD COLUMN IF NOT EXISTS primary_platform TEXT DEFAULT 'vk';
 
 
 -- 2. CREATE AUXILIARY TABLES

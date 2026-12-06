@@ -209,6 +209,8 @@ def profile_menu_kb(user: dict | None = None) -> str:
     status = user.get("verification_status") if user else None
     if status not in ("linked", "merged"):
         buttons.append(("📧 Привязать Email", {"cmd": "profile_action", "action": "bind_email"}, KeyboardButtonColor.PRIMARY))
+    if not (user and user.get("tg_id")):
+        buttons.append(("📱 Привязать Telegram", {"cmd": "profile_action", "action": "bind_telegram"}, KeyboardButtonColor.PRIMARY))
     buttons.append(("⚙️ Настройки", {"cmd": "profile_action", "action": "settings"}, KeyboardButtonColor.SECONDARY))
     return vertical_kb(buttons, nav_buttons=[
         ("🏠 В МЕНЮ", "main_menu", KeyboardButtonColor.SECONDARY)

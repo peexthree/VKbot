@@ -2,6 +2,7 @@ import asyncio
 import json
 import os
 import random
+import secrets
 import time
 from typing import Any, Optional
 
@@ -608,12 +609,13 @@ PENDING_TEASER_TTL = 604800  # 7 дней
 USER_CACHE_TTL = 45  # для обратной совместимости
 
 
-async def invalidate_user_cache(vk_id: int | str):
+async def invalidate_user_cache(vk_id: int | str | None = None, *, tg_id: int | None = None, account_id: str | None = None):
     """Сбрасывает кэш профиля в оперативной памяти после обновления в БД."""
     try:
-        from database.core import _user_cache
+        from database.core import _invalidate_user_caches
 
-        _user_cache.pop(int(vk_id), None)
+        parsed_vk = int(vk_id) if vk_id is not None else None
+        _invalidate_user_caches(vk_id=parsed_vk, tg_id=tg_id, account_id=account_id)
     except Exception:
         pass
 
@@ -699,3 +701,92 @@ async def get_birth_data_or_fallback(
             return parsed
 
     return None
+
+
+# =====================================================================
+# MULTI-PLATFORM HELPERS (VK + Telegram Unified Account)
+# =====================================================================
+_tg_file_id_l1: dict[str, str] = {}
+
+
+def platform_key(platform: str, user_id: int | str) -> str:
+    """Формирует изолированный ключ для FSM/кэша (например, 'tg:12345')."""
+    return f"{platform}:{user_id}"
+
+
+async def acquire_distributed_lock(lock_key: str, ttl: int = 15) -> bool:
+    """Распределённый Redis-лок для кросс-сервисных операций (баланс, склейка аккаунтов)."""
+    full_key = f"dlock:{lock_key}"
+    if not os.getenv("UPSTASH_REDIS_REST_URL"):
+        return await acquire_lock(full_key, ttl=ttl)
+    try:
+        res = await redis_client.set(full_key, "1", nx=True, ex=ttl)
+        return bool(res)
+    except Exception as e:
+        logger.warning(f"Redis distributed lock error ({full_key}): {e}")
+        return await acquire_lock(full_key, ttl=ttl)
+
+
+async def release_distributed_lock(lock_key: str):
+    """Освобождает распределённый Redis-лок."""
+    full_key = f"dlock:{lock_key}"
+    await release_lock(full_key)
+    if not os.getenv("UPSTASH_REDIS_REST_URL"):
+        return
+    try:
+        await redis_client.delete(full_key)
+    except Exception as e:
+        logger.debug(f"Redis distributed unlock error ({full_key}): {e}")
+
+
+async def create_link_token(vk_id: int, ttl: int = 600) -> str:
+    """Создаёт одноразовый токен в Redis для привязки Telegram к VK-аккаунту."""
+    token = secrets.token_urlsafe(12)
+    await redis_client.set(f"link:token:{token}", str(vk_id), ex=ttl)
+    return token
+
+
+async def consume_link_token(token: str) -> int | None:
+    """Читает и однократно сжигает токен привязки, возвращая vk_id."""
+    if not token:
+        return None
+    key = f"link:token:{token}"
+    try:
+        val = await redis_client.get(key)
+        if not val:
+            return None
+        await redis_client.delete(key)
+        if isinstance(val, bytes):
+            val = val.decode("utf-8")
+        return int(val)
+    except Exception as e:
+        logger.warning(f"Redis consume_link_token error: {e}")
+        return None
+
+
+async def get_tg_file_id(asset_key: str) -> str | None:
+    """Возвращает кешированный Telegram file_id для ассета (L1 -> Redis)."""
+    if asset_key in _tg_file_id_l1:
+        return _tg_file_id_l1[asset_key]
+    try:
+        res = await redis_client.get(f"tg:file_id:{asset_key}")
+        if res:
+            if isinstance(res, bytes):
+                res = res.decode("utf-8")
+            _tg_file_id_l1[asset_key] = str(res)
+            return str(res)
+    except Exception as e:
+        logger.debug(f"Redis get_tg_file_id error ({asset_key}): {e}")
+    return None
+
+
+async def set_tg_file_id(asset_key: str, file_id: str, ttl: int = 86400 * 30):
+    """Сохраняет Telegram file_id в L1 и Redis для мгновенной повторной отправки."""
+    if len(_tg_file_id_l1) > 2000:
+        _tg_file_id_l1.clear()
+    _tg_file_id_l1[asset_key] = file_id
+    try:
+        await redis_client.set(f"tg:file_id:{asset_key}", file_id, ex=ttl)
+    except Exception as e:
+        logger.debug(f"Redis set_tg_file_id error ({asset_key}): {e}")
+

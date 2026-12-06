@@ -1712,6 +1712,39 @@ async def _message_event_handler_wrapped(event: dict, skip_lock: bool = False):
                     message="📧 Введи свой Email для привязки аккаунта и переноса прогресса в мобильное приложение АНТИ-ТАР:",
                     keyboard=kb.get_json(),
                 )
+            elif action == "bind_telegram":
+                tg_username = os.getenv("TG_BOT_USERNAME", "").strip().lstrip("@")
+                kb = Keyboard(inline=True)
+                if tg_username:
+                    from cache import create_link_token
+
+                    token = await create_link_token(vk_id, ttl=600)
+                    deep_link = f"https://t.me/{tg_username}?start=link_{token}"
+                    kb.add(
+                        OpenLink(deep_link, "🚀 Открыть Telegram-бота"),
+                    )
+                    kb.row()
+                    msg_text = (
+                        "📱 Привязка Telegram-аккаунта\n\n"
+                        "Нажми кнопку ниже и запусти бота (кнопка Start). "
+                        "Твой баланс энергии, скины и коллекция карт объединятся автоматически.\n\n"
+                        f"⏳ Ссылка действует 10 минут:\n{deep_link}"
+                    )
+                else:
+                    msg_text = "📱 Telegram-бот сейчас настраивается — совсем скоро здесь появится ссылка для привязки!"
+                kb.add(
+                    Callback(
+                        "⬅️ Назад в профиль",
+                        payload={"cmd": "profile_action", "action": "back_to_profile"},
+                    ),
+                    color=KeyboardButtonColor.SECONDARY,
+                )
+                await safe_edit(
+                    peer_id=peer_id,
+                    conversation_message_id=conv_id,
+                    message=msg_text,
+                    keyboard=kb.get_json(),
+                )
             elif action == "change_data":
                 await set_user_state(
                     vk_id,

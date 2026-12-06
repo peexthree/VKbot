@@ -1,0 +1,172 @@
+"""Базовые хендлеры Telegram-бота: /start, привязка VK-аккаунта, профиль и меню."""
+
+import html
+from aiogram import F, Router
+from aiogram.filters import CommandObject, CommandStart
+from aiogram.types import CallbackQuery, Message
+from loguru import logger
+
+from bots.tg.keyboards import back_to_menu_kb, main_menu_kb
+from bots.tg.ui import ghost_edit
+from cache import (
+    acquire_distributed_lock,
+    consume_link_token,
+    release_distributed_lock,
+)
+from database import create_tg_user, get_user_by_tg, link_tg_to_vk_account
+
+router = Router(name="start")
+
+
+def _format_menu_text(user: dict, notice: str = "") -> str:
+    name = html.escape(user.get("first_name") or "Путник")
+    balance = int(user.get("balance") or 0)
+    vk_status = "✅ Привязан" if user.get("vk_id") else "⚪ Не привязан"
+    prefix = f"{notice}\n\n" if notice else ""
+    return (
+        f"{prefix}"
+        f"🌙 <b>АНТИ-ТАР — Пространство Оракула</b>\n\n"
+        f"Привет, <b>{name}</b>!\n"
+        f"⚡ Энергия: <b>{balance}</b>\n"
+        f"🔗 Аккаунт VK: {vk_status}\n\n"
+        f"Выбери действие ниже:"
+    )
+
+
+async def _ensure_tg_user(tg_id: int, first_name: str = "", tg_username: str = "") -> dict | None:
+    user = await get_user_by_tg(tg_id)
+    if user:
+        return user
+    return await create_tg_user(tg_id, first_name=first_name, tg_username=tg_username)
+
+
+@router.message(CommandStart())
+async def cmd_start(message: Message, command: CommandObject) -> None:
+    if not message.from_user or not message.bot:
+        return
+
+    tg_id = message.from_user.id
+    first_name = message.from_user.first_name or ""
+    tg_username = message.from_user.username or ""
+    args = (command.args or "").strip()
+
+    notice = ""
+    if args.startswith("link_"):
+        token = args.removeprefix("link_").strip()
+        vk_id = await consume_link_token(token)
+        if not vk_id:
+            notice = "⚠️ Ссылка привязки устарела или уже использована. Запроси новую в VK-боте."
+        else:
+            lock_key = f"link:{vk_id}:{tg_id}"
+            if await acquire_distributed_lock(lock_key, ttl=15):
+                try:
+                    res = await link_tg_to_vk_account(vk_id, tg_id, tg_username=tg_username)
+                    status = res.get("status")
+                    if status in ("linked", "already_linked"):
+                        notice = "✨ <b>Аккаунт VK успешно привязан!</b> Баланс и прогресс объединены."
+                    elif status == "vk_already_linked_other":
+                        notice = "⚠️ Этот VK-аккаунт уже привязан к другому Telegram."
+                    elif status == "tg_already_linked_other":
+                        notice = "⚠️ Этот Telegram уже привязан к другому VK-аккаунту."
+                    else:
+                        notice = "⚠️ Звёзды сегодня туманны, не удалось завершить привязку. Попробуй позже."
+                finally:
+                    await release_distributed_lock(lock_key)
+            else:
+                notice = "⏳ Привязка уже выполняется, подожди пару секунд."
+
+    user = await _ensure_tg_user(tg_id, first_name=first_name, tg_username=tg_username)
+    if not user:
+        await message.answer("Звёзды сегодня туманны, попробуй через минуту.")
+        return
+
+    await ghost_edit(
+        message.bot,
+        message.chat.id,
+        _format_menu_text(user, notice=notice),
+        reply_markup=main_menu_kb(is_vk_linked=bool(user.get("vk_id"))),
+    )
+
+
+@router.callback_query(F.data == "tg:menu")
+async def cb_menu(callback: CallbackQuery) -> None:
+    await callback.answer()
+    if not callback.from_user or not callback.message or not callback.bot:
+        return
+    user = await _ensure_tg_user(
+        callback.from_user.id,
+        first_name=callback.from_user.first_name or "",
+        tg_username=callback.from_user.username or "",
+    )
+    if not user:
+        return
+    await ghost_edit(
+        callback.bot,
+        callback.message.chat.id,
+        _format_menu_text(user),
+        reply_markup=main_menu_kb(is_vk_linked=bool(user.get("vk_id"))),
+        message_id=callback.message.message_id,
+    )
+
+
+@router.callback_query(F.data == "tg:profile")
+async def cb_profile(callback: CallbackQuery) -> None:
+    await callback.answer()
+    if not callback.from_user or not callback.message or not callback.bot:
+        return
+    user = await get_user_by_tg(callback.from_user.id)
+    if not user:
+        user = await _ensure_tg_user(
+            callback.from_user.id,
+            first_name=callback.from_user.first_name or "",
+            tg_username=callback.from_user.username or "",
+        )
+    if not user:
+        return
+
+    birth = html.escape(user.get("birth_date") or "не указана")
+    skin = html.escape(user.get("active_skin") or "olesya")
+    balance = int(user.get("balance") or 0)
+    vk_line = f"ID {user['vk_id']}" if user.get("vk_id") else "не привязан"
+
+    text = (
+        f"✨ <b>Твой единый профиль</b>\n\n"
+        f"⚡ Баланс энергии: <b>{balance}</b>\n"
+        f"🔮 Активный проводник: <b>{skin}</b>\n"
+        f"🎂 Дата рождения: <b>{birth}</b>\n"
+        f"🔗 VK: <b>{vk_line}</b>"
+    )
+    await ghost_edit(
+        callback.bot,
+        callback.message.chat.id,
+        text,
+        reply_markup=back_to_menu_kb(),
+        message_id=callback.message.message_id,
+    )
+
+
+@router.callback_query(F.data == "tg:link_info")
+async def cb_link_info(callback: CallbackQuery) -> None:
+    await callback.answer()
+    if not callback.message or not callback.bot:
+        return
+    text = (
+        "🔗 <b>Привязка аккаунта VK</b>\n\n"
+        "Чтобы объединить баланс, скины и коллекцию карт с ботом ВКонтакте:\n"
+        "1. Открой бота АНТИ-ТАР во ВКонтакте.\n"
+        "2. Нажми «Привязать Telegram» в профиле.\n"
+        "3. Перейди по полученной ссылке сюда и нажми <b>Start</b>."
+    )
+    await ghost_edit(
+        callback.bot,
+        callback.message.chat.id,
+        text,
+        reply_markup=back_to_menu_kb(),
+        message_id=callback.message.message_id,
+    )
+
+
+@router.callback_query(F.data.in_({"tg:tarot_menu", "tg:topup"}))
+async def cb_coming_soon(callback: CallbackQuery) -> None:
+    logger.info(f"TG user {callback.from_user.id} clicked {callback.data}")
+    await callback.answer("Этот раздел подключаем на следующем этапе ✨", show_alert=False)
