@@ -403,6 +403,169 @@ const MARQUEE_PHRASES = {
   ],
 };
 
+const TAROT_SPREADS_DATA = [
+  {
+    key: 'tarot_pause_end',
+    cat: 'triad',
+    img: 'assets/services/tarot_pause_end.jpg',
+    cost: 400,
+    cards: 3,
+    pdf: false,
+    badge_ru: 'ХИТ • 3 АРКАНА',
+    badge_en: 'HIT • 3 ARCANAS',
+    title_ru: '⚡ Пауза или Конец',
+    title_en: '⚡ Pause or Final End',
+    desc_ru: 'Отрезвляющий ответ: пауза в отношениях или окончательный финал? Есть ли шанс на возобновление и что мешает.',
+    desc_en: 'A sobering answer: is this just a pause or the final end? Chances of reunion and hidden blocks.',
+    pos_ru: ['Что сейчас: пауза или завершение?', 'Есть ли у этой связи продолжение?', 'Что мешает возобновлению?'],
+    pos_en: ['Current state: pause or end?', 'Does this bond have a future?', 'What blocks reconciliation?'],
+  },
+  {
+    key: 'tarot_fiance',
+    cat: 'triad',
+    img: 'assets/services/tarot_fiance.jpg',
+    cost: 400,
+    cards: 3,
+    pdf: false,
+    badge_ru: 'ХИТ • 3 АРКАНА',
+    badge_en: 'HIT • 3 ARCANAS',
+    title_ru: '💍 Судьбоносная встреча',
+    title_en: '💍 Destined Encounter',
+    desc_ru: 'Характер будущего партнёра, обстоятельства вашей встречи и главный урок, который важно осознать уже сейчас.',
+    desc_en: 'Character of your future partner, meeting circumstances, and key insight to notice now.',
+    pos_ru: ['Кто ваш суженый(ая) по характеру', 'Обстоятельства вашей встречи', 'Что важно понять уже сейчас'],
+    pos_en: ['Who your destined partner is', 'How and where you may meet', 'What to realize right now'],
+  },
+  {
+    key: 'tarot_attitude',
+    cat: 'triad',
+    img: 'assets/services/tarot_attitude.jpg',
+    cost: 500,
+    cards: 3,
+    pdf: false,
+    badge_ru: 'КЛАССИКА ТРИАДЫ',
+    badge_en: 'CLASSIC TRIAD',
+    title_ru: '👁 Отношение партнёра к Вам',
+    title_en: '👁 Partner’s True Attitude',
+    desc_ru: 'Классическая триада: что человек думает о вас на самом деле, что чувствует в глубине сердца и какие шаги планирует.',
+    desc_en: 'Classic triad: what they truly think of you, feel deep inside, and plan to do next.',
+    pos_ru: ['Мысли партнёра', 'Чувства партнёра', 'Намерения и действия'],
+    pos_en: ['Partner’s thoughts', 'Partner’s feelings', 'Partner’s intentions'],
+  },
+  {
+    key: 'tarot_misses',
+    cat: 'deep',
+    img: 'assets/services/tarot_misses.jpg',
+    cost: 700,
+    cards: 5,
+    pdf: false,
+    badge_ru: 'ТОП • 5 АРКАНОВ',
+    badge_en: 'TOP • 5 ARCANAS',
+    title_ru: '💔 Скучает ли партнёр',
+    title_en: '💔 Do They Miss You?',
+    desc_ru: 'Взгляд сквозь расстояние и молчание: скучает ли человек, что мешает быть вместе, чувства, перспектива и совет карт.',
+    desc_en: 'Through distance and silence: do they miss you, what stands in the way, and what comes next.',
+    pos_ru: ['Скучает ли партнёр', 'Что мешает быть вместе', 'Истинные чувства', 'Будем ли мы вместе', 'Совет карт'],
+    pos_en: ['Do they miss you?', 'What stands between you', 'True feelings', 'Will you be together?', 'Card advice'],
+  },
+  {
+    key: 'tarot_future',
+    cat: 'deep',
+    img: 'assets/services/tarot_future.jpg',
+    cost: 800,
+    cards: 7,
+    pdf: false,
+    badge_ru: '7 АРКАНОВ',
+    badge_en: '7 ARCANAS',
+    title_ru: '🔮 Наше Будущее',
+    title_en: '🔮 Our Future Together',
+    desc_ru: 'Подробный срез отношений из 7 арканов: как вас видит партнёр, его натура, скрытые планы, плюсы/минусы и прогноз.',
+    desc_en: 'A 7-card relationship deep dive: how they see you, hidden plans, strengths/weaknesses, and outlook.',
+    pos_ru: ['Как партнёр вас видит', 'Чувства к вам', 'Натура партнёра', 'Скрытые планы', 'Будущее и как себя вести'],
+    pos_en: ['How they see you', 'Feelings toward you', 'Their true nature', 'Hidden plans', 'Future & strategy'],
+  },
+  {
+    key: 'tarot_winter',
+    cat: 'deep',
+    img: 'assets/services/tarot_winter.jpg',
+    cost: 800,
+    cards: 8,
+    pdf: true,
+    badge_ru: 'СЕЗОН • 8 АРКАНОВ + PDF',
+    badge_en: 'SEASON • 8 ARCANAS + PDF',
+    title_ru: '❄️ Расклад ЗИМА',
+    title_en: '❄️ WINTER Spread',
+    desc_ru: 'Главный сезонный прогноз из 8 арканов с PDF: символ зимы, любовь, деньги, окружение, здоровье и главный сюрприз.',
+    desc_en: '8-card seasonal forecast with PDF: love, money, social circle, energy, surprise, and final outcome.',
+    pos_ru: ['Карта-символ зимы', 'Внутреннее состояние', 'Любовь', 'Работа и финансы', 'Неожиданность и итог'],
+    pos_en: ['Winter symbol card', 'Inner state', 'Love shifts', 'Work & money', 'Surprise & outcome'],
+  },
+  {
+    key: 'tarot_future_love',
+    cat: 'deep',
+    img: 'assets/services/tarot_future_love.jpg',
+    cost: 1000,
+    cards: 10,
+    pdf: true,
+    badge_ru: '10 АРКАНОВ + PDF',
+    badge_en: '10 ARCANAS + PDF',
+    title_ru: '❤️ Моя Будущая Любовь',
+    title_en: '❤️ My Future Love',
+    desc_ru: 'Фундаментальный путеводитель к любви из 10 арканов: скрытые блоки, где и когда произойдёт встреча и первое впечатление.',
+    desc_en: '10-card roadmap to love: hidden blocks, where and when you meet, first impression, and guidance.',
+    pos_ru: ['Почему встреча ещё не произошла', 'Как снять преграды', 'Где и когда встреча', 'Первое впечатление и напутствие'],
+    pos_en: ['Hidden love blocks', 'How to overcome them', 'Where & when you meet', 'First impression & guidance'],
+  },
+  {
+    key: 'tarot_kaleidoscope',
+    cat: 'deep',
+    img: 'assets/services/tarot_kaleidoscope.jpg',
+    cost: 1200,
+    cards: 10,
+    pdf: true,
+    badge_ru: 'ПАНОРАМА • 10 АРКАНОВ + PDF',
+    badge_en: 'PANORAMA • 10 ARCANAS + PDF',
+    title_ru: '🎨 Калейдоскоп',
+    title_en: '🎨 Life Kaleidoscope',
+    desc_ru: 'Все сферы жизни в одном срезе из 10 карт: деньги, любовь, окружение, неожиданные события, точки влияния и итог периода.',
+    desc_en: 'All life spheres in one 10-card scan: money, love, social circle, surprises, leverage points, and outcome.',
+    pos_ru: ['Общий фон и главная тема', 'Работа и деньги', 'Личная жизнь', 'Неожиданное событие', 'Точка силы и итог'],
+    pos_en: ['Period background & theme', 'Work & money', 'Personal life', 'Unexpected event', 'Power point & outcome'],
+  },
+  {
+    key: 'tarot_relationship',
+    cat: 'vip',
+    img: 'assets/services/tarot_relationship.jpg',
+    cost: 1900,
+    cards: 20,
+    pdf: true,
+    badge_ru: 'VIP • 20 АРКАНОВ + PDF-КНИГА',
+    badge_en: 'VIP • 20 ARCANAS + PDF BOOK',
+    title_ru: '💖 Наши Отношения (VIP)',
+    title_en: '💖 Our Relationship (VIP)',
+    desc_ru: 'Премиальный парный разбор из 20 арканов с личной PDF-книгой: чувства, ожидания, роли, барьеры, общие цели и финал пары.',
+    desc_en: 'Premium 20-card couple blueprint saved as a personal PDF book: feelings, roles, barriers, and destiny.',
+    pos_ru: ['Текущее состояние и взгляды обоих', 'Сильные и слабые стороны каждого', 'Ожидания и роли в паре', 'Куда ведут отношения (и ещё 16 позиций в PDF)'],
+    pos_en: ['Current state & mutual views', 'Strengths & weak spots of both', 'Expectations & roles', 'Where it leads (+16 positions in PDF)'],
+  },
+  {
+    key: 'tarot_new_me',
+    cat: 'vip',
+    img: 'assets/services/tarot_new_me.jpg',
+    cost: 2900,
+    cards: 20,
+    pdf: true,
+    badge_ru: 'VIP • 20 АРКАНОВ + PDF-КНИГА',
+    badge_en: 'VIP • 20 ARCANAS + PDF BOOK',
+    title_ru: '👑 Новое Я (VIP)',
+    title_en: '👑 The New Me (VIP)',
+    desc_ru: 'Глубинная трансформация личности из 20 арканов с PDF-книгой: что отпустить, скрытые страхи, точка опоры и выход в новое Я.',
+    desc_en: 'Deep 20-card personal transformation with a PDF book: what to release, hidden fears, anchor, and rebirth.',
+    pos_ru: ['Что пора отпустить из прошлого', 'Какой страх тормозит рост', 'Личный источник энергии', 'Ключ к целостности (и ещё 16 позиций в PDF)'],
+    pos_en: ['What to release from the past', 'Fear holding back growth', 'Personal energy source', 'Key to wholeness (+16 positions in PDF)'],
+  },
+];
+
 const I18N = {
   ru: {
     page_title: 'АНТИ-ТАР — 20 ИИ-наставников, Таро, Окуломантия и Хиромантия',
@@ -410,6 +573,7 @@ const I18N = {
     nav_examples: 'Примеры ИИ',
     nav_personas: '20 Персонажей',
     nav_services: 'Услуги',
+    nav_spreads: 'Расклады',
     nav_pricing: 'Тарифы',
     nav_faq: 'FAQ',
     btn_start_vk: 'Открыть в VK',
@@ -457,9 +621,18 @@ const I18N = {
     filter_base: 'Базовые (3)',
     filter_premium: 'Премиум (7)',
     filter_ach: 'Ачивки (10)',
+    ach_hint: '💡 10 достиженческих скинов открываются бесплатно за активность: ежедневный стрик визитов, коллекцию Гримуара (0/78 карт), приглашения в «Синдикат» (до ранга Теневого Архитектора) и выполнение квестов.',
     services_eyebrow: '04 // КАТАЛОГ МОДУЛЕЙ',
     services_title: 'Оракулы, сканеры по фото и авторские расклады',
     services_sub: 'Листайте карусель, чтобы увидеть реальные модули внутри бота — от окуломантии и хиромантии до Гримуара и Синдиката.',
+    spreads_kicker: '04.5 // 10 АВТОРСКИХ РАСКЛАДОВ ТАРО',
+    spreads_title: 'От экспресс-триады за 400 ✨ до VIP-книги на 20 Арканов',
+    spreads_sub: 'Каждый расклад — готовый сценарий со строгими позициями: от острых вопросов в любви до глубокой трансформации личности с сохранением в глянцевый PDF.',
+    sp_filter_all: 'Все (10)',
+    sp_filter_triad: 'Триады 400–500 ✨ (3)',
+    sp_filter_deep: 'Глубокие 700–1200 ✨ (5)',
+    sp_filter_vip: 'VIP 20 Арканов + PDF (2)',
+    sp_positions_toggle: 'Посмотреть позиции расклада ↓',
     ritual_badge: '05 // БЕСПЛАТНЫЙ РИТУАЛ (78 КАРТ)',
     ritual_title: 'Вытяни свою Карту Дня из полной колоды',
     ritual_desc: 'Нажмите на кнопку — система вытянет случайный Аркан из 78 карт колоды АНТИ-ТАР с 3D-переворотом. Полный персональный разбор с учётом вашей даты рождения ждёт в VK.',
@@ -493,7 +666,7 @@ const I18N = {
     t3_f2: 'Полный безлимит на ИИ-Сонник и Хиромантию',
     t3_f3: 'Вечный доступ к полной Натальной карте',
     t_btn: 'Подключить в VK',
-    pricing_note: 'Пакеты пополнения энергии: от 99 ₽ (трипваер) и 500 ₽ (5 000 ✨) до 3 500 ₽ (50 000 ✨ — выгода 30%). Оплата через VK Pay, ЮKassa или VK Donut.',
+    pricing_note: 'Быстрый «Микро-инсайт» — от 100 ✨ (10 ₽). Пакеты пополнения: от 99 ₽ (трипваер) и 500 ₽ (5 000 ✨) до 3 500 ₽ (50 000 ✨ — выгода 30%). Hook&Pay: при доплате за тизер вы получаете и разбор, и всю энергию. Оплата через ЮKassa, VK Pay или VK Donut.',
     tech_eyebrow: '07 // ИНЖЕНЕРНЫЙ УРОВЕНЬ',
     tech_title: 'Почему АНТИ-ТАР работает как SaaS',
     tech_sub: 'Под капотом — асинхронный движок, Redis-блокировки, память контекста и анти-фрод биллинг.',
@@ -501,10 +674,14 @@ const I18N = {
     f1_d: 'Бот редактирует текущее окно вместо того, чтобы заваливать чат десятками сообщений.',
     f2_t: 'Память и теги',
     f2_d: 'ИИ запоминает ключевые события и прошлые запросы пользователя для точных разборов.',
-    f3_t: 'Анти-фрод списание',
-    f3_d: 'Энергия звёзд списывается строго после успешной генерации ответа ИИ.',
-    f4_t: 'PDF-отчёты и Гримуар',
-    f4_d: 'Генерация глянцевых PDF-документов, коллекция карт, ранги и квесты.',
+    f3_t: 'Анти-фрод и Hook&Pay',
+    f3_d: 'Энергия звёзд списывается строго после успешного ответа ИИ, а при доплате за тизер баланс не сгорает.',
+    f4_t: 'Гримуар 0/78 и PDF-книги',
+    f4_d: 'Коллекция из 78 карт, уровни и ранги до Теневого Архитектора, плюс глянцевые PDF-отчёты.',
+    f5_t: 'Сезонный круг «8 Врат»',
+    f5_d: 'Имболк, Остара, Белтейн, Лита, Лугнасад, Мабон, Самайн и Йоль органично вплетаются в Карту Дня и Шёпот звёзд.',
+    f6_t: '4 слоя матрицы и Микро-инсайт',
+    f6_d: 'Глубокий расчёт (Сексуальность, Деньги, Тень, Путь) по дате, времени и городу рождения + быстрый инсайт за 100 ✨.',
     faq_kicker: '08 // ЧАСТЫЕ ВОПРОСЫ',
     faq_title: 'Ответы на главные вопросы',
     faq_sub: 'Всё о бесплатном доступе, оплате, приватности данных и работе фото-сканеров.',
@@ -534,6 +711,7 @@ const I18N = {
     nav_examples: 'AI Examples',
     nav_personas: '20 Personas',
     nav_services: 'Services',
+    nav_spreads: 'Spreads',
     nav_pricing: 'Pricing',
     nav_faq: 'FAQ',
     btn_start_vk: 'Open in VK',
@@ -581,9 +759,18 @@ const I18N = {
     filter_base: 'Base (3)',
     filter_premium: 'Premium (7)',
     filter_ach: 'Achievements (10)',
+    ach_hint: '💡 10 achievement skins unlock for free through activity: daily visit streaks, Grimoire collection (0/78 cards), Syndicate invites (up to Shadow Architect rank), and quests.',
     services_eyebrow: '04 // FEATURE CATALOG',
     services_title: 'Oracles, Photo Scanners & Signature Spreads',
     services_sub: 'Scroll the carousel to explore real modules inside the bot — from oculomancy and palmistry to Grimoire and Syndicate.',
+    spreads_kicker: '04.5 // 10 SIGNATURE TAROT SPREADS',
+    spreads_title: 'From 400 ✨ Express Triads to 20-Card VIP PDF Books',
+    spreads_sub: 'Each spread is a structured scenario with fixed positions — from sharp relationship questions to deep 20-card transformation saved as a glossy PDF.',
+    sp_filter_all: 'All (10)',
+    sp_filter_triad: 'Triads 400–500 ✨ (3)',
+    sp_filter_deep: 'Deep 700–1200 ✨ (5)',
+    sp_filter_vip: 'VIP 20 Cards + PDF (2)',
+    sp_positions_toggle: 'View spread positions ↓',
     ritual_badge: '05 // FREE RITUAL (78 CARDS)',
     ritual_title: 'Draw your Card of the Day from the full deck',
     ritual_desc: 'Click the button to draw a random Arcana from all 78 cards of the ANTI-TAR deck with a 3D flip. Claim a deep personal breakdown in VK.',
@@ -617,7 +804,7 @@ const I18N = {
     t3_f2: 'Unlimited AI Dream Book & Palmistry',
     t3_f3: 'Lifetime access to full Natal Chart',
     t_btn: 'Activate in VK',
-    pricing_note: 'Energy top-up packs: from 99 ₽ (starter) and 500 ₽ (5 000 ✨) up to 3 500 ₽ (50 000 ✨ — 30% bonus). Pay via VK Pay, YooKassa, or VK Donut.',
+    pricing_note: 'Quick «Micro-Insight» starts at 100 ✨ (10 ₽). Top-up packs: from 99 ₽ and 500 ₽ (5 000 ✨) up to 3 500 ₽ (50 000 ✨ — 30% bonus). Hook&Pay: topping up for a teaser unlocks both the full reading and your energy. Pay via YooKassa, VK Pay, or VK Donut.',
     tech_eyebrow: '07 // ENGINEERING CRAFT',
     tech_title: 'Why ANTI-TAR runs like a true SaaS',
     tech_sub: 'Powered by an async engine, Redis locks, context tag memory, and anti-fraud billing.',
@@ -625,10 +812,14 @@ const I18N = {
     f1_d: 'Edits the active window instead of spamming your chat with dozens of messages.',
     f2_t: 'Memory & Tags',
     f2_d: 'AI remembers key events and past queries for sharper readings every time.',
-    f3_t: 'Anti-Fraud Billing',
-    f3_d: 'Energy is deducted strictly after a successful AI generation.',
-    f4_t: 'PDF Reports & Grimoire',
-    f4_d: 'Glossy PDF generation, card collection, ranks, and quests.',
+    f3_t: 'Anti-Fraud & Hook&Pay',
+    f3_d: 'Energy is deducted strictly after a successful AI reply, and teaser top-ups grant both the reading and full balance.',
+    f4_t: 'Grimoire 0/78 & PDF Books',
+    f4_d: '78-card collection, levels and ranks up to Shadow Architect, plus glossy PDF reports.',
+    f5_t: 'Seasonal Wheel «8 Gates»',
+    f5_d: 'Imbolc, Ostara, Beltane, Litha, Lughnasadh, Mabon, Samhain, and Yule weave naturally into Card of the Day & Whisper of Stars.',
+    f6_t: '4 Matrix Layers & Micro-Insight',
+    f6_d: 'Deep blueprint (Sexuality, Money, Shadow, Path) by birth date, time & city + instant 100 ✨ Micro-Insight.',
     faq_kicker: '08 // FAQ',
     faq_title: 'Frequently Asked Questions',
     faq_sub: 'Everything about free access, pricing, data privacy, and photo scanners.',
@@ -754,6 +945,7 @@ const LEGAL_HTML = {
 
 let currentLang = 'ru';
 let currentPersonaFilter = 'all';
+let currentSpreadFilter = 'all';
 let currentSimKey = 'olesya';
 let currentCard = null;
 let cardDrawn = false;
@@ -901,6 +1093,49 @@ function renderServices() {
   updateCarouselCounter('servicesTrack', 'servicesCounter');
 }
 
+function renderSpreads() {
+  const track = document.getElementById('spreadsTrack');
+  if (!track) return;
+  const list =
+    currentSpreadFilter === 'all'
+      ? TAROT_SPREADS_DATA
+      : TAROT_SPREADS_DATA.filter((sp) => sp.cat === currentSpreadFilter);
+
+  const toggleLabel = I18N[currentLang].sp_positions_toggle;
+  track.innerHTML = list
+    .map((sp) => {
+      const title = currentLang === 'ru' ? sp.title_ru : sp.title_en;
+      const desc = currentLang === 'ru' ? sp.desc_ru : sp.desc_en;
+      const badge = currentLang === 'ru' ? sp.badge_ru : sp.badge_en;
+      const positions = currentLang === 'ru' ? sp.pos_ru : sp.pos_en;
+      const rub = Math.round(sp.cost / 10);
+      return `
+        <article class="slide-card">
+          <div class="slide-media">
+            <img src="${sp.img}" alt="${title}" loading="lazy" />
+          </div>
+          <div class="slide-body">
+            <div class="spread-meta">
+              <span class="tag-badge ${sp.cat === 'vip' ? 'premium' : ''}">${badge}</span>
+              <span class="spread-price">${sp.cost} ✨ · ${rub} ₽</span>
+            </div>
+            <h3>${title}</h3>
+            <p>${desc}</p>
+            <details class="spread-positions">
+              <summary>${toggleLabel}</summary>
+              <ul>
+                ${positions.map((p) => `<li>${p}</li>`).join('')}
+              </ul>
+            </details>
+          </div>
+        </article>
+      `;
+    })
+    .join('');
+
+  updateCarouselCounter('spreadsTrack', 'spreadsCounter');
+}
+
 function renderDrawnCard() {
   if (!currentCard) return;
   const nameEl = document.getElementById('ritualCardName');
@@ -940,6 +1175,7 @@ function applyLanguage(lang) {
   renderSim(currentSimKey);
   renderPersonas();
   renderServices();
+  renderSpreads();
   renderDrawnCard();
   renderLegalModals();
 }
@@ -959,6 +1195,17 @@ document.querySelectorAll('#personaFilters .filter-pill').forEach((pill) => {
   });
 });
 
+document.querySelectorAll('#spreadFilters .filter-pill').forEach((pill) => {
+  pill.addEventListener('click', () => {
+    currentSpreadFilter = pill.dataset.spreadFilter;
+    document.querySelectorAll('#spreadFilters .filter-pill').forEach((b) => b.classList.remove('active'));
+    pill.classList.add('active');
+    const track = document.getElementById('spreadsTrack');
+    if (track) track.scrollLeft = 0;
+    renderSpreads();
+  });
+});
+
 document.querySelectorAll('[data-scroll-target]').forEach((btn) => {
   btn.addEventListener('click', () => {
     const track = document.getElementById(btn.dataset.scrollTarget);
@@ -971,6 +1218,7 @@ document.querySelectorAll('[data-scroll-target]').forEach((btn) => {
 [
   ['personasTrack', 'personasCounter'],
   ['servicesTrack', 'servicesCounter'],
+  ['spreadsTrack', 'spreadsCounter'],
 ].forEach(([trackId, counterId]) => {
   const track = document.getElementById(trackId);
   if (track) {
@@ -1041,6 +1289,7 @@ renderMarquee();
 renderSim('olesya');
 renderPersonas();
 renderServices();
+renderSpreads();
 renderLegalModals();
 
 // Subtle 3D tilt on desktop hover

@@ -103,6 +103,7 @@
         <a href="#examples" data-i18n="nav_examples">Примеры ИИ</a>
         <a href="#personas" data-i18n="nav_personas">20 Персонажей</a>
         <a href="#services" data-i18n="nav_services">Услуги</a>
+        <a href="#spreads" data-i18n="nav_spreads">Расклады</a>
         <a href="#pricing" data-i18n="nav_pricing">Тарифы</a>
         <a href="#faq" data-i18n="nav_faq">FAQ</a>
       </nav>
@@ -327,6 +328,9 @@
         </div>
 
         <div id="personasTrack" class="carousel-track"></div>
+        <p id="achHint" class="ach-hint" data-i18n="ach_hint">
+          💡 10 достиженческих скинов открываются бесплатно за активность: ежедневный стрик визитов, коллекцию Гримуара (0/78 карт), приглашения в «Синдикат» (до ранга Теневого Архитектора) и выполнение квестов.
+        </p>
       </div>
     </section>
 
@@ -347,6 +351,35 @@
         </div>
 
         <div id="servicesTrack" class="carousel-track"></div>
+      </div>
+    </section>
+
+    <!-- 10 Author Tarot Spreads -->
+    <section id="spreads" class="section">
+      <div class="container">
+        <div class="section-header">
+          <div>
+            <div class="section-kicker" data-i18n="spreads_kicker">04.5 // 10 АВТОРСКИХ РАСКЛАДОВ ТАРО</div>
+            <h2 data-i18n="spreads_title">От экспресс-триады за 400 ✨ до VIP-книги на 20 Арканов</h2>
+            <p data-i18n="spreads_sub">Каждый расклад — готовый сценарий со строгими позициями: от острых вопросов в любви до глубокой трансформации личности с сохранением в глянцевый PDF.</p>
+          </div>
+        </div>
+
+        <div class="carousel-toolbar">
+          <div class="filter-pills" id="spreadFilters">
+            <button type="button" class="filter-pill active" data-spread-filter="all" data-i18n="sp_filter_all">Все (10)</button>
+            <button type="button" class="filter-pill" data-spread-filter="triad" data-i18n="sp_filter_triad">Триады 400–500 ✨ (3)</button>
+            <button type="button" class="filter-pill" data-spread-filter="deep" data-i18n="sp_filter_deep">Глубокие 700–1200 ✨ (5)</button>
+            <button type="button" class="filter-pill" data-spread-filter="vip" data-i18n="sp_filter_vip">VIP 20 Арканов + PDF (2)</button>
+          </div>
+          <div class="carousel-nav">
+            <span id="spreadsCounter" class="carousel-counter">1 / 10</span>
+            <button class="nav-circle" type="button" data-scroll-target="spreadsTrack" data-dir="-1" aria-label="Назад">←</button>
+            <button class="nav-circle" type="button" data-scroll-target="spreadsTrack" data-dir="1" aria-label="Вперёд">→</button>
+          </div>
+        </div>
+
+        <div id="spreadsTrack" class="carousel-track"></div>
       </div>
     </section>
 
@@ -475,7 +508,7 @@
         </div>
 
         <p class="pricing-note" data-i18n="pricing_note">
-          Пакеты пополнения энергии: от 99 ₽ (трипваер) и 500 ₽ (5 000 ✨) до 3 500 ₽ (50 000 ✨ — выгода 30%). Оплата через VK Pay, ЮKassa или VK Donut.
+          Быстрый «Микро-инсайт» — от 100 ✨ (10 ₽). Пакеты пополнения: от 99 ₽ (трипваер) и 500 ₽ (5 000 ✨) до 3 500 ₽ (50 000 ✨ — выгода 30%). Hook&Pay: при доплате за тизер вы получаете и разбор, и всю энергию. Оплата через ЮKassa, VK Pay или VK Donut.
         </p>
       </div>
     </section>
@@ -490,7 +523,7 @@
             <p data-i18n="tech_sub">Под капотом — асинхронный движок, Redis-блокировки, память контекста и анти-фрод биллинг.</p>
           </div>
         </div>
-        <div class="bento-grid">
+        <div class="bento-grid bento-6">
           <div class="bento-card">
             <span class="mono-index">01 // GHOST_UI</span>
             <h3 data-i18n="f1_t">Призрачный интерфейс</h3>
@@ -503,13 +536,23 @@
           </div>
           <div class="bento-card">
             <span class="mono-index">03 // FAIR_BILLING</span>
-            <h3 data-i18n="f3_t">Анти-фрод списание</h3>
-            <p data-i18n="f3_d">Энергия звёзд списывается строго после успешной генерации ответа ИИ.</p>
+            <h3 data-i18n="f3_t">Анти-фрод и Hook&Pay</h3>
+            <p data-i18n="f3_d">Энергия звёзд списывается строго после успешного ответа ИИ, а при доплате за тизер баланс не сгорает.</p>
           </div>
           <div class="bento-card">
             <span class="mono-index">04 // PDF_GRIMOIRE</span>
-            <h3 data-i18n="f4_t">PDF-отчёты и Гримуар</h3>
-            <p data-i18n="f4_d">Генерация глянцевых PDF-документов, коллекция карт, ранги и квесты.</p>
+            <h3 data-i18n="f4_t">Гримуар 0/78 и PDF-книги</h3>
+            <p data-i18n="f4_d">Коллекция из 78 карт, уровни и ранги до Теневого Архитектора, плюс глянцевые PDF-отчёты.</p>
+          </div>
+          <div class="bento-card">
+            <span class="mono-index">05 // SEASONAL_GATES</span>
+            <h3 data-i18n="f5_t">Сезонный круг «8 Врат»</h3>
+            <p data-i18n="f5_d">Имболк, Остара, Белтейн, Лита, Лугнасад, Мабон, Самайн и Йоль органично вплетаются в Карту Дня и Шёпот звёзд.</p>
+          </div>
+          <div class="bento-card">
+            <span class="mono-index">06 // MATRIX_4_LAYERS</span>
+            <h3 data-i18n="f6_t">4 слоя матрицы и Микро-инсайт</h3>
+            <p data-i18n="f6_d">Глубокий расчёт (Сексуальность, Деньги, Тень, Путь) по дате, времени и городу рождения + быстрый инсайт за 100 ✨.</p>
           </div>
         </div>
       </div>

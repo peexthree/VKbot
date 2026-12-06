@@ -784,6 +784,57 @@ img {
   color: var(--gold);
 }
 
+.ach-hint {
+  margin-top: 14px;
+  padding: 12px 16px;
+  border-radius: var(--radius-sm);
+  background: var(--accent-soft);
+  border: 1px solid rgba(167, 139, 250, 0.25);
+  font-size: 0.86rem;
+  color: var(--text-muted);
+}
+
+.spread-meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 4px;
+}
+
+.spread-price {
+  font-family: var(--mono);
+  font-size: 0.74rem;
+  font-weight: 700;
+  color: var(--gold);
+}
+
+.spread-positions {
+  margin-top: auto;
+  padding-top: 10px;
+  border-top: 1px dashed rgba(255, 255, 255, 0.1);
+  font-size: 0.8rem;
+  color: var(--text-muted);
+}
+
+.spread-positions summary {
+  cursor: pointer;
+  color: var(--accent-bright);
+  font-weight: 600;
+  list-style: none;
+}
+
+.spread-positions summary::-webkit-details-marker {
+  display: none;
+}
+
+.spread-positions ul {
+  margin: 8px 0 0 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
 /* Interactive Ritual Box */
 .ritual-panel {
   background: linear-gradient(135deg, #13111f, #0d0c15);
@@ -900,6 +951,22 @@ img {
 
 .bento-card:last-child {
   border-right: 0;
+}
+
+.bento-grid.bento-6 {
+  grid-template-columns: repeat(3, 1fr);
+}
+
+.bento-grid.bento-6 .bento-card {
+  border-bottom: 1px solid var(--border);
+}
+
+.bento-grid.bento-6 .bento-card:nth-child(3n) {
+  border-right: 0;
+}
+
+.bento-grid.bento-6 .bento-card:nth-last-child(-n+3) {
+  border-bottom: 0;
 }
 
 .bento-card .mono-index {
@@ -1321,7 +1388,8 @@ img {
   .free-perks-grid {
     grid-template-columns: repeat(2, 1fr);
   }
-  .bento-grid {
+  .bento-grid,
+  .bento-grid.bento-6 {
     grid-template-columns: repeat(2, 1fr);
   }
   .bento-card {
@@ -1334,6 +1402,7 @@ img {
 
 @media (max-width: 600px) {
   .bento-grid,
+  .bento-grid.bento-6,
   .metrics-bar,
   .free-perks-grid {
     grid-template-columns: 1fr;
