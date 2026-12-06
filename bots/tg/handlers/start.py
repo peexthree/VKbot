@@ -6,6 +6,14 @@ from aiogram.filters import Command, CommandObject, CommandStart
 from aiogram.types import CallbackQuery, Message
 
 from bots.tg.keyboards import back_to_menu_kb, main_menu_kb
+from bots.tg.profile_utils import (
+    calculate_rank,
+    get_lunar_phase_info,
+    get_seasonal_line,
+    get_skin_status_phrase,
+    grimoire_progress_bar,
+    touch_daily_streak,
+)
 from bots.tg.ui import ghost_edit, resolve_asset_path
 from cache import (
     acquire_distributed_lock,
@@ -20,14 +28,21 @@ router = Router(name="start")
 def _format_menu_text(user: dict, notice: str = "") -> str:
     name = html.escape(user.get("first_name") or "Путник")
     balance = int(user.get("balance") or 0)
-    vk_status = "✅ Привязан" if user.get("vk_id") else "⚪ Не привязан"
+    streak = int(user.get("visit_streak") or 0)
+    level, rank = calculate_rank(user)
+    skin = user.get("active_skin") or "olesya"
+    status_phrase = html.escape(get_skin_status_phrase(skin))
+    lunar_name, _ = get_lunar_phase_info()
+    seasonal = get_seasonal_line()
+    seasonal_block = f"\n{seasonal}" if seasonal else ""
     prefix = f"{notice}\n\n" if notice else ""
     return (
         f"{prefix}"
         f"🌙 <b>АНТИ-ТАР — Пространство Оракула</b>\n\n"
-        f"Привет, <b>{name}</b>!\n"
-        f"⚡ Энергия: <b>{balance}</b>\n"
-        f"🔗 Аккаунт VK: {vk_status}\n\n"
+        f"👤 <b>{name}</b> · <i>{rank} (Ур. {level})</i>\n"
+        f"⚡ Энергия: <b>{balance} ✨</b>  |  🔥 Стрик: <b>{streak} дн.</b>\n"
+        f"{lunar_name}{seasonal_block}\n\n"
+        f"💬 <i>«{status_phrase}»</i>\n\n"
         f"Выбери действие ниже:"
     )
 
@@ -96,6 +111,7 @@ async def cmd_start(message: Message, command: CommandObject) -> None:
                     user = await get_user_by_tg(tg_id) or user
                 notice = "🎁 <b>Ты пришёл по приглашению!</b> Тебе начислено +50 ✨ энергии."
 
+    user = await touch_daily_streak(tg_id, user)
     await ghost_edit(
         message.bot,
         message.chat.id,
@@ -138,6 +154,7 @@ async def cb_menu(callback: CallbackQuery) -> None:
     )
     if not user:
         return
+    user = await touch_daily_streak(callback.from_user.id, user)
     await ghost_edit(
         callback.bot,
         callback.message.chat.id,
@@ -163,17 +180,36 @@ async def cb_profile(callback: CallbackQuery) -> None:
     if not user:
         return
 
+    name = html.escape(user.get("first_name") or "Путник")
     birth = html.escape(user.get("birth_date") or "не указана")
+    city = html.escape(user.get("birth_city") or "")
+    birth_line = f"{birth} ({city})" if city else birth
     skin = html.escape(user.get("active_skin") or "olesya")
     balance = int(user.get("balance") or 0)
+    streak = int(user.get("visit_streak") or 0)
+    level, rank = calculate_rank(user)
+    unlocked = user.get("unlocked_cards") or {}
+    unlocked_cnt = len(unlocked) if isinstance(unlocked, (dict, list)) else 0
+    bar = grimoire_progress_bar(unlocked_cnt)
+    whisper = "🔔 Включён" if user.get("is_subscribed", True) else "🔕 Отключён"
     vk_line = f"ID {user['vk_id']}" if user.get("vk_id") else "не привязан"
 
+    destiny_line = ""
+    destiny_data = user.get("destiny_card_data") or {}
+    if isinstance(destiny_data, dict) and destiny_data.get("card_name"):
+        destiny_line = f"⭐ Карта Судьбы: <b>{html.escape(str(destiny_data['card_name']))}</b>\n"
+
     text = (
-        f"✨ <b>Твой единый профиль</b>\n\n"
-        f"⚡ Баланс энергии: <b>{balance}</b>\n"
-        f"🔮 Активный проводник: <b>{skin}</b>\n"
-        f"🎂 Дата рождения: <b>{birth}</b>\n"
-        f"🔗 VK: <b>{vk_line}</b>"
+        f"✨ <b>ЛИЧНЫЙ ПРОФИЛЬ</b>\n\n"
+        f"👤 <b>{name}</b> | <i>{rank}</i>\n"
+        f"💠 Уровень: <b>{level}</b> | 🔥 Стрик: <b>{streak} дн.</b>\n"
+        f"📍 Рождение: <b>{birth_line}</b>\n"
+        f"{destiny_line}"
+        f"🔮 Проводник: <b>{skin}</b>\n"
+        f"🛰 Шёпот звёзд: <b>{whisper}</b>\n"
+        f"🔗 VK: <b>{vk_line}</b>\n\n"
+        f"⚡ Баланс: <b>{balance} ✨</b>\n"
+        f"🃏 Гримуар: <b>{unlocked_cnt}/78</b> <code>[{bar}]</code>"
     )
     await ghost_edit(
         callback.bot,

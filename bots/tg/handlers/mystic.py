@@ -1,4 +1,4 @@
-"""Тайные знания Telegram-бота: Хиромантия (Vision), Сонник, Оракул и Мой круг (рефералы)."""
+"""Тайные знания Telegram-бота: Хиромантия (Vision), Окуломантия (Vision), Карта Судьбы, Микро-инсайт, Сонник, Оракул и Мой круг (рефералы)."""
 
 import asyncio
 import base64
@@ -36,11 +36,13 @@ from cache import (
     release_distributed_lock,
     set_fsm_state,
 )
+from cards_data import get_card_data
 from configs.models import MODELS
 from database import (
     add_energy_by_account,
     get_user_by_tg,
     spend_user_balance_by_account,
+    update_tg_user,
 )
 from prompts.base import BASE_SYSTEM_INSTRUCTION
 from prompts.personas import SKIN_MAP
@@ -48,11 +50,14 @@ from prompts.personas import SKIN_MAP
 router = Router(name="mystic")
 
 PALMISTRY_COST = 1200
+OCULOMANCY_COST = 1200
+MICRO_INSIGHT_COST = 100
 DREAM_COST = 300
 ORACLE_COST = 200
 REFERRAL_BONUS = 150
 
 _STEP_PALM = "tg_waiting_palm_photo"
+_STEP_EYE = "tg_waiting_eye_photo"
 _STEP_DREAM = "tg_waiting_dream_text"
 _STEP_ORACLE = "tg_waiting_oracle_question"
 
@@ -100,6 +105,9 @@ def _is_vip(user: Optional[dict]) -> bool:
 def _mystic_menu_kb() -> InlineKeyboardMarkup:
     return InlineKeyboardMarkup(
         inline_keyboard=[
+            [InlineKeyboardButton(text="⭐ Карта Судьбы (Бесплатно)", callback_data="tg:destiny_card")],
+            [InlineKeyboardButton(text="✨ Микро-инсайт (100 ✨)", callback_data="tg:micro_insight")],
+            [InlineKeyboardButton(text="👁 Окуломантия (1200 ✨)", callback_data="tg:oculomancy")],
             [InlineKeyboardButton(text="✋ Хиромантия (1200 ✨)", callback_data="tg:palmistry")],
             [InlineKeyboardButton(text="🌙 Сонник (300 ✨)", callback_data="tg:dream")],
             [InlineKeyboardButton(text="🔮 Оракул (200 ✨)", callback_data="tg:oracle")],
@@ -261,6 +269,315 @@ async def cb_mystic_menu(callback: CallbackQuery) -> None:
         photo_path=resolve_asset_path("uslugi/Purple_demon_holding_glowing_sigil_202607121938.jpeg"),
         message_id=callback.message.message_id,
     )
+
+
+def _extract_saved_destiny_card_id(raw: object) -> Optional[int]:
+    """Извлекает валидный индекс карты (0..77) из сохранённого destiny_card_data."""
+    if raw is None:
+        return None
+    data = raw
+    if isinstance(data, str):
+        stripped = data.strip()
+        if not stripped:
+            return None
+        if stripped.isdigit():
+            idx = int(stripped)
+            return idx if 0 <= idx <= 77 else None
+        try:
+            data = json.loads(stripped)
+        except Exception:
+            return None
+    if isinstance(data, int):
+        return data if 0 <= data <= 77 else None
+    if isinstance(data, dict):
+        for key in ("card_id", "id", "index"):
+            val = data.get(key)
+            if isinstance(val, int) and 0 <= val <= 77:
+                return val
+            if isinstance(val, str) and val.strip().isdigit():
+                idx = int(val.strip())
+                if 0 <= idx <= 77:
+                    return idx
+    return None
+
+
+def _compute_destiny_card_id(tg_id: int, birth_date: Optional[str]) -> int:
+    """Детерминированно вычисляет индекс Старшего Аркана (0..21) по сумме цифр даты рождения."""
+    digits = [int(ch) for ch in str(birth_date or "") if ch.isdigit()]
+    if digits:
+        return sum(digits) % 22
+    return tg_id % 22
+
+
+@router.callback_query(F.data == "tg:destiny_card")
+async def cb_destiny_card(callback: CallbackQuery) -> None:
+    await callback.answer()
+    if not callback.from_user or not callback.message or not callback.bot:
+        return
+
+    tg_id = callback.from_user.id
+    user = await get_user_by_tg(tg_id)
+    if not user:
+        await ghost_edit(
+            callback.bot,
+            callback.message.chat.id,
+            "⚠️ Профиль не найден. Нажми /start.",
+            reply_markup=_cancel_to_mystic_kb(),
+            message_id=callback.message.message_id,
+        )
+        return
+
+    card_id = _extract_saved_destiny_card_id(user.get("destiny_card_data"))
+    if card_id is None:
+        card_id = _compute_destiny_card_id(tg_id, user.get("birth_date"))
+        await update_tg_user(tg_id, {"destiny_card_data": {"card_id": card_id}})
+
+    card = get_card_data(card_id) or {}
+    card_name = html.escape(str(card.get("name") or f"Аркан {card_id}"))
+    subtitle = str(card.get("subtitle") or "").strip()
+    description = html.escape(str(card.get("description") or "Энергия этого Аркана сопровождает твой жизненный путь."))
+
+    subtitle_line = f"<i>{html.escape(subtitle)}</i>\n\n" if subtitle else "\n"
+    birth_note = (
+        f"📅 Дата рождения: <b>{html.escape(str(user['birth_date']))}</b>\n\n"
+        if user.get("birth_date")
+        else ""
+    )
+    text = (
+        "⭐ <b>Твоя Карта Судьбы</b>\n\n"
+        f"{birth_note}"
+        f"🃏 <b>{card_name}</b>\n"
+        f"{subtitle_line}"
+        f"{description}"
+    )
+
+    await ghost_edit(
+        callback.bot,
+        callback.message.chat.id,
+        text,
+        reply_markup=_result_kb(),
+        photo_path=resolve_asset_path(f"cards/{card_id}.jpeg"),
+        message_id=callback.message.message_id,
+    )
+
+
+@router.callback_query(F.data == "tg:micro_insight")
+async def cb_micro_insight(callback: CallbackQuery) -> None:
+    await callback.answer()
+    if not callback.from_user or not callback.message or not callback.bot:
+        return
+
+    tg_id = callback.from_user.id
+    user = await get_user_by_tg(tg_id, strict=True)
+    if not user or not user.get("account_id"):
+        await ghost_edit(
+            callback.bot,
+            callback.message.chat.id,
+            "⚠️ Профиль не найден. Нажми /start.",
+            reply_markup=_cancel_to_mystic_kb(),
+            message_id=callback.message.message_id,
+        )
+        return
+
+    account_id = str(user["account_id"])
+    lock_key = f"mystic:micro_insight:{account_id}"
+
+    if not await acquire_distributed_lock(lock_key, ttl=45):
+        await ghost_edit(
+            callback.bot,
+            callback.message.chat.id,
+            "⏳ Микро-инсайт уже настраивается, подожди пару секунд ✨",
+            reply_markup=_cancel_to_mystic_kb(),
+            message_id=callback.message.message_id,
+        )
+        return
+
+    charged = False
+    try:
+        new_balance = await spend_user_balance_by_account(account_id, MICRO_INSIGHT_COST)
+        if new_balance is None:
+            await ghost_edit(
+                callback.bot,
+                callback.message.chat.id,
+                f"⚠️ Недостаточно энергии для Микро-инсайта (нужно <b>{MICRO_INSIGHT_COST} ✨</b>).",
+                reply_markup=_insufficient_energy_kb(),
+                message_id=callback.message.message_id,
+            )
+            return
+        charged = True
+
+        await start_dynamic_typing(callback.bot, callback.message.chat.id)
+
+        skin = user.get("active_skin") or "olesya"
+        name = user.get("first_name") or "Путник"
+        birth = user.get("birth_date") or "не указана"
+
+        prompt = (
+            f"Дай короткий, точный и практичный микро-инсайт на ближайшие несколько часов для пользователя {name} "
+            f"(дата рождения: {birth}).\n"
+            "Сфокусируйся на одном главном настрое, на одном действии, которое стоит сделать, и одном моменте, "
+            "которого лучше избегать. Без воды и общих фраз — чётко и по делу (до 700 символов)."
+        )
+
+        insight = await generate_text(prompt=prompt, skin=skin)
+        if not insight or insight == "ERROR_RPM_LIMIT":
+            raise RuntimeError(f"Micro-insight generation failed: {insight}")
+
+        await ghost_edit(
+            callback.bot,
+            callback.message.chat.id,
+            _format_reading_html("✨ <b>Микро-инсайт на ближайшие часы</b>", insight),
+            reply_markup=_result_kb(),
+            message_id=callback.message.message_id,
+        )
+    except Exception as e:
+        logger.error(f"Micro-insight error for tg_id={tg_id}: {e}")
+        if charged:
+            await add_energy_by_account(account_id, MICRO_INSIGHT_COST)
+        await ghost_edit(
+            callback.bot,
+            callback.message.chat.id,
+            "Звёзды сегодня туманны, попробуй через минуту. Энергия возвращена на баланс ✨",
+            reply_markup=_cancel_to_mystic_kb(),
+            message_id=callback.message.message_id,
+        )
+    finally:
+        await release_distributed_lock(lock_key)
+
+
+@router.callback_query(F.data == "tg:oculomancy")
+async def cb_oculomancy_start(callback: CallbackQuery) -> None:
+    await callback.answer()
+    if not callback.from_user or not callback.message or not callback.bot:
+        return
+
+    tg_id = callback.from_user.id
+    user = await get_user_by_tg(tg_id)
+    if not user:
+        await ghost_edit(
+            callback.bot,
+            callback.message.chat.id,
+            "⚠️ Профиль не найден. Нажми /start.",
+            reply_markup=_cancel_to_mystic_kb(),
+            message_id=callback.message.message_id,
+        )
+        return
+
+    balance = int(user.get("balance") or 0)
+    if balance < OCULOMANCY_COST:
+        await ghost_edit(
+            callback.bot,
+            callback.message.chat.id,
+            f"⚠️ Для Окуломантии нужно <b>{OCULOMANCY_COST} ✨</b>.\n"
+            f"Твой баланс: <b>{balance} ✨</b>.",
+            reply_markup=_insufficient_energy_kb(),
+            message_id=callback.message.message_id,
+        )
+        return
+
+    await set_fsm_state(
+        platform_key("tg", tg_id),
+        json.dumps({"step": _STEP_EYE}),
+        ttl=1800,
+    )
+    await ghost_edit(
+        callback.bot,
+        callback.message.chat.id,
+        "👁 <b>Окуломантия — чтение по глазам</b>\n\n"
+        f"Стоимость: <b>{OCULOMANCY_COST} ✨</b>\n\n"
+        "Пришли <b>крупное чёткое фото своего глаза</b> (радужки и взгляда) при хорошем освещении.",
+        reply_markup=_cancel_to_mystic_kb(),
+        photo_path=resolve_asset_path("uslugi/Purple_demon_performing_oculomancy_202607121938.jpeg"),
+        message_id=callback.message.message_id,
+    )
+
+
+@router.message(_MysticStepFilter(_STEP_EYE), F.photo)
+async def msg_oculomancy_photo(message: Message) -> None:
+    if not message.from_user or not message.bot or not message.photo:
+        return
+
+    tg_id = message.from_user.id
+    await set_fsm_state(platform_key("tg", tg_id), "")
+
+    user = await get_user_by_tg(tg_id, strict=True)
+    if not user or not user.get("account_id"):
+        await ghost_edit(
+            message.bot,
+            message.chat.id,
+            "⚠️ Профиль не найден. Нажми /start.",
+            reply_markup=_cancel_to_mystic_kb(),
+        )
+        return
+
+    account_id = str(user["account_id"])
+    lock_key = f"mystic:eye:{account_id}"
+
+    if not await acquire_distributed_lock(lock_key, ttl=60):
+        await ghost_edit(
+            message.bot,
+            message.chat.id,
+            "⏳ Твой взгляд уже считывается, подожди несколько секунд ✨",
+            reply_markup=_cancel_to_mystic_kb(),
+        )
+        return
+
+    charged = False
+    try:
+        new_balance = await spend_user_balance_by_account(account_id, OCULOMANCY_COST)
+        if new_balance is None:
+            await ghost_edit(
+                message.bot,
+                message.chat.id,
+                f"⚠️ Недостаточно энергии для Окуломантии (нужно <b>{OCULOMANCY_COST} ✨</b>).",
+                reply_markup=_insufficient_energy_kb(),
+            )
+            return
+        charged = True
+
+        await start_dynamic_typing(message.bot, message.chat.id)
+
+        buf = BytesIO()
+        await message.bot.download(message.photo[-1], destination=buf)
+        image_bytes = buf.getvalue()
+        if not image_bytes:
+            raise RuntimeError("Empty image bytes downloaded from Telegram")
+
+        skin = user.get("active_skin") or "olesya"
+        name = user.get("first_name") or "Путник"
+        birth = user.get("birth_date") or "не указана"
+
+        prompt = (
+            f"Проведи глубокий разбор окуломантии (чтение по глазам и радужке) для пользователя {name} "
+            f"(дата рождения: {birth}).\n"
+            "Опиши характер, внутреннюю силу, текущее эмоциональное состояние, скрытые таланты и энергетический "
+            "посыл взгляда по деталям радужки, формы и глубины глаз. Дай бережный, точный совет.\n"
+            "Если на фото не видно глаза или изображение слишком размыто, честно и мягко скажи об этом.\n"
+            "Пиши живым русским языком, без markdown-звёздочек (до 2500 символов)."
+        )
+
+        reading = await _generate_vision_text(prompt=prompt, image_bytes=image_bytes, skin=skin)
+        if not reading or reading == "ERROR_RPM_LIMIT":
+            raise RuntimeError(f"Oculomancy vision failed: {reading}")
+
+        await ghost_edit(
+            message.bot,
+            message.chat.id,
+            _format_reading_html("👁 <b>Окуломантия — чтение по глазам</b>", reading),
+            reply_markup=_result_kb(),
+        )
+    except Exception as e:
+        logger.error(f"Oculomancy error for tg_id={tg_id}: {e}")
+        if charged:
+            await add_energy_by_account(account_id, OCULOMANCY_COST)
+        await ghost_edit(
+            message.bot,
+            message.chat.id,
+            "Звёзды сегодня туманны, попробуй через минуту. Энергия возвращена на баланс ✨",
+            reply_markup=_cancel_to_mystic_kb(),
+        )
+    finally:
+        await release_distributed_lock(lock_key)
 
 
 @router.callback_query(F.data == "tg:palmistry")

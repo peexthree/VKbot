@@ -1,15 +1,34 @@
-"""Админ-команды Telegram-бота (/admin, /give)."""
+"""Админ-панель и команды Telegram-бота (/admin, /give)."""
 
+import asyncio
+import datetime
+import html
+import json
 import os
+from typing import Optional
 
-from aiogram import Router
-from aiogram.filters import Command, CommandObject
-from aiogram.types import Message
+from aiogram import F, Router
+from aiogram.filters import BaseFilter, Command, CommandObject
+from aiogram.types import CallbackQuery, InlineKeyboardButton, InlineKeyboardMarkup, Message
 from loguru import logger
 
-from database import add_energy_by_account, get_user_by_tg, get_user_count
+from bots.tg.autoposter import post_to_tg_channel
+from bots.tg.ui import ghost_edit
+from cache import get_fsm_state, platform_key, set_fsm_state
+from database import (
+    add_energy_by_account,
+    get_all_users,
+    get_user,
+    get_user_by_tg,
+    get_user_count,
+    update_user_by_account_id,
+)
 
 router = Router(name="admin")
+
+_STEP_SEARCH = "tg_adm_search"
+_STEP_BROADCAST = "tg_adm_broadcast"
+_STEP_BROADCAST_CONFIRM = "tg_adm_broadcast_confirm"
 
 
 def _is_admin(tg_id: int) -> bool:
@@ -18,17 +37,543 @@ def _is_admin(tg_id: int) -> bool:
     return str(tg_id) in admin_ids
 
 
+async def _get_admin_fsm(tg_id: int) -> dict:
+    raw = await get_fsm_state(platform_key("tg", tg_id))
+    if not raw:
+        return {}
+    try:
+        data = json.loads(raw)
+        return data if isinstance(data, dict) else {}
+    except Exception:
+        return {}
+
+
+async def _clear_admin_fsm(tg_id: int) -> None:
+    await set_fsm_state(platform_key("tg", tg_id), "")
+
+
+class _AdminFsmFilter(BaseFilter):
+    """Фильтр Redis FSM для текстовых шагов админ-панели."""
+
+    def __init__(self, step: str) -> None:
+        self.step = step
+
+    async def __call__(self, message: Message) -> bool:
+        if not message.from_user or not message.text:
+            return False
+        if message.text.startswith("/"):
+            return False
+        if not _is_admin(message.from_user.id):
+            return False
+        state = await _get_admin_fsm(message.from_user.id)
+        return state.get("step") == self.step
+
+
+def _parse_vip_expiry(user: Optional[dict]) -> Optional[datetime.datetime]:
+    if not user:
+        return None
+    raw = user.get("vip_unlimited_expires_at")
+    if not raw:
+        return None
+    try:
+        if isinstance(raw, datetime.datetime):
+            expires_at = raw
+        else:
+            expires_at = datetime.datetime.fromisoformat(str(raw).replace("Z", "+00:00"))
+        if expires_at.tzinfo is None:
+            expires_at = expires_at.replace(tzinfo=datetime.timezone.utc)
+        return expires_at
+    except Exception:
+        return None
+
+
+def _home_kb() -> InlineKeyboardMarkup:
+    return InlineKeyboardMarkup(
+        inline_keyboard=[
+            [
+                InlineKeyboardButton(text="📊 Аналитика", callback_data="tg_adm:stats"),
+                InlineKeyboardButton(text="🔍 Найти юзера", callback_data="tg_adm:search"),
+            ],
+            [
+                InlineKeyboardButton(text="📢 Рассылка", callback_data="tg_adm:broadcast"),
+                InlineKeyboardButton(text="📣 Пост в TG-канал", callback_data="tg_adm:autopost"),
+            ],
+            [InlineKeyboardButton(text="⬅️ В главное меню", callback_data="tg:menu")],
+        ]
+    )
+
+
+def _back_home_kb() -> InlineKeyboardMarkup:
+    return InlineKeyboardMarkup(
+        inline_keyboard=[
+            [InlineKeyboardButton(text="⬅️ В админ-панель", callback_data="tg_adm:home")]
+        ]
+    )
+
+
+def _cancel_kb() -> InlineKeyboardMarkup:
+    return InlineKeyboardMarkup(
+        inline_keyboard=[
+            [InlineKeyboardButton(text="❌ Отмена", callback_data="tg_adm:home")]
+        ]
+    )
+
+
+def _user_target_token(user: dict) -> str:
+    if user.get("tg_id"):
+        return str(int(user["tg_id"]))
+    return f"vk_{int(user['vk_id'])}"
+
+
+async def _resolve_user_by_token(token: str) -> Optional[dict]:
+    if token.startswith("vk_"):
+        raw = token.removeprefix("vk_")
+        if raw.lstrip("-").isdigit():
+            return await get_user(int(raw))
+        return None
+    if token.lstrip("-").isdigit():
+        return await get_user_by_tg(int(token))
+    return None
+
+
+def _user_card_kb(user: dict) -> InlineKeyboardMarkup:
+    token = _user_target_token(user)
+    return InlineKeyboardMarkup(
+        inline_keyboard=[
+            [InlineKeyboardButton(text="⚡ +1000 ✨", callback_data=f"tg_adm:give1k:{token}")],
+            [InlineKeyboardButton(text="👑 Выдать VIP 30д", callback_data=f"tg_adm:vip30:{token}")],
+            [InlineKeyboardButton(text="🔄 Сбросить КД Карты дня", callback_data=f"tg_adm:reset_cod:{token}")],
+            [
+                InlineKeyboardButton(text="🔍 Другой юзер", callback_data="tg_adm:search"),
+                InlineKeyboardButton(text="⬅️ Назад", callback_data="tg_adm:home"),
+            ],
+        ]
+    )
+
+
+def _format_user_card(user: dict, notice: str = "") -> str:
+    name = html.escape(str(user.get("first_name") or "Без имени"))
+    tg_id = user.get("tg_id") or "—"
+    vk_id = user.get("vk_id") or "—"
+    username = f"@{html.escape(str(user['tg_username']))}" if user.get("tg_username") else "—"
+    balance = int(user.get("balance") or 0)
+    registered = "✅ Да" if user.get("is_registered") else "❌ Нет"
+
+    now_utc = datetime.datetime.now(datetime.timezone.utc)
+    vip_exp = _parse_vip_expiry(user)
+    if vip_exp and vip_exp > now_utc:
+        vip_status = f"👑 Активен до {vip_exp.strftime('%d.%m.%Y %H:%M')} UTC"
+    else:
+        vip_status = "⚪ Не активен"
+
+    purchased = user.get("purchased_sections") or {}
+    cod_last = purchased.get("card_of_day_last_used") if isinstance(purchased, dict) else None
+    cod_status = html.escape(str(cod_last)[:19].replace("T", " ")) if cod_last else "Готова"
+
+    prefix = f"{notice}\n\n" if notice else ""
+    return (
+        f"{prefix}"
+        f"👤 <b>Карточка пользователя</b>\n\n"
+        f"• Имя: <b>{name}</b> ({username})\n"
+        f"• TG ID: <code>{tg_id}</code>\n"
+        f"• VK ID: <code>{vk_id}</code>\n"
+        f"• Регистрация: {registered}\n"
+        f"• Баланс: <b>{balance} ✨</b>\n"
+        f"• VIP: {vip_status}\n"
+        f"• Карта дня КД: <code>{cod_status}</code>"
+    )
+
+
+async def _render_home(bot, chat_id: int, message_id: Optional[int] = None) -> None:
+    total_users = await get_user_count()
+    text = (
+        f"🛠 <b>Админ-панель Telegram-бота</b>\n\n"
+        f"👥 Всего пользователей в базе: <b>{total_users}</b>\n\n"
+        f"Команда быстрого начисления:\n"
+        f"• <code>/give &lt;tg_id&gt; &lt;amount&gt;</code>\n\n"
+        f"Выбери действие:"
+    )
+    await ghost_edit(
+        bot,
+        chat_id,
+        text,
+        reply_markup=_home_kb(),
+        message_id=message_id,
+    )
+
+
 @router.message(Command("admin"))
 async def cmd_admin(message: Message) -> None:
-    if not message.from_user or not _is_admin(message.from_user.id):
+    if not message.from_user or not message.bot or not _is_admin(message.from_user.id):
+        return
+    await _clear_admin_fsm(message.from_user.id)
+    await _render_home(message.bot, message.chat.id)
+
+
+@router.callback_query(F.data == "tg_adm:home")
+async def cb_admin_home(callback: CallbackQuery) -> None:
+    if not callback.from_user or not callback.message or not callback.bot:
+        return
+    if not _is_admin(callback.from_user.id):
+        await callback.answer("⛔ Нет доступа.", show_alert=True)
+        return
+    await _clear_admin_fsm(callback.from_user.id)
+    await _render_home(callback.bot, callback.message.chat.id, message_id=callback.message.message_id)
+    await callback.answer()
+
+
+@router.callback_query(F.data == "tg_adm:stats")
+async def cb_admin_stats(callback: CallbackQuery) -> None:
+    if not callback.from_user or not callback.message or not callback.bot:
+        return
+    if not _is_admin(callback.from_user.id):
+        await callback.answer("⛔ Нет доступа.", show_alert=True)
         return
 
-    total_users = await get_user_count()
-    await message.answer(
-        f"🛠 <b>Админ-панель Telegram-бота</b>\n\n"
-        f"👥 Всего пользователей: <b>{total_users}</b>\n\n"
-        f"<b>Доступные команды:</b>\n"
-        f"• <code>/give &lt;tg_id&gt; &lt;amount&gt;</code> — начислить энергию пользователю"
+    await callback.answer("⏳ Собираю аналитику...")
+    users = await get_all_users()
+    now_utc = datetime.datetime.now(datetime.timezone.utc)
+
+    total = len(users)
+    tg_count = sum(1 for u in users if u.get("tg_id"))
+    vk_linked = sum(1 for u in users if u.get("vk_id") and u.get("tg_id"))
+    vip_active = sum(
+        1 for u in users
+        if (exp := _parse_vip_expiry(u)) is not None and exp > now_utc
+    )
+    registered = sum(1 for u in users if u.get("is_registered"))
+    total_balance = sum(int(u.get("balance") or 0) for u in users)
+
+    text = (
+        "📊 <b>Аналитика АНТИ-ТАР</b>\n\n"
+        f"• Всего пользователей: <b>{total}</b>\n"
+        f"• С Telegram (<code>tg_id</code>): <b>{tg_count}</b>\n"
+        f"• Связка VK + TG: <b>{vk_linked}</b>\n"
+        f"• Активный VIP: <b>{vip_active}</b>\n"
+        f"• Зарегистрированы: <b>{registered}</b>\n"
+        f"• Общий баланс энергии: <b>{total_balance:,} ✨</b>".replace(",", " ")
+    )
+    kb = InlineKeyboardMarkup(
+        inline_keyboard=[
+            [InlineKeyboardButton(text="🔄 Обновить", callback_data="tg_adm:stats")],
+            [InlineKeyboardButton(text="⬅️ В админ-панель", callback_data="tg_adm:home")],
+        ]
+    )
+    await ghost_edit(
+        callback.bot,
+        callback.message.chat.id,
+        text,
+        reply_markup=kb,
+        message_id=callback.message.message_id,
+    )
+
+
+@router.callback_query(F.data == "tg_adm:search")
+async def cb_admin_search(callback: CallbackQuery) -> None:
+    if not callback.from_user or not callback.message or not callback.bot:
+        return
+    if not _is_admin(callback.from_user.id):
+        await callback.answer("⛔ Нет доступа.", show_alert=True)
+        return
+
+    await set_fsm_state(
+        platform_key("tg", callback.from_user.id),
+        json.dumps({"step": _STEP_SEARCH}),
+        ttl=600,
+    )
+    await ghost_edit(
+        callback.bot,
+        callback.message.chat.id,
+        "🔍 <b>Поиск пользователя</b>\n\nОтправь числовой <code>tg_id</code> или <code>vk_id</code> пользователя:",
+        reply_markup=_cancel_kb(),
+        message_id=callback.message.message_id,
+    )
+    await callback.answer()
+
+
+@router.message(_AdminFsmFilter(_STEP_SEARCH))
+async def msg_admin_search(message: Message) -> None:
+    if not message.from_user or not message.bot or not message.text:
+        return
+
+    raw = message.text.strip()
+    if not raw.isdigit():
+        await ghost_edit(
+            message.bot,
+            message.chat.id,
+            "⚠️ Ожидается числовой ID (<code>tg_id</code> или <code>vk_id</code>). Попробуй ещё раз:",
+            reply_markup=_cancel_kb(),
+        )
+        return
+
+    target_id = int(raw)
+    user = await get_user_by_tg(target_id)
+    if not user:
+        user = await get_user(target_id)
+
+    await _clear_admin_fsm(message.from_user.id)
+
+    if not user:
+        kb = InlineKeyboardMarkup(
+            inline_keyboard=[
+                [InlineKeyboardButton(text="🔍 Искать снова", callback_data="tg_adm:search")],
+                [InlineKeyboardButton(text="⬅️ В админ-панель", callback_data="tg_adm:home")],
+            ]
+        )
+        await ghost_edit(
+            message.bot,
+            message.chat.id,
+            f"⚠️ Пользователь с ID <code>{target_id}</code> не найден.",
+            reply_markup=kb,
+        )
+        return
+
+    await ghost_edit(
+        message.bot,
+        message.chat.id,
+        _format_user_card(user),
+        reply_markup=_user_card_kb(user),
+    )
+
+
+@router.callback_query(F.data.startswith("tg_adm:give1k:"))
+async def cb_admin_give1k(callback: CallbackQuery) -> None:
+    if not callback.from_user or not callback.message or not callback.bot or not callback.data:
+        return
+    if not _is_admin(callback.from_user.id):
+        await callback.answer("⛔ Нет доступа.", show_alert=True)
+        return
+
+    token = callback.data.removeprefix("tg_adm:give1k:")
+    user = await _resolve_user_by_token(token)
+    if not user or not user.get("account_id"):
+        await callback.answer("⚠️ Пользователь не найден.", show_alert=True)
+        return
+
+    ok = await add_energy_by_account(str(user["account_id"]), 1000)
+    if not ok:
+        await callback.answer("❌ Не удалось начислить энергию.", show_alert=True)
+        return
+
+    logger.info(f"TG Admin {callback.from_user.id} gave +1000 energy to token={token}")
+    updated = await _resolve_user_by_token(token) or user
+    await ghost_edit(
+        callback.bot,
+        callback.message.chat.id,
+        _format_user_card(updated, notice="✅ Начислено <b>+1000 ✨</b>"),
+        reply_markup=_user_card_kb(updated),
+        message_id=callback.message.message_id,
+    )
+    await callback.answer("✅ +1000 ✨ начислено")
+
+
+@router.callback_query(F.data.startswith("tg_adm:vip30:"))
+async def cb_admin_vip30(callback: CallbackQuery) -> None:
+    if not callback.from_user or not callback.message or not callback.bot or not callback.data:
+        return
+    if not _is_admin(callback.from_user.id):
+        await callback.answer("⛔ Нет доступа.", show_alert=True)
+        return
+
+    token = callback.data.removeprefix("tg_adm:vip30:")
+    user = await _resolve_user_by_token(token)
+    if not user or not user.get("account_id"):
+        await callback.answer("⚠️ Пользователь не найден.", show_alert=True)
+        return
+
+    now_utc = datetime.datetime.now(datetime.timezone.utc)
+    current_exp = _parse_vip_expiry(user)
+    base = current_exp if (current_exp and current_exp > now_utc) else now_utc
+    new_exp = base + datetime.timedelta(days=30)
+
+    updated = await update_user_by_account_id(
+        str(user["account_id"]),
+        {"vip_unlimited_expires_at": new_exp.isoformat()},
+    )
+    if not updated:
+        await callback.answer("❌ Не удалось выдать VIP.", show_alert=True)
+        return
+
+    logger.info(f"TG Admin {callback.from_user.id} granted VIP 30d to token={token}")
+    await ghost_edit(
+        callback.bot,
+        callback.message.chat.id,
+        _format_user_card(updated, notice="👑 Выдан <b>VIP на 30 дней</b>"),
+        reply_markup=_user_card_kb(updated),
+        message_id=callback.message.message_id,
+    )
+    await callback.answer("👑 VIP на 30 дней выдан")
+
+
+@router.callback_query(F.data.startswith("tg_adm:reset_cod:"))
+async def cb_admin_reset_cod(callback: CallbackQuery) -> None:
+    if not callback.from_user or not callback.message or not callback.bot or not callback.data:
+        return
+    if not _is_admin(callback.from_user.id):
+        await callback.answer("⛔ Нет доступа.", show_alert=True)
+        return
+
+    token = callback.data.removeprefix("tg_adm:reset_cod:")
+    user = await _resolve_user_by_token(token)
+    if not user or not user.get("account_id"):
+        await callback.answer("⚠️ Пользователь не найден.", show_alert=True)
+        return
+
+    purchased = dict(user.get("purchased_sections") or {})
+    purchased.pop("card_of_day_last_used", None)
+
+    updated = await update_user_by_account_id(
+        str(user["account_id"]),
+        {"purchased_sections": purchased},
+    )
+    if not updated:
+        await callback.answer("❌ Не удалось сбросить КД.", show_alert=True)
+        return
+
+    logger.info(f"TG Admin {callback.from_user.id} reset Card of Day CD for token={token}")
+    await ghost_edit(
+        callback.bot,
+        callback.message.chat.id,
+        _format_user_card(updated, notice="🔄 Кулдаун <b>Карты дня</b> сброшен"),
+        reply_markup=_user_card_kb(updated),
+        message_id=callback.message.message_id,
+    )
+    await callback.answer("🔄 КД Карты дня сброшен")
+
+
+@router.callback_query(F.data == "tg_adm:broadcast")
+async def cb_admin_broadcast(callback: CallbackQuery) -> None:
+    if not callback.from_user or not callback.message or not callback.bot:
+        return
+    if not _is_admin(callback.from_user.id):
+        await callback.answer("⛔ Нет доступа.", show_alert=True)
+        return
+
+    await set_fsm_state(
+        platform_key("tg", callback.from_user.id),
+        json.dumps({"step": _STEP_BROADCAST}),
+        ttl=600,
+    )
+    await ghost_edit(
+        callback.bot,
+        callback.message.chat.id,
+        "📢 <b>Рассылка по Telegram-пользователям</b>\n\nОтправь текст сообщения для рассылки:",
+        reply_markup=_cancel_kb(),
+        message_id=callback.message.message_id,
+    )
+    await callback.answer()
+
+
+@router.message(_AdminFsmFilter(_STEP_BROADCAST))
+async def msg_admin_broadcast_draft(message: Message) -> None:
+    if not message.from_user or not message.bot or not message.text:
+        return
+
+    draft = message.text
+    await set_fsm_state(
+        platform_key("tg", message.from_user.id),
+        json.dumps({"step": _STEP_BROADCAST_CONFIRM, "draft": draft}),
+        ttl=600,
+    )
+    kb = InlineKeyboardMarkup(
+        inline_keyboard=[
+            [InlineKeyboardButton(text="✅ Подтвердить рассылку", callback_data="tg_adm:broadcast_go")],
+            [InlineKeyboardButton(text="❌ Отмена", callback_data="tg_adm:home")],
+        ]
+    )
+    await ghost_edit(
+        message.bot,
+        message.chat.id,
+        f"📢 <b>Предпросмотр рассылки</b>\n\n{html.escape(draft)}\n\nОтправить всем пользователям Telegram?",
+        reply_markup=kb,
+    )
+
+
+@router.callback_query(F.data == "tg_adm:broadcast_go")
+async def cb_admin_broadcast_go(callback: CallbackQuery) -> None:
+    if not callback.from_user or not callback.message or not callback.bot:
+        return
+    if not _is_admin(callback.from_user.id):
+        await callback.answer("⛔ Нет доступа.", show_alert=True)
+        return
+
+    state = await _get_admin_fsm(callback.from_user.id)
+    draft = state.get("draft") if state.get("step") == _STEP_BROADCAST_CONFIRM else None
+    await _clear_admin_fsm(callback.from_user.id)
+
+    if not draft:
+        await callback.answer("⚠️ Черновик рассылки не найден или устарел.", show_alert=True)
+        await _render_home(callback.bot, callback.message.chat.id, message_id=callback.message.message_id)
+        return
+
+    await callback.answer("⏳ Запускаю рассылку...")
+    await ghost_edit(
+        callback.bot,
+        callback.message.chat.id,
+        "⏳ <b>Рассылка запущена...</b>\nПожалуйста, подожди.",
+        message_id=callback.message.message_id,
+    )
+
+    users = await get_all_users()
+    tg_ids = list({int(u["tg_id"]) for u in users if u.get("tg_id")})
+
+    sent = 0
+    failed = 0
+    for uid in tg_ids:
+        try:
+            await callback.bot.send_message(chat_id=uid, text=draft, parse_mode=None)
+            sent += 1
+        except Exception as e:
+            failed += 1
+            logger.debug(f"Broadcast send failed for tg_id={uid}: {e}")
+        await asyncio.sleep(0.05)
+
+    logger.info(f"TG Admin {callback.from_user.id} broadcast done: sent={sent}, failed={failed}")
+    await ghost_edit(
+        callback.bot,
+        callback.message.chat.id,
+        (
+            "📢 <b>Рассылка завершена</b>\n\n"
+            f"✅ Доставлено: <b>{sent}</b>\n"
+            f"❌ Ошибок: <b>{failed}</b>"
+        ),
+        reply_markup=_back_home_kb(),
+        message_id=callback.message.message_id,
+    )
+
+
+@router.callback_query(F.data == "tg_adm:autopost")
+async def cb_admin_autopost(callback: CallbackQuery) -> None:
+    if not callback.from_user or not callback.message or not callback.bot:
+        return
+    if not _is_admin(callback.from_user.id):
+        await callback.answer("⛔ Нет доступа.", show_alert=True)
+        return
+
+    if not os.getenv("TG_CHANNEL_ID", "").strip():
+        await callback.answer("⚠️ TG_CHANNEL_ID не задан.", show_alert=True)
+        await ghost_edit(
+            callback.bot,
+            callback.message.chat.id,
+            "⚠️ <b>Пост в TG-канал</b>\n\nПеременная окружения <code>TG_CHANNEL_ID</code> не задана.",
+            reply_markup=_back_home_kb(),
+            message_id=callback.message.message_id,
+        )
+        return
+
+    await callback.answer("⏳ Генерирую и публикую пост...")
+    ok = await post_to_tg_channel(callback.bot)
+    if ok:
+        text = "✅ <b>Пост успешно опубликован в Telegram-канал!</b>"
+    else:
+        text = "❌ <b>Не удалось опубликовать пост.</b> Проверь логи и права бота в канале."
+
+    await ghost_edit(
+        callback.bot,
+        callback.message.chat.id,
+        text,
+        reply_markup=_back_home_kb(),
+        message_id=callback.message.message_id,
     )
 
 

@@ -15,6 +15,7 @@ from loguru import logger
 
 from ai.sections import generate_section
 from bots.tg.keyboards import back_to_menu_kb
+from bots.tg.profile_utils import get_lunar_phase_info, get_seasonal_line
 from bots.tg.ui import ghost_edit, start_dynamic_typing
 from cache import (
     acquire_distributed_lock,
@@ -99,10 +100,15 @@ async def _show_sync_screen(
     if not os.path.exists(photo):
         photo = None
 
+    lunar_name, lunar_hint = get_lunar_phase_info()
+    seasonal = get_seasonal_line()
+    extra = f"\n{seasonal}" if seasonal else ""
+
     await ghost_edit(
         bot,
         chat_id,
         "🔮 <b>ШАГ 2 ИЗ 3: СИНХРОНИЗАЦИЯ</b>\n\n"
+        f"{lunar_name} — <i>{lunar_hint}</i>{extra}\n\n"
         "Сосредоточься на своём дне и нажми кнопку ниже, чтобы вытянуть карту.",
         reply_markup=_sync_kb(),
         photo_path=photo,
