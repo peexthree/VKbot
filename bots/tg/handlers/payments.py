@@ -18,7 +18,7 @@ from bots.tg.payments_provider import (
     create_tg_yookassa_payment,
     is_lavatop_configured,
 )
-from bots.tg.ui import ghost_edit
+from bots.tg.ui import ghost_edit, resolve_asset_path
 from database import (
     add_energy_by_account,
     get_user_by_tg,
@@ -84,6 +84,7 @@ async def cb_topup_menu(callback: CallbackQuery) -> None:
         callback.message.chat.id,
         text,
         reply_markup=_tariffs_kb(),
+        photo_path=resolve_asset_path("uslugi/tariffs.jpeg"),
         message_id=callback.message.message_id,
     )
 
@@ -109,6 +110,7 @@ async def cb_choose_method(callback: CallbackQuery) -> None:
         callback.message.chat.id,
         text,
         reply_markup=_methods_kb(tariff_key),
+        photo_path=resolve_asset_path("uslugi/tariffs.jpeg"),
         message_id=callback.message.message_id,
     )
 

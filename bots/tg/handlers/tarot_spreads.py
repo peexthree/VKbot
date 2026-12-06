@@ -10,7 +10,7 @@ from loguru import logger
 
 from ai.logic import generate_text
 from bots.tg.keyboards import back_to_menu_kb
-from bots.tg.ui import ghost_edit, start_dynamic_typing
+from bots.tg.ui import ghost_edit, resolve_asset_path, start_dynamic_typing
 from cache import acquire_distributed_lock, release_distributed_lock
 from cards_data import get_card_data, get_tarot_db
 from configs.tarot_spreads import TAROT_SPREADS
@@ -62,6 +62,7 @@ async def cb_tarot_menu(callback: CallbackQuery) -> None:
         callback.message.chat.id,
         text,
         reply_markup=_tarot_menu_kb(),
+        photo_path=resolve_asset_path("uslugi/tarot_cat.jpg"),
         message_id=callback.message.message_id,
     )
 

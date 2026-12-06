@@ -8,7 +8,7 @@ from aiogram.types import CallbackQuery, InlineKeyboardButton, InlineKeyboardMar
 
 from bots.tg.keyboards import back_to_menu_kb
 from bots.tg.pdf_helper import get_consts_module
-from bots.tg.ui import ghost_edit
+from bots.tg.ui import ghost_edit, resolve_asset_path
 from cache import acquire_distributed_lock, release_distributed_lock
 from cards_data import get_card_data, get_tarot_db
 from database import add_energy_by_account, get_user_by_tg, spend_user_balance_by_account, update_tg_user
@@ -49,13 +49,9 @@ def _skin_photo(skin_key: str) -> str | None:
     try:
         consts = get_consts_module()
         rel = consts.SKIN_VISUALS.get(skin_key)
-        if rel:
-            path = os.path.join("cards", rel) if not rel.startswith("cards") else rel
-            if os.path.exists(path):
-                return path
+        return resolve_asset_path(rel)
     except Exception:
-        pass
-    return None
+        return None
 
 
 @router.callback_query(F.data == "tg:skins")
@@ -93,6 +89,7 @@ async def cb_skins_menu(callback: CallbackQuery) -> None:
         f"✅ — активен  |  ✨ — открыт  |  🔒 — закрыт\n\n"
         f"Выбери проводника, чтобы посмотреть описание, активировать или открыть:",
         reply_markup=InlineKeyboardMarkup(inline_keyboard=rows),
+        photo_path=resolve_asset_path("uslugi/VIPTOP.jpeg"),
         message_id=callback.message.message_id,
     )
 
@@ -245,6 +242,7 @@ async def cb_grimoire(callback: CallbackQuery) -> None:
             "📖 <b>Твой Гримуар пока пуст</b>\n\n"
             "Открывай «Карту дня» и делай расклады Таро — каждая выпавшая карта сохранится здесь навсегда.",
             reply_markup=back_to_menu_kb(),
+            photo_path=resolve_asset_path("uslugi/grimoire.jpeg"),
             message_id=callback.message.message_id,
         )
         return
@@ -280,6 +278,7 @@ async def cb_grimoire(callback: CallbackQuery) -> None:
         f"📖 <b>Твой Гримуар</b> (открыто {total} из {len(db) or 78})\n"
         f"Страница {page + 1}/{total_pages}. Выбери карту для просмотра:",
         reply_markup=InlineKeyboardMarkup(inline_keyboard=rows),
+        photo_path=resolve_asset_path("uslugi/grimoire.jpeg"),
         message_id=callback.message.message_id,
     )
 

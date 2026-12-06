@@ -51,6 +51,22 @@ async def start_dynamic_typing(bot: Bot, chat_id: int) -> None:
         pass
 
 
+def resolve_asset_path(rel_path: Optional[str]) -> Optional[str]:
+    """Ищет картинку в корне, cards/ или cards/uslugi/."""
+    if not rel_path:
+        return None
+    norm = rel_path.lstrip("/\\")
+    candidates = [
+        norm,
+        os.path.join("cards", norm),
+        os.path.join("cards", "uslugi", norm),
+    ]
+    for p in candidates:
+        if os.path.exists(p):
+            return p
+    return None
+
+
 async def _resolve_photo_input(photo_path: str) -> str | FSInputFile:
     """Возвращает кешированный file_id или FSInputFile для последующего кеширования."""
     asset_key = os.path.normpath(photo_path).replace("\\", "/")

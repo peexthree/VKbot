@@ -6,7 +6,7 @@ from aiogram.filters import Command, CommandObject, CommandStart
 from aiogram.types import CallbackQuery, Message
 
 from bots.tg.keyboards import back_to_menu_kb, main_menu_kb
-from bots.tg.ui import ghost_edit
+from bots.tg.ui import ghost_edit, resolve_asset_path
 from cache import (
     acquire_distributed_lock,
     consume_link_token,
@@ -101,6 +101,7 @@ async def cmd_start(message: Message, command: CommandObject) -> None:
         message.chat.id,
         _format_menu_text(user, notice=notice),
         reply_markup=main_menu_kb(is_vk_linked=bool(user.get("vk_id"))),
+        photo_path=resolve_asset_path("uslugi/main_menu.jpeg"),
     )
 
 
@@ -121,6 +122,7 @@ async def cmd_menu(message: Message) -> None:
         message.chat.id,
         _format_menu_text(user),
         reply_markup=main_menu_kb(is_vk_linked=bool(user.get("vk_id"))),
+        photo_path=resolve_asset_path("uslugi/main_menu.jpeg"),
     )
 
 
@@ -141,6 +143,7 @@ async def cb_menu(callback: CallbackQuery) -> None:
         callback.message.chat.id,
         _format_menu_text(user),
         reply_markup=main_menu_kb(is_vk_linked=bool(user.get("vk_id"))),
+        photo_path=resolve_asset_path("uslugi/main_menu.jpeg"),
         message_id=callback.message.message_id,
     )
 
@@ -177,6 +180,7 @@ async def cb_profile(callback: CallbackQuery) -> None:
         callback.message.chat.id,
         text,
         reply_markup=back_to_menu_kb(),
+        photo_path=resolve_asset_path("uslugi/settings.jpeg"),
         message_id=callback.message.message_id,
     )
 
@@ -198,5 +202,6 @@ async def cb_link_info(callback: CallbackQuery) -> None:
         callback.message.chat.id,
         text,
         reply_markup=back_to_menu_kb(),
+        photo_path=resolve_asset_path("uslugi/settings.jpeg"),
         message_id=callback.message.message_id,
     )

@@ -27,7 +27,7 @@ from ai.logic import (
     sanitize_premium_tov,
     sanitize_user_input,
 )
-from bots.tg.ui import ghost_edit, start_dynamic_typing
+from bots.tg.ui import ghost_edit, resolve_asset_path, start_dynamic_typing
 from cache import (
     acquire_distributed_lock,
     get_fsm_state,
@@ -258,6 +258,7 @@ async def cb_mystic_menu(callback: CallbackQuery) -> None:
         callback.message.chat.id,
         text,
         reply_markup=_mystic_menu_kb(),
+        photo_path=resolve_asset_path("uslugi/Purple_demon_holding_glowing_sigil_202607121938.jpeg"),
         message_id=callback.message.message_id,
     )
 
@@ -689,5 +690,6 @@ async def cb_referral(callback: CallbackQuery) -> None:
         callback.message.chat.id,
         text,
         reply_markup=_result_kb(),
+        photo_path=resolve_asset_path("uslugi/syndicate.jpeg"),
         message_id=callback.message.message_id,
     )
