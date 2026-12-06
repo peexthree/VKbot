@@ -1,6 +1,7 @@
 """Платёжные провайдеры для Telegram-бота: ЮKassa и Lava.top."""
 
 import hmac
+import ipaddress
 import os
 import uuid
 from typing import Optional
@@ -17,7 +18,50 @@ from database import (
     is_payment_processed,
     mark_payment_as_processed,
 )
-from modules.payments.yookassa import verify_yookassa_ip, verify_yookassa_payment
+
+_YOOKASSA_TRUSTED_NETWORKS = (
+    ipaddress.ip_network("185.71.76.0/27"),
+    ipaddress.ip_network("185.71.77.0/27"),
+    ipaddress.ip_network("77.75.153.0/25"),
+)
+_YOOKASSA_TRUSTED_IPS = (
+    ipaddress.ip_address("77.75.156.11"),
+    ipaddress.ip_address("77.75.156.35"),
+)
+
+
+def verify_yookassa_ip(ip_str: str) -> bool:
+    """Проверяет, что вебхук пришёл от официальных IP-адресов ЮKassa."""
+    try:
+        client_ip = ipaddress.ip_address(ip_str.strip())
+        if client_ip in _YOOKASSA_TRUSTED_IPS:
+            return True
+        return any(client_ip in net for net in _YOOKASSA_TRUSTED_NETWORKS)
+    except Exception:
+        return False
+
+
+async def verify_yookassa_payment(payment_id: str) -> Optional[dict]:
+    """Серверная верификация платежа через API ЮKassa."""
+    shop_id = os.getenv("YOOKASSA_SHOP_ID", "").strip()
+    secret_key = os.getenv("YOOKASSA_SECRET_KEY", "").strip()
+    if not shop_id or not secret_key:
+        logger.error("YOOKASSA_SHOP_ID/YOOKASSA_SECRET_KEY не настроены")
+        return None
+    try:
+        async with ClientSession() as session:
+            async with session.get(
+                f"https://api.yookassa.ru/v3/payments/{payment_id}",
+                auth=BasicAuth(shop_id, secret_key),
+                timeout=15,
+            ) as resp:
+                if resp.status == 200:
+                    return await resp.json()
+                text = await resp.text()
+                logger.error(f"Yookassa verification error for {payment_id}: {resp.status} - {text}")
+    except Exception as e:
+        logger.error(f"Exception during Yookassa verification: {e}")
+    return None
 
 ENERGY_TARIFFS: dict[str, dict] = {
     "topup_tripwire": {"label": "⚡ 1 200 энергии — 99 ₽", "rub": 99, "energy": 1200},
