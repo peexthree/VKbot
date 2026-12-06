@@ -60,7 +60,6 @@ def _settings_kb(is_subscribed: bool) -> InlineKeyboardMarkup:
             [InlineKeyboardButton(text="📝 Изменить данные рождения", callback_data="tg:edit_birth")],
             [InlineKeyboardButton(text=whisper_label, callback_data="tg:toggle_whisper")],
             [InlineKeyboardButton(text="📧 Привязать Email", callback_data="tg:bind_email")],
-            [InlineKeyboardButton(text="📜 История разборов", callback_data="tg:history")],
             [InlineKeyboardButton(text="🔄 Сбросить аккаунт", callback_data="tg:reset_account")],
             [InlineKeyboardButton(text="⬅️ В главное меню", callback_data="tg:menu")],
         ]
@@ -484,12 +483,18 @@ async def cb_history(callback: CallbackQuery) -> None:
                 "Здесь пока пусто. Сделай первый расклад Таро или открой Карту дня ✨"
             )
 
+    history_kb = InlineKeyboardMarkup(
+        inline_keyboard=[
+            [InlineKeyboardButton(text="⬅️ В Гримуар", callback_data="tg:grimoire")],
+            [InlineKeyboardButton(text="⬅️ В главное меню", callback_data="tg:menu")],
+        ]
+    )
     photo_path = resolve_asset_path("uslugi/history.jpeg") if len(text) <= _CAPTION_MAX_LEN else None
     await ghost_edit(
         callback.bot,
         callback.message.chat.id,
         text,
-        reply_markup=_back_to_settings_kb(),
+        reply_markup=history_kb,
         photo_path=photo_path,
         message_id=callback.message.message_id,
     )

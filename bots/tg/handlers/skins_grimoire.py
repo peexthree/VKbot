@@ -384,6 +384,36 @@ async def cb_skin_buy(callback: CallbackQuery) -> None:
 
 
 @router.callback_query(F.data == "tg:grimoire")
+async def cb_grimoire_hub(callback: CallbackQuery) -> None:
+    await callback.answer()
+    if not callback.from_user or not callback.message or not callback.bot:
+        return
+
+    user = await get_user_by_tg(callback.from_user.id)
+    unlocked = (user or {}).get("unlocked_cards") or {}
+    history = (user or {}).get("readings_history") or []
+    unlocked_cnt = len(unlocked) if isinstance(unlocked, (dict, list)) else 0
+    history_cnt = len(history) if isinstance(history, list) else 0
+
+    kb = InlineKeyboardMarkup(
+        inline_keyboard=[
+            [InlineKeyboardButton(text=f"🃏 Собранные карты ({unlocked_cnt}/78)", callback_data="tg:grimoire_cards")],
+            [InlineKeyboardButton(text=f"📜 История разборов ({history_cnt})", callback_data="tg:history")],
+            [InlineKeyboardButton(text="⬅️ В главное меню", callback_data="tg:menu")],
+        ]
+    )
+    await ghost_edit(
+        callback.bot,
+        callback.message.chat.id,
+        "📖 <b>Гримуар</b>\n\n"
+        "Здесь хранятся твои открытые Арканы Таро и архив последних разборов:",
+        reply_markup=kb,
+        photo_path=resolve_asset_path("uslugi/grimoire.jpeg"),
+        message_id=callback.message.message_id,
+    )
+
+
+@router.callback_query(F.data == "tg:grimoire_cards")
 @router.callback_query(F.data.startswith("tg:grimoire_page:"))
 async def cb_grimoire(callback: CallbackQuery) -> None:
     await callback.answer()
@@ -400,12 +430,18 @@ async def cb_grimoire(callback: CallbackQuery) -> None:
     user = await get_user_by_tg(callback.from_user.id)
     unlocked = (user or {}).get("unlocked_cards") or {}
     if not unlocked:
+        empty_kb = InlineKeyboardMarkup(
+            inline_keyboard=[
+                [InlineKeyboardButton(text="⬅️ В Гримуар", callback_data="tg:grimoire")],
+                [InlineKeyboardButton(text="⬅️ В главное меню", callback_data="tg:menu")],
+            ]
+        )
         await ghost_edit(
             callback.bot,
             callback.message.chat.id,
-            "📖 <b>Твой Гримуар пока пуст</b>\n\n"
+            "🃏 <b>Коллекция карт пока пуста</b>\n\n"
             "Открывай «Карту дня» и делай расклады Таро — каждая выпавшая карта сохранится здесь навсегда.",
-            reply_markup=back_to_menu_kb(),
+            reply_markup=empty_kb,
             photo_path=resolve_asset_path("uslugi/grimoire.jpeg"),
             message_id=callback.message.message_id,
         )
@@ -435,6 +471,7 @@ async def cb_grimoire(callback: CallbackQuery) -> None:
         nav.append(InlineKeyboardButton(text="Вперёд ➡️", callback_data=f"tg:grimoire_page:{page + 1}"))
     if nav:
         rows.append(nav)
+    rows.append([InlineKeyboardButton(text="⬅️ В Гримуар", callback_data="tg:grimoire")])
     rows.append([InlineKeyboardButton(text="⬅️ В главное меню", callback_data="tg:menu")])
 
     await ghost_edit(
@@ -470,7 +507,7 @@ async def cb_grimoire_card(callback: CallbackQuery) -> None:
         photo = None
 
     kb = InlineKeyboardMarkup(
-        inline_keyboard=[[InlineKeyboardButton(text="⬅️ Назад в Гримуар", callback_data="tg:grimoire")]]
+        inline_keyboard=[[InlineKeyboardButton(text="⬅️ К собранным картам", callback_data="tg:grimoire_cards")]]
     )
     await ghost_edit(
         callback.bot,
