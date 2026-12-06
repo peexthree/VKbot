@@ -9,6 +9,6 @@ upstash-redis==1.7.0
 aiohttp-cors==0.8.1
 loguru==0.7.3
 sentry-sdk==2.59.0
-aiofiles==22.1.0
+aiofiles>=23.2.1,<24.2
 apscheduler==3.11.2
 defusedxml==0.7.1
