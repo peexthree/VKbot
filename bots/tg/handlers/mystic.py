@@ -113,7 +113,7 @@ def _mystic_menu_kb() -> InlineKeyboardMarkup:
             [InlineKeyboardButton(text="✋ Хиромантия (1200 ✨)", callback_data="tg:palmistry")],
             [InlineKeyboardButton(text="🌙 Сонник (300 ✨)", callback_data="tg:dream")],
             [InlineKeyboardButton(text="🔮 Оракул (200 ✨)", callback_data="tg:oracle")],
-            [InlineKeyboardButton(text="👥 Мой круг (Рефералы)", callback_data="tg:referral")],
+            [InlineKeyboardButton(text="⬅️ Назад в каталог", callback_data="tg:catalog")],
             [InlineKeyboardButton(text="⬅️ В главное меню", callback_data="tg:menu")],
         ]
     )
