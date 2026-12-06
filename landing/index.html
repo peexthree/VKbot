@@ -6,11 +6,20 @@
   <title>АНТИ-ТАР — 20 ИИ-наставников, Таро, Окуломантия и Хиромантия</title>
   <meta name="description" content="АНТИ-ТАР — эзотерическая ИИ-платформа нового поколения в VK: 20 уникальных персонажей, окуломантия и хиромантия по фото, 78 карт Таро, синастрия, гримуар и глянцевые PDF-отчёты. Бесплатная Карта Дня и 3 базовых наставника на старте." />
   <link rel="canonical" href="https://antitar.vercel.app/" />
+  <meta property="og:site_name" content="АНТИ-ТАР" />
   <meta property="og:title" content="АНТИ-ТАР — 20 ИИ-наставников и 20+ инструментов" />
   <meta property="og:description" content="Призрачный интерфейс без спама, память по тегам, честный биллинг (10 ✨ = 1 ₽) и 20 харизматичных ИИ-персонажей в VK." />
   <meta property="og:type" content="website" />
   <meta property="og:url" content="https://antitar.vercel.app/" />
   <meta property="og:image" content="https://antitar.vercel.app/assets/ui/og-cover.jpg" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="АНТИ-ТАР — 20 ИИ-наставников и 20+ инструментов" />
+  <meta name="twitter:description" content="Призрачный интерфейс без спама, память по тегам, честный биллинг (10 ✨ = 1 ₽) и 20 харизматичных ИИ-персонажей в VK." />
+  <meta name="twitter:image" content="https://antitar.vercel.app/assets/ui/og-cover.jpg" />
+  <meta name="theme-color" content="#08070d" />
+  <link rel="manifest" href="manifest.webmanifest" />
   <link rel="icon" type="image/svg+xml" href="favicon.svg" />
   <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png" />
   <link rel="icon" type="image/png" sizes="512x512" href="icon-512.png" />
@@ -50,7 +59,7 @@
             "name": "Сколько стоят платные разборы и тарифы?",
             "acceptedAnswer": {
               "@type": "Answer",
-              "text": "Внутренняя валюта — Энергия звёзд по курсу 10 ✨ = 1 ₽. Разовые расклады и оракулы стоят от 100 ✨ (10 ₽) до 1 500 ✨ (150 ₽). Тарифы «Шёпота звёзд»: Спутник (7 дней) — 990 ✨, Оракул (30 дней) — 2 900 ✨, VIP-Адепт (30 дней с безлимитом на Сонник и Хиромантию) — 5 900 ✨."
+              "text": "Внутренняя валюта — Энергия звёзд по курсу 10 ✨ = 1 ₽. Разовые расклады и оракулы стоят от 100 ✨ (10 ₽) до 3 000 ✨ (300 ₽). Тарифы «Шёпота звёзд»: Спутник (7 дней) — 990 ✨, Оракул (30 дней) — 2 900 ✨, VIP-Адепт (30 дней с безлимитом на Сонник и Хиромантию) — 5 900 ✨."
             }
           },
           {
@@ -82,7 +91,7 @@
             "name": "Собирает ли бот персональные данные и фото?",
             "acceptedAnswer": {
               "@type": "Answer",
-              "text": "Нет. Сервис не запрашивает ФИО, паспорт, телефон, email или данные банковских карт. Для работы используются только обезличенный числовой идентификатор диалога VK и введённые вами параметры запроса, которые временно хранятся в оперативной памяти до 24 часов и удаляются автоматически (или мгновенно командой «Сброс аккаунта»). Загружаемые фото не используются для биометрической идентификации и не сохраняются после ответа."
+              "text": "Для базовой работы сервис не запрашивает ФИО, паспорт, телефон или данные банковских карт (email можно указать только добровольно через опциональную привязку для переноса прогресса). В БД хранятся история разборов, теги, профиль и параметры «Карты Судьбы» для памяти ИИ, а временное состояние сессии — в Redis. Команда «Сброс аккаунта» стирает историю, теги, текстовый профиль и кэш Redis, сохраняя баланс и покупки. Загружаемые фото удаляются сразу после ответа и не используются для биометрии."
             }
           }
         ]
@@ -115,36 +124,52 @@
           <button type="button" class="lang-btn" data-lang="en">EN</button>
         </div>
         <a href="https://vk.ru/im/convo/-219181948" target="_blank" rel="noopener" class="btn btn-primary btn-sm" data-i18n="btn_start_vk">Открыть в VK</a>
+        <button type="button" id="mobileMenuBtn" class="mobile-menu-btn" aria-label="Открыть меню" aria-expanded="false" aria-controls="mobileNav">☰</button>
       </div>
     </div>
   </header>
 
+  <nav id="mobileNav" class="mobile-nav" aria-label="Мобильная навигация">
+    <a href="#demo" data-i18n="nav_demo">Интерфейс</a>
+    <a href="#examples" data-i18n="nav_examples">Примеры ИИ</a>
+    <a href="#personas" data-i18n="nav_personas">20 Персонажей</a>
+    <a href="#services" data-i18n="nav_services">Услуги</a>
+    <a href="#spreads" data-i18n="nav_spreads">Расклады</a>
+    <a href="#pricing" data-i18n="nav_pricing">Тарифы</a>
+    <a href="#faq" data-i18n="nav_faq">FAQ</a>
+  </nav>
+
   <main>
     <!-- Hero (Attention) -->
-    <section class="hero">
+    <section class="hero" id="hero">
+      <canvas id="heroCanvas" class="hero-canvas" aria-hidden="true"></canvas>
+      <div class="hero-glow" aria-hidden="true"></div>
       <div class="container hero-grid">
         <div class="hero-copy">
-          <div class="eyebrow" data-i18n="hero_badge">SaaS-платформа • Призрачный интерфейс • ИИ-память</div>
+          <div class="eyebrow">
+            <span class="live-dot" aria-hidden="true"></span>
+            <span data-i18n="hero_badge">SaaS-платформа • Призрачный интерфейс • ИИ-память</span>
+          </div>
           <h1 data-i18n="hero_title">Не просто бот, а <span>целая ИИ-экосистема</span> для разборов судьбы</h1>
           <p class="hero-sub" data-i18n="hero_sub">
             20 харизматичных ИИ-наставников, анализ по фото ладони и глаз (окуломантия), авторские расклады Таро,
             синастрия, генератор сигилов и глянцевые PDF-отчёты. Бесплатная Карта Дня и 3 наставника доступны сразу.
           </p>
           <div class="hero-cta">
-            <a href="https://vk.ru/im/convo/-219181948" target="_blank" rel="noopener" class="btn btn-primary">
+            <a href="https://vk.ru/im/convo/-219181948" target="_blank" rel="noopener" class="btn btn-primary hero-btn-main">
               <img src="assets/icons/vk-portal.svg" alt="" width="20" height="20" class="btn-icon" />
               <span data-i18n="cta_vk_bot">Написать боту в VK</span>
             </a>
-            <a href="#pricing" class="btn btn-outline" data-i18n="cta_pricing">
+            <a href="#pricing" class="btn btn-outline hero-btn-sec" data-i18n="cta_pricing">
               Цены и бесплатный старт
             </a>
-            <a href="https://vk.ru/taroanti" target="_blank" rel="noopener" class="btn btn-outline" data-i18n="cta_vk_group">
-              Сообщество VK
+            <a href="https://vk.ru/taroanti" target="_blank" rel="noopener" class="hero-link-inline" data-i18n="cta_vk_group">
+              Сообщество VK →
             </a>
           </div>
           <div class="metrics-bar">
             <div class="metric-cell">
-              <strong class="metric-head"><img src="assets/icons/sparkles-energy.svg" alt="" width="20" height="20" /> 0 ₽</strong>
+              <strong class="metric-head"><img src="assets/icons/sparkles-energy.svg" alt="" width="18" height="18" /> 0 ₽</strong>
               <span data-i18n="stat_free">старт: 50 ✨, Карта Дня и 3 скина бесплатно</span>
             </div>
             <div class="metric-cell">
@@ -152,18 +177,36 @@
               <span data-i18n="stat_personas">ИИ-наставников и полная колода Таро</span>
             </div>
             <div class="metric-cell">
-              <strong class="metric-head"><img src="assets/icons/shield-antifraud.svg" alt="" width="20" height="20" /> 10 ✨ = 1 ₽</strong>
+              <strong class="metric-head"><img src="assets/icons/shield-antifraud.svg" alt="" width="18" height="18" /> 10 ✨ = 1 ₽</strong>
               <span data-i18n="stat_antifraud">списание строго после ответа ИИ</span>
             </div>
           </div>
         </div>
 
-        <div class="hero-frame">
-          <div class="hero-frame-bar">
-            <span>ANTITAR // SYSTEM_PREVIEW</span>
-            <span>VK • LIVE</span>
+        <div class="hero-stage" id="heroStage">
+          <div class="hero-orbit" aria-hidden="true"></div>
+          <div class="hero-deck-3d" id="heroDeck3d">
+            <div class="hero-card-side left" data-hero-card="persona">
+              <img src="assets/personas/o.webp" alt="Олеся Ивонченко — ИИ-наставник" />
+            </div>
+            <div class="hero-card-main" id="heroCardMain">
+              <div class="hero-frame-bar">
+                <span id="heroStageLabel">ANTITAR // GHOST_UI</span>
+                <span class="hero-live-pill"><i></i>VK • LIVE</span>
+              </div>
+              <div class="hero-card-media">
+                <img id="heroMainImg" src="assets/services/ANTITARO.webp" alt="АНТИ-ТАР — ИИ Таро и Оракул" data-lightbox />
+              </div>
+            </div>
+            <div class="hero-card-side right" data-hero-card="photo">
+              <img src="assets/services/hiro.webp" alt="Хиромантия и сканер по фото" />
+            </div>
           </div>
-          <img src="assets/hero-antitaro.jpeg" alt="АНТИ-ТАР — ИИ Таро и Оракул" data-lightbox />
+          <div class="hero-stage-dock" role="tablist" aria-label="Предпросмотр модулей">
+            <button type="button" class="stage-tab active" data-hero-tab="tarot" role="tab" aria-selected="true" data-i18n="hero_tab_tarot">🔮 Таро 78</button>
+            <button type="button" class="stage-tab" data-hero-tab="persona" role="tab" aria-selected="false" data-i18n="hero_tab_persona">🌸 Наставник</button>
+            <button type="button" class="stage-tab" data-hero-tab="photo" role="tab" aria-selected="false" data-i18n="hero_tab_photo">✋ По фото</button>
+          </div>
         </div>
       </div>
     </section>
@@ -203,7 +246,7 @@
 
               <div class="vk-msg">
                 <div class="vk-msg-img">
-                  <img id="simImg" src="assets/personas/o.png" alt="Симулятор АНТИ-ТАР" />
+                  <img id="simImg" src="assets/personas/o.webp" alt="Симулятор АНТИ-ТАР" />
                 </div>
                 <div id="simTitle" class="vk-msg-title">🌸 Олеся Ивонченко на связи</div>
                 <div id="simText">
@@ -277,7 +320,7 @@
         <div class="examples-grid">
           <article class="example-card">
             <div class="example-head">
-              <img src="assets/personas/o.png" alt="Олеся Ивонченко" data-lightbox />
+              <img src="assets/personas/o.webp" alt="Олеся Ивонченко" data-lightbox />
               <div>
                 <span class="tag-badge base" data-i18n="tag_base">Базовый</span>
                 <h3 data-i18n="ex1_name">Олеся Ивонченко</h3>
@@ -290,7 +333,7 @@
 
           <article class="example-card">
             <div class="example-head">
-              <img src="assets/personas/grok-image-19cf0e49-9c5c-412b-a727-bddf96cb34dd.jpg_202605312156.jpeg" alt="Лариса Гузиева" data-lightbox />
+              <img src="assets/personas/grok-image-19cf0e49-9c5c-412b-a727-bddf96cb34dd.jpg_202605312156.webp" alt="Лариса Гузиева" data-lightbox />
               <div>
                 <span class="tag-badge premium" data-i18n="tag_premium">Премиум</span>
                 <h3 data-i18n="ex2_name">Лариса Гузиева</h3>
@@ -303,7 +346,7 @@
 
           <article class="example-card">
             <div class="example-head">
-              <img src="assets/personas/grok-2a2bd6a5-79e8-4a4a-ac02-133893f07f50.jpg" alt="Влад Череватов" data-lightbox />
+              <img src="assets/personas/grok-2a2bd6a5-79e8-4a4a-ac02-133893f07f50.webp" alt="Влад Череватов" data-lightbox />
               <div>
                 <span class="tag-badge premium" data-i18n="tag_premium">Премиум</span>
                 <h3 data-i18n="ex3_name">Влад Череватов</h3>
@@ -455,7 +498,7 @@
             <img src="assets/icons/tier-free.svg" alt="" width="44" height="44" class="tier-icon" />
             <div>
               <strong data-i18n="free_banner_t">Вход 0 ₽ — 50 ✨ на старте и ежедневная халява</strong>
-              <p data-i18n="free_banner_d">После быстрого онбординга вы сразу получаете 50 ✨ приветственной энергии, ежедневную «Карту Дня», 3 базовых ИИ-наставника и 10 скинов за достижения. Разовые модули и оракулы стоят от 100 ✨ (10 ₽) до 1 500 ✨ (150 ₽).</p>
+              <p data-i18n="free_banner_d">После быстрого онбординга вы сразу получаете 50 ✨ приветственной энергии, ежедневную «Карту Дня», 3 базовых ИИ-наставника и 10 скинов за достижения. Разовые модули и оракулы стоят от 100 ✨ (10 ₽) до 3 000 ✨ (300 ₽).</p>
             </div>
           </div>
           <a href="https://vk.ru/im/convo/-219181948" target="_blank" rel="noopener" class="btn btn-primary btn-sm" data-i18n="free_banner_cta">Забрать 50 ✨ в VK</a>
@@ -544,7 +587,7 @@
         </div>
 
         <p class="pricing-note" data-i18n="pricing_note">
-          Быстрый «Микро-инсайт» — от 100 ✨ (10 ₽). Пакеты пополнения: от 99 ₽ (трипваер) и 500 ₽ (5 000 ✨) до 3 500 ₽ (50 000 ✨ — выгода 30%). Hook&Pay: при доплате за тизер вы получаете и разбор, и всю энергию. Оплата через ЮKassa, VK Pay или VK Donut.
+          Быстрый «Микро-инсайт» — от 100 ✨ (10 ₽). Пакеты пополнения: от 99 ₽ (трипваер) и 500 ₽ (5 000 ✨) до 3 500 ₽ (50 000 ✨ — выгода 30%). Hook&Pay: при доплате за тизер вы получаете и разбор, и всю энергию. Оплата через ЮKassa или VK Donut.
         </p>
       </div>
     </section>
@@ -641,7 +684,7 @@
           </details>
           <details class="faq-item">
             <summary data-i18n="faq2_q">Сколько стоят платные разборы и тарифы?</summary>
-            <p data-i18n="faq2_a">Внутренняя валюта — Энергия звёзд по курсу 10 ✨ = 1 ₽. Разовые расклады и оракулы стоят от 100 ✨ (10 ₽) до 1 500 ✨ (150 ₽). Тарифы «Шёпота звёзд»: Спутник (7 дней) — 990 ✨, Оракул (30 дней) — 2 900 ✨, VIP-Адепт (30 дней с безлимитом на Сонник и Хиромантию) — 5 900 ✨.</p>
+            <p data-i18n="faq2_a">Внутренняя валюта — Энергия звёзд по курсу 10 ✨ = 1 ₽. Разовые расклады и оракулы стоят от 100 ✨ (10 ₽) до 3 000 ✨ (300 ₽). Тарифы «Шёпота звёзд»: Спутник (7 дней) — 990 ✨, Оракул (30 дней) — 2 900 ✨, VIP-Адепт (30 дней с безлимитом на Сонник и Хиромантию) — 5 900 ✨.</p>
           </details>
           <details class="faq-item">
             <summary data-i18n="faq3_q">Есть ли скрытые подписки или автосписания?</summary>
@@ -657,7 +700,7 @@
           </details>
           <details class="faq-item">
             <summary data-i18n="faq6_q">Собирает ли бот персональные данные и фото?</summary>
-            <p data-i18n="faq6_a">Нет. Сервис не запрашивает ФИО, паспорт, телефон, email или данные банковских карт. Используются только обезличенный числовой ID диалога VK и параметры запроса, которые хранятся в оперативной памяти до 24 часов и удаляются автоматически (или мгновенно командой «Сброс аккаунта»). Фото для окуломантии и хиромантии не используются для биометрии и не сохраняются.</p>
+            <p data-i18n="faq6_a">Для базовой работы сервис не запрашивает ФИО, паспорт, телефон или данные банковских карт (email можно указать только добровольно через опциональную привязку для переноса прогресса). В БД хранятся история разборов, теги, профиль и параметры «Карты Судьбы» для памяти ИИ, а временное состояние сессии — в Redis. Команда «Сброс аккаунта» стирает историю, теги, текстовый профиль и кэш Redis, сохраняя баланс и покупки. Загружаемые фото удаляются сразу после ответа и не используются для биометрии.</p>
           </details>
         </div>
       </div>

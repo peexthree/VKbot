@@ -190,7 +190,7 @@ async def settings_reset_account_logic(vk_id: int, message: Message, skip_lock: 
         await set_user_state(vk_id, json.dumps({"step": "waiting_reset_confirm"}))
         kb_json = get_reset_confirm_keyboard()
         await message.answer(
-            "⚠️ ВНИМАНИЕ: Это действие безвозвратно удалит все ваши данные, покупки и прогресс в системе. Вы уверены?",
+            "⚠️ ВНИМАНИЕ: Это действие безвозвратно сотрёт вашу историю разборов, теги и текстовый профиль (баланс звёзд и покупки сохранятся). Вы уверены?",
             keyboard=kb_json
         )
     finally:

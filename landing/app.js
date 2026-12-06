@@ -3,7 +3,7 @@ const PERSONAS = [
   {
     id: 'olesya',
     cat: 'base',
-    img: 'assets/personas/o.png',
+    img: 'assets/personas/o.webp',
     name_ru: 'Олеся Ивонченко',
     name_en: 'Olesya Ivonchenko',
     desc_ru: 'Тёплая, искренняя подруга-эксперт по звёздным потокам с мягким юмором и душевной поддержкой.',
@@ -13,7 +13,7 @@ const PERSONAS = [
   {
     id: 'sheps_alex',
     cat: 'base',
-    img: 'assets/personas/grok-8ddec6de-9040-4ea2-9612-81285a73bf2c.jpg',
+    img: 'assets/personas/grok-8ddec6de-9040-4ea2-9612-81285a73bf2c.webp',
     name_ru: 'Александр Шеппс',
     name_en: 'Alexander Shepps',
     desc_ru: 'Готическая интеллектуальная глубина. Препарирует душу как сложную энергетическую структуру.',
@@ -23,7 +23,7 @@ const PERSONAS = [
   {
     id: 'messing',
     cat: 'base',
-    img: 'assets/personas/grok-19bdb5c3-18cd-4ba4-90e3-dea42e808bc2.jpg',
+    img: 'assets/personas/grok-19bdb5c3-18cd-4ba4-90e3-dea42e808bc2.webp',
     name_ru: 'Вольф Мессинг',
     name_en: 'Wolf Messing',
     desc_ru: 'Суровый менталист-аналитик. Хирургически точный психоанализ без эзотерической шелухи.',
@@ -35,7 +35,7 @@ const PERSONAS = [
   {
     id: 'guzeeva',
     cat: 'premium',
-    img: 'assets/personas/grok-image-19cf0e49-9c5c-412b-a727-bddf96cb34dd.jpg_202605312156.jpeg',
+    img: 'assets/personas/grok-image-19cf0e49-9c5c-412b-a727-bddf96cb34dd.jpg_202605312156.webp',
     name_ru: 'Лариса Гузиева',
     name_en: 'Larisa Guzeeva',
     desc_ru: 'Главный патологоанатом отношений в матрице. Срывает розовые очки вместе с кожей.',
@@ -45,7 +45,7 @@ const PERSONAS = [
   {
     id: 'cherevatov',
     cat: 'premium',
-    img: 'assets/personas/grok-2a2bd6a5-79e8-4a4a-ac02-133893f07f50.jpg',
+    img: 'assets/personas/grok-2a2bd6a5-79e8-4a4a-ac02-133893f07f50.webp',
     name_ru: 'Влад Череватов',
     name_en: 'Vlad Cherevatov',
     desc_ru: 'Агрессивный чернокнижный хайп. Вместе с бесом Толиком раскрывает тёмные зоны судьбы.',
@@ -55,7 +55,7 @@ const PERSONAS = [
   {
     id: 'nostradamus',
     cat: 'premium',
-    img: 'assets/personas/grok-defaa571-a6a1-4182-bf59-c1592a75a019.jpg',
+    img: 'assets/personas/grok-defaa571-a6a1-4182-bf59-c1592a75a019.webp',
     name_ru: 'Мишель Нострадамус',
     name_en: 'Michel Nostradamus',
     desc_ru: 'Величественный системный аналитик вечности. Раскладывает матрицы как математические катрены.',
@@ -65,7 +65,7 @@ const PERSONAS = [
   {
     id: 'rasputin',
     cat: 'premium',
-    img: 'assets/personas/grok-953c845e-5b0e-4ad4-bf7a-50ec13fe9795.jpg',
+    img: 'assets/personas/grok-953c845e-5b0e-4ad4-bf7a-50ec13fe9795.webp',
     name_ru: 'Григорий Распутин',
     name_en: 'Grigory Rasputin',
     desc_ru: 'Первобытная экспертная мощь. Пробуждает спящую энергию через волю и внутренний огонь.',
@@ -75,7 +75,7 @@ const PERSONAS = [
   {
     id: 'kaliostro',
     cat: 'premium',
-    img: 'assets/personas/grok-20421352-508a-46f8-97a0-790f48196803.jpg',
+    img: 'assets/personas/grok-20421352-508a-46f8-97a0-790f48196803.webp',
     name_ru: 'Граф Калиостро',
     name_en: 'Count Cagliostro',
     desc_ru: 'Аристократический финансовый цинизм. Учит взламывать матрицу ради золота и масштаба.',
@@ -85,7 +85,7 @@ const PERSONAS = [
   {
     id: 'blinovskaya',
     cat: 'premium',
-    img: 'assets/personas/grok-1701b066-6654-4266-91f0-b7315ed74c1c.jpg',
+    img: 'assets/personas/grok-1701b066-6654-4266-91f0-b7315ed74c1c.webp',
     name_ru: 'Елена Бленовская',
     name_en: 'Elena Blenovskaya',
     desc_ru: 'Агрессивный коучинг и «изобильный» цинизм. Эксперт по прогреву реальности и пробитию потолка.',
@@ -95,7 +95,7 @@ const PERSONAS = [
   {
     id: 'professor',
     cat: 'premium',
-    img: 'assets/personas/grok-1087c3a9-350c-427b-9adf-6122a9ead487.jpg',
+    img: 'assets/personas/grok-1087c3a9-350c-427b-9adf-6122a9ead487.webp',
     name_ru: 'Профессор Астрономии',
     name_en: 'Professor of Astronomy',
     desc_ru: 'Предельно сухой академический анализ. Астрология как алгоритм оптимизации и математика.',
@@ -107,7 +107,7 @@ const PERSONAS = [
   {
     id: 'fluffy',
     cat: 'ach',
-    img: 'assets/personas/magistr.jpeg',
+    img: 'assets/personas/magistr.webp',
     name_ru: 'Демон Флаффи',
     name_en: 'Demon Fluffy',
     desc_ru: 'Игривая, но опасная экспертиза. Подначивает на риск и видит искажения удачи.',
@@ -117,7 +117,7 @@ const PERSONAS = [
   {
     id: 'vanga',
     cat: 'ach',
-    img: 'assets/personas/ba.jpeg',
+    img: 'assets/personas/ba.webp',
     name_ru: 'Баба Ванга',
     name_en: 'Baba Vanga',
     desc_ru: 'Мудрая народная экспертиза. Видит матрицу как светящиеся нити и сакральные узлы.',
@@ -127,7 +127,7 @@ const PERSONAS = [
   {
     id: 'ai_mom',
     cat: 'ach',
-    img: 'assets/personas/grok-c1659a87-d624-42a7-9476-a53a821cc414.jpg',
+    img: 'assets/personas/grok-c1659a87-d624-42a7-9476-a53a821cc414.webp',
     name_ru: 'Нейро-Мама',
     name_en: 'Neuro-Mom',
     desc_ru: 'Житейская ворчливая мудрость. Ругает любя, потому что видит потенциал, который вы сливаете.',
@@ -137,7 +137,7 @@ const PERSONAS = [
   {
     id: 'honest_oracle',
     cat: 'ach',
-    img: 'assets/personas/grok-6f2c9910-83b9-4369-94c9-c0ac9d0fe245.jpg',
+    img: 'assets/personas/grok-6f2c9910-83b9-4369-94c9-c0ac9d0fe245.webp',
     name_ru: 'Честный Оракул',
     name_en: 'Honest Oracle',
     desc_ru: 'Благородный, отрезвляющий и предельно точный разбор реальности без иллюзий.',
@@ -147,7 +147,7 @@ const PERSONAS = [
   {
     id: 'saint_germain',
     cat: 'ach',
-    img: 'assets/personas/grok-e66e97ee-00e4-49dd-9ed8-3b3ff44a85f7.jpg',
+    img: 'assets/personas/grok-e66e97ee-00e4-49dd-9ed8-3b3ff44a85f7.webp',
     name_ru: 'Граф Сен-Жермен',
     name_en: 'Count Saint-Germain',
     desc_ru: 'Аристократическая алхимия судьбы. Учит превращать жизненный хаос в золото успеха.',
@@ -157,7 +157,7 @@ const PERSONAS = [
   {
     id: 'pythia',
     cat: 'ach',
-    img: 'assets/personas/grok-aa818cdc-d677-48ad-b6e0-ff08a452d375.jpg',
+    img: 'assets/personas/grok-aa818cdc-d677-48ad-b6e0-ff08a452d375.webp',
     name_ru: 'Дельфийская Пифия',
     name_en: 'Delphic Pythia',
     desc_ru: 'Пророческий транс сквозь дым священных трав. Загадочные и фатальные вердикты.',
@@ -167,7 +167,7 @@ const PERSONAS = [
   {
     id: 'freud',
     cat: 'ach',
-    img: 'assets/personas/grok-77beeb16-d777-4f57-9738-352c5bd84b99.jpg',
+    img: 'assets/personas/grok-77beeb16-d777-4f57-9738-352c5bd84b99.webp',
     name_ru: 'Зигмунд Фрейд',
     name_en: 'Sigmund Freud',
     desc_ru: 'Клинический психоанализ: судьба как проекция бессознательного и подавленных импульсов.',
@@ -177,7 +177,7 @@ const PERSONAS = [
   {
     id: 'jack_sparrow',
     cat: 'ach',
-    img: 'assets/personas/jak.jpg',
+    img: 'assets/personas/jak.webp',
     name_ru: 'Капитан Джек Соловей',
     name_en: 'Captain Jack Nightingale',
     desc_ru: 'Харизматичная экспертиза по выживанию в жизненных штормах за ромом и байками.',
@@ -187,7 +187,7 @@ const PERSONAS = [
   {
     id: 'cleopatra',
     cat: 'ach',
-    img: 'assets/personas/cleo.jpg',
+    img: 'assets/personas/cleo.webp',
     name_ru: 'Клеопатра',
     name_en: 'Cleopatra',
     desc_ru: 'Властная царица Нила. Учит доминировать и забирать ресурсы вселенной по праву сильного.',
@@ -197,7 +197,7 @@ const PERSONAS = [
   {
     id: 'anubis',
     cat: 'ach',
-    img: 'assets/personas/anubis.jpg',
+    img: 'assets/personas/anubis.webp',
     name_ru: 'Анубис',
     name_en: 'Anubis',
     desc_ru: 'Монументальный хранитель Весов Истины. Взвешивает сердце и выносит сакральный вердикт.',
@@ -208,7 +208,7 @@ const PERSONAS = [
 
 const SERVICES = [
   {
-    img: 'assets/services/Purple_demon_performing_oculomancy_202607121938.jpeg',
+    img: 'assets/services/Purple_demon_performing_oculomancy_202607121938.webp',
     tag: 'PHOTO AI',
     title_ru: 'Окуломантия: Зеркало души',
     title_en: 'Oculomancy: Mirror of the Soul',
@@ -216,7 +216,7 @@ const SERVICES = [
     desc_en: 'Unique analysis of personality and hidden state from a photo of your eyes.',
   },
   {
-    img: 'assets/services/hiro.jpeg',
+    img: 'assets/services/hiro.webp',
     tag: 'PHOTO AI',
     title_ru: 'Хиромантия по фото ладони',
     title_en: 'Palm Reading by Photo',
@@ -224,7 +224,7 @@ const SERVICES = [
     desc_en: 'Upload a palm photo — AI reads your life, head, and heart lines.',
   },
   {
-    img: 'assets/services/Purple_demon_holding_glowing_sigil_202607121938.jpeg',
+    img: 'assets/services/Purple_demon_holding_glowing_sigil_202607121938.webp',
     tag: 'GENERATOR',
     title_ru: 'Сигил-Мастер: Генератор знаков',
     title_en: 'Sigil Master',
@@ -232,7 +232,7 @@ const SERVICES = [
     desc_en: 'Generate a personal sacred sigil tailored to your goal or protection.',
   },
   {
-    img: 'assets/services/Purple_demon_holding_alembic_flask_202607121938.jpeg',
+    img: 'assets/services/Purple_demon_holding_alembic_flask_202607121938.webp',
     tag: 'ALCHEMY',
     title_ru: 'Цифровой Алхимик',
     title_en: 'Digital Alchemist',
@@ -240,7 +240,7 @@ const SERVICES = [
     desc_en: 'Transform difficult situations with a precise formula out of deadlocks.',
   },
   {
-    img: 'assets/services/Purple_demon_turns_cosmic_wheel_202607121938.jpeg',
+    img: 'assets/services/Purple_demon_turns_cosmic_wheel_202607121938.webp',
     tag: 'KARMA',
     title_ru: 'Кармический навигатор',
     title_en: 'Karmic Navigator',
@@ -248,7 +248,7 @@ const SERVICES = [
     desc_en: 'Analyze recurring life loops, ancestral lessons, and turning points.',
   },
   {
-    img: 'assets/services/Purple_demon_guides_phantom_beast_202607121938.jpeg',
+    img: 'assets/services/Purple_demon_guides_phantom_beast_202607121938.webp',
     tag: 'TOTEM',
     title_ru: 'Тотемный проводник',
     title_en: 'Totem Guide',
@@ -256,7 +256,7 @@ const SERVICES = [
     desc_en: 'Discover your spirit animal patron, its strengths, and hidden power.',
   },
   {
-    img: 'assets/services/Purple_demon_opens_map_202607121938.jpeg',
+    img: 'assets/services/Purple_demon_opens_map_202607121938.webp',
     tag: 'GEO ASTRO',
     title_ru: 'Астро-картография',
     title_en: 'Astro-Cartography',
@@ -264,7 +264,7 @@ const SERVICES = [
     desc_en: 'Find power cities and locations for relocation, career, and love.',
   },
   {
-    img: 'assets/services/Purple_demon_Egyptian_oracle_tarot_202607121938.jpeg',
+    img: 'assets/services/Purple_demon_Egyptian_oracle_tarot_202607121938.webp',
     tag: 'ORACLE',
     title_ru: 'Древний Египетский Оракул',
     title_en: 'Ancient Egyptian Oracle',
@@ -272,7 +272,7 @@ const SERVICES = [
     desc_en: 'Consult ancient Egyptian archetypes for strategic life decisions.',
   },
   {
-    img: 'assets/services/lilit_obsidian.jpeg',
+    img: 'assets/services/lilit_obsidian.webp',
     tag: 'SHADOW',
     title_ru: 'Теневой Оракул Лилит',
     title_en: 'Shadow Oracle of Lilith',
@@ -280,7 +280,7 @@ const SERVICES = [
     desc_en: 'An honest look into hidden desires, fears, and suppressed power.',
   },
   {
-    img: 'assets/services/Purple_demon_holds_pocket_watch_202607121938.jpeg',
+    img: 'assets/services/Purple_demon_holds_pocket_watch_202607121938.webp',
     tag: 'TIMING',
     title_ru: 'Хроно-прогноз',
     title_en: 'Chrono-Forecast',
@@ -288,7 +288,7 @@ const SERVICES = [
     desc_en: 'Windows of opportunity and turbulence: when to act and when to wait.',
   },
   {
-    img: 'assets/services/Purple_demon_weaving_violet_energy_202607121938.jpeg',
+    img: 'assets/services/Purple_demon_weaving_violet_energy_202607121938.webp',
     tag: 'SLAVIC',
     title_ru: 'Славянский Чарослов',
     title_en: 'Slavic Charoslov',
@@ -296,7 +296,7 @@ const SERVICES = [
     desc_en: 'Traditional Slavic archetypes and ancestral wisdom in a modern reading.',
   },
   {
-    img: 'assets/services/SINISTRY.jpeg',
+    img: 'assets/services/SINISTRY.webp',
     tag: 'LOVE',
     title_ru: 'Синастрия и совместимость',
     title_en: 'Synastry & Compatibility',
@@ -304,7 +304,7 @@ const SERVICES = [
     desc_en: 'Deep couple analysis: attraction, hidden motives, and relationship outlook.',
   },
   {
-    img: 'assets/services/Money.jpeg',
+    img: 'assets/services/Money.webp',
     tag: 'FINANCE',
     title_ru: 'Денежный поток',
     title_en: 'Money Flow',
@@ -312,7 +312,7 @@ const SERVICES = [
     desc_en: 'Diagnostics of financial blocks, career forks, and income growth.',
   },
   {
-    img: 'assets/services/WAYLIFE.jpeg',
+    img: 'assets/services/WAYLIFE.webp',
     tag: 'DESTINY',
     title_ru: 'Карта Судьбы',
     title_en: 'Map of Destiny',
@@ -320,7 +320,7 @@ const SERVICES = [
     desc_en: 'Comprehensive personality blueprint by birth date, time, and place.',
   },
   {
-    img: 'assets/services/dream.jpeg',
+    img: 'assets/services/dream.webp',
     tag: 'DREAMS',
     title_ru: 'ИИ-Сонник',
     title_en: 'AI Dream Book',
@@ -328,7 +328,7 @@ const SERVICES = [
     desc_en: 'Dream decoding tailored to your personal history and context tags.',
   },
   {
-    img: 'assets/services/sex.jpeg',
+    img: 'assets/services/sex.webp',
     tag: '18+ PASSION',
     title_ru: 'Сексуальность и страсть',
     title_en: 'Sexuality & Passion',
@@ -336,7 +336,7 @@ const SERVICES = [
     desc_en: 'Candid analysis of temperament, intimacy compatibility, and triggers.',
   },
   {
-    img: 'assets/services/tarot_future_love.jpg',
+    img: 'assets/services/tarot_future_love.webp',
     tag: 'TAROT',
     title_ru: 'Расклады Таро и Анти-Таро',
     title_en: 'Tarot & Anti-Tarot Spreads',
@@ -344,7 +344,7 @@ const SERVICES = [
     desc_en: '10+ signature spreads: future of love, partner attitude, pause or end.',
   },
   {
-    img: 'assets/services/grimoire.jpeg',
+    img: 'assets/services/grimoire.webp',
     tag: 'COLLECTION',
     title_ru: 'Гримуар и PDF-отчёты',
     title_en: 'Grimoire & PDF Reports',
@@ -352,7 +352,7 @@ const SERVICES = [
     desc_en: 'Collect drawn cards, level up ranks, and download glossy PDFs.',
   },
   {
-    img: 'assets/services/syndicate.jpeg',
+    img: 'assets/services/syndicate.webp',
     tag: 'REFERRAL',
     title_ru: 'Синдикат и Квесты',
     title_en: 'Syndicate & Quests',
@@ -360,7 +360,7 @@ const SERVICES = [
     desc_en: 'Multi-level referral system, daily streaks, and activity rewards.',
   },
   {
-    img: 'assets/services/Fluffy_pointing_at_constellation_202607122311.jpeg',
+    img: 'assets/services/Fluffy_pointing_at_constellation_202607122311.webp',
     tag: 'ORACLE • 500 ✨',
     title_ru: 'Спроси у звёзд',
     title_en: 'Ask the Stars',
@@ -368,7 +368,7 @@ const SERVICES = [
     desc_en: 'Direct, precise answer from the Star Oracle to your most pressing question.',
   },
   {
-    img: 'assets/services/ANTITARO.jpeg',
+    img: 'assets/services/ANTITARO.webp',
     tag: 'ANTI-TAROT • 500 ✨',
     title_ru: 'Анти-Таро',
     title_en: 'Anti-Tarot',
@@ -376,7 +376,7 @@ const SERVICES = [
     desc_en: 'Sober, unfiltered reality check with zero sugarcoating and a clear action plan.',
   },
   {
-    img: 'assets/services/Fluffy_holding_sacred_seal_202607122311.jpeg',
+    img: 'assets/services/Fluffy_holding_sacred_seal_202607122311.webp',
     tag: 'FAST • 100 ✨',
     title_ru: 'Микро-инсайт',
     title_en: 'Micro-Insight',
@@ -384,7 +384,7 @@ const SERVICES = [
     desc_en: 'Ultra-fast precision advice from your AI mentor for the next hour for just 10 ₽.',
   },
   {
-    img: 'assets/services/DEMONS.jpeg',
+    img: 'assets/services/DEMONS.webp',
     tag: 'SHADOW • 700 ✨',
     title_ru: 'Ваши демоны / Тень',
     title_en: 'Your Demons / Shadow',
@@ -392,7 +392,7 @@ const SERVICES = [
     desc_en: 'Confront what is hidden within: decode your shadow traits to unlock inner strength.',
   },
   {
-    img: 'assets/services/WAYLIFE.jpeg',
+    img: 'assets/services/WAYLIFE.webp',
     tag: 'PATH • 1200 ✨',
     title_ru: 'Ваш путь в жизни',
     title_en: 'Your Life Path',
@@ -400,7 +400,7 @@ const SERVICES = [
     desc_en: 'Your core life vector, long-term goals, and soul purpose in this lifetime.',
   },
   {
-    img: 'assets/services/VIP.jpeg',
+    img: 'assets/services/VIP.webp',
     tag: 'ALL-IN • 3000 ✨',
     title_ru: 'Полная Натальная Карта',
     title_en: 'Full Natal Chart',
@@ -455,7 +455,7 @@ const TAROT_SPREADS_DATA = [
   {
     key: 'tarot_pause_end',
     cat: 'triad',
-    img: 'assets/services/tarot_pause_end.jpg',
+    img: 'assets/services/tarot_pause_end.webp',
     cost: 400,
     cards: 3,
     pdf: false,
@@ -471,7 +471,7 @@ const TAROT_SPREADS_DATA = [
   {
     key: 'tarot_fiance',
     cat: 'triad',
-    img: 'assets/services/tarot_fiance.jpg',
+    img: 'assets/services/tarot_fiance.webp',
     cost: 400,
     cards: 3,
     pdf: false,
@@ -487,7 +487,7 @@ const TAROT_SPREADS_DATA = [
   {
     key: 'tarot_attitude',
     cat: 'triad',
-    img: 'assets/services/tarot_attitude.jpg',
+    img: 'assets/services/tarot_attitude.webp',
     cost: 500,
     cards: 3,
     pdf: false,
@@ -503,7 +503,7 @@ const TAROT_SPREADS_DATA = [
   {
     key: 'tarot_misses',
     cat: 'deep',
-    img: 'assets/services/tarot_misses.jpg',
+    img: 'assets/services/tarot_misses.webp',
     cost: 700,
     cards: 5,
     pdf: false,
@@ -519,7 +519,7 @@ const TAROT_SPREADS_DATA = [
   {
     key: 'tarot_future',
     cat: 'deep',
-    img: 'assets/services/tarot_future.jpg',
+    img: 'assets/services/tarot_future.webp',
     cost: 800,
     cards: 7,
     pdf: false,
@@ -535,7 +535,7 @@ const TAROT_SPREADS_DATA = [
   {
     key: 'tarot_winter',
     cat: 'deep',
-    img: 'assets/services/tarot_winter.jpg',
+    img: 'assets/services/tarot_winter.webp',
     cost: 800,
     cards: 8,
     pdf: true,
@@ -551,7 +551,7 @@ const TAROT_SPREADS_DATA = [
   {
     key: 'tarot_future_love',
     cat: 'deep',
-    img: 'assets/services/tarot_future_love.jpg',
+    img: 'assets/services/tarot_future_love.webp',
     cost: 1000,
     cards: 10,
     pdf: true,
@@ -567,7 +567,7 @@ const TAROT_SPREADS_DATA = [
   {
     key: 'tarot_kaleidoscope',
     cat: 'deep',
-    img: 'assets/services/tarot_kaleidoscope.jpg',
+    img: 'assets/services/tarot_kaleidoscope.webp',
     cost: 1200,
     cards: 10,
     pdf: true,
@@ -583,7 +583,7 @@ const TAROT_SPREADS_DATA = [
   {
     key: 'tarot_relationship',
     cat: 'vip',
-    img: 'assets/services/tarot_relationship.jpg',
+    img: 'assets/services/tarot_relationship.webp',
     cost: 1900,
     cards: 20,
     pdf: true,
@@ -599,7 +599,7 @@ const TAROT_SPREADS_DATA = [
   {
     key: 'tarot_new_me',
     cat: 'vip',
-    img: 'assets/services/tarot_new_me.jpg',
+    img: 'assets/services/tarot_new_me.webp',
     cost: 2900,
     cards: 20,
     pdf: true,
@@ -631,7 +631,10 @@ const I18N = {
       '20 харизматичных ИИ-наставников, анализ по фото ладони и глаз (окуломантия), авторские расклады Таро, синастрия, генератор сигилов и глянцевые PDF-отчёты. Бесплатная Карта Дня и 3 наставника доступны сразу.',
     cta_vk_bot: 'Написать боту в VK',
     cta_pricing: 'Цены и бесплатный старт',
-    cta_vk_group: 'Сообщество VK',
+    cta_vk_group: 'Сообщество VK →',
+    hero_tab_tarot: '🔮 Таро 78',
+    hero_tab_persona: '🌸 Наставник',
+    hero_tab_photo: '✋ По фото',
     stat_free: 'старт: 50 ✨, Карта Дня и 3 скина бесплатно',
     stat_personas: 'ИИ-наставников и полная колода Таро',
     stat_antifraud: 'списание строго после ответа ИИ',
@@ -691,7 +694,7 @@ const I18N = {
     pricing_title: 'Бесплатный старт и прозрачные тарифы',
     pricing_sub: 'Никаких скрытых подписок и автосписаний. Вы сами решаете, оставаться на бесплатном доступе или открывать глубокие модули по курсу 10 ✨ = 1 ₽.',
     free_banner_t: 'Вход 0 ₽ — 50 ✨ на старте и ежедневная халява',
-    free_banner_d: 'После быстрого онбординга вы сразу получаете 50 ✨ приветственной энергии, ежедневную «Карту Дня», 3 базовых ИИ-наставника и 10 скинов за достижения. Разовые модули и оракулы стоят от 100 ✨ (10 ₽) до 1 500 ✨ (150 ₽).',
+    free_banner_d: 'После быстрого онбординга вы сразу получаете 50 ✨ приветственной энергии, ежедневную «Карту Дня», 3 базовых ИИ-наставника и 10 скинов за достижения. Разовые модули и оракулы стоят от 100 ✨ (10 ₽) до 3 000 ✨ (300 ₽).',
     free_banner_cta: 'Забрать 50 ✨ в VK',
     perk1_t: 'Приветственный дар',
     perk1_d: 'Начисляется автоматически сразу после знакомства с ботом.',
@@ -714,7 +717,7 @@ const I18N = {
     t3_f2: 'Полный безлимит на ИИ-Сонник и Хиромантию',
     t3_f3: 'Вечный доступ к полной Натальной карте',
     t_btn: 'Подключить в VK',
-    pricing_note: 'Быстрый «Микро-инсайт» — от 100 ✨ (10 ₽). Пакеты пополнения: от 99 ₽ (трипваер) и 500 ₽ (5 000 ✨) до 3 500 ₽ (50 000 ✨ — выгода 30%). Hook&Pay: при доплате за тизер вы получаете и разбор, и всю энергию. Оплата через ЮKassa, VK Pay или VK Donut.',
+    pricing_note: 'Быстрый «Микро-инсайт» — от 100 ✨ (10 ₽). Пакеты пополнения: от 99 ₽ (трипваер) и 500 ₽ (5 000 ✨) до 3 500 ₽ (50 000 ✨ — выгода 30%). Hook&Pay: при доплате за тизер вы получаете и разбор, и всю энергию. Оплата через ЮKassa или VK Donut.',
     tech_eyebrow: '07 // ИНЖЕНЕРНЫЙ УРОВЕНЬ',
     tech_title: 'Почему АНТИ-ТАР работает как SaaS',
     tech_sub: 'Под капотом — асинхронный движок, Redis-блокировки, память контекста и анти-фрод биллинг.',
@@ -738,7 +741,7 @@ const I18N = {
     faq1_q: 'Можно ли пользоваться ботом АНТИ-ТАР бесплатно?',
     faq1_a: 'Да. Ежедневная «Карта Дня» и 3 базовых ИИ-наставника (Олеся Ивонченко, Александр Шеппс, Вольф Мессинг) доступны бесплатно сразу после запуска. Ещё 10 скинов можно открыть за активность и квесты.',
     faq2_q: 'Сколько стоят платные разборы и тарифы?',
-    faq2_a: 'Внутренняя валюта — Энергия звёзд по курсу 10 ✨ = 1 ₽. Разовые расклады и оракулы стоят от 100 ✨ (10 ₽) до 1 500 ✨ (150 ₽). Тарифы «Шёпота звёзд»: Спутник (7 дней) — 990 ✨, Оракул (30 дней) — 2 900 ✨, VIP-Адепт (30 дней с безлимитом на Сонник и Хиромантию) — 5 900 ✨.',
+    faq2_a: 'Внутренняя валюта — Энергия звёзд по курсу 10 ✨ = 1 ₽. Разовые расклады и оракулы стоят от 100 ✨ (10 ₽) до 3 000 ✨ (300 ₽). Тарифы «Шёпота звёзд»: Спутник (7 дней) — 990 ✨, Оракул (30 дней) — 2 900 ✨, VIP-Адепт (30 дней с безлимитом на Сонник и Хиромантию) — 5 900 ✨.',
     faq3_q: 'Есть ли скрытые подписки или автосписания?',
     faq3_a: 'Нет. В системе полностью отсутствуют скрытые регулярные платежи и автосписания. Энергия списывается только по вашему явному подтверждению и строго после успешной генерации ответа ИИ.',
     faq4_q: 'Что такое «Призрачный интерфейс»?',
@@ -746,7 +749,7 @@ const I18N = {
     faq5_q: 'Как работают окуломантия и хиромантия по фото?',
     faq5_a: 'Вы отправляете чёткое фото глаз или ведущей ладони при дневном освещении прямо в чат VK. Мультимодальный ИИ анализирует линии, детали и формирует подробный разбор.',
     faq6_q: 'Собирает ли бот персональные данные и фото?',
-    faq6_a: 'Нет. Сервис не запрашивает ФИО, паспорт, телефон, email или данные банковских карт. Используются только обезличенный числовой ID диалога VK и параметры запроса, которые хранятся в оперативной памяти до 24 часов и удаляются автоматически (или мгновенно командой «Сброс аккаунта»). Фото для окуломантии и хиромантии не используются для биометрии и не сохраняются.',
+    faq6_a: 'Для базовой работы сервис не запрашивает ФИО, паспорт, телефон или данные банковских карт (email можно указать только добровольно через опциональную привязку для переноса прогресса). В БД хранятся история разборов, теги, профиль и параметры «Карты Судьбы» для памяти ИИ, а временное состояние сессии — в Redis. Команда «Сброс аккаунта» стирает историю, теги, текстовый профиль и кэш Redis, сохраняя баланс и покупки. Загружаемые фото удаляются сразу после ответа и не используются для биометрии.',
     cta_title: 'Готовы заглянуть за занавес?',
     cta_desc: 'Запустите АНТИ-ТАР в ВКонтакте прямо сейчас — первая Карта Дня и 3 базовых наставника доступны сразу.',
     footer_requisites: 'Оператор сервиса: Сычёв Игорь Матвеевич (самозанятый, НПД, ФЗ № 422-ФЗ) • ИНН: 026906141678 • <a href="mailto:security@appseal.online">security@appseal.online</a> • <a href="https://vk.ru/taroanti" target="_blank" rel="noopener">vk.ru/taroanti</a>',
@@ -771,7 +774,10 @@ const I18N = {
       '20 charismatic AI mentors, eye & palm reading by photo, signature Tarot spreads, synastry, sigil generator, and glossy PDF reports. Free Card of the Day & 3 base mentors included.',
     cta_vk_bot: 'Message VK Bot',
     cta_pricing: 'Pricing & Free Start',
-    cta_vk_group: 'VK Community',
+    cta_vk_group: 'VK Community →',
+    hero_tab_tarot: '🔮 78 Tarot',
+    hero_tab_persona: '🌸 Mentor AI',
+    hero_tab_photo: '✋ Photo Scan',
     stat_free: 'start: 50 ✨, Card of the Day & 3 skins free',
     stat_personas: 'AI mentors & full 78-card Tarot deck',
     stat_antifraud: 'rate • charged only after AI reply',
@@ -831,7 +837,7 @@ const I18N = {
     pricing_title: 'Free Entry & Clear Plans',
     pricing_sub: 'No hidden subscriptions or auto-charges. Stay on the free tier as long as you like, or unlock deep modules at 10 ✨ = 1 ₽.',
     free_banner_t: '0 ₽ Entry — 50 ✨ Welcome Gift & Daily Free Energy',
-    free_banner_d: 'Right after quick onboarding you receive 50 ✨ welcome energy, a free daily Card of the Day, 3 base AI mentors, and 10 unlockable achievement skins. One-off modules cost 100 ✨ (10 ₽) to 1 500 ✨ (150 ₽).',
+    free_banner_d: 'Right after quick onboarding you receive 50 ✨ welcome energy, a free daily Card of the Day, 3 base AI mentors, and 10 unlockable achievement skins. One-off modules cost 100 ✨ (10 ₽) to 3 000 ✨ (300 ₽).',
     free_banner_cta: 'Claim 50 ✨ in VK',
     perk1_t: 'Welcome Gift',
     perk1_d: 'Credited automatically right after completing onboarding.',
@@ -854,7 +860,7 @@ const I18N = {
     t3_f2: 'Unlimited AI Dream Book & Palmistry',
     t3_f3: 'Lifetime access to full Natal Chart',
     t_btn: 'Activate in VK',
-    pricing_note: 'Quick «Micro-Insight» starts at 100 ✨ (10 ₽). Top-up packs: from 99 ₽ and 500 ₽ (5 000 ✨) up to 3 500 ₽ (50 000 ✨ — 30% bonus). Hook&Pay: topping up for a teaser unlocks both the full reading and your energy. Pay via YooKassa, VK Pay, or VK Donut.',
+    pricing_note: 'Quick «Micro-Insight» starts at 100 ✨ (10 ₽). Top-up packs: from 99 ₽ and 500 ₽ (5 000 ✨) up to 3 500 ₽ (50 000 ✨ — 30% bonus). Hook&Pay: topping up for a teaser unlocks both the full reading and your energy. Pay via YooKassa or VK Donut.',
     tech_eyebrow: '07 // ENGINEERING CRAFT',
     tech_title: 'Why ANTI-TAR runs like a true SaaS',
     tech_sub: 'Powered by an async engine, Redis locks, context tag memory, and anti-fraud billing.',
@@ -878,7 +884,7 @@ const I18N = {
     faq1_q: 'Can I use ANTI-TAR for free?',
     faq1_a: 'Yes. The daily Card of the Day and 3 base AI mentors (Olesya Ivonchenko, Alexander Shepps, Wolf Messing) are free right after launch. 10 more skins can be unlocked through quests and activity.',
     faq2_q: 'How much do paid readings and plans cost?',
-    faq2_a: 'Internal currency is Star Energy at 10 ✨ = 1 ₽. Single spreads and oracles cost 100 ✨ (10 ₽) to 1 500 ✨ (150 ₽). Plans: Satellite (7 days) — 990 ✨, Oracle (30 days) — 2 900 ✨, VIP Adept (30 days with unlimited Dreams & Palmistry) — 5 900 ✨.',
+    faq2_a: 'Internal currency is Star Energy at 10 ✨ = 1 ₽. Single spreads and oracles cost 100 ✨ (10 ₽) to 3 000 ✨ (300 ₽). Plans: Satellite (7 days) — 990 ✨, Oracle (30 days) — 2 900 ✨, VIP Adept (30 days with unlimited Dreams & Palmistry) — 5 900 ✨.',
     faq3_q: 'Are there any hidden subscriptions or auto-charges?',
     faq3_a: 'No. There are zero hidden recurring payments or auto-charges. Energy is deducted only upon your explicit confirmation and strictly after a successful AI reply.',
     faq4_q: 'What is the «Ghost Interface»?',
@@ -886,7 +892,7 @@ const I18N = {
     faq5_q: 'How do eye and palm photo readings work?',
     faq5_a: 'Send a clear daylight photo of your eyes or dominant palm directly in VK chat. Multimodal AI reads lines and details to generate a tailored breakdown.',
     faq6_q: 'Does the bot collect personal data or store photos?',
-    faq6_a: 'No. The service never asks for your full legal name, ID, phone, email, or card details. Only an anonymized VK dialog ID and your prompt parameters are cached in RAM for up to 24 hours and erased automatically (or instantly via «Reset Account»). Uploaded photos are not used for biometric identification and are not stored.',
+    faq6_a: 'For basic usage, the service never asks for your full legal name, ID, phone, or card details (email is only requested if you voluntarily use the optional «Link Email» feature to transfer progress). Reading history, tags, text profile, and Fate Map inputs are stored in the database for AI memory, while active session state is cached in Redis. «Reset Account» erases history, tags, text profile, and Redis cache while keeping your star balance and purchases. Uploaded photos are deleted right after the reply and are never used for biometrics.',
     cta_title: 'Ready to look behind the curtain?',
     cta_desc: 'Launch ANTI-TAR in VK right now — your first Card of the Day and 3 base mentors are free.',
     footer_requisites: 'Operator: Igor Matveevich Sychev (Self-employed, Federal Law No. 422-FZ) • INN: 026906141678 • <a href="mailto:security@appseal.online">security@appseal.online</a> • <a href="https://vk.ru/taroanti" target="_blank" rel="noopener">vk.ru/taroanti</a>',
@@ -901,35 +907,32 @@ const LEGAL_HTML = {
   offer: {
     ru: `
       <p>Настоящий документ является официальным предложением (Публичной офертой) Исполнителя в соответствии со статьёй 437 Гражданского кодекса Российской Федерации.</p>
-      <p><strong>VK Esoteric Bot — Таро • Астрология • Магия • АНТИ-ТАРО</strong></p>
-      <p><strong>Важный дисклеймер:</strong> Все материалы, прогнозы, расклады и ответы Системы носят исключительно развлекательно-информационный и юмористический характер. Исполнитель не несёт никакой ответственности за любые последствия использования Системы.</p>
-      <p>Факт использования бота, нажатие кнопки запуска («Начать» / «/Start»), любых других кнопок внутри интерфейса или совершение оплаты означает полное, информированное и безоговорочное согласие Пользователя со всеми условиями настоящей Оферты (акцепт Оферты). Пользователь также подтверждает, что ознакомлен с Политикой обработки персональных данных.</p>
+      <p><strong>АНТИ-ТАР — Таро • Астрология • Интерактивный ИИ-сервис</strong></p>
+      <p><strong>Важный дисклеймер:</strong> Все материалы, прогнозы, расклады и ответы Системы носят исключительно развлекательно-информационный, художественный и сатирический характер. Исполнитель не несёт ответственности за жизненные решения, принятые Пользователем на основе сгенерированных текстов.</p>
+      <p>Факт использования бота, нажатие кнопки запуска («Начать» / «/Start»), любых кнопок интерфейса или совершение оплаты означает полное, информированное и безоговорочное согласие Пользователя с условиями настоящей Оферты (акцепт Оферты) и <a href="privacy.html" class="legal-link-gold">Политикой конфиденциальности</a>.</p>
       <h4>1. Предмет оферты</h4>
-      <p>1.1. Исполнитель предоставляет Пользователю доступ к платному и бесплатному функционалу интерактивного чат-бота (далее — «Система»).</p>
-      <p>1.2. Система генерирует информационно-развлекательные тексты на основе астрологических, нумерологических и таро-алгоритмов с применением технологий искусственного интеллекта (нейросетей Gemini).</p>
-      <p>1.3. Все услуги предоставляются исключительно в цифровом виде непосредственно в интерфейсе мессенджера ВКонтакте.</p>
-      <h4>2. Отказ от ответственности и ограничение ответственности</h4>
-      <p>2.1. Все расклады, прогнозы, карты дня, синастрии (совместимость), толкования снов, профили и иные генерируемые Системой материалы носят исключительно развлекательный, ознакомительный и юмористический характер.</p>
-      <p>2.2. Исполнитель не гарантирует точность, достоверность, полноту, совпадение с реальностью или применимость в жизни любой сгенерированной информации.</p>
-      <p>2.3. Материалы Системы не являются и не могут служить заменой медицинской, психологической, юридической, финансовой или любой иной профессиональной консультации.</p>
-      <p>2.4. Пользователь самостоятельно принимает все жизненные решения и несёт полную личную ответственность за любые действия или бездействие, совершённые на основе полученной информации.</p>
-      <p>2.5. Исполнитель не несёт ответственности за любые прямые, косвенные, случайные, специальные или иные убытки (включая упущенную выгоду, моральный вред, конфликты в отношениях, финансовые потери, эмоциональный дискомфорт).</p>
-      <p>2.6. Все ИИ-персонажи (скины, имена, манера речи и визуальные стили) являются вымышленными собирательными художественно-сатирическими образами и добросовестными пародиями (ст. 1274 ГК РФ). Система не использует реальные персональные данные, оригинальный голос или биометрию каких-либо живых лиц; любые совпадения случайны. Оплата премиум-скинов компенсирует расходы на серверные мощности, API нейросетей и разработку промптов.</p>
-      <p>2.7. Сервис предназначен исключительно для совершеннолетних лиц (18+). Используя бота, Пользователь подтверждает достижение 18-летнего возраста.</p>
+      <p>1.1. Исполнитель предоставляет Пользователю доступ к бесплатному и дополнительному платному цифровому функционалу интерактивного чат-бота (далее — «Система») в интерфейсе социальной сети ВКонтакте.</p>
+      <p>1.2. Система генерирует информационно-развлекательные тексты на основе алгоритмов и моделей искусственного интеллекта (Gemini) без участия человека-эксперта.</p>
+      <p>1.3. Все услуги оказываются исключительно в цифровой форме непосредственно в диалоге мессенджера ВКонтакте.</p>
+      <h4>2. Отказ от гарантий и ограничение ответственности</h4>
+      <p>2.1. Все расклады, прогнозы, карты дня, синастрии, толкования снов, текстовые описания по изображениям и иные материалы Системы являются художественно-развлекательной симуляцией и не претендуют на достоверность, научность или прогностическую точность.</p>
+      <p>2.2. Материалы Системы не являются и не могут заменять медицинскую, психологическую, психиатрическую, юридическую, финансовую или любую иную профессиональную консультацию.</p>
+      <p>2.3. Пользователь самостоятельно и под свою личную ответственность принимает любые жизненные, финансовые и межличностные решения.</p>
+      <p>2.4. В пределах, допускаемых действующим законодательством Российской Федерации, Исполнитель не несёт ответственности за косвенные убытки, упущенную выгоду, эмоциональный дискомфорт или конфликты, возникшие у Пользователя при субъективном восприятии развлекательного контента.</p>
+      <p>2.5. Все ИИ-персонажи (скины, имена, манера речи и визуальные стили) являются вымышленными собирательными художественно-сатирическими образами и добросовестными пародиями (ст. 1274 ГК РФ). Система не использует реальные персональные данные, оригинальный голос или биометрию каких-либо живых лиц; любые совпадения случайны. Оплата премиум-скинов компенсирует расходы на серверные мощности, API нейросетей и разработку промптов.</p>
+      <p>2.6. Сервис предназначен исключительно для совершеннолетних лиц (18+). Используя бота, Пользователь подтверждает достижение 18-летнего возраста.</p>
       <h4>3. Порядок оплаты и возврат средств</h4>
-      <p>3.1. Оплата платных функций (внутренней валюты «энергии» или премиум-скинов) производится Пользователем добровольно через встроенные платёжные системы VK Pay, ЮKassa или VK Donut.</p>
-      <p>3.2. Поскольку услуга представляет собой предоставление доступа к цифровому контенту, который генерируется и доставляется в интерфейс мгновенно после запроса Пользователя, возврат денежных средств не производится после фактического оказания услуги (в соответствии с законодательством РФ о цифровых товарах).</p>
-      <p>3.3. В Системе полностью отсутствуют скрытые автоматические подписки и рекуррентные (регулярные) платежи. Все списания происходят исключительно по явному, разовому подтверждению Пользователя.</p>
-      <h4>4. Отсутствие сбора персональных данных</h4>
-      <p>4.1. Сервис работает по принципу минимизации и не собирает, не накапливает и не хранит персональные данные Пользователя в смысле Федерального закона № 152-ФЗ (ФИО, паспортные данные, адрес, номер телефона, email или платёжные реквизиты не запрашиваются).</p>
-      <p>4.2. Для работы интерфейса используется только обезличенный технический идентификатор диалога платформы ВКонтакте (цифровой ID) и добровольно вводимые Пользователем обезличенные параметры развлекательного сценария (произвольный псевдоним, дата или текст вопроса без привязки к документам или реальной личности).</p>
-      <p>4.3. Указанные обезличенные параметры временно кэшируются в оперативной памяти (Redis) не более чем на 24 часа для удобства диалога и автоматически удаляются по истечении этого срока либо мгновенно при нажатии команды «Сброс аккаунта».</p>
-      <p>4.4. Фотографии, отправляемые Пользователем в модулях «Окуломантия» и «Хиромантия», обрабатываются исключительно потоково для генерации развлекательного текстового описания, не используются для биометрической идентификации личности (ст. 11 ФЗ № 152-ФЗ) и не сохраняются на серверах Исполнителя.</p>
+      <p>3.1. Оплата дополнительных функций (внутренней цифровой единицы «Энергия звёзд» по курсу 10 ✨ = 1 ₽ или тарифов доступа) осуществляется добровольно через платёжные сервисы ЮKassa (ООО НКО «ЮМани») или VK Donut. Исполнитель не имеет доступа к реквизитам банковских карт Пользователя.</p>
+      <p>3.2. Внутренняя валюта списывается только после успешной генерации ответа Системой. При техническом сбое без выдачи результата списание не производится либо энергия возвращается на баланс.</p>
+      <p>3.3. Услуга заключается в мгновенном предоставлении цифрового контента, поэтому после фактического оказания услуги (получения сгенерированного ответа) возврат средств за потреблённую услугу не производится в соответствии с законодательством РФ о цифровом контенте.</p>
+      <p>3.4. В Системе полностью отсутствуют скрытые автоматические подписки и рекуррентные списания — любые покупки совершаются только по явному разовому подтверждению Пользователя.</p>
+      <h4>4. Минимизация и обработка данных</h4>
+      <p>4.1. Сервис работает по принципу минимизации данных: для базового использования не запрашиваются ФИО, паспортные данные, номер телефона и платёжные реквизиты. Адрес электронной почты запрашивается только при добровольном использовании опциональной функции «Привязать Email» (для переноса прогресса в мобильное приложение).</p>
+      <p>4.2. Для работы интерфейса используется обезличенный числовой идентификатор диалога платформы VK. Временное состояние диалога кэшируется в оперативной памяти (Redis), а история разборов, контекстные теги, текстовый профиль и данные «Карты Судьбы» хранятся в базе данных (Supabase) до их очистки Пользователем. Команда «Сброс аккаунта» удаляет историю разборов, теги, текстовый профиль и временный кэш Redis, сохраняя баланс звёзд, покупки и привязанный email. Фотографии для модулей «Окуломантия» и «Хиромантия» обрабатываются через временные файлы с немедленным удалением после ответа и не используются для биометрической идентификации.</p>
       <h4>5. Прочие условия и разрешение споров</h4>
-      <p>5.1. Исполнитель вправе вносить изменения в настоящую Оферту в одностороннем порядке путём публикации новой редакции по постоянной ссылке в Системе и на сайте.</p>
+      <p>5.1. Исполнитель вправе вносить изменения в настоящую Оферту в одностороннем порядке путём публикации новой редакции.</p>
       <p>5.2. Исполнитель вправе ограничить доступ Пользователя при спаме, попытках взлома, обхода системных промптов (Prompt Injection / Jailbreak) или нарушения правил платформы ВКонтакте.</p>
-      <p>5.3. К отношениям сторон применяется законодательство Российской Федерации. До обращения в суд обязателен досудебный претензионный порядок (обращение направляется на <a href="mailto:security@appseal.online">security@appseal.online</a>, срок рассмотрения — до 30 календарных дней).</p>
-      <p>5.4. Исполнитель не несёт ответственности за сбои на стороне платформы ВКонтакте, платёжных провайдеров или облачных инфраструктурных сервисов (форс-мажор).</p>
+      <p>5.3. К отношениям сторон применяется законодательство Российской Федерации. Досудебные обращения направляются на <a href="mailto:security@appseal.online">security@appseal.online</a> (срок рассмотрения — до 30 календарных дней).</p>
       <p><em>Дата последней редакции: 6 декабря 2026 г.</em></p>
       <div class="legal-requisites">
         <strong>Оператор сервиса:</strong><br/>
@@ -941,13 +944,13 @@ const LEGAL_HTML = {
     `,
     en: `
       <p>This document is an official Public Offer under Article 437 of the Civil Code of the Russian Federation for the digital entertainment service <strong>ANTI-TAR</strong>.</p>
-      <p><strong>Important Disclaimer:</strong> All forecasts, Tarot spreads, and AI outputs are strictly for entertainment, artistic, and satirical purposes. Outputs do not constitute medical, psychological, legal, or financial advice. The service is strictly for Users aged 18+.</p>
+      <p><strong>Important Disclaimer:</strong> All forecasts, Tarot spreads, and AI outputs are strictly for entertainment, artistic, and satirical purposes. Outputs do not constitute medical, psychological, legal, or financial advice. The service is strictly for Users aged 18+. Using the bot constitutes acceptance of this Offer and the <a href="privacy.html" class="legal-link-gold">Privacy Policy</a>.</p>
       <h4>1. Subject & AI Personas</h4>
       <p>The Operator provides digital entertainment features inside VKontakte. All 20 AI personas are fictional satirical archetypes and fair-use parodies (Art. 1274 of the Civil Code of the RF) using no real personal data or biometrics.</p>
       <h4>2. Payments & Refunds</h4>
-      <p>Optional Star Energy top-ups (10 ✨ = 1 ₽) and access plans are processed voluntarily via YooKassa (NCO «YooMoney» LLC), VK Pay, or VK Donut. No hidden subscriptions or auto-charges exist. Energy is deducted only after a successful AI reply; once digital content is delivered, refunds do not apply.</p>
-      <h4>3. No Personal Data Collection</h4>
-      <p>The service never asks for your full legal name, ID, phone, email, or payment card details. Only an anonymized VK dialog ID and voluntary scenario inputs are cached in RAM (Redis) for up to 24 hours and deleted automatically (or instantly via «Reset Account»). Uploaded photos are not used for biometric identification and are never stored.</p>
+      <p>Optional Star Energy top-ups (10 ✨ = 1 ₽) and access plans are processed voluntarily via YooKassa (NCO «YooMoney» LLC) or VK Donut. No hidden subscriptions or auto-charges exist. Energy is deducted only after a successful AI reply; once digital content is delivered, refunds do not apply.</p>
+      <h4>3. Data Minimization & Processing</h4>
+      <p>For basic usage, the service never asks for your full legal name, ID, phone, or payment card details. An email address is requested only if you voluntarily use the optional «Link Email» feature (with OTP verification) to transfer progress to the mobile app. Active session state is cached in RAM (Redis), while reading history, context tags, text profile, and Fate Map settings are stored in the database (Supabase) until cleared. «Reset Account» erases reading history, tags, text profile, and Redis cache while keeping your star balance, purchases, and linked email. Uploaded photos are processed via temporary files deleted immediately after the reply and are never used for biometrics.</p>
       <h4>4. Governing Law & Disputes</h4>
       <p>Governed by the laws of the Russian Federation with a mandatory 30-day pre-trial claim procedure via <a href="mailto:security@appseal.online">security@appseal.online</a>. Last updated: December 6, 2026.</p>
       <div class="legal-requisites">
@@ -961,15 +964,15 @@ const LEGAL_HTML = {
   },
   privacy: {
     ru: `
-      <p>Сервис «АНТИ-ТАР» придерживается принципа полной анонимности: мы <strong>не собираем, не запрашиваем и не храним персональные данные</strong> пользователей в смысле Федерального закона № 152-ФЗ «О персональных данных».</p>
-      <h4>1. Какие данные НЕ запрашиваются</h4>
-      <p>Сервис не запрашивает и не собирает ваши ФИО, паспортные данные, номер телефона, адрес электронной почты, адрес проживания, реквизиты банковских карт и биометрические данные. Приём платежей и выдача чеков полностью выполняются на стороне платёжного оператора ООО НКО «ЮМани» (ЮKassa) / VK Pay / VK Donut.</p>
-      <h4>2. Какие обезличенные технические данные используются</h4>
-      <p>Для отображения интерфейса в диалоге ВКонтакте используется исключительно обезличенный числовой идентификатор диалога платформы VK, а также добровольно вводимые вами обезличенные параметры игрового сценария (произвольный псевдоним, дата для расчёта или текст вопроса), которые не позволяют установить вашу реальную личность.</p>
+      <p>Сервис «АНТИ-ТАР» придерживается принципа минимизации данных: для базового использования мы <strong>не запрашиваем ФИО, паспорт, телефон и платёжные реквизиты</strong>.</p>
+      <h4>1. Какие данные не запрашиваются и что является опциональным</h4>
+      <p>Сервис не запрашивает ваши ФИО, паспортные данные, номер телефона, адрес проживания, реквизиты банковских карт и биометрические данные. Приём платежей и выдача чеков полностью выполняются на стороне платёжного оператора ООО НКО «ЮМани» (ЮKassa) или VK Donut. Адрес электронной почты не требуется для работы бота и может быть указан только добровольно через опциональную функцию «Привязать Email» (с подтверждением по одноразовому коду) для переноса прогресса в мобильное приложение.</p>
+      <h4>2. Какие технические данные и данные профиля используются</h4>
+      <p>Для отображения интерфейса в диалоге ВКонтакте используется обезличенный числовой идентификатор диалога платформы VK. Активное состояние диалога временно кэшируется в оперативной памяти (Redis), а история разборов, контекстные теги, текстовый профиль, данные «Карты Судьбы» и добровольно привязанный email хранятся в базе данных (Supabase) для сохранения памяти ИИ и прогресса между сессиями.</p>
       <h4>3. Фотографии в модулях сканирования</h4>
-      <p>Изображения, отправленные для развлекательных модулей («Окуломантия», «Хиромантия»), обрабатываются потоково исключительно для генерации художественного описания, не используются для биометрической идентификации личности (ст. 11 ФЗ № 152-ФЗ) и не сохраняются после формирования ответа.</p>
-      <h4>4. Временное кэширование и мгновенное удаление</h4>
-      <p>Обезличенные параметры сценария не хранятся постоянно: они временно размещаются в оперативной памяти (Redis) на срок до 24 часов и удаляются автоматически, а также могут быть мгновенно удалены вами в любой момент командой «Сброс аккаунта».</p>
+      <p>Изображения, отправленные для развлекательных модулей («Окуломантия», «Хиромантия»), обрабатываются через временные файлы, которые удаляются сразу после генерации ответа, не сохраняются в базе данных и не используются для биометрической идентификации личности (ст. 11 ФЗ № 152-ФЗ).</p>
+      <h4>4. Управление данными и команда «Сброс аккаунта»</h4>
+      <p>Вы можете в любой момент очистить историю разборов, контекстные теги, текстовый профиль и временный кэш в Redis командой «Сброс аккаунта» (баланс Энергии звёзд, покупки, привязанный email и настройки «Карты Судьбы» при этом сохраняются). По вопросам полного удаления аккаунта обращайтесь на контактный e-mail оператора.</p>
       <h4>5. Сайт и аналитика</h4>
       <p>Лендинг не использует сторонние рекламные трекеры и не собирает cookie-профили пользователей.</p>
       <div class="legal-requisites">
@@ -979,13 +982,13 @@ const LEGAL_HTML = {
       </div>
     `,
     en: `
-      <p>ANTI-TAR follows strict data minimization: we <strong>do not collect, request, or store personal data</strong> under Federal Law No. 152-FZ.</p>
-      <h4>1. Data Never Collected</h4>
-      <p>We never ask for your full legal name, ID, phone number, email, home address, payment card details, or biometrics. All payment processing and receipts are handled directly by NCO «YooMoney» LLC (YooKassa), VK Pay, or VK Donut.</p>
-      <h4>2. Anonymized Technical Inputs</h4>
-      <p>Only an anonymized numeric VK dialog ID and voluntary scenario inputs (a nickname, date, or question text that cannot identify a real person) are used to render the chat interface.</p>
-      <h4>3. Photos & Temporary Cache</h4>
-      <p>Photos uploaded for entertainment modules are processed in-stream only, never used for biometric identification, and never stored. Scenario inputs are cached in RAM (Redis) for up to 24 hours and erased automatically or instantly via «Reset Account». This landing page uses no third-party ad trackers.</p>
+      <p>ANTI-TAR follows strict data minimization: for basic usage we <strong>do not request full legal name, ID, phone, or payment details</strong>.</p>
+      <h4>1. Data Never Collected & Optional Email</h4>
+      <p>We never ask for your full legal name, ID, phone number, home address, payment card details, or biometrics. All payment processing and receipts are handled directly by NCO «YooMoney» LLC (YooKassa) or VK Donut. An email address is not required and is requested only if you voluntarily use the optional «Link Email» feature (with OTP verification) to transfer progress to the mobile app.</p>
+      <h4>2. Technical & Profile Data Used</h4>
+      <p>An anonymized numeric VK dialog ID is used to render the chat interface. Active session state is cached in RAM (Redis), while reading history, context tags, text profile, Fate Map inputs, and voluntarily linked email are stored in the database (Supabase) to preserve AI memory and progress across sessions.</p>
+      <h4>3. Photos & «Reset Account»</h4>
+      <p>Photos uploaded for entertainment modules are processed via temporary files deleted immediately after the reply, never stored long-term, and never used for biometric identification. «Reset Account» erases reading history, tags, text profile, and Redis cache while keeping your star balance, purchases, and linked email. This landing page uses no third-party ad trackers.</p>
       <div class="legal-requisites">
         <strong>Data Controller & Contact:</strong><br/>
         Igor Matveevich Sychev (Self-employed, Federal Law No. 422-FZ) • INN: 026906141678<br/>
@@ -1009,7 +1012,7 @@ const CAT_LABELS = {
 
 const SIM_STATES = {
   olesya: {
-    img: 'assets/personas/o.png',
+    img: 'assets/personas/o.webp',
     title_ru: '🌸 Олеся Ивонченко на связи',
     title_en: '🌸 Olesya Ivonchenko Online',
     text_ru: '«Девочки-и-и! Выбери любой раздел прямо здесь — окно обновится на месте, без спама в чате.»',
@@ -1017,7 +1020,7 @@ const SIM_STATES = {
     status: 'GHOST_UI // OLESYA',
   },
   cherevatov: {
-    img: 'assets/personas/grok-2a2bd6a5-79e8-4a4a-ac02-133893f07f50.jpg',
+    img: 'assets/personas/grok-2a2bd6a5-79e8-4a4a-ac02-133893f07f50.webp',
     title_ru: '🕯 Влад Череватов • Скин активен',
     title_en: '🕯 Vlad Cherevatov • Skin Active',
     text_ru: '«Толик нашептал: хватит ходить вокруг да около. Задай прямой вопрос и забери свою силу.»',
@@ -1025,7 +1028,7 @@ const SIM_STATES = {
     status: 'GHOST_UI // CHEREVATOV',
   },
   oculomancy: {
-    img: 'assets/services/Purple_demon_performing_oculomancy_202607121938.jpeg',
+    img: 'assets/services/Purple_demon_performing_oculomancy_202607121938.webp',
     title_ru: '👁 Окуломантия: Зеркало души',
     title_en: '👁 Oculomancy: Mirror of the Soul',
     text_ru: '«Загрузи чёткое фото своих глаз при дневном свете — ИИ считает уровень напряжения и скрытый ресурс.»',
@@ -1033,7 +1036,7 @@ const SIM_STATES = {
     status: 'GHOST_UI // PHOTO_SCAN',
   },
   hiro: {
-    img: 'assets/services/hiro.jpeg',
+    img: 'assets/services/hiro.webp',
     title_ru: '✋ Хиромантия по фото',
     title_en: '✋ Palm Reading by Photo',
     text_ru: '«Сфотографируй ведущую ладонь — я разберу линии жизни, ума, сердца и ключевые развилки.»',
@@ -1208,6 +1211,9 @@ function renderDrawnCard() {
 
 function applyLanguage(lang) {
   currentLang = lang;
+  try {
+    localStorage.setItem('antitar_lang', lang);
+  } catch {}
   document.documentElement.lang = lang;
   const dict = I18N[lang];
   if (dict.page_title) document.title = dict.page_title;
@@ -1381,33 +1387,126 @@ if (drawBtn && typeof TAROT_DECK !== 'undefined' && TAROT_DECK.length) {
   });
 }
 
+let lastModalTrigger = null;
+
+function openModalEl(modal, trigger = null) {
+  if (!modal) return;
+  lastModalTrigger = trigger || document.activeElement;
+  modal.classList.add('open');
+  const closeBtn = modal.querySelector('.modal-close, button, [href], [tabindex]:not([tabindex="-1"])');
+  if (closeBtn) {
+    closeBtn.focus();
+  } else {
+    modal.setAttribute('tabindex', '-1');
+    modal.focus();
+  }
+}
+
+function closeAllModals() {
+  document.querySelectorAll('.modal-backdrop.open').forEach((m) => m.classList.remove('open'));
+  if (lastModalTrigger && typeof lastModalTrigger.focus === 'function') {
+    lastModalTrigger.focus();
+    lastModalTrigger = null;
+  }
+}
+
 document.querySelectorAll('[data-modal]').forEach((trigger) => {
   trigger.addEventListener('click', (e) => {
     e.preventDefault();
     const modal = document.getElementById(trigger.dataset.modal);
-    if (modal) modal.classList.add('open');
+    openModalEl(modal, trigger);
   });
 });
 
 document.querySelectorAll('.modal-backdrop').forEach((backdrop) => {
   backdrop.addEventListener('click', (e) => {
     if (e.target === backdrop || e.target.hasAttribute('data-close')) {
-      backdrop.classList.remove('open');
+      closeAllModals();
     }
   });
 });
+
+document.addEventListener('keydown', (e) => {
+  const openModal = document.querySelector('.modal-backdrop.open');
+  if (e.key === 'Escape') {
+    if (openModal) {
+      closeAllModals();
+      return;
+    }
+    const mobileNav = document.getElementById('mobileNav');
+    const mobileBtn = document.getElementById('mobileMenuBtn');
+    if (mobileNav && mobileNav.classList.contains('open')) {
+      mobileNav.classList.remove('open');
+      if (mobileBtn) {
+        mobileBtn.setAttribute('aria-expanded', 'false');
+        mobileBtn.focus();
+      }
+    }
+    return;
+  }
+  if (e.key === 'Tab' && openModal) {
+    const focusables = Array.from(
+      openModal.querySelectorAll('button:not([disabled]), a[href], input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])')
+    ).filter((el) => el.offsetParent !== null);
+    if (!focusables.length) {
+      e.preventDefault();
+      return;
+    }
+    const first = focusables[0];
+    const last = focusables[focusables.length - 1];
+    if (e.shiftKey && document.activeElement === first) {
+      e.preventDefault();
+      last.focus();
+    } else if (!e.shiftKey && document.activeElement === last) {
+      e.preventDefault();
+      first.focus();
+    }
+  }
+});
+
+// Mobile burger menu
+const mobileMenuBtn = document.getElementById('mobileMenuBtn');
+const mobileNav = document.getElementById('mobileNav');
+if (mobileMenuBtn && mobileNav) {
+  mobileMenuBtn.addEventListener('click', () => {
+    const isOpen = mobileNav.classList.toggle('open');
+    mobileMenuBtn.setAttribute('aria-expanded', String(isOpen));
+  });
+  mobileNav.querySelectorAll('a').forEach((link) => {
+    link.addEventListener('click', () => {
+      mobileNav.classList.remove('open');
+      mobileMenuBtn.setAttribute('aria-expanded', 'false');
+    });
+  });
+  document.addEventListener('click', (e) => {
+    if (mobileNav.classList.contains('open') && !mobileNav.contains(e.target) && !mobileMenuBtn.contains(e.target)) {
+      mobileNav.classList.remove('open');
+      mobileMenuBtn.setAttribute('aria-expanded', 'false');
+    }
+  });
+}
 
 document.querySelectorAll('[data-sim]').forEach((btn) => {
   btn.addEventListener('click', () => renderSim(btn.dataset.sim));
 });
 
-// Initial render
-renderMarquee();
-renderSim('olesya');
-renderPersonas();
-renderServices();
-renderSpreads();
-renderLegalModals();
+// Initial render (restore saved language if available)
+let savedLang = 'ru';
+try {
+  const stored = localStorage.getItem('antitar_lang');
+  if (stored === 'en' || stored === 'ru') savedLang = stored;
+} catch {}
+
+if (savedLang !== 'ru') {
+  applyLanguage(savedLang);
+} else {
+  renderMarquee();
+  renderSim('olesya');
+  renderPersonas();
+  renderServices();
+  renderSpreads();
+  renderLegalModals();
+}
 
 // Subtle 3D tilt on desktop hover
 const phoneDevice = document.getElementById('phoneDevice');
@@ -1428,11 +1527,13 @@ const lightboxModal = document.getElementById('lightboxModal');
 const lightboxImg = document.getElementById('lightboxImg');
 document.addEventListener('click', (e) => {
   const img = e.target.closest('.slide-media img, [data-lightbox]');
-  if (img && lightboxModal && lightboxImg) {
-    lightboxImg.src = img.src;
-    lightboxImg.alt = img.alt || '';
-    lightboxModal.classList.add('open');
-  }
+  if (!img || !lightboxModal || !lightboxImg) return;
+  if (img.id === 'ritualCardImg' && !cardDrawn) return;
+  const rawSrc = img.getAttribute('src');
+  if (!rawSrc) return;
+  lightboxImg.src = img.src;
+  lightboxImg.alt = img.alt || '';
+  openModalEl(lightboxModal, img);
 });
 
 // GSAP ScrollTrigger animations (self-hosted vendor/gsap.min.js)
@@ -1453,19 +1554,20 @@ if (typeof gsap !== 'undefined' && typeof ScrollTrigger !== 'undefined') {
     });
 
     gsap.from('.hero-copy > *', {
-      y: 20,
-      opacity: 0,
-      duration: 0.6,
-      stagger: 0.08,
+      y: 14,
+      duration: 0.45,
+      stagger: 0.05,
       ease: 'power2.out',
+      clearProps: 'transform',
     });
 
-    gsap.from('.hero-frame', {
-      y: 22,
-      opacity: 0,
-      duration: 0.75,
-      delay: 0.12,
-      ease: 'power2.out',
+    gsap.from('.hero-stage', {
+      y: 16,
+      scale: 0.97,
+      duration: 0.55,
+      delay: 0.08,
+      ease: 'power3.out',
+      clearProps: 'transform',
     });
 
     gsap.utils.toArray('.section').forEach((sec) => {
@@ -1486,4 +1588,141 @@ if (typeof gsap !== 'undefined' && typeof ScrollTrigger !== 'undefined') {
       });
     });
   });
+}
+
+// Interactive 3D Hero Stage (tab switching + pointer spotlight & tilt)
+const HERO_STAGE_ITEMS = {
+  tarot: {
+    img: 'assets/services/ANTITARO.webp',
+    alt_ru: 'АНТИ-ТАР — ИИ Таро и Оракул',
+    alt_en: 'ANTI-TAR — AI Tarot & Oracle',
+    label: 'ANTITAR // GHOST_UI',
+  },
+  persona: {
+    img: 'assets/personas/o.webp',
+    alt_ru: 'Олеся Ивонченко — ИИ-наставник',
+    alt_en: 'Olesya Ivonchenko — AI Mentor',
+    label: 'PERSONA // OLESYA_AI',
+  },
+  photo: {
+    img: 'assets/services/hiro.webp',
+    alt_ru: 'Хиромантия и сканер по фото',
+    alt_en: 'Palmistry & Photo Scanner',
+    label: 'SCANNER // PALMISTRY_AI',
+  },
+};
+
+const heroSection = document.getElementById('hero');
+const heroDeck3d = document.getElementById('heroDeck3d');
+const heroMainImg = document.getElementById('heroMainImg');
+const heroStageLabel = document.getElementById('heroStageLabel');
+
+function setHeroStageItem(key) {
+  const item = HERO_STAGE_ITEMS[key];
+  if (!item || !heroMainImg) return;
+  heroMainImg.style.opacity = '0.35';
+  setTimeout(() => {
+    heroMainImg.src = item.img;
+    heroMainImg.alt = currentLang === 'ru' ? item.alt_ru : item.alt_en;
+    if (heroStageLabel) heroStageLabel.textContent = item.label;
+    heroMainImg.style.opacity = '1';
+  }, 110);
+
+  document.querySelectorAll('[data-hero-tab]').forEach((tab) => {
+    const active = tab.dataset.heroTab === key;
+    tab.classList.toggle('active', active);
+    tab.setAttribute('aria-selected', String(active));
+  });
+}
+
+document.querySelectorAll('[data-hero-tab]').forEach((tab) => {
+  tab.addEventListener('click', () => setHeroStageItem(tab.dataset.heroTab));
+});
+
+document.querySelectorAll('[data-hero-card]').forEach((card) => {
+  card.addEventListener('click', () => setHeroStageItem(card.dataset.heroCard));
+});
+
+if (heroSection && window.matchMedia('(pointer: fine)').matches && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+  heroSection.addEventListener('mousemove', (e) => {
+    const rect = heroSection.getBoundingClientRect();
+    const px = ((e.clientX - rect.left) / rect.width) * 100;
+    const py = ((e.clientY - rect.top) / rect.height) * 100;
+    heroSection.style.setProperty('--mx', `${px.toFixed(1)}%`);
+    heroSection.style.setProperty('--my', `${py.toFixed(1)}%`);
+
+    if (heroDeck3d) {
+      const rx = ((e.clientY - rect.top) / rect.height - 0.5) * -9;
+      const ry = ((e.clientX - rect.left) / rect.width - 0.5) * 11;
+      heroDeck3d.style.transform = `rotateX(${rx.toFixed(2)}deg) rotateY(${ry.toFixed(2)}deg)`;
+    }
+  });
+  heroSection.addEventListener('mouseleave', () => {
+    if (heroDeck3d) heroDeck3d.style.transform = 'rotateX(0deg) rotateY(0deg)';
+  });
+}
+
+// Lightweight cosmic dust canvas in Hero (pauses off-screen, respects reduced-motion)
+const heroCanvas = document.getElementById('heroCanvas');
+if (heroCanvas && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+  const ctx = heroCanvas.getContext('2d');
+  if (ctx) {
+    let particles = [];
+    let rafId = null;
+    let isHeroVisible = true;
+
+    const resizeHeroCanvas = () => {
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const w = heroCanvas.offsetWidth;
+      const h = heroCanvas.offsetHeight;
+      heroCanvas.width = w * dpr;
+      heroCanvas.height = h * dpr;
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      const count = w < 640 ? 16 : 32;
+      particles = Array.from({ length: count }, (_, i) => ({
+        x: Math.random() * w,
+        y: Math.random() * h,
+        r: Math.random() * 1.6 + 0.6,
+        vx: (Math.random() - 0.5) * 0.22,
+        vy: -Math.random() * 0.26 - 0.08,
+        alpha: Math.random() * 0.55 + 0.2,
+        gold: i % 3 !== 0,
+      }));
+    };
+
+    const drawParticles = () => {
+      if (!isHeroVisible || document.hidden) {
+        rafId = null;
+        return;
+      }
+      const w = heroCanvas.offsetWidth;
+      const h = heroCanvas.offsetHeight;
+      ctx.clearRect(0, 0, w, h);
+      for (const p of particles) {
+        p.x += p.vx;
+        p.y += p.vy;
+        if (p.y < -6) { p.y = h + 6; p.x = Math.random() * w; }
+        if (p.x < -6) p.x = w + 6;
+        if (p.x > w + 6) p.x = -6;
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+        ctx.fillStyle = p.gold
+          ? `rgba(235, 193, 108, ${p.alpha})`
+          : `rgba(167, 139, 250, ${p.alpha})`;
+        ctx.fill();
+      }
+      rafId = requestAnimationFrame(drawParticles);
+    };
+
+    resizeHeroCanvas();
+    window.addEventListener('resize', resizeHeroCanvas, { passive: true });
+    if ('IntersectionObserver' in window && heroSection) {
+      const heroIo = new IntersectionObserver((entries) => {
+        isHeroVisible = entries[0]?.isIntersecting ?? true;
+        if (isHeroVisible && !rafId) rafId = requestAnimationFrame(drawParticles);
+      }, { threshold: 0.05 });
+      heroIo.observe(heroSection);
+    }
+    rafId = requestAnimationFrame(drawParticles);
+  }
 }

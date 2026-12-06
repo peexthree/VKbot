@@ -1,0 +1,22 @@
+{
+  "name": "АНТИ-ТАР — 20 ИИ-наставников, Таро, Окуломантия и Хиромантия",
+  "short_name": "АНТИ-ТАР",
+  "description": "Эзотерическая ИИ-платформа в VK: 20 ИИ-персонажей, окуломантия и хиромантия по фото, 78 карт Таро, синастрия, гримуар и PDF-отчёты.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#08070d",
+  "theme_color": "#08070d",
+  "icons": [
+    {
+      "src": "/apple-touch-icon.png",
+      "sizes": "180x180",
+      "type": "image/png"
+    },
+    {
+      "src": "/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}

@@ -1,7 +1,7 @@
 const TAROT_DECK = [
   {
     "id": 0,
-    "img": "assets/cards/0.jpeg",
+    "img": "assets/cards/0.webp",
     "name_ru": "Шут",
     "sub_ru": "Новые начала",
     "desc_ru": "Спонтанность, риск, прыжок веры, начало пути без опыта.",
@@ -11,7 +11,7 @@ const TAROT_DECK = [
   },
   {
     "id": 1,
-    "img": "assets/cards/1.jpeg",
+    "img": "assets/cards/1.webp",
     "name_ru": "Маг",
     "sub_ru": "Мастерство",
     "desc_ru": "Сила воли, проявление идей, ресурсы для успеха, концентрация.",
@@ -21,7 +21,7 @@ const TAROT_DECK = [
   },
   {
     "id": 2,
-    "img": "assets/cards/2.jpeg",
+    "img": "assets/cards/2.webp",
     "name_ru": "Жрица",
     "sub_ru": "Интуиция",
     "desc_ru": "Тайны, подсознание, внутренний голос, пассивная мудрость.",
@@ -31,7 +31,7 @@ const TAROT_DECK = [
   },
   {
     "id": 3,
-    "img": "assets/cards/3.jpeg",
+    "img": "assets/cards/3.webp",
     "name_ru": "Императрица",
     "sub_ru": "Изобилие",
     "desc_ru": "Творчество, плодородие, забота, материнская энергия.",
@@ -41,7 +41,7 @@ const TAROT_DECK = [
   },
   {
     "id": 4,
-    "img": "assets/cards/4.jpeg",
+    "img": "assets/cards/4.webp",
     "name_ru": "Император",
     "sub_ru": "Структура",
     "desc_ru": "Авторитет, стабильность, контроль, отцовская фигура.",
@@ -51,7 +51,7 @@ const TAROT_DECK = [
   },
   {
     "id": 5,
-    "img": "assets/cards/5.jpeg",
+    "img": "assets/cards/5.webp",
     "name_ru": "Иерофант",
     "sub_ru": "Традиции",
     "desc_ru": "Обучение, духовное руководство, конформизм.",
@@ -61,7 +61,7 @@ const TAROT_DECK = [
   },
   {
     "id": 6,
-    "img": "assets/cards/6.jpeg",
+    "img": "assets/cards/6.webp",
     "name_ru": "Влюбленные",
     "sub_ru": "Выбор",
     "desc_ru": "Гармония, партнёрство, этические дилеммы.",
@@ -71,7 +71,7 @@ const TAROT_DECK = [
   },
   {
     "id": 7,
-    "img": "assets/cards/7.jpeg",
+    "img": "assets/cards/7.webp",
     "name_ru": "Колесница",
     "sub_ru": "Победа",
     "desc_ru": "Направление, воля, триумф через дисциплину.",
@@ -81,7 +81,7 @@ const TAROT_DECK = [
   },
   {
     "id": 8,
-    "img": "assets/cards/8.jpeg",
+    "img": "assets/cards/8.webp",
     "name_ru": "Сила",
     "sub_ru": "Внутренняя сила",
     "desc_ru": "Терпение, смелость, укрощение инстинктов.",
@@ -91,7 +91,7 @@ const TAROT_DECK = [
   },
   {
     "id": 9,
-    "img": "assets/cards/9.jpeg",
+    "img": "assets/cards/9.webp",
     "name_ru": "Отшельник",
     "sub_ru": "Самоанализ",
     "desc_ru": "Мудрость, одиночество, внутренний поиск.",
@@ -101,7 +101,7 @@ const TAROT_DECK = [
   },
   {
     "id": 10,
-    "img": "assets/cards/10.jpeg",
+    "img": "assets/cards/10.webp",
     "name_ru": "Колесо Фортуны",
     "sub_ru": "Изменения",
     "desc_ru": "Циклы судьбы, удача, поворот событий.",
@@ -111,7 +111,7 @@ const TAROT_DECK = [
   },
   {
     "id": 11,
-    "img": "assets/cards/11.jpeg",
+    "img": "assets/cards/11.webp",
     "name_ru": "Справедливость",
     "sub_ru": "Баланс",
     "desc_ru": "Правда, карма, объективность, закон.",
@@ -121,7 +121,7 @@ const TAROT_DECK = [
   },
   {
     "id": 12,
-    "img": "assets/cards/12.jpeg",
+    "img": "assets/cards/12.webp",
     "name_ru": "Повешенный",
     "sub_ru": "Жертва",
     "desc_ru": "Новый взгляд, сдача, пауза для перспективы.",
@@ -131,7 +131,7 @@ const TAROT_DECK = [
   },
   {
     "id": 13,
-    "img": "assets/cards/13.jpeg",
+    "img": "assets/cards/13.webp",
     "name_ru": "Смерть",
     "sub_ru": "Трансформация",
     "desc_ru": "Конец цикла, обновление, неизбежные перемены.",
@@ -141,7 +141,7 @@ const TAROT_DECK = [
   },
   {
     "id": 14,
-    "img": "assets/cards/14.jpeg",
+    "img": "assets/cards/14.webp",
     "name_ru": "Умеренность",
     "sub_ru": "Гармония",
     "desc_ru": "Баланс, терпение, синтез противоположностей.",
@@ -151,7 +151,7 @@ const TAROT_DECK = [
   },
   {
     "id": 15,
-    "img": "assets/cards/15.jpeg",
+    "img": "assets/cards/15.webp",
     "name_ru": "Дьявол",
     "sub_ru": "Зависимость",
     "desc_ru": "Материализм, иллюзии, теневые аспекты.",
@@ -161,7 +161,7 @@ const TAROT_DECK = [
   },
   {
     "id": 16,
-    "img": "assets/cards/16.jpeg",
+    "img": "assets/cards/16.webp",
     "name_ru": "Башня",
     "sub_ru": "Крах",
     "desc_ru": "Внезапные перемены, разрушение иллюзий, озарение.",
@@ -171,7 +171,7 @@ const TAROT_DECK = [
   },
   {
     "id": 17,
-    "img": "assets/cards/17.jpeg",
+    "img": "assets/cards/17.webp",
     "name_ru": "Звезда",
     "sub_ru": "Надежда",
     "desc_ru": "Вдохновение, исцеление, духовное руководство.",
@@ -181,7 +181,7 @@ const TAROT_DECK = [
   },
   {
     "id": 18,
-    "img": "assets/cards/18.jpeg",
+    "img": "assets/cards/18.webp",
     "name_ru": "Луна",
     "sub_ru": "Иллюзии",
     "desc_ru": "Страхи, обман, интуиция в темноте.",
@@ -191,7 +191,7 @@ const TAROT_DECK = [
   },
   {
     "id": 19,
-    "img": "assets/cards/19.jpeg",
+    "img": "assets/cards/19.webp",
     "name_ru": "Солнце",
     "sub_ru": "Радость",
     "desc_ru": "Успех, ясность, жизненная сила.",
@@ -201,7 +201,7 @@ const TAROT_DECK = [
   },
   {
     "id": 20,
-    "img": "assets/cards/20.jpeg",
+    "img": "assets/cards/20.webp",
     "name_ru": "Суд",
     "sub_ru": "Пробуждение",
     "desc_ru": "Возрождение, отпущение прошлого, призыв.",
@@ -211,7 +211,7 @@ const TAROT_DECK = [
   },
   {
     "id": 21,
-    "img": "assets/cards/21.jpeg",
+    "img": "assets/cards/21.webp",
     "name_ru": "Мир",
     "sub_ru": "Завершение",
     "desc_ru": "Целостность, гармония, достижение цели.",
@@ -221,7 +221,7 @@ const TAROT_DECK = [
   },
   {
     "id": 22,
-    "img": "assets/cards/22.jpeg",
+    "img": "assets/cards/22.webp",
     "name_ru": "Туз Жезлов",
     "sub_ru": "Вдохновение",
     "desc_ru": "Новые идеи, потенциал энергии, начало проекта.",
@@ -231,7 +231,7 @@ const TAROT_DECK = [
   },
   {
     "id": 23,
-    "img": "assets/cards/23.jpeg",
+    "img": "assets/cards/23.webp",
     "name_ru": "Двойка Жезлов",
     "sub_ru": "Планирование",
     "desc_ru": "Выбор пути, видение будущего, расширение.",
@@ -241,7 +241,7 @@ const TAROT_DECK = [
   },
   {
     "id": 24,
-    "img": "assets/cards/24.jpeg",
+    "img": "assets/cards/24.webp",
     "name_ru": "Тройка Жезлов",
     "sub_ru": "Ожидание",
     "desc_ru": "Прогресс, делегирование, первые плоды.",
@@ -251,7 +251,7 @@ const TAROT_DECK = [
   },
   {
     "id": 25,
-    "img": "assets/cards/25.jpeg",
+    "img": "assets/cards/25.webp",
     "name_ru": "Четверка Жезлов",
     "sub_ru": "Стабильность",
     "desc_ru": "Праздник, дом, гармония сообщества.",
@@ -261,7 +261,7 @@ const TAROT_DECK = [
   },
   {
     "id": 26,
-    "img": "assets/cards/26.jpeg",
+    "img": "assets/cards/26.webp",
     "name_ru": "Пятерка Жезлов",
     "sub_ru": "Конфликт",
     "desc_ru": "Соревнование, разногласия, вызовы.",
@@ -271,7 +271,7 @@ const TAROT_DECK = [
   },
   {
     "id": 27,
-    "img": "assets/cards/27.jpeg",
+    "img": "assets/cards/27.webp",
     "name_ru": "Шестерка Жезлов",
     "sub_ru": "Победа",
     "desc_ru": "Признание, успех, триумф.",
@@ -281,7 +281,7 @@ const TAROT_DECK = [
   },
   {
     "id": 28,
-    "img": "assets/cards/28.jpeg",
+    "img": "assets/cards/28.webp",
     "name_ru": "Семерка Жезлов",
     "sub_ru": "Защита",
     "desc_ru": "Стойкость, конкуренция, оборона позиции.",
@@ -291,7 +291,7 @@ const TAROT_DECK = [
   },
   {
     "id": 29,
-    "img": "assets/cards/29.jpeg",
+    "img": "assets/cards/29.webp",
     "name_ru": "Восьмерка Жезлов",
     "sub_ru": "Скорость",
     "desc_ru": "Быстрые изменения, движение, новости.",
@@ -301,7 +301,7 @@ const TAROT_DECK = [
   },
   {
     "id": 30,
-    "img": "assets/cards/30.jpeg",
+    "img": "assets/cards/30.webp",
     "name_ru": "Девятка Жезлов",
     "sub_ru": "Стойкость",
     "desc_ru": "Усталость, но бдительность, стойкость.",
@@ -311,7 +311,7 @@ const TAROT_DECK = [
   },
   {
     "id": 31,
-    "img": "assets/cards/31.jpeg",
+    "img": "assets/cards/31.webp",
     "name_ru": "Десятка Жезлов",
     "sub_ru": "Бремя",
     "desc_ru": "Перегрузка, ответственность, предел сил.",
@@ -321,7 +321,7 @@ const TAROT_DECK = [
   },
   {
     "id": 32,
-    "img": "assets/cards/32.jpeg",
+    "img": "assets/cards/32.webp",
     "name_ru": "Паж Жезлов",
     "sub_ru": "Энтузиазм",
     "desc_ru": "Новости, творчество, страсть новичка.",
@@ -331,7 +331,7 @@ const TAROT_DECK = [
   },
   {
     "id": 33,
-    "img": "assets/cards/33.jpeg",
+    "img": "assets/cards/33.webp",
     "name_ru": "Рыцарь Жезлов",
     "sub_ru": "Действие",
     "desc_ru": "Приключения, импульс, путешествия.",
@@ -341,7 +341,7 @@ const TAROT_DECK = [
   },
   {
     "id": 34,
-    "img": "assets/cards/34.jpeg",
+    "img": "assets/cards/34.webp",
     "name_ru": "Королева Жезлов",
     "sub_ru": "Харизма",
     "desc_ru": "Уверенность, страсть, независимость.",
@@ -351,7 +351,7 @@ const TAROT_DECK = [
   },
   {
     "id": 35,
-    "img": "assets/cards/35.jpeg",
+    "img": "assets/cards/35.webp",
     "name_ru": "Король Жезлов",
     "sub_ru": "Лидерство",
     "desc_ru": "Видение, вдохновение, предпринимательство.",
@@ -361,7 +361,7 @@ const TAROT_DECK = [
   },
   {
     "id": 36,
-    "img": "assets/cards/36.jpeg",
+    "img": "assets/cards/36.webp",
     "name_ru": "Туз Кубков",
     "sub_ru": "Любовь",
     "desc_ru": "Новые эмоции, исцеление, интуиция.",
@@ -371,7 +371,7 @@ const TAROT_DECK = [
   },
   {
     "id": 37,
-    "img": "assets/cards/37.jpeg",
+    "img": "assets/cards/37.webp",
     "name_ru": "Двойка Кубков",
     "sub_ru": "Союз",
     "desc_ru": "Партнёрство, взаимность, романтика.",
@@ -381,7 +381,7 @@ const TAROT_DECK = [
   },
   {
     "id": 38,
-    "img": "assets/cards/38.jpeg",
+    "img": "assets/cards/38.webp",
     "name_ru": "Тройка Кубков",
     "sub_ru": "Радость",
     "desc_ru": "Дружба, праздник, сообщество.",
@@ -391,7 +391,7 @@ const TAROT_DECK = [
   },
   {
     "id": 39,
-    "img": "assets/cards/39.jpeg",
+    "img": "assets/cards/39.webp",
     "name_ru": "Четверка Кубков",
     "sub_ru": "Апатия",
     "desc_ru": "Переоценка, скука, упущенные шансы.",
@@ -401,7 +401,7 @@ const TAROT_DECK = [
   },
   {
     "id": 40,
-    "img": "assets/cards/40.jpeg",
+    "img": "assets/cards/40.webp",
     "name_ru": "Пятерка Кубков",
     "sub_ru": "Потеря",
     "desc_ru": "Сожаление, горе, фокус на неудачах.",
@@ -411,7 +411,7 @@ const TAROT_DECK = [
   },
   {
     "id": 41,
-    "img": "assets/cards/41.jpeg",
+    "img": "assets/cards/41.webp",
     "name_ru": "Шестерка Кубков",
     "sub_ru": "Ностальгия",
     "desc_ru": "Воспоминания, невинность, гармония.",
@@ -421,7 +421,7 @@ const TAROT_DECK = [
   },
   {
     "id": 42,
-    "img": "assets/cards/42.jpeg",
+    "img": "assets/cards/42.webp",
     "name_ru": "Семерка Кубков",
     "sub_ru": "Иллюзии",
     "desc_ru": "Выборы, фантазии, рассеянность.",
@@ -431,7 +431,7 @@ const TAROT_DECK = [
   },
   {
     "id": 43,
-    "img": "assets/cards/43.jpeg",
+    "img": "assets/cards/43.webp",
     "name_ru": "Восьмерка Кубков",
     "sub_ru": "Уход",
     "desc_ru": "Поиск смысла, оставление прошлого.",
@@ -441,7 +441,7 @@ const TAROT_DECK = [
   },
   {
     "id": 44,
-    "img": "assets/cards/44.jpeg",
+    "img": "assets/cards/44.webp",
     "name_ru": "Девятка Кубков",
     "sub_ru": "Удовольствие",
     "desc_ru": "Желания сбываются, удовлетворение.",
@@ -451,7 +451,7 @@ const TAROT_DECK = [
   },
   {
     "id": 45,
-    "img": "assets/cards/45.jpeg",
+    "img": "assets/cards/45.webp",
     "name_ru": "Десятка Кубков",
     "sub_ru": "Счастье",
     "desc_ru": "Семья, эмоциональное изобилие.",
@@ -461,7 +461,7 @@ const TAROT_DECK = [
   },
   {
     "id": 46,
-    "img": "assets/cards/46.jpeg",
+    "img": "assets/cards/46.webp",
     "name_ru": "Паж Кубков",
     "sub_ru": "Чувствительность",
     "desc_ru": "Творчество, интуиция, эмоции.",
@@ -471,7 +471,7 @@ const TAROT_DECK = [
   },
   {
     "id": 47,
-    "img": "assets/cards/47.jpeg",
+    "img": "assets/cards/47.webp",
     "name_ru": "Рыцарь Кубков",
     "sub_ru": "Романтика",
     "desc_ru": "Приглашение, мечты, идеализм.",
@@ -481,7 +481,7 @@ const TAROT_DECK = [
   },
   {
     "id": 48,
-    "img": "assets/cards/48.jpeg",
+    "img": "assets/cards/48.webp",
     "name_ru": "Королева Кубков",
     "sub_ru": "Эмпатия",
     "desc_ru": "Забота, сострадание, эмоциональная глубина.",
@@ -491,7 +491,7 @@ const TAROT_DECK = [
   },
   {
     "id": 49,
-    "img": "assets/cards/49.jpeg",
+    "img": "assets/cards/49.webp",
     "name_ru": "Король Кубков",
     "sub_ru": "Баланс",
     "desc_ru": "Эмоциональный контроль, дипломатия.",
@@ -501,7 +501,7 @@ const TAROT_DECK = [
   },
   {
     "id": 50,
-    "img": "assets/cards/50.jpeg",
+    "img": "assets/cards/50.webp",
     "name_ru": "Туз Мечей",
     "sub_ru": "Ясность",
     "desc_ru": "Прорыв, правда, новый интеллект.",
@@ -511,7 +511,7 @@ const TAROT_DECK = [
   },
   {
     "id": 51,
-    "img": "assets/cards/51.jpeg",
+    "img": "assets/cards/51.webp",
     "name_ru": "Двойка Мечей",
     "sub_ru": "Нерешительность",
     "desc_ru": "Тупик, выбор, слепота.",
@@ -521,7 +521,7 @@ const TAROT_DECK = [
   },
   {
     "id": 52,
-    "img": "assets/cards/52.jpeg",
+    "img": "assets/cards/52.webp",
     "name_ru": "Тройка Мечей",
     "sub_ru": "Боль",
     "desc_ru": "Разрыв, предательство, страдание.",
@@ -531,7 +531,7 @@ const TAROT_DECK = [
   },
   {
     "id": 53,
-    "img": "assets/cards/53.jpeg",
+    "img": "assets/cards/53.webp",
     "name_ru": "Четверка Мечей",
     "sub_ru": "Отдых",
     "desc_ru": "Восстановление, медитация, пауза.",
@@ -541,7 +541,7 @@ const TAROT_DECK = [
   },
   {
     "id": 54,
-    "img": "assets/cards/54.jpeg",
+    "img": "assets/cards/54.webp",
     "name_ru": "Пятерка Мечей",
     "sub_ru": "Поражение",
     "desc_ru": "Конфликт, предательство, эгоизм.",
@@ -551,7 +551,7 @@ const TAROT_DECK = [
   },
   {
     "id": 55,
-    "img": "assets/cards/55.jpeg",
+    "img": "assets/cards/55.webp",
     "name_ru": "Шестерка Мечей",
     "sub_ru": "Переход",
     "desc_ru": "Выздоровление, движение от беды.",
@@ -561,7 +561,7 @@ const TAROT_DECK = [
   },
   {
     "id": 56,
-    "img": "assets/cards/56.jpeg",
+    "img": "assets/cards/56.webp",
     "name_ru": "Семерка Мечей",
     "sub_ru": "Обман",
     "desc_ru": "Стратегия, хитрость, кража.",
@@ -571,7 +571,7 @@ const TAROT_DECK = [
   },
   {
     "id": 57,
-    "img": "assets/cards/57.jpeg",
+    "img": "assets/cards/57.webp",
     "name_ru": "Восьмерка Мечей",
     "sub_ru": "Ограничения",
     "desc_ru": "Страх, ловушка, самосаботаж.",
@@ -581,7 +581,7 @@ const TAROT_DECK = [
   },
   {
     "id": 58,
-    "img": "assets/cards/58.jpeg",
+    "img": "assets/cards/58.webp",
     "name_ru": "Девятка Мечей",
     "sub_ru": "Тревога",
     "desc_ru": "Кошмары, вина, беспокойство.",
@@ -591,7 +591,7 @@ const TAROT_DECK = [
   },
   {
     "id": 59,
-    "img": "assets/cards/59.jpeg",
+    "img": "assets/cards/59.webp",
     "name_ru": "Десятка Мечей",
     "sub_ru": "Конец",
     "desc_ru": "Рухнувшие надежды, дно, перезапуск.",
@@ -601,7 +601,7 @@ const TAROT_DECK = [
   },
   {
     "id": 60,
-    "img": "assets/cards/60.jpeg",
+    "img": "assets/cards/60.webp",
     "name_ru": "Паж Мечей",
     "sub_ru": "Любопытство",
     "desc_ru": "Идеи, бдительность, наблюдательность.",
@@ -611,7 +611,7 @@ const TAROT_DECK = [
   },
   {
     "id": 61,
-    "img": "assets/cards/61.jpeg",
+    "img": "assets/cards/61.webp",
     "name_ru": "Рыцарь Мечей",
     "sub_ru": "Решимость",
     "desc_ru": "Действие, импульс, конфронтация.",
@@ -621,7 +621,7 @@ const TAROT_DECK = [
   },
   {
     "id": 62,
-    "img": "assets/cards/62.jpeg",
+    "img": "assets/cards/62.webp",
     "name_ru": "Королева Мечей",
     "sub_ru": "Независимость",
     "desc_ru": "Ясность ума, правда, границы.",
@@ -631,7 +631,7 @@ const TAROT_DECK = [
   },
   {
     "id": 63,
-    "img": "assets/cards/63.jpeg",
+    "img": "assets/cards/63.webp",
     "name_ru": "Король Мечей",
     "sub_ru": "Логика",
     "desc_ru": "Авторитет, интеллект, справедливость.",
@@ -641,7 +641,7 @@ const TAROT_DECK = [
   },
   {
     "id": 64,
-    "img": "assets/cards/64.jpeg",
+    "img": "assets/cards/64.webp",
     "name_ru": "Туз Пентаклей",
     "sub_ru": "Процветание",
     "desc_ru": "Новые возможности, богатство, здоровье.",
@@ -651,7 +651,7 @@ const TAROT_DECK = [
   },
   {
     "id": 65,
-    "img": "assets/cards/65.jpeg",
+    "img": "assets/cards/65.webp",
     "name_ru": "Двойка Пентаклей",
     "sub_ru": "Баланс",
     "desc_ru": "Адаптация, жонглирование, гибкость.",
@@ -661,7 +661,7 @@ const TAROT_DECK = [
   },
   {
     "id": 66,
-    "img": "assets/cards/66.jpeg",
+    "img": "assets/cards/66.webp",
     "name_ru": "Тройка Пентаклей",
     "sub_ru": "Мастерство",
     "desc_ru": "Сотрудничество, навыки, команда.",
@@ -671,7 +671,7 @@ const TAROT_DECK = [
   },
   {
     "id": 67,
-    "img": "assets/cards/67.jpeg",
+    "img": "assets/cards/67.webp",
     "name_ru": "Четверка Пентаклей",
     "sub_ru": "Контроль",
     "desc_ru": "Стабильность, жадность, безопасность.",
@@ -681,7 +681,7 @@ const TAROT_DECK = [
   },
   {
     "id": 68,
-    "img": "assets/cards/68.jpeg",
+    "img": "assets/cards/68.webp",
     "name_ru": "Пятерка Пентаклей",
     "sub_ru": "Нужда",
     "desc_ru": "Изоляция, бедность, потеря.",
@@ -691,7 +691,7 @@ const TAROT_DECK = [
   },
   {
     "id": 69,
-    "img": "assets/cards/69.jpeg",
+    "img": "assets/cards/69.webp",
     "name_ru": "Шестерка Пентаклей",
     "sub_ru": "Щедрость",
     "desc_ru": "Баланс давания/получения, помощь.",
@@ -701,7 +701,7 @@ const TAROT_DECK = [
   },
   {
     "id": 70,
-    "img": "assets/cards/70.jpeg",
+    "img": "assets/cards/70.webp",
     "name_ru": "Семерка Пентаклей",
     "sub_ru": "Оценка",
     "desc_ru": "Терпение, инвестиции, урожай.",
@@ -711,7 +711,7 @@ const TAROT_DECK = [
   },
   {
     "id": 71,
-    "img": "assets/cards/71.jpeg",
+    "img": "assets/cards/71.webp",
     "name_ru": "Восьмерка Пентаклей",
     "sub_ru": "Труд",
     "desc_ru": "Фокус, мастерство, усердие.",
@@ -721,7 +721,7 @@ const TAROT_DECK = [
   },
   {
     "id": 72,
-    "img": "assets/cards/72.jpeg",
+    "img": "assets/cards/72.webp",
     "name_ru": "Девятка Пентаклей",
     "sub_ru": "Роскошь",
     "desc_ru": "Независимость, самодостаточность.",
@@ -731,7 +731,7 @@ const TAROT_DECK = [
   },
   {
     "id": 73,
-    "img": "assets/cards/73.jpeg",
+    "img": "assets/cards/73.webp",
     "name_ru": "Десятка Пентаклей",
     "sub_ru": "Наследие",
     "desc_ru": "Семья, долгосрочный успех.",
@@ -741,7 +741,7 @@ const TAROT_DECK = [
   },
   {
     "id": 74,
-    "img": "assets/cards/74.jpeg",
+    "img": "assets/cards/74.webp",
     "name_ru": "Паж Пентаклей",
     "sub_ru": "Обучение",
     "desc_ru": "Амбиции, практичность, возможности.",
@@ -751,7 +751,7 @@ const TAROT_DECK = [
   },
   {
     "id": 75,
-    "img": "assets/cards/75.jpeg",
+    "img": "assets/cards/75.webp",
     "name_ru": "Рыцарь Пентаклей",
     "sub_ru": "Надёжность",
     "desc_ru": "Методичность, упорство, рутина.",
@@ -761,7 +761,7 @@ const TAROT_DECK = [
   },
   {
     "id": 76,
-    "img": "assets/cards/76.jpeg",
+    "img": "assets/cards/76.webp",
     "name_ru": "Королева Пентаклей",
     "sub_ru": "Практичность",
     "desc_ru": "Забота, изобилие, заботливость.",
@@ -771,7 +771,7 @@ const TAROT_DECK = [
   },
   {
     "id": 77,
-    "img": "assets/cards/77.jpeg",
+    "img": "assets/cards/77.webp",
     "name_ru": "Король Пентаклей",
     "sub_ru": "Успех",
     "desc_ru": "Безопасность, процветание, лидер.",
