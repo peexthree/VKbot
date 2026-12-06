@@ -201,37 +201,81 @@
 
   function mergeMePayload(data) {
     if (!data || typeof data !== "object") return;
-    const u = data.user || data;
-    state.user.name = u.name || u.first_name || state.user.name;
+    const u = data.profile || data.user || data;
+    state.user.name = u.first_name || u.name || state.user.name;
     state.user.rank = u.rank || state.user.rank;
-    if (u.level !== undefined) state.user.level = u.level;
-    if (u.energy !== undefined) state.user.energy = u.energy;
-    if (u.streak !== undefined) state.user.streak = u.streak;
-    if (u.lunar_phase) state.user.lunar_phase = u.lunar_phase;
-    if (u.seasonal_gate) state.user.seasonal_gate = u.seasonal_gate;
+    if (u.level !== undefined) state.user.level = Number(u.level);
+    if (u.balance !== undefined) state.user.energy = Number(u.balance);
+    else if (u.energy !== undefined) state.user.energy = Number(u.energy);
+
+    if (u.visit_streak !== undefined) state.user.streak = Number(u.visit_streak);
+    else if (u.streak !== undefined) state.user.streak = Number(u.streak);
+
+    if (data.lunar && data.lunar.name) state.user.lunar_phase = data.lunar.name;
+    else if (u.lunar_phase) state.user.lunar_phase = u.lunar_phase;
+
+    if (data.seasonal) {
+      state.user.seasonal_gate = String(data.seasonal).replace(/<[^>]+>/g, "");
+    } else if (u.seasonal_gate) {
+      state.user.seasonal_gate = u.seasonal_gate;
+    }
+
     if (u.active_skin) state.user.active_skin = u.active_skin;
-    if (Array.isArray(u.unlocked_skins)) state.user.unlocked_skins = u.unlocked_skins;
-    if (Array.isArray(u.unlocked_cards)) state.user.unlocked_cards = u.unlocked_cards.map(Number);
-    if (u.daily_bonus_claimed !== undefined) state.user.daily_bonus_claimed = Boolean(u.daily_bonus_claimed);
+    if (Array.isArray(u.purchased_skins)) state.user.unlocked_skins = u.purchased_skins;
+    else if (Array.isArray(u.unlocked_skins)) state.user.unlocked_skins = u.unlocked_skins;
+
+    if (Array.isArray(u.unlocked_cards)) {
+      state.user.unlocked_cards = u.unlocked_cards.map(Number);
+    } else if (u.unlocked_cards && typeof u.unlocked_cards === "object") {
+      state.user.unlocked_cards = Object.keys(u.unlocked_cards)
+        .filter((k) => /^\d+$/.test(String(k)))
+        .map(Number);
+    }
+
+    if (u.daily_bonus_claimed !== undefined) {
+      state.user.daily_bonus_claimed = Boolean(u.daily_bonus_claimed);
+    }
     if (u.daily_card) state.user.daily_card = u.daily_card;
 
     if (Array.isArray(data.spreads) && data.spreads.length > 0) {
       state.spreads = data.spreads;
+    } else if (data.spreads && typeof data.spreads === "object") {
+      state.spreads = Object.entries(data.spreads).map(([k, sp]) => ({
+        id: sp.key || k,
+        title: sp.title || k,
+        description: sp.desc || sp.description || "",
+        cards_count: Number(sp.cards_count || 3),
+        cost: Number(sp.cost || 0)
+      }));
     }
-    if (Array.isArray(data.history)) {
-      state.history = data.history;
+
+    const rawHist = Array.isArray(u.readings_history) ? u.readings_history : data.history;
+    if (Array.isArray(rawHist)) {
+      state.history = rawHist
+        .slice()
+        .reverse()
+        .map((h, idx) => ({
+          id: h.id || `hist-${idx}`,
+          spread_title: h.title || h.spread_title || h.section || "Расклад",
+          created_at: h.created_at ? String(h.created_at).slice(0, 10) : "",
+          cards: Array.isArray(h.cards) ? h.cards : [],
+          reading: h.summary || h.reading || h.text || ""
+        }));
     }
-    if (Array.isArray(data.skins) && data.skins.length > 0) {
-      state.guides = data.skins.map((s) => {
-        const local = DEFAULT_GUIDES.find((d) => d.id === s.id) || {};
+
+    const rawSkins = Array.isArray(data.personas) ? data.personas : data.skins;
+    if (Array.isArray(rawSkins) && rawSkins.length > 0) {
+      state.guides = rawSkins.map((s) => {
+        const sid = s.key || s.id;
+        const local = DEFAULT_GUIDES.find((d) => d.id === sid) || {};
         return {
-          id: s.id,
-          name: s.name || local.name || s.id,
+          id: sid,
+          name: s.name || local.name || sid,
           emoji: s.emoji || local.emoji || "✨",
-          img: s.img || s.image || local.img || "o.webp",
-          price: s.price !== undefined ? s.price : (local.price ?? 500),
+          img: s.visual || s.img || s.image || local.img || "o.webp",
+          price: s.cost !== undefined ? s.cost : (s.price !== undefined ? s.price : (local.price ?? 500)),
           quote: s.quote || local.quote || "",
-          desc: s.desc || s.description || local.desc || ""
+          desc: s.description || s.desc || local.desc || ""
         };
       });
     }
@@ -342,7 +386,8 @@
       try {
         const res = await apiFetch("/tg/api/card_of_day", { method: "POST", body: {} });
         cardData = res.daily_card || res;
-        if (res.energy !== undefined) state.user.energy = res.energy;
+        if (res.balance !== undefined) state.user.energy = Number(res.balance);
+        else if (res.energy !== undefined) state.user.energy = Number(res.energy);
       } catch (err) {
         showToast(`Не удалось получить карту: ${err.message}`);
         return;
@@ -373,9 +418,11 @@
     if (!state.offline) {
       try {
         const res = await apiFetch("/tg/api/daily_bonus", { method: "POST", body: {} });
-        if (res.energy !== undefined) state.user.energy = res.energy;
+        if (res.balance !== undefined) state.user.energy = Number(res.balance);
+        else if (res.energy !== undefined) state.user.energy = Number(res.energy);
         else state.user.energy += Number(res.bonus || 50);
-        if (res.streak !== undefined) state.user.streak = res.streak;
+        if (res.visit_streak !== undefined) state.user.streak = Number(res.visit_streak);
+        else if (res.streak !== undefined) state.user.streak = Number(res.streak);
         state.user.daily_bonus_claimed = true;
         showToast(`+${res.bonus || 50} ⚡ начислено!`);
       } catch (err) {
@@ -525,14 +572,20 @@
         const res = await apiFetch("/tg/api/spread", {
           method: "POST",
           body: {
-            spread_id: state.selectedSpread.id,
-            cards: cardIds,
-            card_ids: cardIds,
+            spread_key: state.selectedSpread.id || state.selectedSpread.key,
+            selected_cards: cardIds,
             question
           }
         });
         readingText = res.reading || res.interpretation || res.text || "Расклад завершён.";
-        if (res.energy !== undefined) state.user.energy = res.energy;
+        if (res.balance !== undefined) state.user.energy = Number(res.balance);
+        else if (res.energy !== undefined) state.user.energy = Number(res.energy);
+        if (Array.isArray(res.cards)) {
+          res.cards.forEach((c) => {
+            const cid = Number(c.id);
+            if (!Number.isNaN(cid) && !cardIds.includes(cid)) cardIds.push(cid);
+          });
+        }
         if (Array.isArray(res.unlocked_cards)) state.user.unlocked_cards = res.unlocked_cards.map(Number);
       } catch (err) {
         showToast(`Ошибка расклада: ${err.message}`);
@@ -809,10 +862,12 @@
       try {
         const res = await apiFetch("/tg/api/skin", {
           method: "POST",
-          body: { skin_id: guide.id }
+          body: { skin: guide.id }
         });
-        if (res.energy !== undefined) state.user.energy = res.energy;
-        if (Array.isArray(res.unlocked_skins)) state.user.unlocked_skins = res.unlocked_skins;
+        if (res.balance !== undefined) state.user.energy = Number(res.balance);
+        else if (res.energy !== undefined) state.user.energy = Number(res.energy);
+        if (Array.isArray(res.purchased_skins)) state.user.unlocked_skins = res.purchased_skins;
+        else if (Array.isArray(res.unlocked_skins)) state.user.unlocked_skins = res.unlocked_skins;
         state.user.active_skin = res.active_skin || guide.id;
       } catch (err) {
         showToast(err.message || "Недостаточно энергии");
@@ -934,8 +989,13 @@
       try {
         const me = await apiFetch("/tg/api/me");
         mergeMePayload(me);
-      } catch (_) {
-        enableOfflinePreview();
+      } catch (err) {
+        state.offline = true;
+        const banner = document.getElementById("offline-banner");
+        if (banner) {
+          banner.textContent = `⚠️ Ошибка синхронизации с сервером: ${err && err.message ? err.message : "нет ответа"}`;
+          banner.classList.remove("hidden");
+        }
       }
     }
 

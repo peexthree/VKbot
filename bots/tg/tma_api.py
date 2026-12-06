@@ -217,7 +217,7 @@ async def handle_tma_me(request: web.Request) -> web.Response:
         return err  # type: ignore[return-value]
 
     tg_id = int(tg_user["id"])
-    user = await get_user_by_tg(tg_id)
+    user = await get_user_by_tg(tg_id, strict=True)
     if not user:
         user = await create_tg_user(
             tg_id,
@@ -234,6 +234,7 @@ async def handle_tma_me(request: web.Request) -> web.Response:
         or (isinstance(purchased_sections, dict) and purchased_sections.get("all"))
     )
     lunar_name, lunar_hint = get_lunar_phase_info()
+    today_str = datetime.datetime.now(datetime.timezone.utc).date().isoformat()
 
     profile = {
         "tg_id": tg_id,
@@ -247,10 +248,23 @@ async def handle_tma_me(request: web.Request) -> web.Response:
         "unlocked_cards": user.get("unlocked_cards") or {},
         "readings_history": user.get("readings_history") or [],
         "destiny_card_data": user.get("destiny_card_data") or {},
+        "daily_bonus_claimed": str(user.get("last_daily_bonus_date") or "") == today_str,
         "is_vip": _is_vip_active(user),
         "has_full_chart": has_full_chart,
         "vk_linked": bool(user.get("vk_id")),
     }
+
+    spreads_list = [
+        {
+            "id": k,
+            "key": k,
+            "title": sp.get("title", k),
+            "description": sp.get("desc", ""),
+            "cards_count": int(sp.get("cards_count") or 3),
+            "cost": int(sp.get("cost") or 0),
+        }
+        for k, sp in TAROT_SPREADS.items()
+    ]
 
     return _json_response(
         request,
@@ -259,7 +273,7 @@ async def handle_tma_me(request: web.Request) -> web.Response:
             "profile": profile,
             "lunar": {"name": lunar_name, "hint": lunar_hint},
             "seasonal": get_seasonal_line(),
-            "spreads": TAROT_SPREADS,
+            "spreads": spreads_list,
             "personas": _build_personas_payload(),
         },
     )
@@ -276,7 +290,7 @@ async def handle_tma_skin(request: web.Request) -> web.Response:
     except Exception:
         return _json_error(request, "Некорректный JSON", status=400)
 
-    skin_key = str((body or {}).get("skin") or "").strip()
+    skin_key = str((body or {}).get("skin") or (body or {}).get("skin_id") or "").strip()
     if skin_key not in SKIN_MAP:
         return _json_error(request, "Неизвестный проводник", status=400)
 
@@ -510,12 +524,12 @@ async def handle_tma_spread(request: web.Request) -> web.Response:
     except Exception:
         return _json_error(request, "Некорректный JSON", status=400)
 
-    spread_key = str((body or {}).get("spread_key") or "").strip()
+    spread_key = str((body or {}).get("spread_key") or (body or {}).get("spread_id") or "").strip()
     spread = TAROT_SPREADS.get(spread_key)
     if not spread:
         return _json_error(request, "Расклад не найден", status=400)
 
-    raw_selected = (body or {}).get("selected_cards") or []
+    raw_selected = (body or {}).get("selected_cards") or (body or {}).get("card_ids") or []
     if not isinstance(raw_selected, list):
         return _json_error(request, "selected_cards должен быть списком", status=400)
 
