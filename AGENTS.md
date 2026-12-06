@@ -53,4 +53,13 @@
 5.  Обновлена документация (README или этот файл), если затронута архитектура.
 
 ---
+
+## 🎨 Веб-интерфейсы и лендинги (Deft UI Skills)
+
+*   **Источник скиллов:** При создании или доработке сайтов, лендингов и веб-интерфейсов обязательно использовать UI-скиллы с [usedeft.dev](https://usedeft.dev/) (категории `Visual`, `Craft`, `Motion`, `Systems`, `3D`, `Taste`).
+*   **Доступ и установка:** Использовать Deft MCP (`https://usedeft.dev/mcp`) или установку через CLI (`npx skills add https://github.com/<user>/<repo> --skill <name>`).
+*   **Приоритетные скиллы для лендингов:** `gpt-taste`, `impeccable-design-polish`, `gsap-core`, `gsap-scrolltrigger`, `gsap-performance`, `mockup-device-3d`, `anti-slop-review`, `fix-layout-shift`.
+*   **Ассеты:** Иллюстрации персонажей и услуг показывать целиком без обрезки (`object-fit: contain`), опираясь на актуальные списки из `prompts/personas.py`, `modules/utils/consts.py` и `modules/services.py`.
+
+---
 **Помни:** Ты не просто правишь код. Ты строишь мост между технологиями и человеческой душой.
