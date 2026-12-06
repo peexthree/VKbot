@@ -13,7 +13,7 @@ from loguru import logger
 from ai.logic import generate_text
 from bots.tg.keyboards import back_to_menu_kb
 from bots.tg.reading_delivery import deliver_reading
-from bots.tg.ui import ghost_edit, resolve_asset_path, start_dynamic_typing
+from bots.tg.ui import TheatricalLoader, ghost_edit, resolve_asset_path, start_dynamic_typing
 from cache import (
     acquire_distributed_lock,
     get_fsm_state,
@@ -192,7 +192,7 @@ async def cb_spread_execute(callback: CallbackQuery) -> None:
         if not all_ids:
             raise RuntimeError("Tarot DB is empty")
 
-        pool = random.sample(all_ids, min(10, len(all_ids)))
+        pool = random.sample(all_ids, min(20, len(all_ids)))
         state_payload = {
             "step": "tg_spread_cut",
             "spread_key": key,
@@ -265,18 +265,24 @@ async def cb_spread_cut(callback: CallbackQuery) -> None:
     if not pool:
         db = get_tarot_db()
         all_ids = [str(cid) for cid in db.keys()]
-        pool = random.sample(all_ids, min(10, len(all_ids)))
+        pool = random.sample(all_ids, min(20, len(all_ids)))
 
     state["step"] = "tg_spread_pick"
     state["pool"] = pool
     await set_fsm_state(platform_key("tg", tg_id), json.dumps(state))
 
     cards_count = int(spread.get("cards_count") or 3)
+    manual_picks = min(cards_count, 3)
+    hint = (
+        f"Выбери <b>{manual_picks}</b> ключевые карты (остальные {cards_count - manual_picks} дотянет поток)."
+        if cards_count > 3
+        else "Доверься интуиции и выбери карты из колоды."
+    )
     await callback.answer("Колода снята ✨ Выбирай карты")
     text = (
         f"🔮 <b>{html.escape(spread['title'])}</b>\n\n"
-        f"Доверься интуиции и выбери карты из колоды.\n"
-        f"Выбрано <b>0 из {cards_count}</b>"
+        f"{hint}\n"
+        f"Выбрано <b>0 из {manual_picks}</b>"
     )
     await ghost_edit(
         callback.bot,
@@ -327,6 +333,7 @@ async def cb_spread_pick(callback: CallbackQuery) -> None:
         pool = [str(x) for x in (state.get("pool") or [])]
         drawn_cards = [str(x) for x in (state.get("drawn_cards") or [])]
         cards_count = int(spread.get("cards_count") or 3)
+        manual_picks = min(cards_count, 3)
         cost = int(state.get("cost") or 0)
         new_balance = state.get("new_balance")
         state_account_id = str(state.get("account_id") or account_id)
@@ -340,19 +347,24 @@ async def cb_spread_pick(callback: CallbackQuery) -> None:
         state["pool"] = pool
         state["drawn_cards"] = drawn_cards
 
-        if len(drawn_cards) < cards_count:
+        if len(drawn_cards) < manual_picks:
             if not pool:
                 db = get_tarot_db()
                 remaining = [str(k) for k in db.keys() if str(k) not in drawn_cards]
-                pool = random.sample(remaining, min(10, len(remaining)))
+                pool = random.sample(remaining, min(20, len(remaining)))
                 state["pool"] = pool
 
             await set_fsm_state(platform_key("tg", tg_id), json.dumps(state))
-            await callback.answer(f"Карта выбрана ({len(drawn_cards)}/{cards_count}) ✨")
+            await callback.answer(f"Карта выбрана ({len(drawn_cards)}/{manual_picks}) ✨")
+            hint = (
+                f"Выбери <b>{manual_picks}</b> ключевые карты (остальные {cards_count - manual_picks} дотянет поток)."
+                if cards_count > 3
+                else "Доверься интуиции и выбери карты из колоды."
+            )
             text = (
                 f"🔮 <b>{html.escape(spread['title'])}</b>\n\n"
-                f"Доверься интуиции и выбери карты из колоды.\n"
-                f"Выбрано <b>{len(drawn_cards)} из {cards_count}</b>"
+                f"{hint}\n"
+                f"Выбрано <b>{len(drawn_cards)} из {manual_picks}</b>"
             )
             await ghost_edit(
                 callback.bot,
@@ -363,9 +375,17 @@ async def cb_spread_pick(callback: CallbackQuery) -> None:
             )
             return
 
+        # Если в раскладе больше 3 карт — дотягиваем оставшиеся автоматически из колоды
+        if len(drawn_cards) < cards_count:
+            db = get_tarot_db()
+            remaining_all = [str(k) for k in db.keys() if str(k) not in drawn_cards]
+            need_extra = min(cards_count - len(drawn_cards), len(remaining_all))
+            if need_extra > 0:
+                drawn_cards.extend(random.sample(remaining_all, need_extra))
+
         # Все карты выбраны — очищаем FSM и запускаем чтение
         await set_fsm_state(platform_key("tg", tg_id), "")
-        await callback.answer("Все карты выбраны! Раскрываю знаки ✨")
+        await callback.answer("Карты выбраны! Раскрываю знаки ✨")
         await start_dynamic_typing(callback.bot, callback.message.chat.id)
 
         try:
@@ -391,10 +411,11 @@ async def cb_spread_pick(callback: CallbackQuery) -> None:
                 f"Пиши живым русским языком, без markdown-решёток и лишней воды (до 2500 символов)."
             )
 
-            reading = await generate_text(
-                prompt=prompt,
-                skin=skin,
-            )
+            async with TheatricalLoader(callback.bot, callback.message.chat.id):
+                reading = await generate_text(
+                    prompt=prompt,
+                    skin=skin,
+                )
             if not reading or not isinstance(reading, str):
                 raise RuntimeError("AI returned empty response")
 
