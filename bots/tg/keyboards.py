@@ -8,10 +8,21 @@ def main_menu_kb(*, is_vk_linked: bool) -> InlineKeyboardMarkup:
     rows = [
         [
             InlineKeyboardButton(text="🃏 Карта дня", callback_data="tg:card_of_day"),
-            InlineKeyboardButton(text="🔮 Расклад Таро", callback_data="tg:tarot_menu"),
+            InlineKeyboardButton(text="🔮 Расклады Таро", callback_data="tg:tarot_menu"),
         ],
         [
-            InlineKeyboardButton(text="✨ Профиль и Баланс", callback_data="tg:profile"),
+            InlineKeyboardButton(text="🌌 Услуги и PDF", callback_data="tg:services"),
+            InlineKeyboardButton(text="✋ Тайные знания", callback_data="tg:mystic"),
+        ],
+        [
+            InlineKeyboardButton(text="🎭 Зал пророков", callback_data="tg:skins"),
+            InlineKeyboardButton(text="📖 Гримуар", callback_data="tg:grimoire"),
+        ],
+        [
+            InlineKeyboardButton(text="✨ Профиль", callback_data="tg:profile"),
+            InlineKeyboardButton(text="👥 Мой круг", callback_data="tg:referral"),
+        ],
+        [
             InlineKeyboardButton(text="💎 Пополнить энергию", callback_data="tg:topup"),
         ],
     ]

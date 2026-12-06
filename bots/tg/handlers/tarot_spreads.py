@@ -20,7 +20,6 @@ from database import (
     spend_user_balance_by_account,
     update_tg_user,
 )
-from prompts.personas import get_skin_prompt
 
 router = Router(name="tarot_spreads")
 
@@ -170,7 +169,6 @@ async def cb_spread_execute(callback: CallbackQuery) -> None:
             cards_block_lines.append(f"{idx + 1}. {pos_label} — Карта: {cname}")
 
         skin = user.get("active_skin") or "olesya"
-        skin_prompt = get_skin_prompt(skin)
         name = user.get("first_name") or "Путник"
         birth = user.get("birth_date") or "не указана"
 
@@ -184,8 +182,7 @@ async def cb_spread_execute(callback: CallbackQuery) -> None:
 
         reading = await generate_text(
             prompt=prompt,
-            system_instruction_text=skin_prompt,
-            max_output_tokens=2048,
+            skin=skin,
         )
         if not reading:
             raise RuntimeError("AI returned empty response")

@@ -1,0 +1,693 @@
+"""Тайные знания Telegram-бота: Хиромантия (Vision), Сонник, Оракул и Мой круг (рефералы)."""
+
+import asyncio
+import base64
+import datetime
+import html
+import json
+import os
+from io import BytesIO
+from typing import Optional
+
+import aiohttp
+from aiogram import F, Router
+from aiogram.filters import BaseFilter
+from aiogram.types import CallbackQuery, InlineKeyboardButton, InlineKeyboardMarkup, Message
+from loguru import logger
+
+from ai.core import init_session
+from ai.logic import (
+    SANITIZATION_TABLE,
+    acquire_ai_slot,
+    build_model_payload,
+    filter_forbidden_content,
+    generate_text,
+    get_gemini_api_keys,
+    proxy_url,
+    sanitize_premium_tov,
+    sanitize_user_input,
+)
+from bots.tg.ui import ghost_edit, start_dynamic_typing
+from cache import (
+    acquire_distributed_lock,
+    get_fsm_state,
+    get_system_config,
+    platform_key,
+    release_distributed_lock,
+    set_fsm_state,
+)
+from configs.models import MODELS
+from database import (
+    add_energy_by_account,
+    get_user_by_tg,
+    spend_user_balance_by_account,
+)
+from prompts.base import BASE_SYSTEM_INSTRUCTION
+from prompts.personas import SKIN_MAP
+
+router = Router(name="mystic")
+
+PALMISTRY_COST = 1200
+DREAM_COST = 300
+ORACLE_COST = 200
+REFERRAL_BONUS = 150
+
+_STEP_PALM = "tg_waiting_palm_photo"
+_STEP_DREAM = "tg_waiting_dream_text"
+_STEP_ORACLE = "tg_waiting_oracle_question"
+
+
+class _MysticStepFilter(BaseFilter):
+    """Фильтр Redis FSM по текущему шагу раздела «Тайные знания»."""
+
+    def __init__(self, expected_step: str) -> None:
+        self.expected_step = expected_step
+
+    async def __call__(self, message: Message) -> bool:
+        if not message.from_user:
+            return False
+        if message.text and message.text.startswith("/"):
+            return False
+        raw = await get_fsm_state(platform_key("tg", message.from_user.id))
+        if not raw:
+            return False
+        try:
+            state = json.loads(raw)
+            return state.get("step") == self.expected_step
+        except Exception:
+            return False
+
+
+def _is_vip(user: Optional[dict]) -> bool:
+    """Проверяет активность VIP-подписки по vip_unlimited_expires_at (UTC)."""
+    if not user:
+        return False
+    raw = user.get("vip_unlimited_expires_at")
+    if not raw:
+        return False
+    try:
+        if isinstance(raw, datetime.datetime):
+            expires_at = raw
+        else:
+            expires_at = datetime.datetime.fromisoformat(str(raw).replace("Z", "+00:00"))
+        if expires_at.tzinfo is None:
+            expires_at = expires_at.replace(tzinfo=datetime.timezone.utc)
+        return expires_at > datetime.datetime.now(datetime.timezone.utc)
+    except Exception:
+        return False
+
+
+def _mystic_menu_kb() -> InlineKeyboardMarkup:
+    return InlineKeyboardMarkup(
+        inline_keyboard=[
+            [InlineKeyboardButton(text="✋ Хиромантия (1200 ✨)", callback_data="tg:palmistry")],
+            [InlineKeyboardButton(text="🌙 Сонник (300 ✨)", callback_data="tg:dream")],
+            [InlineKeyboardButton(text="🔮 Оракул (200 ✨)", callback_data="tg:oracle")],
+            [InlineKeyboardButton(text="👥 Мой круг (Рефералы)", callback_data="tg:referral")],
+            [InlineKeyboardButton(text="⬅️ В главное меню", callback_data="tg:menu")],
+        ]
+    )
+
+
+def _cancel_to_mystic_kb() -> InlineKeyboardMarkup:
+    return InlineKeyboardMarkup(
+        inline_keyboard=[
+            [InlineKeyboardButton(text="⬅️ Назад к тайным знаниям", callback_data="tg:mystic")],
+        ]
+    )
+
+
+def _insufficient_energy_kb() -> InlineKeyboardMarkup:
+    return InlineKeyboardMarkup(
+        inline_keyboard=[
+            [InlineKeyboardButton(text="💎 Пополнить энергию", callback_data="tg:topup")],
+            [InlineKeyboardButton(text="⬅️ Назад к тайным знаниям", callback_data="tg:mystic")],
+        ]
+    )
+
+
+def _result_kb() -> InlineKeyboardMarkup:
+    return InlineKeyboardMarkup(
+        inline_keyboard=[
+            [InlineKeyboardButton(text="✋ Другая практика", callback_data="tg:mystic")],
+            [InlineKeyboardButton(text="⬅️ В главное меню", callback_data="tg:menu")],
+        ]
+    )
+
+
+def _format_reading_html(title: str, raw_text: str) -> str:
+    safe_body = html.escape(filter_forbidden_content(raw_text).strip())
+    if len(safe_body) > 3600:
+        safe_body = safe_body[:3600].rstrip() + "…"
+    return f"{title}\n\n{safe_body}"
+
+
+async def _generate_vision_text(
+    prompt: str,
+    image_bytes: bytes,
+    skin: str = "olesya",
+    mime_type: str = "image/jpeg",
+) -> Optional[str]:
+    """Отправляет изображение (inline_data base64) и промпт в Gemini через общий пайплайн."""
+    api_keys = await get_gemini_api_keys()
+    if not api_keys:
+        logger.error("No Gemini API keys configured for palmistry vision")
+        return None
+
+    if not await acquire_ai_slot(limit=15, wait=False):
+        return "ERROR_RPM_LIMIT"
+
+    tov_instruction = SKIN_MAP.get(skin, SKIN_MAP["olesya"])
+    premium_context = (
+        "Используй метафоры высокого уровня, но сочетай их с глубоким психологическим и сакральным контекстом. "
+        "Твой ответ должен казаться невероятно личным и глубоким. Избегай общих фраз. "
+        "Структурируй ответ так, чтобы он был удобен для чтения в мессенджере (короткие абзацы, тире)."
+    )
+    system_instruction_text = f"{tov_instruction}\n{BASE_SYSTEM_INSTRUCTION}\n{premium_context}"
+
+    parts = [
+        {"text": prompt.strip()},
+        {
+            "inline_data": {
+                "mime_type": mime_type,
+                "data": base64.b64encode(image_bytes).decode("utf-8"),
+            }
+        },
+    ]
+
+    proxy_enabled_raw = await get_system_config("system_config:proxy_enabled", default="1")
+    is_proxy_active = proxy_enabled_raw != "0"
+    base_api_url = proxy_url.rstrip("/") if (is_proxy_active and proxy_url) else "https://generativelanguage.googleapis.com"
+
+    session = init_session()
+    req_timeout = 60
+
+    for model, version in MODELS:
+        payload = build_model_payload(model, parts, system_instruction_text)
+        model_timed_out = False
+        for api_key in api_keys:
+            url = f"{base_api_url}/{version}/{model}:generateContent?key={api_key}"
+            for attempt in range(2):
+                try:
+                    async with session.post(
+                        url,
+                        json=payload,
+                        timeout=aiohttp.ClientTimeout(total=req_timeout),
+                    ) as resp:
+                        if resp.status == 200:
+                            res_data = await resp.json()
+                            try:
+                                resp_parts = res_data["candidates"][0]["content"]["parts"]
+                                text = "".join(
+                                    p["text"]
+                                    for p in resp_parts
+                                    if "text" in p and not p.get("thought")
+                                )
+                                if not text and resp_parts:
+                                    text = resp_parts[-1].get("text", "")
+                                text = text.replace("*", "").replace("—", "-")
+                                text = sanitize_premium_tov(text)
+                                text = text.translate(SANITIZATION_TABLE)
+                                return text
+                            except (KeyError, IndexError):
+                                break
+                        elif resp.status == 429:
+                            break
+                        else:
+                            err_body = await resp.text()
+                            logger.error(f"Vision API error {resp.status} on {model}: {err_body[:300]}")
+                            break
+                except asyncio.TimeoutError:
+                    model_timed_out = True
+                    break
+                except aiohttp.ClientError as e:
+                    logger.warning(f"Vision network error on {model} (attempt {attempt + 1}/2): {e}")
+                    if attempt == 0:
+                        await asyncio.sleep(1)
+                        continue
+                    break
+                except Exception as e:
+                    logger.error(f"Vision unexpected error on {model}: {e}")
+                    break
+            if model_timed_out:
+                break
+
+    return None
+
+
+@router.callback_query(F.data == "tg:mystic")
+async def cb_mystic_menu(callback: CallbackQuery) -> None:
+    await callback.answer()
+    if not callback.from_user or not callback.message or not callback.bot:
+        return
+
+    tg_id = callback.from_user.id
+    await set_fsm_state(platform_key("tg", tg_id), "")
+
+    user = await get_user_by_tg(tg_id)
+    balance = int((user or {}).get("balance") or 0)
+    vip_note = "\n👑 <b>VIP-доступ активен:</b> Хиромантия и Сонник бесплатны!" if _is_vip(user) else ""
+
+    text = (
+        "✋ <b>Тайные знания</b>\n\n"
+        f"⚡ Твой баланс: <b>{balance} ✨</b>{vip_note}\n\n"
+        "Выбери практику, к которой хочешь обратиться:"
+    )
+    await ghost_edit(
+        callback.bot,
+        callback.message.chat.id,
+        text,
+        reply_markup=_mystic_menu_kb(),
+        message_id=callback.message.message_id,
+    )
+
+
+@router.callback_query(F.data == "tg:palmistry")
+async def cb_palmistry_start(callback: CallbackQuery) -> None:
+    await callback.answer()
+    if not callback.from_user or not callback.message or not callback.bot:
+        return
+
+    tg_id = callback.from_user.id
+    user = await get_user_by_tg(tg_id)
+    if not user:
+        await ghost_edit(
+            callback.bot,
+            callback.message.chat.id,
+            "⚠️ Профиль не найден. Нажми /start.",
+            reply_markup=_cancel_to_mystic_kb(),
+            message_id=callback.message.message_id,
+        )
+        return
+
+    is_vip = _is_vip(user)
+    cost = 0 if is_vip else PALMISTRY_COST
+    balance = int(user.get("balance") or 0)
+
+    if cost > 0 and balance < cost:
+        await ghost_edit(
+            callback.bot,
+            callback.message.chat.id,
+            f"⚠️ Для разбора по руке нужно <b>{cost} ✨</b>.\n"
+            f"Твой баланс: <b>{balance} ✨</b>.",
+            reply_markup=_insufficient_energy_kb(),
+            message_id=callback.message.message_id,
+        )
+        return
+
+    await set_fsm_state(
+        platform_key("tg", tg_id),
+        json.dumps({"step": _STEP_PALM}),
+        ttl=1800,
+    )
+    price_line = "👑 По VIP-подписке — <b>бесплатно</b>" if is_vip else f"Стоимость: <b>{cost} ✨</b>"
+    await ghost_edit(
+        callback.bot,
+        callback.message.chat.id,
+        "✋ <b>Хиромантия — чтение линий судьбы</b>\n\n"
+        f"{price_line}\n\n"
+        "Пришли <b>чёткое фото своей ладони</b> при хорошем освещении, чтобы были видны основные линии.",
+        reply_markup=_cancel_to_mystic_kb(),
+        message_id=callback.message.message_id,
+    )
+
+
+@router.message(_MysticStepFilter(_STEP_PALM), F.photo)
+async def msg_palmistry_photo(message: Message) -> None:
+    if not message.from_user or not message.bot or not message.photo:
+        return
+
+    tg_id = message.from_user.id
+    await set_fsm_state(platform_key("tg", tg_id), "")
+
+    user = await get_user_by_tg(tg_id, strict=True)
+    if not user or not user.get("account_id"):
+        await ghost_edit(
+            message.bot,
+            message.chat.id,
+            "⚠️ Профиль не найден. Нажми /start.",
+            reply_markup=_cancel_to_mystic_kb(),
+        )
+        return
+
+    account_id = str(user["account_id"])
+    cost = 0 if _is_vip(user) else PALMISTRY_COST
+    lock_key = f"mystic:palm:{account_id}"
+
+    if not await acquire_distributed_lock(lock_key, ttl=60):
+        await ghost_edit(
+            message.bot,
+            message.chat.id,
+            "⏳ Твоя ладонь уже считывается, подожди несколько секунд ✨",
+            reply_markup=_cancel_to_mystic_kb(),
+        )
+        return
+
+    charged = False
+    try:
+        if cost > 0:
+            new_balance = await spend_user_balance_by_account(account_id, cost)
+            if new_balance is None:
+                await ghost_edit(
+                    message.bot,
+                    message.chat.id,
+                    f"⚠️ Недостаточно энергии для хиромантии (нужно <b>{cost} ✨</b>).",
+                    reply_markup=_insufficient_energy_kb(),
+                )
+                return
+            charged = True
+
+        await start_dynamic_typing(message.bot, message.chat.id)
+
+        buf = BytesIO()
+        await message.bot.download(message.photo[-1], destination=buf)
+        image_bytes = buf.getvalue()
+        if not image_bytes:
+            raise RuntimeError("Empty image bytes downloaded from Telegram")
+
+        skin = user.get("active_skin") or "olesya"
+        name = user.get("first_name") or "Путник"
+        birth = user.get("birth_date") or "не указана"
+
+        prompt = (
+            f"Проведи глубокий разбор хиромантии по фотографии ладони для пользователя {name} "
+            f"(дата рождения: {birth}).\n"
+            "Опиши главные линии: Линию Жизни, Линию Ума, Линию Сердца, Линию Судьбы (если видна), "
+            "а также форму ладони и особые знаки. Дай бережные, практичные ориентиры и совет.\n"
+            "Если на фото не видно ладони или она слишком размыта, честно и мягко скажи об этом.\n"
+            "Пиши живым русским языком, без markdown-звёздочек (до 2500 символов)."
+        )
+
+        reading = await _generate_vision_text(prompt=prompt, image_bytes=image_bytes, skin=skin)
+        if not reading or reading == "ERROR_RPM_LIMIT":
+            raise RuntimeError(f"Vision generation failed: {reading}")
+
+        await ghost_edit(
+            message.bot,
+            message.chat.id,
+            _format_reading_html("✋ <b>Чтение линий ладони</b>", reading),
+            reply_markup=_result_kb(),
+        )
+    except Exception as e:
+        logger.error(f"Palmistry error for tg_id={tg_id}: {e}")
+        if charged and cost > 0:
+            await add_energy_by_account(account_id, cost)
+        await ghost_edit(
+            message.bot,
+            message.chat.id,
+            "Звёзды сегодня туманны, попробуй через минуту. Энергия возвращена на баланс ✨",
+            reply_markup=_cancel_to_mystic_kb(),
+        )
+    finally:
+        await release_distributed_lock(lock_key)
+
+
+@router.callback_query(F.data == "tg:dream")
+async def cb_dream_start(callback: CallbackQuery) -> None:
+    await callback.answer()
+    if not callback.from_user or not callback.message or not callback.bot:
+        return
+
+    tg_id = callback.from_user.id
+    user = await get_user_by_tg(tg_id)
+    if not user:
+        await ghost_edit(
+            callback.bot,
+            callback.message.chat.id,
+            "⚠️ Профиль не найден. Нажми /start.",
+            reply_markup=_cancel_to_mystic_kb(),
+            message_id=callback.message.message_id,
+        )
+        return
+
+    is_vip = _is_vip(user)
+    cost = 0 if is_vip else DREAM_COST
+    balance = int(user.get("balance") or 0)
+
+    if cost > 0 and balance < cost:
+        await ghost_edit(
+            callback.bot,
+            callback.message.chat.id,
+            f"⚠️ Для толкования сна нужно <b>{cost} ✨</b>.\n"
+            f"Твой баланс: <b>{balance} ✨</b>.",
+            reply_markup=_insufficient_energy_kb(),
+            message_id=callback.message.message_id,
+        )
+        return
+
+    await set_fsm_state(
+        platform_key("tg", tg_id),
+        json.dumps({"step": _STEP_DREAM}),
+        ttl=1800,
+    )
+    price_line = "👑 По VIP-подписке — <b>бесплатно</b>" if is_vip else f"Стоимость: <b>{cost} ✨</b>"
+    await ghost_edit(
+        callback.bot,
+        callback.message.chat.id,
+        "🌙 <b>Сонник — толкование сновидений</b>\n\n"
+        f"{price_line}\n\n"
+        "Опиши свой сон в одном сообщении: ключевые образы, эмоции и детали, которые запомнились.",
+        reply_markup=_cancel_to_mystic_kb(),
+        message_id=callback.message.message_id,
+    )
+
+
+@router.message(_MysticStepFilter(_STEP_DREAM), F.text)
+async def msg_dream_text(message: Message) -> None:
+    if not message.from_user or not message.bot or not message.text:
+        return
+
+    tg_id = message.from_user.id
+    await set_fsm_state(platform_key("tg", tg_id), "")
+
+    user = await get_user_by_tg(tg_id, strict=True)
+    if not user or not user.get("account_id"):
+        await ghost_edit(
+            message.bot,
+            message.chat.id,
+            "⚠️ Профиль не найден. Нажми /start.",
+            reply_markup=_cancel_to_mystic_kb(),
+        )
+        return
+
+    account_id = str(user["account_id"])
+    cost = 0 if _is_vip(user) else DREAM_COST
+    lock_key = f"mystic:dream:{account_id}"
+
+    if not await acquire_distributed_lock(lock_key, ttl=45):
+        await ghost_edit(
+            message.bot,
+            message.chat.id,
+            "⏳ Сон уже расшифровывается, подожди пару секунд ✨",
+            reply_markup=_cancel_to_mystic_kb(),
+        )
+        return
+
+    charged = False
+    try:
+        if cost > 0:
+            new_balance = await spend_user_balance_by_account(account_id, cost)
+            if new_balance is None:
+                await ghost_edit(
+                    message.bot,
+                    message.chat.id,
+                    f"⚠️ Недостаточно энергии для толкования сна (нужно <b>{cost} ✨</b>).",
+                    reply_markup=_insufficient_energy_kb(),
+                )
+                return
+            charged = True
+
+        await start_dynamic_typing(message.bot, message.chat.id)
+
+        clean_dream = sanitize_user_input(message.text)
+        skin = user.get("active_skin") or "olesya"
+        name = user.get("first_name") or "Путник"
+
+        prompt = (
+            f"Пользователь {name} просит истолковать сон.\n"
+            f"Сон: «{clean_dream}»\n\n"
+            "Раскрой символику ключевых образов сна через психологический и эзотерический контекст, "
+            "объясни, что подсознание пытается донести, и дай мягкий совет на ближайшие дни (до 2200 символов)."
+        )
+
+        reading = await generate_text(prompt=prompt, skin=skin)
+        if not reading or reading == "ERROR_RPM_LIMIT":
+            raise RuntimeError(f"Dream generation failed: {reading}")
+
+        await ghost_edit(
+            message.bot,
+            message.chat.id,
+            _format_reading_html("🌙 <b>Толкование сна</b>", reading),
+            reply_markup=_result_kb(),
+        )
+    except Exception as e:
+        logger.error(f"Dream error for tg_id={tg_id}: {e}")
+        if charged and cost > 0:
+            await add_energy_by_account(account_id, cost)
+        await ghost_edit(
+            message.bot,
+            message.chat.id,
+            "Звёзды сегодня туманны, попробуй через минуту. Энергия возвращена на баланс ✨",
+            reply_markup=_cancel_to_mystic_kb(),
+        )
+    finally:
+        await release_distributed_lock(lock_key)
+
+
+@router.callback_query(F.data == "tg:oracle")
+async def cb_oracle_start(callback: CallbackQuery) -> None:
+    await callback.answer()
+    if not callback.from_user or not callback.message or not callback.bot:
+        return
+
+    tg_id = callback.from_user.id
+    user = await get_user_by_tg(tg_id)
+    if not user:
+        await ghost_edit(
+            callback.bot,
+            callback.message.chat.id,
+            "⚠️ Профиль не найден. Нажми /start.",
+            reply_markup=_cancel_to_mystic_kb(),
+            message_id=callback.message.message_id,
+        )
+        return
+
+    balance = int(user.get("balance") or 0)
+    if balance < ORACLE_COST:
+        await ghost_edit(
+            callback.bot,
+            callback.message.chat.id,
+            f"⚠️ Для обращения к Оракулу нужно <b>{ORACLE_COST} ✨</b>.\n"
+            f"Твой баланс: <b>{balance} ✨</b>.",
+            reply_markup=_insufficient_energy_kb(),
+            message_id=callback.message.message_id,
+        )
+        return
+
+    await set_fsm_state(
+        platform_key("tg", tg_id),
+        json.dumps({"step": _STEP_ORACLE}),
+        ttl=1800,
+    )
+    await ghost_edit(
+        callback.bot,
+        callback.message.chat.id,
+        "🔮 <b>Оракул — прямой ответ судьбы</b>\n\n"
+        f"Стоимость: <b>{ORACLE_COST} ✨</b>\n\n"
+        "Сформулируй свой самый важный вопрос в одном сообщении, и Оракул даст ясный ориентир.",
+        reply_markup=_cancel_to_mystic_kb(),
+        message_id=callback.message.message_id,
+    )
+
+
+@router.message(_MysticStepFilter(_STEP_ORACLE), F.text)
+async def msg_oracle_question(message: Message) -> None:
+    if not message.from_user or not message.bot or not message.text:
+        return
+
+    tg_id = message.from_user.id
+    await set_fsm_state(platform_key("tg", tg_id), "")
+
+    user = await get_user_by_tg(tg_id, strict=True)
+    if not user or not user.get("account_id"):
+        await ghost_edit(
+            message.bot,
+            message.chat.id,
+            "⚠️ Профиль не найден. Нажми /start.",
+            reply_markup=_cancel_to_mystic_kb(),
+        )
+        return
+
+    account_id = str(user["account_id"])
+    lock_key = f"mystic:oracle:{account_id}"
+
+    if not await acquire_distributed_lock(lock_key, ttl=45):
+        await ghost_edit(
+            message.bot,
+            message.chat.id,
+            "⏳ Оракул уже настраивается на твой вопрос, подожди пару секунд ✨",
+            reply_markup=_cancel_to_mystic_kb(),
+        )
+        return
+
+    charged = False
+    try:
+        new_balance = await spend_user_balance_by_account(account_id, ORACLE_COST)
+        if new_balance is None:
+            await ghost_edit(
+                message.bot,
+                message.chat.id,
+                f"⚠️ Недостаточно энергии для вопроса Оракулу (нужно <b>{ORACLE_COST} ✨</b>).",
+                reply_markup=_insufficient_energy_kb(),
+            )
+            return
+        charged = True
+
+        await start_dynamic_typing(message.bot, message.chat.id)
+
+        clean_question = sanitize_user_input(message.text)
+        skin = user.get("active_skin") or "olesya"
+        name = user.get("first_name") or "Путник"
+        birth = user.get("birth_date") or "не указана"
+
+        prompt = (
+            f"Пользователь {name} (дата рождения: {birth}) задаёт личный вопрос звёздному Оракулу.\n"
+            f"Вопрос: «{clean_question}»\n\n"
+            "Дай глубокий, ясный и поддерживающий ответ: что происходит в потоке ситуации сейчас, "
+            "на что обратить внимание и какой шаг принесёт лучший результат (до 2000 символов)."
+        )
+
+        answer = await generate_text(prompt=prompt, skin=skin)
+        if not answer or answer == "ERROR_RPM_LIMIT":
+            raise RuntimeError(f"Oracle generation failed: {answer}")
+
+        await ghost_edit(
+            message.bot,
+            message.chat.id,
+            _format_reading_html("🔮 <b>Ответ Оракула</b>", answer),
+            reply_markup=_result_kb(),
+        )
+    except Exception as e:
+        logger.error(f"Oracle error for tg_id={tg_id}: {e}")
+        if charged:
+            await add_energy_by_account(account_id, ORACLE_COST)
+        await ghost_edit(
+            message.bot,
+            message.chat.id,
+            "Звёзды сегодня туманны, попробуй через минуту. Энергия возвращена на баланс ✨",
+            reply_markup=_cancel_to_mystic_kb(),
+        )
+    finally:
+        await release_distributed_lock(lock_key)
+
+
+@router.callback_query(F.data == "tg:referral")
+async def cb_referral(callback: CallbackQuery) -> None:
+    await callback.answer()
+    if not callback.from_user or not callback.message or not callback.bot:
+        return
+
+    tg_id = callback.from_user.id
+    user = await get_user_by_tg(tg_id)
+    refs_count = int((user or {}).get("active_referrals_count") or 0)
+    bot_username = os.getenv("TG_BOT_USERNAME", "").strip().lstrip("@")
+
+    if bot_username:
+        ref_link = f"https://t.me/{bot_username}?start=ref_{tg_id}"
+        link_block = f"🔗 Твоя пригласительная ссылка:\n<code>{html.escape(ref_link)}</code>"
+    else:
+        link_block = "⚠️ Ссылка появится, как только будет задан <code>TG_BOT_USERNAME</code>."
+
+    text = (
+        "👥 <b>Мой круг — приглашение друзей</b>\n\n"
+        f"За каждого друга, который перейдёт по твоей ссылке и запустит бота, ты получаешь <b>+{REFERRAL_BONUS} ✨</b> энергии!\n\n"
+        f"👤 Приглашено друзей: <b>{refs_count}</b>\n\n"
+        f"{link_block}"
+    )
+    await ghost_edit(
+        callback.bot,
+        callback.message.chat.id,
+        text,
+        reply_markup=_result_kb(),
+        message_id=callback.message.message_id,
+    )

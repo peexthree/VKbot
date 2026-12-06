@@ -12,7 +12,7 @@ from cache import (
     consume_link_token,
     release_distributed_lock,
 )
-from database import create_tg_user, get_user_by_tg, link_tg_to_vk_account
+from database import add_energy_by_account, create_tg_user, get_user_by_tg, link_tg_to_vk_account, update_tg_user
 
 router = Router(name="start")
 
@@ -74,10 +74,27 @@ async def cmd_start(message: Message, command: CommandObject) -> None:
             else:
                 notice = "⏳ Привязка уже выполняется, подожди пару секунд."
 
+    existing_before = await get_user_by_tg(tg_id)
     user = await _ensure_tg_user(tg_id, first_name=first_name, tg_username=tg_username)
     if not user:
         await message.answer("Звёзды сегодня туманны, попробуй через минуту.")
         return
+
+    if args.startswith("ref_") and existing_before is None:
+        ref_raw = args.removeprefix("ref_").strip()
+        if ref_raw.isdigit() and int(ref_raw) != tg_id:
+            ref_tg_id = int(ref_raw)
+            ref_user = await get_user_by_tg(ref_tg_id)
+            if ref_user and ref_user.get("account_id"):
+                await add_energy_by_account(str(ref_user["account_id"]), 150)
+                await update_tg_user(
+                    ref_tg_id,
+                    {"active_referrals_count": int(ref_user.get("active_referrals_count") or 0) + 1},
+                )
+                if user.get("account_id"):
+                    await add_energy_by_account(str(user["account_id"]), 50)
+                    user = await get_user_by_tg(tg_id) or user
+                notice = "🎁 <b>Ты пришёл по приглашению!</b> Тебе начислено +50 ✨ энергии."
 
     await ghost_edit(
         message.bot,

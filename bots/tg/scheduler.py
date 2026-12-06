@@ -1,0 +1,113 @@
+"""Планировщик утренних рассылок (шёпот дня) для Telegram-бота АНТИ-ТАР."""
+
+import asyncio
+import datetime
+import html
+from typing import Optional
+
+from aiogram import Bot
+from aiogram.enums import ParseMode
+from apscheduler.schedulers.asyncio import AsyncIOScheduler
+from apscheduler.triggers.cron import CronTrigger
+from loguru import logger
+
+from ai.logic import filter_forbidden_content, generate_text
+from database import get_all_users
+
+_scheduler: Optional[AsyncIOScheduler] = None
+
+
+async def _generate_daily_whisper(skin: str = "olesya") -> Optional[str]:
+    """Генерирует короткое утреннее напутствие дня через AI-движок."""
+    prompt = (
+        "Сформулируй короткий утренний шёпот дня и сакральное напутствие для путника (3-4 предложения, до 350 символов). "
+        "Тёплый, вдохновляющий тон без воды и без markdown-звёздочек."
+    )
+    text = await generate_text(prompt=prompt, skin=skin, is_background=True)
+    if not text or text == "ERROR_RPM_LIMIT":
+        return None
+    return filter_forbidden_content(text).strip()
+
+
+async def send_daily_whispers(bot: Bot) -> None:
+    """Рассылает утренний шёпот дня подписанным Telegram-пользователям."""
+    try:
+        users = await get_all_users()
+    except Exception as e:
+        logger.error(f"TG scheduler: failed to fetch users: {e}")
+        return
+
+    targets = [
+        u for u in (users or [])
+        if u.get("tg_id") and u.get("is_registered") and u.get("is_subscribed", True)
+    ]
+    if not targets:
+        logger.info("TG scheduler: no eligible TG users for daily whisper")
+        return
+
+    whisper_cache: dict[str, Optional[str]] = {}
+    sent_count = 0
+
+    for user in targets:
+        tg_id = user.get("tg_id")
+        skin = user.get("active_skin") or "olesya"
+
+        if skin not in whisper_cache:
+            whisper_cache[skin] = await _generate_daily_whisper(skin=skin)
+
+        whisper = whisper_cache.get(skin)
+        if not whisper:
+            whisper = (
+                "Пусть сегодняшний день принесёт ясность мыслей и тихую уверенность в каждом шаге. "
+                "Прислушайся к знакам вокруг — пространство уже готовит для тебя верный поворот."
+            )
+
+        msg_text = f"🌅 <b>Утренний шёпот АНТИ-ТАР</b>\n\n{html.escape(whisper)}"
+        try:
+            await bot.send_message(
+                chat_id=int(tg_id),
+                text=msg_text,
+                parse_mode=ParseMode.HTML,
+            )
+            sent_count += 1
+        except Exception as e:
+            logger.debug(f"TG scheduler: failed to send whisper to tg_id={tg_id}: {e}")
+
+        await asyncio.sleep(0.05)
+
+    logger.info(f"TG scheduler: daily whispers sent to {sent_count}/{len(targets)} users")
+
+
+def start_tg_scheduler(bot: Bot) -> AsyncIOScheduler:
+    """Запускает AsyncIOScheduler с ежедневным кроном на 09:00 MSK (06:00 UTC)."""
+    global _scheduler
+    if _scheduler is not None and _scheduler.running:
+        return _scheduler
+
+    _scheduler = AsyncIOScheduler(timezone=datetime.timezone.utc)
+    _scheduler.add_job(
+        send_daily_whispers,
+        trigger=CronTrigger(hour=6, minute=0, timezone=datetime.timezone.utc),
+        args=[bot],
+        id="tg_daily_whisper",
+        replace_existing=True,
+        max_instances=1,
+        coalesce=True,
+    )
+    _scheduler.start()
+    logger.info("TG scheduler started (daily whisper at 06:00 UTC / 09:00 MSK)")
+    return _scheduler
+
+
+def stop_tg_scheduler() -> None:
+    """Останавливает планировщик Telegram-бота при завершении работы."""
+    global _scheduler
+    if _scheduler is not None:
+        try:
+            if _scheduler.running:
+                _scheduler.shutdown(wait=False)
+                logger.info("TG scheduler stopped")
+        except Exception as e:
+            logger.warning(f"TG scheduler shutdown error: {e}")
+        finally:
+            _scheduler = None

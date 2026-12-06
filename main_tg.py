@@ -14,6 +14,7 @@ import sentry_sdk
 
 from bots.tg.handlers import get_root_router
 from bots.tg.payments_provider import tg_lavatop_webhook, tg_yookassa_webhook
+from bots.tg.scheduler import start_tg_scheduler, stop_tg_scheduler
 from database import close_db, init_db
 
 if os.getenv("SENTRY_DSN"):
@@ -36,10 +37,12 @@ async def _on_startup(bot: Bot) -> None:
             logger.success(f"TG webhook set: {base_url}{webhook_path}")
         else:
             logger.warning("USE_WEBHOOKS=true, но WEBHOOK_BASE_URL / RENDER_EXTERNAL_URL не заданы")
+    start_tg_scheduler(bot)
     logger.success("Telegram-бот АНТИ-ТАР запущен")
 
 
 async def _on_shutdown(bot: Bot) -> None:
+    stop_tg_scheduler()
     await close_db()
     await bot.session.close()
     logger.info("Telegram-бот АНТИ-ТАР остановлен")

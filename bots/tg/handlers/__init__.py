@@ -1,15 +1,23 @@
 from aiogram import Router
 
+from .admin import router as admin_router
 from .card_of_day import router as card_of_day_router
+from .mystic import router as mystic_router
 from .payments import router as payments_router
+from .services import router as services_router
+from .skins_grimoire import router as skins_grimoire_router
 from .start import router as start_router
 from .tarot_spreads import router as tarot_spreads_router
 
 
 def get_root_router() -> Router:
     root = Router()
+    root.include_router(admin_router)
     root.include_router(start_router)
     root.include_router(card_of_day_router)
     root.include_router(tarot_spreads_router)
+    root.include_router(skins_grimoire_router)
+    root.include_router(services_router)
+    root.include_router(mystic_router)
     root.include_router(payments_router)
     return root
