@@ -216,7 +216,7 @@
                 <button type="button" class="vk-key" data-sim="cherevatov" data-i18n="sim_btn_cherevatov">🕯 Череватов</button>
                 <button type="button" class="vk-key" data-sim="oculomancy" data-i18n="sim_btn_oculomancy">👁 Окуломантия</button>
                 <button type="button" class="vk-key" data-sim="hiro" data-i18n="sim_btn_hiro">✋ Хиромантия</button>
-                <a href="https://vk.ru/im/convo/-219181948" target="_blank" rel="noopener" class="vk-key vk-key-full" style="text-align:center;" data-i18n="sim_btn_launch">
+                <a href="https://vk.ru/im/convo/-219181948" target="_blank" rel="noopener" class="vk-key vk-key-full" data-i18n="sim_btn_launch">
                   ⚡ Запустить настоящего бота в VK
                 </a>
               </div>
@@ -419,8 +419,8 @@
           </div>
           <div>
             <div class="section-kicker" data-i18n="ritual_badge">05 // БЕСПЛАТНЫЙ РИТУАЛ (78 КАРТ)</div>
-            <h2 style="margin-bottom: 12px;" data-i18n="ritual_title">Вытяни свою Карту Дня из полной колоды</h2>
-            <p style="margin-bottom: 20px;" data-i18n="ritual_desc">
+            <h2 class="ritual-title" data-i18n="ritual_title">Вытяни свою Карту Дня из полной колоды</h2>
+            <p class="ritual-desc" data-i18n="ritual_desc">
               Нажмите на кнопку — система вытянет случайный Аркан из 78 карт колоды АНТИ-ТАР с 3D-переворотом. Полный персональный разбор с учётом вашей даты рождения ждёт в VK.
             </p>
             <button id="drawCardBtn" type="button" class="btn btn-accent" data-i18n="ritual_btn">Вытянуть карту</button>
@@ -428,7 +428,7 @@
               <div id="ritualCardSub" class="ritual-sub"></div>
               <h4 id="ritualCardName"></h4>
               <p id="ritualCardText"></p>
-              <div style="margin-top: 14px;">
+              <div class="ritual-cta-wrap">
                 <a href="https://vk.ru/im/convo/-219181948" target="_blank" rel="noopener" class="btn btn-primary btn-sm" data-i18n="ritual_continue">
                   Получить полный разбор в VK
                 </a>
@@ -664,7 +664,7 @@
     </section>
 
     <!-- Final CTA -->
-    <section class="section" style="border-bottom: 0;">
+    <section class="section section-borderless">
       <div class="container">
         <div class="cta-box">
           <div>
