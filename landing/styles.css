@@ -56,7 +56,7 @@ body::after {
   content: '';
   position: fixed;
   inset: 0;
-  background: url('assets/bg/noise-overlay.png') repeat;
+  background: url('assets/bg/noise-overlay.webp') repeat;
   opacity: 0.22;
   pointer-events: none;
   z-index: 0;
@@ -1276,65 +1276,89 @@ main > .section:nth-of-type(even) {
   color: #f3f0ff;
 }
 
+.compare-section {
+  padding-top: 56px;
+  padding-bottom: 56px;
+}
+
 .examples-compare-bar {
-  background: rgba(25, 22, 46, 0.88);
+  max-width: 980px;
+  margin: 0 auto;
+  background: radial-gradient(circle at 50% 0%, rgba(139, 92, 246, 0.14), rgba(25, 22, 46, 0.92) 65%);
   border: 1px solid var(--border);
-  border-radius: var(--radius);
-  padding: 20px 22px;
-  margin-bottom: 24px;
+  border-radius: calc(var(--radius) + 4px);
+  padding: 28px 30px;
   display: flex;
   flex-direction: column;
-  gap: 14px;
+  gap: 22px;
+  box-shadow: 0 24px 56px rgba(5, 4, 14, 0.55);
 }
 
 .examples-compare-head {
   display: flex;
-  flex-wrap: wrap;
+  flex-direction: column;
   align-items: center;
-  justify-content: space-between;
-  gap: 14px;
+  text-align: center;
+  gap: 16px;
 }
 
 .examples-compare-prompt {
   display: flex;
   flex-direction: column;
-  gap: 4px;
+  align-items: center;
+  gap: 8px;
 }
 
 .compare-badge {
   font-size: 0.78rem;
   font-weight: 700;
   text-transform: uppercase;
-  letter-spacing: 0.08em;
+  letter-spacing: 0.1em;
   color: var(--gold);
 }
 
-.examples-compare-prompt strong {
-  font-size: 1.04rem;
+.compare-title {
+  margin: 0;
+  font-size: clamp(1.2rem, 2.2vw, 1.55rem);
+  line-height: 1.3;
   color: #fff;
 }
 
 .examples-compare-tabs {
   display: flex;
   flex-wrap: wrap;
-  gap: 8px;
+  justify-content: center;
+  gap: 10px;
 }
 
 .example-tab {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
   border: 1px solid var(--border);
-  background: rgba(15, 13, 29, 0.75);
+  background: rgba(15, 13, 29, 0.78);
   color: var(--text-muted);
-  font-size: 0.9rem;
+  font-size: 0.92rem;
   font-weight: 600;
-  padding: 8px 14px;
+  padding: 6px 14px 6px 6px;
   border-radius: 999px;
   cursor: pointer;
-  transition: background-color 0.2s, border-color 0.2s, color 0.2s;
+  transition: background-color 0.2s, border-color 0.2s, color 0.2s, transform 0.2s;
+}
+
+.example-tab-avatar {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  object-fit: cover;
+  border: 1px solid rgba(235, 193, 108, 0.35);
+  flex-shrink: 0;
 }
 
 .example-tab:hover {
   border-color: var(--accent-bright);
   color: #fff;
+  transform: translateY(-1px);
 }
 
 .example-tab.active {
@@ -1343,19 +1367,71 @@ main > .section:nth-of-type(even) {
   color: #fff;
 }
 
+.compare-stage-grid {
+  display: grid;
+  grid-template-columns: 180px 1fr;
+  align-items: center;
+  gap: 24px;
+  padding-top: 18px;
+  border-top: 1px dashed rgba(255, 255, 255, 0.12);
+}
+
+.compare-emblem-box {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 8px;
+  border-radius: 16px;
+  background: rgba(13, 10, 26, 0.72);
+  border: 1px solid rgba(235, 193, 108, 0.2);
+}
+
+.compare-emblem-img {
+  width: 100%;
+  max-width: 164px;
+  aspect-ratio: 1 / 1;
+  object-fit: contain;
+  border-radius: 12px;
+  cursor: zoom-in;
+}
+
 .compare-quote {
   display: none;
-  align-items: baseline;
-  flex-wrap: wrap;
-  gap: 10px;
-  padding-top: 12px;
-  border-top: 1px dashed rgba(255, 255, 255, 0.12);
-  font-size: 0.98rem;
-  line-height: 1.55;
+  align-items: center;
+  gap: 18px;
+  padding: 18px 20px;
+  border-radius: 16px;
+  background: rgba(13, 11, 26, 0.65);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  font-size: 1rem;
+  line-height: 1.6;
 }
 
 .compare-quote.is-active {
   display: flex;
+}
+
+.compare-quote-avatar {
+  width: 88px;
+  height: 88px;
+  border-radius: 14px;
+  object-fit: contain;
+  background: rgba(20, 16, 38, 0.9);
+  border: 1px solid rgba(235, 193, 108, 0.35);
+  flex-shrink: 0;
+}
+
+.compare-quote-content {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.compare-quote-meta {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
 }
 
 .compare-author {
@@ -1364,8 +1440,8 @@ main > .section:nth-of-type(even) {
 }
 
 .compare-text {
+  margin: 0;
   color: #f1eefc;
-  flex: 1 1 320px;
 }
 
 .spread-meta {
@@ -1413,7 +1489,7 @@ main > .section:nth-of-type(even) {
 #demo {
   background:
     linear-gradient(90deg, rgba(15, 13, 29, 0.68) 0%, rgba(15, 13, 29, 0.88) 46%, rgba(15, 13, 29, 0.95) 100%),
-    url('assets/bg/runes-table-bg.jpg') center / cover no-repeat;
+    url('assets/bg/runes-table-bg.webp') center / cover no-repeat;
 }
 
 .demo-grid {
@@ -1944,7 +2020,7 @@ main > .section:nth-of-type(even) {
 #ritual {
   background:
     linear-gradient(180deg, rgba(9, 8, 19, 0.44), rgba(9, 8, 19, 0.60)),
-    url('assets/bg/pythia-meditate-bg.jpg') center / cover no-repeat;
+    url('assets/bg/pythia-meditate-bg.webp') center / cover no-repeat;
 }
 
 .ritual-panel {
@@ -2134,6 +2210,100 @@ main > .section:nth-of-type(even) {
   flex-shrink: 0;
 }
 
+.promo-entry-banner {
+  background: linear-gradient(135deg, rgba(30, 22, 52, 0.94), rgba(18, 16, 36, 0.96));
+  border: 1px solid rgba(235, 193, 108, 0.4);
+  border-radius: var(--radius);
+  padding: 22px 28px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 18px;
+  margin-bottom: 28px;
+}
+
+.promo-entry-info {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  flex: 1 1 320px;
+}
+
+.promo-entry-icon {
+  width: 56px;
+  height: 56px;
+  border-radius: 16px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.7rem;
+  flex-shrink: 0;
+  background: rgba(235, 193, 108, 0.14);
+  border: 1px solid rgba(235, 193, 108, 0.35);
+}
+
+.promo-entry-banner strong {
+  display: block;
+  font-family: var(--display);
+  font-size: 1.15rem;
+  color: var(--gold);
+  margin-bottom: 4px;
+}
+
+.promo-entry-banner p {
+  color: #e4e0f4;
+  font-size: 0.96rem;
+  max-width: 640px;
+}
+
+.promo-entry-form {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  flex: 1 1 360px;
+  justify-content: flex-end;
+}
+
+.promo-entry-input {
+  flex: 1 1 180px;
+  min-width: 170px;
+  height: 44px;
+  padding: 0 14px;
+  border-radius: 12px;
+  border: 1px solid rgba(235, 193, 108, 0.38);
+  background: rgba(7, 7, 14, 0.72);
+  color: #fff;
+  font-family: var(--mono);
+  font-size: 0.95rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  outline: none;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.promo-entry-input:focus {
+  border-color: var(--gold);
+  box-shadow: 0 0 0 3px rgba(235, 193, 108, 0.16);
+}
+
+.promo-entry-status {
+  width: 100%;
+  font-size: 0.92rem;
+  color: #fde68a;
+  display: none;
+}
+
+.promo-entry-status.is-visible {
+  display: block;
+}
+
+.promo-entry-status.is-err {
+  color: #fca5a5;
+}
+
 .pricing-grid {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
@@ -2254,7 +2424,7 @@ main > .section:nth-of-type(even) {
 #faq {
   background:
     linear-gradient(180deg, rgba(9, 8, 19, 0.42), rgba(9, 8, 19, 0.58)),
-    url('assets/bg/Expanding_image_and_changing_angle_1d049100.jpg') center / cover no-repeat;
+    url('assets/bg/Expanding_image_and_changing_angle_1d049100.webp') center / cover no-repeat;
 }
 
 .faq-list {
@@ -2571,7 +2741,7 @@ main > .section:nth-of-type(even) {
   #demo {
     background:
       linear-gradient(180deg, rgba(15, 13, 29, 0.88), rgba(15, 13, 29, 0.94)),
-      url('assets/bg/runes-table-bg.jpg') center / cover no-repeat;
+      url('assets/bg/runes-table-bg.webp') center / cover no-repeat;
   }
 }
 
@@ -2700,6 +2870,16 @@ main > .section:nth-of-type(even) {
     grid-template-columns: 1fr;
     width: 100%;
   }
+  .promo-entry-banner {
+    padding: 20px;
+  }
+  .promo-entry-form {
+    justify-content: stretch;
+  }
+  .promo-entry-input {
+    width: 100%;
+    flex: 1 1 100%;
+  }
   .tech-cards-grid {
     grid-template-columns: 1fr;
   }
@@ -2721,7 +2901,18 @@ main > .section:nth-of-type(even) {
     text-align: center;
   }
   .examples-compare-bar {
-    padding: 16px;
+    padding: 18px 16px;
+  }
+  .compare-stage-grid {
+    grid-template-columns: 1fr;
+    gap: 16px;
+  }
+  .compare-emblem-img {
+    max-width: 132px;
+  }
+  .compare-quote {
+    flex-direction: column;
+    align-items: flex-start;
   }
   .footer-links {
     display: grid;

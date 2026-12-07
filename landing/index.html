@@ -264,39 +264,8 @@
           <button type="button" class="showcase-tab" data-showcase-tab="spreads" role="tab" aria-selected="false" data-i18n="tab_spreads">10 Раскладов</button>
         </div>
 
-        <!-- Tab 1: Personas + Integrated AI Reply Comparison -->
+        <!-- Tab 1: Personas -->
         <div class="showcase-pane is-active" id="personas" data-showcase-pane="personas">
-          <div class="examples-compare-bar" aria-label="Сравнение ответов ИИ на один вопрос">
-            <div class="examples-compare-head">
-              <div class="examples-compare-prompt">
-                <span class="compare-badge" data-i18n="examples_kicker">Один вопрос — 3 стиля ответа</span>
-                <strong data-i18n="examples_prompt">«Что он ко мне чувствует и стоит ли писать первой?»</strong>
-              </div>
-              <div class="examples-compare-tabs" role="tablist" aria-label="Выбор наставника для примера">
-                <button type="button" class="example-tab active" data-example-tab="0" role="tab" aria-selected="true" data-i18n="ex1_tab">Олеся · Мягко</button>
-                <button type="button" class="example-tab" data-example-tab="1" role="tab" aria-selected="false" data-i18n="ex2_tab">Лариса · Жёстко</button>
-                <button type="button" class="example-tab" data-example-tab="2" role="tab" aria-selected="false" data-i18n="ex3_tab">Влад · С характером</button>
-              </div>
-            </div>
-            <div class="examples-compare-body">
-              <div class="compare-quote is-active" data-example-card="0">
-                <span class="tag-badge base" data-i18n="tag_base">Бесплатно</span>
-                <span class="compare-author" data-i18n="ex1_name">Олеся Ивонченко:</span>
-                <span class="compare-text" data-i18n="ex1_text">«Выдохни! Тут не холод, а ступор: он не знает, как подступиться. Напиши первой лёгкий повод - и поток сдвинется.»</span>
-              </div>
-              <div class="compare-quote" data-example-card="1">
-                <span class="tag-badge premium" data-i18n="tag_premium">Премиум</span>
-                <span class="compare-author" data-i18n="ex2_name">Лариса Гузиева:</span>
-                <span class="compare-text" data-i18n="ex2_text">«Снимай розовые очки. Когда человек хочет - он находит время. Не пиши первой: увидишь цену его чувств за 48 часов.»</span>
-              </div>
-              <div class="compare-quote" data-example-card="2">
-                <span class="tag-badge premium" data-i18n="tag_premium">Премиум</span>
-                <span class="compare-author" data-i18n="ex3_name">Влад Череватов:</span>
-                <span class="compare-text" data-i18n="ex3_text">«Тяга жгучая, но он боится потерять контроль. Не пиши с позиции просителя - бей уверенно либо держи паузу.»</span>
-              </div>
-            </div>
-          </div>
-
           <div class="carousel-toolbar">
             <div class="filter-pills" id="personaFilters">
               <button type="button" class="filter-pill active" data-filter="all" data-i18n="filter_all">Все (20)</button>
@@ -348,6 +317,75 @@
             </div>
           </div>
           <div id="spreadsTrack" class="carousel-track"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Centered AI Reply Style Comparison (Olesya / Guzeeva / Cherevatov) -->
+    <section id="compare" class="section compare-section">
+      <div class="container">
+        <div class="examples-compare-bar" aria-label="Сравнение ответов ИИ на один вопрос">
+          <div class="examples-compare-head">
+            <div class="examples-compare-prompt">
+              <span class="compare-badge" data-i18n="examples_kicker">Один вопрос — 3 стиля ответа</span>
+              <h2 class="compare-title" data-i18n="examples_prompt">«Что он ко мне чувствует и стоит ли писать первой?»</h2>
+            </div>
+            <div class="examples-compare-tabs" role="tablist" aria-label="Выбор наставника для примера">
+              <button type="button" class="example-tab active" data-example-tab="0" role="tab" aria-selected="true">
+                <img src="assets/personas/o.webp" alt="Олеся Ивонченко" class="example-tab-avatar" width="28" height="28" />
+                <span data-i18n="ex1_tab">Олеся · Мягко</span>
+              </button>
+              <button type="button" class="example-tab" data-example-tab="1" role="tab" aria-selected="false">
+                <img src="assets/personas/grok-image-19cf0e49-9c5c-412b-a727-bddf96cb34dd.jpg_202605312156.webp" alt="Лариса Гузиева" class="example-tab-avatar" width="28" height="28" />
+                <span data-i18n="ex2_tab">Лариса · Жёстко</span>
+              </button>
+              <button type="button" class="example-tab" data-example-tab="2" role="tab" aria-selected="false">
+                <img src="assets/personas/grok-2a2bd6a5-79e8-4a4a-ac02-133893f07f50.webp" alt="Влад Череватов" class="example-tab-avatar" width="28" height="28" />
+                <span data-i18n="ex3_tab">Влад · С характером</span>
+              </button>
+            </div>
+          </div>
+
+          <div class="compare-stage-grid">
+            <div class="compare-emblem-box">
+              <img src="assets/ui/truth-lens.webp" alt="Анти-Таро — взгляд без розовых очков" class="compare-emblem-img" data-lightbox />
+            </div>
+
+            <div class="examples-compare-body">
+              <div class="compare-quote is-active" data-example-card="0">
+                <img src="assets/personas/o.webp" alt="Олеся Ивонченко" class="compare-quote-avatar" width="88" height="88" />
+                <div class="compare-quote-content">
+                  <div class="compare-quote-meta">
+                    <span class="tag-badge base" data-i18n="tag_base">Бесплатно</span>
+                    <span class="compare-author" data-i18n="ex1_name">Олеся Ивонченко:</span>
+                  </div>
+                  <p class="compare-text" data-i18n="ex1_text">«Выдохни! Тут не холод, а ступор: он не знает, как подступиться. Напиши первой лёгкий повод - и поток сдвинется.»</p>
+                </div>
+              </div>
+
+              <div class="compare-quote" data-example-card="1">
+                <img src="assets/personas/grok-image-19cf0e49-9c5c-412b-a727-bddf96cb34dd.jpg_202605312156.webp" alt="Лариса Гузиева" class="compare-quote-avatar" width="88" height="88" />
+                <div class="compare-quote-content">
+                  <div class="compare-quote-meta">
+                    <span class="tag-badge premium" data-i18n="tag_premium">Премиум</span>
+                    <span class="compare-author" data-i18n="ex2_name">Лариса Гузиева:</span>
+                  </div>
+                  <p class="compare-text" data-i18n="ex2_text">«Снимай розовые очки. Когда человек хочет - он находит время. Не пиши первой: увидишь цену его чувств за 48 часов.»</p>
+                </div>
+              </div>
+
+              <div class="compare-quote" data-example-card="2">
+                <img src="assets/personas/grok-2a2bd6a5-79e8-4a4a-ac02-133893f07f50.webp" alt="Влад Череватов" class="compare-quote-avatar" width="88" height="88" />
+                <div class="compare-quote-content">
+                  <div class="compare-quote-meta">
+                    <span class="tag-badge premium" data-i18n="tag_premium">Премиум</span>
+                    <span class="compare-author" data-i18n="ex3_name">Влад Череватов:</span>
+                  </div>
+                  <p class="compare-text" data-i18n="ex3_text">«Тяга жгучая, но он боится потерять контроль. Не пиши с позиции просителя - бей уверенно либо держи паузу.»</p>
+                </div>
+              </div>
+            </div>
+          </div>
         </div>
       </div>
     </section>
@@ -604,6 +642,30 @@
           </div>
         </div>
 
+        <div id="promo-redeem" class="promo-entry-banner">
+          <div class="promo-entry-info">
+            <span class="promo-entry-icon" aria-hidden="true">🔐</span>
+            <div>
+              <strong data-i18n="promo_banner_t">Активировать тайный шифр или промокод</strong>
+              <p data-i18n="promo_banner_d">Введи секретный шифр из поста канала или промокод, чтобы забрать энергию в Telegram или скопировать для VK-бота.</p>
+            </div>
+          </div>
+          <form id="landingPromoForm" class="promo-entry-form" autocomplete="off">
+            <input
+              type="text"
+              id="landingPromoInput"
+              class="promo-entry-input"
+              maxlength="48"
+              placeholder="ЗВЕЗДА-777"
+              data-i18n-placeholder="promo_placeholder"
+              aria-label="Шифр или промокод"
+            />
+            <button type="submit" id="landingPromoTgBtn" class="btn btn-tg btn-sm" data-i18n="promo_btn_tg">Активировать в TG</button>
+            <button type="button" id="landingPromoVkBtn" class="btn btn-vk btn-sm" data-i18n="promo_btn_vk">Для VK</button>
+          </form>
+          <div id="landingPromoStatus" class="promo-entry-status" role="status" aria-live="polite"></div>
+        </div>
+
         <div class="pricing-grid">
           <article class="price-card">
             <div class="price-head">
@@ -756,7 +818,7 @@
           </div>
           <div class="cta-mascot-wrap">
             <img
-              src="assets/mascots/mascot-fluffy-oracle.png"
+              src="assets/mascots/mascot-fluffy-oracle.webp"
               alt="Маскот АНТИ-ТАР с магическим сигилом"
               class="cta-mascot"
               width="340"
