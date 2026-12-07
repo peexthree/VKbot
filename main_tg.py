@@ -13,6 +13,7 @@ from aiogram.webhook.aiohttp_server import SimpleRequestHandler, setup_applicati
 from loguru import logger
 import sentry_sdk
 
+from ai_service import close_session
 from bots.tg.handlers import get_root_router
 from bots.tg.payments_provider import tg_lavatop_webhook, tg_yookassa_webhook
 from bots.tg.scheduler import start_tg_scheduler, stop_tg_scheduler
@@ -54,6 +55,7 @@ async def _on_startup(bot: Bot) -> None:
 
 async def _on_shutdown(bot: Bot) -> None:
     stop_tg_scheduler()
+    await close_session()
     await close_db()
     await bot.session.close()
     logger.info("Telegram-бот АНТИ-ТАР остановлен")
