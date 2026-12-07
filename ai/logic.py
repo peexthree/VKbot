@@ -330,14 +330,14 @@ async def generate_text(
 
     req_timeout = 60 if image_urls else (25 if is_background else 40)
 
-    for model, version in model_chain:
+    for model_idx, (model, version) in enumerate(model_chain):
         payload = build_model_payload(model, parts, system_instruction_text)
         model_timed_out = False
         model_unavailable = False
         for api_key in api_keys:
             url = f"{base_api_url}/{version}/{model}:generateContent?key={api_key}"
             safe_url = url.split("?key=")[0]
-            # До 2 попыток при сетевом сбое или 5xx; при 429 переключаем ключ, при 404/таймауте - сразу следующую модель
+            # До 2 попыток при сетевом сбое или 5xx на первых 2 моделях; при 429/503 на резерве сразу идём дальше
             for attempt in range(2):
                 try:
                     async with session.post(
@@ -399,8 +399,8 @@ async def generate_text(
                             logger.warning(
                                 f"Transient API status {resp.status} on {model} (attempt {attempt + 1}/2): {error_text[:250]}"
                             )
-                            if attempt < 1:
-                                await asyncio.sleep(0.8)
+                            if attempt < 1 and model_idx < 2:
+                                await asyncio.sleep(0.3)
                                 continue
                             break
                         elif resp.status == 404:
