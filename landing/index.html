@@ -358,7 +358,21 @@
         <div class="phone-stage">
           <div id="phoneDevice" class="phone-device">
             <div class="phone-notch"></div>
-            <div class="phone-screen">
+            <div class="phone-screen is-video-mode" id="phoneScreen">
+              <div class="phone-video-stage" id="simVideoStage">
+                <video
+                  id="simVideo"
+                  class="phone-demo-video"
+                  autoplay
+                  muted
+                  loop
+                  playsinline
+                  preload="metadata"
+                  poster="assets/ui/ghost-menu-screen.jpg"
+                >
+                  <source src="assets/ui/grimoire-demo.webm" type="video/webm" />
+                </video>
+              </div>
               <div class="vk-topbar">
                 <div class="vk-bot-id">
                   <img src="assets/ic_app_logo.png" alt="АНТИ-ТАР" />

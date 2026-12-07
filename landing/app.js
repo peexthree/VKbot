@@ -1055,12 +1055,38 @@ const SIM_STATES = {
     tags_ru: ['Формат: PDF A4', 'Гримуар: +3 карты'],
     tags_en: ['Format: PDF A4', 'Grimoire: +3 cards'],
   },
+  easter: {
+    img: 'assets/cards/0.webp',
+    title_ru: '🔮 Пасхалка: Тайный Аркан 0 · Шут',
+    title_en: '🔮 Easter Egg: Secret Arcana 0 · The Fool',
+    text_ru: 'Ты нашёл скрытую дверь Гримуара! Настоящая магия любит внимательных: загляни в бота и напиши наставнику, что видел нулевой Аркан — пространство уже на твоей стороне.',
+    text_en: 'You found the hidden Grimoire door! Real magic rewards the observant: step into the bot and mention Arcana Zero — the flow is already on your side.',
+    status: 'SECRET · ARCANA 0',
+    log_ru: 'Скрытый режим активирован (пасхалка Гримуара)',
+    log_en: 'Secret mode unlocked (Grimoire Easter Egg)',
+    tags_ru: ['Секрет: 1/1', 'Аркан: 0 · Шут', 'Удача: +100%'],
+    tags_en: ['Secret: 1/1', 'Arcana: 0 · Fool', 'Luck: +100%'],
+  },
 };
+
+let simMenuTapCount = 0;
+let simEasterTimer = null;
+
+function triggerSimEasterEgg() {
+  simMenuTapCount = 0;
+  renderSim('easter');
+  const msgCard = document.getElementById('simMsgCard');
+  if (msgCard) {
+    msgCard.classList.add('is-easter');
+  }
+}
 
 function renderSim(key) {
   currentSimKey = key;
   const state = SIM_STATES[key] || SIM_STATES.menu;
   document.querySelectorAll('[data-sim]').forEach((b) => b.classList.toggle('active', b.dataset.sim === key));
+  const phoneScreen = document.getElementById('phoneScreen');
+  const simVideo = document.getElementById('simVideo');
   const img = document.getElementById('simImg');
   const title = document.getElementById('simTitle');
   const text = document.getElementById('simText');
@@ -1069,6 +1095,18 @@ function renderSim(key) {
   const tagsEl = document.getElementById('simMetaTags');
   const msgCard = document.getElementById('simMsgCard');
   const morphBar = document.getElementById('ghostMorphBar');
+
+  const isVideoMode = key === 'menu' && Boolean(simVideo);
+  if (phoneScreen) {
+    phoneScreen.classList.toggle('is-video-mode', isVideoMode);
+  }
+  if (simVideo) {
+    if (isVideoMode) {
+      simVideo.play().catch(() => {});
+    } else {
+      simVideo.pause();
+    }
+  }
 
   if (img) {
     img.src = state.img;
@@ -1083,6 +1121,7 @@ function renderSim(key) {
     tagsEl.innerHTML = tags.map((t) => `<span class="vk-meta-chip">${t}</span>`).join('');
   }
   if (msgCard) {
+    msgCard.classList.toggle('is-easter', key === 'easter');
     msgCard.classList.remove('is-morphing');
     void msgCard.offsetWidth;
     msgCard.classList.add('is-morphing');
@@ -1565,8 +1604,37 @@ if (mobileMenuBtn && mobileNav) {
 }
 
 document.querySelectorAll('[data-sim]').forEach((btn) => {
-  btn.addEventListener('click', () => renderSim(btn.dataset.sim));
+  btn.addEventListener('click', () => {
+    const target = btn.dataset.sim;
+    if (target === 'menu' && currentSimKey === 'menu') {
+      simMenuTapCount += 1;
+      clearTimeout(simEasterTimer);
+      simEasterTimer = setTimeout(() => { simMenuTapCount = 0; }, 1800);
+      if (simMenuTapCount >= 3) {
+        triggerSimEasterEgg();
+        return;
+      }
+    } else {
+      simMenuTapCount = 0;
+    }
+    renderSim(target);
+  });
 });
+
+const phoneNotchEl = document.querySelector('#phoneDevice .phone-notch');
+if (phoneNotchEl) {
+  let notchTaps = 0;
+  let notchTimer = null;
+  phoneNotchEl.addEventListener('click', () => {
+    notchTaps += 1;
+    clearTimeout(notchTimer);
+    notchTimer = setTimeout(() => { notchTaps = 0; }, 1800);
+    if (notchTaps >= 3) {
+      notchTaps = 0;
+      triggerSimEasterEgg();
+    }
+  });
+}
 
 // Initial render (restore saved language if available)
 let savedLang = 'ru';
