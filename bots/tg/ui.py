@@ -3,6 +3,7 @@
 import asyncio
 import os
 import random
+import re
 from typing import Optional
 
 from aiogram import Bot
@@ -246,6 +247,11 @@ async def ghost_edit(
                     err_text = str(e).lower()
                     if "message is not modified" in err_text:
                         return None
+                    if "can't parse entities" in err_text and parse_mode is not None:
+                        logger.warning(f"ghost_edit HTML parse failed, falling back to plain text ({platform_key('tg', chat_id)}): {e}")
+                        parse_mode = None
+                        text = re.sub(r"<[^>]+>", "", text)
+                        continue
                     # Смена типа сообщения (текст <-> фото) или удалённое сообщение:
                     # удаляем старое и отправляем новое
                     logger.debug(f"ghost_edit fallback to new message ({platform_key('tg', chat_id)}): {e}")
@@ -281,6 +287,14 @@ async def ghost_edit(
                 await asyncio.sleep(min(float(e.retry_after) + 0.2, 5.0))
                 continue
             logger.warning(f"TelegramRetryAfter exceeded for chat_id={chat_id}")
+            return None
+        except TelegramBadRequest as e:
+            if "can't parse entities" in str(e).lower() and parse_mode is not None and attempt == 0:
+                logger.warning(f"ghost_edit send HTML parse failed, falling back to plain text ({platform_key('tg', chat_id)}): {e}")
+                parse_mode = None
+                text = re.sub(r"<[^>]+>", "", text)
+                continue
+            logger.error(f"Ошибка ghost_edit для tg_id={chat_id}: {e}")
             return None
         except Exception as e:
             logger.error(f"Ошибка ghost_edit для tg_id={chat_id}: {e}")
