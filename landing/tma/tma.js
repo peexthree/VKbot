@@ -42,26 +42,26 @@
   ];
 
   const DEFAULT_GUIDES = [
-    { id: "olesya", name: "Олеся Ивонченко", emoji: "⚡", img: "o.webp", price: 0, quote: "Твой проводник в потоке. Что на душе?", desc: "Тёплая, искренняя и слегка ироничная подруга-астролог. Бережно подсвечивает перекосы и помогает увидеть выход." },
-    { id: "sheps_alex", name: "Александр Шеппс", emoji: "🌑", img: "grok-8ddec6de-9040-4ea2-9612-81285a73bf2c.webp", price: 0, quote: "Арканы шепчут твое имя. Давай заглянем за грань.", desc: "Медиум и мастер готической глубины. Образная, поэтичная речь и работа с тонким миром." },
-    { id: "messing", name: "Вольф Мессинг", emoji: "🧠", img: "grok-19bdb5c3-18cd-4ba4-90e3-dea42e808bc2.webp", price: 0, quote: "Я знаю истину. Твой мозг транслирует ее мне.", desc: "Менталист и аналитик подсознания. Переводит символы Таро на язык скрытых мотивов и паттернов." },
-    { id: "guzeeva", name: "Лариса Гузиева", emoji: "👠", img: "grok-image-19cf0e49-9c5c-412b-a727-bddf96cb34dd.jpg_202605312156.webp", price: 500, quote: "Хватит витать в облаках. Пора снимать розовые очки.", desc: "Острая, ироничная и предельно трезвая жизненная экспертиза. Безжалостна к иллюзиям." },
-    { id: "cherevatov", name: "Влад Череватов", emoji: "💀", img: "grok-2a2bd6a5-79e8-4a4a-ac02-133893f07f50.webp", price: 500, quote: "Вся твоя магия в тебе. Проснись.", desc: "Дерзкий практик, вскрывающий теневые стороны любой ситуации и возвращающий ощущение силы." },
-    { id: "nostradamus", name: "Мишель Нострадамус", emoji: "🔮", img: "grok-defaa571-a6a1-4182-bf59-c1592a75a019.webp", price: 500, quote: "Знамение небес уже начертано. Открой книгу судьбы.", desc: "Величественный астроном и летописец длинных циклов времени." },
-    { id: "rasputin", name: "Григорий Распутин", emoji: "🕯", img: "grok-953c845e-5b0e-4ad4-bf7a-50ec13fe9795.webp", price: 500, quote: "Твоя воля — твоя власть. Покажи свою силу.", desc: "Первобытная воля, харизма и мощная внутренняя энергия. Будит решимость действовать." },
-    { id: "kaliostro", name: "Граф Калиостро", emoji: "🍷", img: "grok-20421352-508a-46f8-97a0-790f48196803.webp", price: 500, quote: "Действуй дерзко! Фортуна любит смелых.", desc: "Аристократ и алхимик большого масштаба. Учит мыслить стратегически и забирать возможности." },
-    { id: "blinovskaya", name: "Елена Бленовская", emoji: "🎈", img: "grok-1701b066-6654-4266-91f0-b7315ed74c1c.webp", price: 500, quote: "Отпускай в космос. Твои мысли формируют реальность.", desc: "Коуч по масштабу мышления и снятию внутренних финансовых потолков." },
-    { id: "professor", name: "Профессор Астрономии", emoji: "🎓", img: "grok-1087c3a9-350c-427b-9adf-6122a9ead487.webp", price: 500, quote: "Вероятность успеха вычислена. Начнем анализ.", desc: "Структурный системный аналитик. Переводит расклады на язык вероятностей и фактов." },
-    { id: "fluffy", name: "Демон Флаффи", emoji: "😈", img: "magistr.webp", price: 500, quote: "Чуешь этот запах удачи? Топай вперед, мой смертный.", desc: "Обаятельный трикстер-талисман проекта. Подначивает на смелые шаги с лёгкой хитринкой." },
-    { id: "vanga", name: "Баба Ванга", emoji: "👁", img: "ba.webp", price: 500, quote: "Вижу твое сердце. Всё наладится, детка.", desc: "Мудрая народная провидица, видящая переплетение судеб как светящиеся нити." },
-    { id: "ai_mom", name: "Нейро-Мама", emoji: "🥘", img: "grok-c1659a87-d624-42a7-9476-a53a821cc414.webp", price: 500, quote: "Надень шапку и послушай меня, детка моя.", desc: "Заботливая и бесконечно любящая житейская мудрость, заземляющая в любой шторм." },
-    { id: "honest_oracle", name: "Честный Оракул", emoji: "🚬", img: "grok-6f2c9910-83b9-4369-94c9-c0ac9d0fe245.webp", price: 500, quote: "Сакральная ясность. Пора посмотреть правде в лицо.", desc: "Кристально ясный и спокойный голос истины без иллюзий и прикрас." },
-    { id: "saint_germain", name: "Граф Сен-Жермен", emoji: "🎭", img: "grok-e66e97ee-00e4-49dd-9ed8-3b3ff44a85f7.webp", price: 500, quote: "Свинец трудностей станет золотом успеха. C'est la vie.", desc: "Утончённый европейский алхимик, превращающий сложный опыт в ресурс." },
-    { id: "pythia", name: "Дельфийская Пифия", emoji: "🏺", img: "grok-aa818cdc-d677-48ad-b6e0-ff08a452d375.webp", price: 500, quote: "Дым шепчет... Я вижу сквозь завесу времен.", desc: "Древнегреческая жрица, вещающая глубокие прорицания сквозь дым храма Аполлона." },
-    { id: "freud", name: "Зигмунд Фрейд", emoji: "🛋", img: "grok-77beeb16-d777-4f57-9738-352c5bd84b99.webp", price: 500, quote: "Подавленное бессознательное не дремлет. Что тебе снилось?", desc: "Мастер клинического психоанализа, расшифровывающий арканы как проекции бессознательного." },
-    { id: "jack_sparrow", name: "Капитан Джек Соловей", emoji: "⚓", img: "jak.webp", price: 500, quote: "Компас показывает туда, куда я хочу! На абордаж!", desc: "Харизматичный авантюрист, дающий точные советы о свободе, гибкости и смелости." },
-    { id: "cleopatra", name: "Клеопатра", emoji: "👑", img: "cleo.webp", price: 500, quote: "Моя воля священна. Твой трон ждет.", desc: "Царственная правительница, помогающая вернуть чувство собственной ценности и влияния." },
-    { id: "anubis", name: "Анубис", emoji: "⚖", img: "anubis.webp", price: 500, quote: "Твоя тень говорит со мной. Взвесим твое сердце.", desc: "Страж вечности. Самые фундаментальные напутствия о предназначении и кармическом пути." }
+    { id: "olesya", name: "Олеся Ивонченко", emoji: "⚡", img: "o.webp", category: "free", price: 0, quote: "Твой проводник в потоке. Что на душе?", desc: "Тёплая, искренняя и слегка ироничная подруга-астролог. Бережно подсвечивает перекосы и помогает увидеть выход." },
+    { id: "sheps_alex", name: "Александр Шеппс", emoji: "🌑", img: "grok-8ddec6de-9040-4ea2-9612-81285a73bf2c.webp", category: "free", price: 0, quote: "Арканы шепчут твое имя. Давай заглянем за грань.", desc: "Медиум и мастер готической глубины. Образная, поэтичная речь и работа с тонким миром." },
+    { id: "messing", name: "Вольф Мессинг", emoji: "🧠", img: "grok-19bdb5c3-18cd-4ba4-90e3-dea42e808bc2.webp", category: "free", price: 0, quote: "Я знаю истину. Твой мозг транслирует ее мне.", desc: "Менталист и аналитик подсознания. Переводит символы Таро на язык скрытых мотивов и паттернов." },
+    { id: "guzeeva", name: "Лариса Гузиева", emoji: "👠", img: "grok-image-19cf0e49-9c5c-412b-a727-bddf96cb34dd.jpg_202605312156.webp", category: "premium", price: 500, quote: "Хватит витать в облаках. Пора снимать розовые очки.", desc: "Острая, ироничная и предельно трезвая жизненная экспертиза. Безжалостна к иллюзиям." },
+    { id: "cherevatov", name: "Влад Череватов", emoji: "💀", img: "grok-2a2bd6a5-79e8-4a4a-ac02-133893f07f50.webp", category: "premium", price: 500, quote: "Вся твоя магия в тебе. Проснись.", desc: "Дерзкий практик, вскрывающий теневые стороны любой ситуации и возвращающий ощущение силы." },
+    { id: "nostradamus", name: "Мишель Нострадамус", emoji: "🔮", img: "grok-defaa571-a6a1-4182-bf59-c1592a75a019.webp", category: "premium", price: 500, quote: "Знамение небес уже начертано. Открой книгу судьбы.", desc: "Величественный астроном и летописец длинных циклов времени." },
+    { id: "rasputin", name: "Григорий Распутин", emoji: "🕯", img: "grok-953c845e-5b0e-4ad4-bf7a-50ec13fe9795.webp", category: "premium", price: 500, quote: "Твоя воля — твоя власть. Покажи свою силу.", desc: "Первобытная воля, харизма и мощная внутренняя энергия. Будит решимость действовать." },
+    { id: "kaliostro", name: "Граф Калиостро", emoji: "🍷", img: "grok-20421352-508a-46f8-97a0-790f48196803.webp", category: "premium", price: 500, quote: "Действуй дерзко! Фортуна любит смелых.", desc: "Аристократ и алхимик большого масштаба. Учит мыслить стратегически и забирать возможности." },
+    { id: "blinovskaya", name: "Елена Бленовская", emoji: "🎈", img: "grok-1701b066-6654-4266-91f0-b7315ed74c1c.webp", category: "premium", price: 500, quote: "Отпускай в космос. Твои мысли формируют реальность.", desc: "Коуч по масштабу мышления и снятию внутренних финансовых потолков." },
+    { id: "professor", name: "Профессор Астрономии", emoji: "🎓", img: "grok-1087c3a9-350c-427b-9adf-6122a9ead487.webp", category: "premium", price: 500, quote: "Вероятность успеха вычислена. Начнем анализ.", desc: "Структурный системный аналитик. Переводит расклады на язык вероятностей и фактов." },
+    { id: "fluffy", name: "Демон Флаффи", emoji: "😈", img: "magistr.webp", category: "quest", price: 0, quest_text: "Пригласи 5 активных друзей", quote: "Чуешь этот запах удачи? Топай вперед, мой смертный.", desc: "Обаятельный трикстер-талисман проекта. Подначивает на смелые шаги с лёгкой хитринкой." },
+    { id: "vanga", name: "Баба Ванга", emoji: "👁", img: "ba.webp", category: "quest", price: 0, quest_text: "Заходи 7 дней подряд без пропусков", quote: "Вижу твое сердце. Всё наладится, детка.", desc: "Мудрая народная провидица, видящая переплетение судеб как светящиеся нити." },
+    { id: "ai_mom", name: "Нейро-Мама", emoji: "🥘", img: "grok-c1659a87-d624-42a7-9476-a53a821cc414.webp", category: "quest", price: 0, quest_text: "Соверши 30 ритуалов или разборов", quote: "Надень шапку и послушай меня, детка моя.", desc: "Заботливая и бесконечно любящая житейская мудрость, заземляющая в любой шторм." },
+    { id: "honest_oracle", name: "Честный Оракул", emoji: "🚬", img: "grok-6f2c9910-83b9-4369-94c9-c0ac9d0fe245.webp", category: "quest", price: 0, quest_text: "Собери комбо тегов: выход-из-кризиса и свобода", quote: "Сакральная ясность. Пора посмотреть правде в лицо.", desc: "Кристально ясный и спокойный голос истины без иллюзий и прикрас." },
+    { id: "saint_germain", name: "Граф Сен-Жермен", emoji: "🎭", img: "grok-e66e97ee-00e4-49dd-9ed8-3b3ff44a85f7.webp", category: "quest", price: 0, quest_text: "Активная VIP-подписка", quote: "Свинец трудностей станет золотом успеха. C'est la vie.", desc: "Утончённый европейский алхимик, превращающий сложный опыт в ресурс." },
+    { id: "pythia", name: "Дельфийская Пифия", emoji: "🏺", img: "grok-aa818cdc-d677-48ad-b6e0-ff08a452d375.webp", category: "quest", price: 0, quest_text: "Сделай 10 разборов в Соннике", quote: "Дым шепчет... Я вижу сквозь завесу времен.", desc: "Древнегреческая жрица, вещающая глубокие прорицания сквозь дым храма Аполлона." },
+    { id: "freud", name: "Зигмунд Фрейд", emoji: "🛋", img: "grok-77beeb16-d777-4f57-9738-352c5bd84b99.webp", category: "quest", price: 0, quest_text: "Проверь совместимость с 3 партнёрами", quote: "Подавленное бессознательное не дремлет. Что тебе снилось?", desc: "Мастер клинического психоанализа, расшифровывающий арканы как проекции бессознательного." },
+    { id: "jack_sparrow", name: "Капитан Джек Соловей", emoji: "⚓", img: "jak.webp", category: "quest", price: 0, quest_text: "Получи 15 карт в Гримуаре", quote: "Компас показывает туда, куда я хочу! На абордаж!", desc: "Харизматичный авантюрист, дающий точные советы о свободе, гибкости и смелости." },
+    { id: "cleopatra", name: "Клеопатра", emoji: "👑", img: "cleo.webp", category: "quest", price: 0, quest_text: "Заполни профиль и открой 3 проводников", quote: "Моя воля священна. Твой трон ждет.", desc: "Царственная правительница, помогающая вернуть чувство собственной ценности и влияния." },
+    { id: "anubis", name: "Анубис", emoji: "⚖", img: "anubis.webp", category: "quest", price: 0, quest_text: "Достигни 5 уровня Гримуара", quote: "Твоя тень говорит со мной. Взвесим твое сердце.", desc: "Страж вечности. Самые фундаментальные напутствия о предназначении и кармическом пути." }
   ];
 
   const state = {
@@ -314,19 +314,32 @@
 
     const rawSkins = Array.isArray(data.personas) ? data.personas : data.skins;
     if (Array.isArray(rawSkins) && rawSkins.length > 0) {
+      const ownedFromPayload = [];
       state.guides = rawSkins.map((s) => {
         const sid = s.key || s.id;
         const local = DEFAULT_GUIDES.find((d) => d.id === sid) || {};
+        const category = s.category || local.category || (Number(s.cost) === 0 ? "free" : "premium");
+        const isOwned = Boolean(s.is_owned) || Boolean(s.is_active) || category === "free";
+        if (isOwned && sid) ownedFromPayload.push(sid);
         return {
           id: sid,
           name: s.name || local.name || sid,
           emoji: s.emoji || local.emoji || "✨",
           img: s.visual || s.img || s.image || local.img || "o.webp",
-          price: s.cost !== undefined ? s.cost : (s.price !== undefined ? s.price : (local.price ?? 500)),
+          category,
+          can_buy: s.can_buy !== undefined ? Boolean(s.can_buy) : category === "premium",
+          price: s.cost !== undefined ? Number(s.cost) : (s.price !== undefined ? Number(s.price) : (local.price ?? 500)),
           quote: s.quote || local.quote || "",
-          desc: s.description || s.desc || local.desc || ""
+          desc: s.description || s.desc || local.desc || "",
+          is_owned: isOwned,
+          is_active: Boolean(s.is_active),
+          quest_completed: Boolean(s.quest_completed),
+          quest_text: s.quest_text || local.quest_text || ""
         };
       });
+      const mergedUnlocked = new Set([...(state.user.unlocked_skins || []), ...ownedFromPayload]);
+      if (state.user.active_skin) mergedUnlocked.add(state.user.active_skin);
+      state.user.unlocked_skins = Array.from(mergedUnlocked);
     }
   }
 
@@ -783,8 +796,13 @@
     const unlockedSet = new Set(state.user.unlocked_skins || []);
 
     state.guides.forEach((g) => {
-      const isActive = state.user.active_skin === g.id;
-      const isUnlocked = isActive || unlockedSet.has(g.id) || Number(g.price) === 0;
+      const isActive = state.user.active_skin === g.id || Boolean(g.is_active);
+      const isUnlocked =
+        isActive ||
+        Boolean(g.is_owned) ||
+        unlockedSet.has(g.id) ||
+        g.category === "free";
+      const isQuest = g.category === "quest";
 
       const card = el("button", `guide-card ${isActive ? "is-active" : ""}`);
       card.type = "button";
@@ -801,13 +819,19 @@
       card.appendChild(el("div", "guide-card-name", `${g.emoji || ""} ${g.name}`.trim()));
 
       let statusClass = "status-locked";
-      let statusLabel = `${g.price || 500} ✨`;
+      let statusLabel = `${g.price ?? 500} ✨`;
       if (isActive) {
         statusClass = "status-active";
         statusLabel = "Активен";
       } else if (isUnlocked) {
         statusClass = "status-unlocked";
         statusLabel = "Открыт";
+      } else if (isQuest && g.quest_completed) {
+        statusClass = "status-unlocked";
+        statusLabel = "🎁 Забрать";
+      } else if (isQuest) {
+        statusClass = "status-locked";
+        statusLabel = "🏆 Достижение";
       }
       card.appendChild(el("span", `guide-card-status ${statusClass}`, statusLabel));
 
@@ -890,16 +914,38 @@
       nodes.push(el("p", "modal-text", guide.desc));
     }
 
+    const isQuest = guide.category === "quest";
+    if (!isUnlocked && isQuest && guide.quest_text) {
+      const questBox = el("div", "modal-quest");
+      questBox.appendChild(el("div", "modal-quest-title", "🎯 Достижение проводника"));
+      questBox.appendChild(el("div", "modal-quest-text", guide.quest_text));
+      nodes.push(questBox);
+    }
+
     if (isActive) {
       const btn = el("button", "btn-gold", "Сейчас активен ✓");
       btn.type = "button";
       btn.disabled = true;
       nodes.push(btn);
+    } else if (isUnlocked) {
+      const btn = el("button", "btn-primary", "Активировать проводника");
+      btn.type = "button";
+      btn.addEventListener("click", () => handleSelectOrUnlockGuide(guide, btn));
+      nodes.push(btn);
+    } else if (isQuest) {
+      if (guide.quest_completed) {
+        const btn = el("button", "btn-gold", "🎁 Забрать бесплатно!");
+        btn.type = "button";
+        btn.addEventListener("click", () => handleSelectOrUnlockGuide(guide, btn));
+        nodes.push(btn);
+      } else {
+        const btn = el("button", "btn-secondary", "🔒 Откроется за достижение");
+        btn.type = "button";
+        btn.disabled = true;
+        nodes.push(btn);
+      }
     } else {
-      const label = isUnlocked
-        ? "Активировать проводника"
-        : `Открыть за ${guide.price || 500} ⚡`;
-      const btn = el("button", isUnlocked ? "btn-primary" : "btn-gold", label);
+      const btn = el("button", "btn-gold", `Открыть за ${guide.price ?? 500} ⚡`);
       btn.type = "button";
       btn.addEventListener("click", () => handleSelectOrUnlockGuide(guide, btn));
       nodes.push(btn);
@@ -941,6 +987,13 @@
       }
       state.user.active_skin = guide.id;
     }
+
+    const unlockedNow = new Set(state.user.unlocked_skins || []);
+    unlockedNow.add(state.user.active_skin);
+    state.guides.forEach((item) => {
+      item.is_active = item.id === state.user.active_skin;
+      item.is_owned = item.is_active || unlockedNow.has(item.id) || item.category === "free";
+    });
 
     haptic("notify", "success");
     closeModal();

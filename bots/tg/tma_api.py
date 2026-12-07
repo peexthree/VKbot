@@ -15,6 +15,13 @@ from loguru import logger
 
 from ai.logic import generate_text
 from ai.sections import generate_section
+from bots.tg.handlers.skins_grimoire import (
+    SKIN_UNLOCK_COST,
+    _FREE_SKINS,
+    _QUEST_SKINS,
+    _get_skin_quest_progress,
+    get_skin_category,
+)
 from bots.tg.pdf_helper import get_consts_module
 from bots.tg.profile_utils import calculate_rank, get_lunar_phase_info, get_seasonal_line
 from cache import acquire_distributed_lock, release_distributed_lock
@@ -29,8 +36,6 @@ from database import (
 )
 from prompts.personas import SKIN_MAP
 
-_FREE_SKINS = {"olesya", "sheps_alex", "messing"}
-SKIN_UNLOCK_COST = 500
 _INIT_DATA_MAX_AGE_SECONDS = 86400
 
 
@@ -157,7 +162,9 @@ def _is_vip_active(user: dict) -> bool:
 
 def _owned_skins_list(user: dict) -> list[str]:
     purchased = list(user.get("purchased_skins") or [])
-    return list(dict.fromkeys(purchased + sorted(_FREE_SKINS)))
+    active = str(user.get("active_skin") or "").strip()
+    extra = [active] if active and active in SKIN_MAP else []
+    return list(dict.fromkeys(purchased + extra + sorted(_FREE_SKINS)))
 
 
 def _check_card_of_day_cooldown(user: dict) -> Optional[int]:
@@ -178,11 +185,14 @@ def _check_card_of_day_cooldown(user: dict) -> Optional[int]:
     return None
 
 
-def _build_personas_payload() -> list[dict[str, Any]]:
+def _build_personas_payload(user: Optional[dict] = None) -> list[dict[str, Any]]:
     consts = get_consts_module()
     names_map = getattr(consts, "SKIN_DISPLAY_NAMES", {})
     descs_map = getattr(consts, "CHARACTER_DESCRIPTIONS", {})
     visuals_map = getattr(consts, "SKIN_VISUALS", {})
+
+    owned_set = set(_owned_skins_list(user)) if user else set(_FREE_SKINS)
+    active_skin = str((user or {}).get("active_skin") or "olesya")
 
     personas: list[dict[str, Any]] = []
     for key in SKIN_MAP:
@@ -192,14 +202,29 @@ def _build_personas_payload() -> list[dict[str, Any]]:
             desc_text = "\n\n".join(str(p) for p in parts if p)
         else:
             desc_text = str(raw_desc or "")
+
+        category = get_skin_category(key)
+        can_buy = category == "premium"
+        is_owned = key in owned_set
+        quest_completed = False
+        quest_text = ""
+        if category == "quest" and user is not None and not is_owned:
+            quest_completed, quest_text = _get_skin_quest_progress(user, key)
+
         personas.append(
             {
                 "key": key,
                 "name": names_map.get(key, key),
                 "description": desc_text,
                 "visual": visuals_map.get(key, ""),
-                "is_free": key in _FREE_SKINS,
-                "cost": 0 if key in _FREE_SKINS else SKIN_UNLOCK_COST,
+                "category": category,
+                "is_free": category == "free",
+                "can_buy": can_buy,
+                "cost": SKIN_UNLOCK_COST if can_buy else 0,
+                "is_owned": is_owned,
+                "is_active": active_skin == key,
+                "quest_completed": bool(quest_completed),
+                "quest_text": quest_text,
             }
         )
     return personas
@@ -274,7 +299,7 @@ async def handle_tma_me(request: web.Request) -> web.Response:
             "lunar": {"name": lunar_name, "hint": lunar_hint},
             "seasonal": get_seasonal_line(),
             "spreads": spreads_list,
-            "personas": _build_personas_payload(),
+            "personas": _build_personas_payload(user),
         },
     )
 
@@ -299,8 +324,8 @@ async def handle_tma_skin(request: web.Request) -> web.Response:
     if not user or not user.get("account_id"):
         return _json_error(request, "Профиль не найден", status=404)
 
-    purchased = list(user.get("purchased_skins") or [])
-    if skin_key in (set(purchased) | _FREE_SKINS):
+    owned_set = set(_owned_skins_list(user))
+    if skin_key in owned_set:
         updated = await update_tg_user(tg_id, {"active_skin": skin_key})
         final_user = updated or user
         return _json_response(
@@ -314,14 +339,15 @@ async def handle_tma_skin(request: web.Request) -> web.Response:
         )
 
     account_id = str(user["account_id"])
-    lock_key = f"skin_buy:{account_id}"
+    category = get_skin_category(skin_key)
+    lock_key = f"skin_claim:{account_id}" if category == "quest" else f"skin_buy:{account_id}"
     if not await acquire_distributed_lock(lock_key, ttl=15):
         return _json_error(request, "Подожди секунду…", status=429)
 
     try:
         fresh_user = await get_user_by_tg(tg_id, strict=True) or user
         fresh_purchased = list(fresh_user.get("purchased_skins") or [])
-        if skin_key in (set(fresh_purchased) | _FREE_SKINS):
+        if skin_key in set(_owned_skins_list(fresh_user)):
             updated = await update_tg_user(tg_id, {"active_skin": skin_key})
             final_user = updated or fresh_user
             return _json_response(
@@ -331,6 +357,37 @@ async def handle_tma_skin(request: web.Request) -> web.Response:
                     "active_skin": skin_key,
                     "purchased_skins": _owned_skins_list(final_user),
                     "balance": int(final_user.get("balance") or 0),
+                },
+            )
+
+        if category == "quest":
+            quest_completed, _ = _get_skin_quest_progress(fresh_user, skin_key)
+            if not quest_completed:
+                return _json_error(
+                    request,
+                    "Этого проводника нельзя купить — он открывается только за выполнение достижения",
+                    status=403,
+                )
+            if skin_key not in fresh_purchased:
+                fresh_purchased.append(skin_key)
+            updated = await update_tg_user(
+                tg_id,
+                {
+                    "purchased_skins": fresh_purchased,
+                    "active_skin": skin_key,
+                    "used_skins_count": len(fresh_purchased),
+                },
+            )
+            if not updated:
+                return _json_error(request, "Ошибка сохранения награды", status=500)
+            return _json_response(
+                request,
+                {
+                    "ok": True,
+                    "claimed": True,
+                    "active_skin": skin_key,
+                    "purchased_skins": _owned_skins_list(updated),
+                    "balance": int(updated.get("balance") or fresh_user.get("balance") or 0),
                 },
             )
 

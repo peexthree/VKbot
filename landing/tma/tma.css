@@ -1242,6 +1242,29 @@ body.focused-view .app-shell {
   color: var(--text-primary);
 }
 
+.modal-quest {
+  padding: 12px 14px;
+  border-radius: 12px;
+  background: rgba(155, 130, 255, 0.08);
+  border: 1px solid var(--border-violet);
+}
+
+.modal-quest-title {
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: #d7c9ff;
+  margin-bottom: 6px;
+}
+
+.modal-quest-text {
+  font-size: 13px;
+  color: var(--text-primary);
+  line-height: 1.5;
+  white-space: pre-line;
+}
+
 /* Toast */
 .toast {
   position: fixed;

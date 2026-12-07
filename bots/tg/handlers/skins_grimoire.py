@@ -21,7 +21,28 @@ router = Router(name="skins_grimoire")
 
 SKIN_UNLOCK_COST = 500
 _FREE_SKINS = {"olesya", "sheps_alex", "messing"}
+_QUEST_SKINS = {
+    "fluffy",
+    "vanga",
+    "ai_mom",
+    "honest_oracle",
+    "saint_germain",
+    "pythia",
+    "freud",
+    "jack_sparrow",
+    "cleopatra",
+    "anubis",
+}
 _GRIMOIRE_PAGE_SIZE = 8
+
+
+def get_skin_category(skin_key: str) -> str:
+    """Возвращает категорию проводника: free, quest или premium."""
+    if skin_key in _FREE_SKINS:
+        return "free"
+    if skin_key in _QUEST_SKINS:
+        return "quest"
+    return "premium"
 
 
 def _owned_skins(user: dict) -> set[str]:
@@ -175,6 +196,9 @@ async def cb_skins_menu(callback: CallbackQuery) -> None:
             badge = "✅"
         elif skin_key in purchased:
             badge = "✨"
+        elif skin_key in _QUEST_SKINS:
+            quest_done, _ = _get_skin_quest_progress(user, skin_key)
+            badge = "🎁" if quest_done else "🏆"
         else:
             badge = f"🔒 {SKIN_UNLOCK_COST}✨"
         rows.append(
@@ -219,14 +243,15 @@ async def cb_skin_view(callback: CallbackQuery) -> None:
         buttons.append([InlineKeyboardButton(text="✅ Уже активен", callback_data="tg:skins")])
     elif skin_key in purchased:
         buttons.append([InlineKeyboardButton(text="✨ Выбрать проводника", callback_data=f"tg:skin_use:{skin_key}")])
-    else:
+    elif skin_key in _QUEST_SKINS:
         is_unlocked_by_quest, quest_text = _get_skin_quest_progress(user, skin_key)
         if quest_text:
-            quest_block = f"\n\n🎯 <b>Квест проводника:</b>\n{html.escape(quest_text)}"
+            quest_block = f"\n\n🎯 <b>Достижение проводника:</b>\n{html.escape(quest_text)}"
         if is_unlocked_by_quest:
             buttons.append(
                 [InlineKeyboardButton(text="🎁 Забрать бесплатно!", callback_data=f"tg:skin_claim:{skin_key}")]
             )
+    else:
         if balance >= SKIN_UNLOCK_COST:
             buttons.append(
                 [InlineKeyboardButton(text=f"🔓 Открыть за {SKIN_UNLOCK_COST} ✨", callback_data=f"tg:skin_buy:{skin_key}")]
@@ -284,6 +309,13 @@ async def cb_skin_claim(callback: CallbackQuery) -> None:
         await callback.answer()
         return
 
+    if skin_key in _QUEST_SKINS:
+        await callback.answer(
+            "Этого проводника нельзя купить — он открывается только за выполнение достижения!",
+            show_alert=True,
+        )
+        return
+
     tg_id = callback.from_user.id
     user = await get_user_by_tg(tg_id, strict=True)
     if not user:
@@ -338,6 +370,13 @@ async def cb_skin_buy(callback: CallbackQuery) -> None:
     skin_key = (callback.data or "").split(":", 2)[-1]
     if skin_key not in SKIN_MAP:
         await callback.answer()
+        return
+
+    if skin_key in _QUEST_SKINS:
+        await callback.answer(
+            "Этого проводника нельзя купить — он открывается только за выполнение достижения!",
+            show_alert=True,
+        )
         return
 
     tg_id = callback.from_user.id
