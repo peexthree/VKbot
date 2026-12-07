@@ -18,12 +18,14 @@ from loguru import logger
 from ai.core import init_session
 from ai.sections import generate_section
 from ai.logic import (
+    DIRECT_GEMINI_API_URL,
     SANITIZATION_TABLE,
     acquire_ai_slot,
     build_model_payload,
     filter_forbidden_content,
     generate_text,
     get_gemini_api_keys,
+    is_proxy_location_error,
     proxy_url,
     sanitize_premium_tov,
     sanitize_user_input,
@@ -346,7 +348,9 @@ async def _generate_vision_multi(
 
     proxy_enabled_raw = await get_system_config("system_config:proxy_enabled", default="1")
     is_proxy_active = proxy_enabled_raw != "0"
-    base_api_url = proxy_url.rstrip("/") if (is_proxy_active and proxy_url) else "https://generativelanguage.googleapis.com"
+    base_api_url = DIRECT_GEMINI_API_URL
+    fallback_api_url = proxy_url.rstrip("/") if (is_proxy_active and proxy_url) else None
+    fallback_used = False
 
     session = init_session()
     req_timeout = 60
@@ -356,8 +360,9 @@ async def _generate_vision_multi(
         model_timed_out = False
         model_unavailable = False
         for api_key in api_keys:
-            url = f"{base_api_url}/{version}/{model}:generateContent?key={api_key}"
-            for attempt in range(2):
+            attempt = 0
+            while attempt < 2:
+                url = f"{base_api_url}/{version}/{model}:generateContent?key={api_key}"
                 try:
                     async with session.post(
                         url,
@@ -390,6 +395,7 @@ async def _generate_vision_multi(
                             )
                             if attempt == 0:
                                 await asyncio.sleep(0.8)
+                                attempt += 1
                                 continue
                             break
                         elif resp.status == 404:
@@ -399,6 +405,14 @@ async def _generate_vision_multi(
                             break
                         else:
                             err_body = await resp.text()
+                            if not fallback_used and fallback_api_url and base_api_url != fallback_api_url and is_proxy_location_error(resp.status, err_body):
+                                logger.warning(
+                                    f"Vision direct Gemini API rejected location ({resp.status}) on {model}; falling back to Cloudflare Proxy"
+                                )
+                                base_api_url = fallback_api_url
+                                fallback_used = True
+                                attempt = 0
+                                continue
                             logger.error(f"Vision API error {resp.status} on {model}: {err_body[:300]}")
                             break
                 except asyncio.TimeoutError:
@@ -408,6 +422,13 @@ async def _generate_vision_multi(
                     logger.warning(f"Vision network error on {model} (attempt {attempt + 1}/2): {e}")
                     if attempt == 0:
                         await asyncio.sleep(1)
+                        attempt += 1
+                        continue
+                    if not fallback_used and fallback_api_url and base_api_url != fallback_api_url:
+                        logger.warning(f"Vision direct network error on {model}; falling back to Cloudflare Proxy")
+                        base_api_url = fallback_api_url
+                        fallback_used = True
+                        attempt = 0
                         continue
                     break
                 except Exception as e:

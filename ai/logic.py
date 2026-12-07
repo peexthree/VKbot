@@ -109,6 +109,18 @@ def get_last_generation_error() -> str | None:
     return _last_generation_error
 
 proxy_url = os.getenv("GEMINI_PROXY")
+DIRECT_GEMINI_API_URL = "https://generativelanguage.googleapis.com"
+
+
+def is_proxy_location_error(status: int, error_text: str) -> bool:
+    """Возвращает True, если прокси (например, Cloudflare POP в HKG) отклонён по геолокации."""
+    if status not in (400, 403):
+        return False
+    lowered = (error_text or "").lower()
+    return (
+        "user location is not supported" in lowered
+        or "failed_precondition" in lowered
+    )
 
 # Предварительно скомпилированный паттерн для очистки ввода (все запрещенные фразы)
 FORBIDDEN_PATTERNS = [
@@ -275,10 +287,9 @@ async def generate_text(
     # По умолчанию прокси включен, если ключ не установлен
     is_proxy_active = (proxy_enabled_raw != "0")
 
-    base_api_url = "https://generativelanguage.googleapis.com"
-    if is_proxy_active and proxy_url:
-        base_api_url = proxy_url.rstrip("/")
-        logger.info(f"Using Cloudflare Proxy for AI generation: {base_api_url}")
+    base_api_url = DIRECT_GEMINI_API_URL
+    fallback_api_url = proxy_url.rstrip("/") if (is_proxy_active and proxy_url) else None
+    fallback_used = False
 
     session = init_session()
 
@@ -335,10 +346,11 @@ async def generate_text(
         model_timed_out = False
         model_unavailable = False
         for api_key in api_keys:
-            url = f"{base_api_url}/{version}/{model}:generateContent?key={api_key}"
-            safe_url = url.split("?key=")[0]
-            # До 2 попыток при сетевом сбое или 5xx на первых 2 моделях; при 429/503 на резерве сразу идём дальше
-            for attempt in range(2):
+            # До 2 попыток при сетевом сбое или 5xx; при геоблоке прокси (напр. CF HKG) — мгновенный фоллбэк на прямой API
+            attempt = 0
+            while attempt < 2:
+                url = f"{base_api_url}/{version}/{model}:generateContent?key={api_key}"
+                safe_url = url.split("?key=")[0]
                 try:
                     async with session.post(
                         url,
@@ -401,6 +413,7 @@ async def generate_text(
                             )
                             if attempt < 1 and model_idx < 2:
                                 await asyncio.sleep(0.3)
+                                attempt += 1
                                 continue
                             break
                         elif resp.status == 404:
@@ -415,6 +428,15 @@ async def generate_text(
                             error_text = await resp.text()
                             cf_ray = resp.headers.get("cf-ray", "N/A")
                             server = resp.headers.get("server", "N/A")
+                            if not fallback_used and fallback_api_url and base_api_url != fallback_api_url and is_proxy_location_error(resp.status, error_text):
+                                logger.warning(
+                                    f"Direct Gemini API rejected location (HTTP {resp.status}) on {model}; "
+                                    f"falling back to Cloudflare Proxy: {fallback_api_url}"
+                                )
+                                base_api_url = fallback_api_url
+                                fallback_used = True
+                                attempt = 0
+                                continue
                             _last_generation_error = f"HTTP {resp.status} на {model}"
                             logger.error(
                                 f"Cloudflare/API Error Status: {resp.status}\n"
@@ -439,6 +461,15 @@ async def generate_text(
                     )
                     if attempt < 1:
                         await asyncio.sleep(1)
+                        attempt += 1
+                        continue
+                    if not fallback_used and fallback_api_url and base_api_url != fallback_api_url:
+                        logger.warning(
+                            f"Direct Gemini API network error on {model}; falling back to Cloudflare Proxy: {fallback_api_url}"
+                        )
+                        base_api_url = fallback_api_url
+                        fallback_used = True
+                        attempt = 0
                         continue
                     last_exception = e
                     break
