@@ -1597,9 +1597,20 @@ const landingPromoInput = document.getElementById('landingPromoInput');
 const landingPromoVkBtn = document.getElementById('landingPromoVkBtn');
 const landingPromoStatus = document.getElementById('landingPromoStatus');
 
-function setLandingPromoStatus(msg, isError = false) {
+function setLandingPromoStatus(msg, isError = false, linkHref = '', linkLabel = '') {
   if (!landingPromoStatus) return;
   landingPromoStatus.textContent = msg;
+  if (linkHref) {
+    // Дублируем действие ссылкой: если браузер заблокировал popup, пользователь
+    // всё равно сможет перейти и активировать шифр.
+    const link = document.createElement('a');
+    link.href = linkHref;
+    link.target = '_blank';
+    link.rel = 'noopener';
+    link.textContent = linkLabel || linkHref;
+    landingPromoStatus.appendChild(document.createTextNode(' '));
+    landingPromoStatus.appendChild(link);
+  }
   landingPromoStatus.classList.toggle('is-err', isError);
   landingPromoStatus.classList.toggle('is-visible', Boolean(msg));
 }
@@ -1622,12 +1633,19 @@ if (landingPromoForm && landingPromoInput) {
       return;
     }
     const tgUrl = `https://t.me/ANTITAR_BOT?start=promo_${encodeURIComponent(code)}`;
-    window.open(tgUrl, '_blank', 'noopener');
+    // window.open может быть заблокирован браузером/расширением - ссылка в статусе страхует.
+    try {
+      window.open(tgUrl, '_blank', 'noopener');
+    } catch (_) {
+      // Блокировка popup не должна ломать статус
+    }
     setLandingPromoStatus(
       currentLang === 'en'
         ? `Opening Telegram bot to activate ${code}…`
         : `Открываю Telegram-бота для активации шифра ${code} — нажми «Start» в чате.`,
       false,
+      tgUrl,
+      currentLang === 'en' ? 'Open Telegram' : 'Открыть Telegram',
     );
   });
 }
@@ -1650,12 +1668,19 @@ if (landingPromoVkBtn && landingPromoInput) {
     } catch (_) {
       // Ignore clipboard errors on restricted origins
     }
-    window.open('https://vk.ru/im/convo/-219181948', '_blank', 'noopener');
+    const vkUrl = 'https://vk.ru/im/convo/-219181948';
+    try {
+      window.open(vkUrl, '_blank', 'noopener');
+    } catch (_) {
+      // Блокировка popup не должна ломать статус
+    }
     setLandingPromoStatus(
       currentLang === 'en'
         ? `Code ${code} copied! In VK bot open Profile → «Ввести шифр» and paste it.`
         : `Шифр ${code} скопирован! В VK-боте нажми «Профиль» → «✒️ Ввести шифр» и вставь его.`,
       false,
+      vkUrl,
+      currentLang === 'en' ? 'Open VK chat' : 'Открыть VK-чат',
     );
   });
 }
