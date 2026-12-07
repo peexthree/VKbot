@@ -24,6 +24,41 @@ from database import get_user_by_tg
 router = Router(name="reading_delivery")
 
 
+def extract_reading_text(value: object) -> str:
+    """Рекурсивно извлекает читаемый текст из dict/list ответа ИИ."""
+    if isinstance(value, str):
+        return value.strip()
+    if isinstance(value, list):
+        parts = [extract_reading_text(item) for item in value]
+        return "\n".join(p for p in parts if p)
+    if isinstance(value, dict):
+        parts = []
+        for k, v in value.items():
+            if k in ("star_code", "error", "status"):
+                continue
+            extracted = extract_reading_text(v)
+            if extracted:
+                parts.append(extracted)
+        return "\n\n".join(parts)
+    return ""
+
+
+def format_ai_reading(result: object) -> str:
+    """Нормализует ответ generate_section (dict/list/str) в читаемый текст или '' при ошибке."""
+    if isinstance(result, dict):
+        if result.get("text") in ("ERROR_RPM_LIMIT", "ERROR_AI_UNAVAILABLE"):
+            return ""
+        return extract_reading_text(result).strip()
+    if isinstance(result, list):
+        return extract_reading_text(result).strip()
+    if isinstance(result, str):
+        cleaned = result.strip()
+        if cleaned in ("ERROR_RPM_LIMIT", "ERROR_AI_UNAVAILABLE"):
+            return ""
+        return cleaned
+    return ""
+
+
 def _skin_info(skin_key: str) -> tuple[str, Optional[str]]:
     """Возвращает (отображаемое имя персонажа, путь к портрету)."""
     try:

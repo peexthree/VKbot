@@ -24,6 +24,7 @@ from bots.tg.handlers.skins_grimoire import (
 )
 from bots.tg.pdf_helper import get_consts_module
 from bots.tg.profile_utils import calculate_rank, get_lunar_phase_info, get_seasonal_line
+from bots.tg.reading_delivery import format_ai_reading
 from cache import acquire_distributed_lock, release_distributed_lock
 from cards_data import get_card_data, get_tarot_db
 from configs.tarot_spreads import TAROT_SPREADS
@@ -511,7 +512,7 @@ async def handle_tma_card_of_day(request: web.Request) -> web.Response:
         card_data = get_card_data(card_id)
         card_name = card_data.get("name") or f"Аркан #{card_id}"
 
-        reading = await generate_section(
+        raw_reading = await generate_section(
             section="card_of_day",
             date=fresh_user.get("birth_date") or "01.01.1995",
             time=fresh_user.get("birth_time") or "12:00",
@@ -522,9 +523,11 @@ async def handle_tma_card_of_day(request: web.Request) -> web.Response:
             card_id=card_id,
             card_data=card_data,
             tags=fresh_user.get("tags") or [],
+            return_json=True,
             purchased_skins=fresh_user.get("purchased_skins") or ["olesya"],
         )
-        if not reading or not isinstance(reading, str):
+        reading = format_ai_reading(raw_reading)
+        if not reading:
             return _json_error(
                 request, "Звезды сегодня туманны, попробуй через минуту", status=502
             )

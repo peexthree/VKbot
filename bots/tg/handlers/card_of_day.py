@@ -16,7 +16,7 @@ from loguru import logger
 from ai.sections import generate_section
 from bots.tg.keyboards import back_to_menu_kb
 from bots.tg.profile_utils import get_lunar_phase_info, get_seasonal_line
-from bots.tg.reading_delivery import deliver_reading
+from bots.tg.reading_delivery import deliver_reading, format_ai_reading
 from bots.tg.ui import ghost_edit, start_dynamic_typing
 from cache import (
     acquire_distributed_lock,
@@ -255,7 +255,7 @@ async def cb_card_of_day_draw(callback: CallbackQuery) -> None:
         purchased_skins = user.get("purchased_skins") or ["olesya"]
         tags = user.get("tags") or []
 
-        reading = await generate_section(
+        raw_reading = await generate_section(
             section="card_of_day",
             date=birth_date,
             time=birth_time,
@@ -266,10 +266,12 @@ async def cb_card_of_day_draw(callback: CallbackQuery) -> None:
             card_id=card_id,
             card_data=card_data,
             tags=tags,
+            return_json=True,
             purchased_skins=purchased_skins,
         )
+        reading = format_ai_reading(raw_reading)
 
-        if not reading or not isinstance(reading, str):
+        if not reading:
             await ghost_edit(
                 callback.bot,
                 callback.message.chat.id,

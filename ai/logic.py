@@ -36,6 +36,11 @@ STOP_WORDS_18PLUS = [
     "грязь",
 ]
 
+_STOP_WORDS_18PLUS_RE = re.compile(
+    r"(?<!\w)(?:" + "|".join(re.escape(w) for w in STOP_WORDS_18PLUS) + r")(?!\w)",
+    re.IGNORECASE,
+)
+
 
 def filter_forbidden_content(text: str) -> str:
     """Пост-фильтр готового текста разбора.
@@ -47,12 +52,11 @@ def filter_forbidden_content(text: str) -> str:
     """
     if not text:
         return text
-    lower = text.lower()
-    if not any(word in lower for word in STOP_WORDS_18PLUS):
+    if not _STOP_WORDS_18PLUS_RE.search(text):
         return text
     clean_lines = [
         line for line in text.split("\n")
-        if not any(word in line.lower() for word in STOP_WORDS_18PLUS)
+        if not _STOP_WORDS_18PLUS_RE.search(line)
     ]
     result = "\n".join(clean_lines).strip()
     if not result:
@@ -255,8 +259,7 @@ async def generate_text(
     _last_generation_error = None
 
     if not json_mode:
-        prompt_lower = prompt.lower()
-        if any(word in prompt_lower for word in STOP_WORDS_18PLUS):
+        if _STOP_WORDS_18PLUS_RE.search(prompt):
             return "Матрица отвергает этот запрос. Энергия этого вопроса разрушительна или нарушает баланс. Сформулируй свой вопрос чище."
 
     api_keys = await get_gemini_api_keys()
