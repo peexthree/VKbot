@@ -21,10 +21,10 @@ GROUP_A_TEMPLATE = """<!DOCTYPE html>
             size: A4;
             margin: 14mm 14mm 16mm 14mm;
             @bottom-right {
-                content: counter(page);
+                content: counter(page) " / " counter(pages);
                 font-family: 'Lora', serif;
                 font-size: 8.5pt;
-                color: rgba(212, 175, 55, 0.5);
+                color: rgba(212, 175, 55, 0.55);
             }
         }
         @page :first {
@@ -48,68 +48,121 @@ GROUP_A_TEMPLATE = """<!DOCTYPE html>
         }
         .cover {
             height: 297mm;
+            width: 100%;
             position: relative;
-            padding-top: 40px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 22mm 18mm;
             text-align: center;
             box-sizing: border-box;
             overflow: hidden;
         }
+        .cover-frame {
+            position: absolute;
+            top: 10mm;
+            right: 10mm;
+            bottom: 10mm;
+            left: 10mm;
+            border: 1px solid rgba(212, 175, 55, 0.35);
+            border-radius: 14px;
+            box-shadow: inset 0 0 28px rgba(212, 175, 55, 0.12);
+            pointer-events: none;
+        }
         .logo-top {
             display: block;
-            width: 25%;
-            margin: 0 auto 20px auto;
+            width: 120px;
+            max-width: 24%;
+            margin: 0 auto 18px auto;
         }
         .sigil-header-img {
             display: block;
-            max-width: 130mm;
-            max-height: 130mm;
-            margin: 30px auto;
+            max-width: 92mm;
+            max-height: 92mm;
+            margin: 0 auto 22px auto;
             border-radius: 50%;
-            border: 4px solid #d4af37;
-            box-shadow: 0 0 35px rgba(212, 175, 55, 0.7);
+            border: 3px solid #d4af37;
+            box-shadow: 0 0 35px rgba(212, 175, 55, 0.55);
         }
         .user-info-wrapper {
-            position: absolute;
-            bottom: 40mm;
-            left: 50%;
-            transform: translateX(-50%);
+            position: relative;
             background: rgba(15, 10, 20, 0.9);
-            padding: 20px 60px;
-            border-radius: 12px;
-            border: 2px solid #d4af37;
-            box-shadow: 0 0 30px rgba(212, 175, 55, 0.4);
-            min-width: 440px;
+            padding: 22px 36px;
+            border-radius: 14px;
+            border: 1.5px solid #d4af37;
+            box-shadow: 0 0 30px rgba(212, 175, 55, 0.35);
+            width: 84%;
+            max-width: 480px;
+            margin: 0 auto;
+            box-sizing: border-box;
+        }
+        .cover-kicker {
+            font-size: 8.5pt;
+            letter-spacing: 3px;
+            color: #d4af37;
+            text-transform: uppercase;
+            margin-bottom: 6px;
+            font-weight: 700;
+        }
+        .cover-ritual-title {
+            font-size: 16pt;
+            font-weight: 700;
+            color: #ffffff;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+            margin-bottom: 10px;
+        }
+        .cover-divider {
+            color: #d4af37;
+            letter-spacing: 6px;
+            font-size: 11pt;
+            margin-bottom: 12px;
         }
         .user-info {
-            font-size: 13pt;
-            font-weight: 700;
-            color: #ffe8a3;
-            line-height: 1.6;
+            font-size: 11.5pt;
+            font-weight: 400;
+            color: #e6d5b8;
+            line-height: 1.7;
         }
-        .highlight { color: #ffffff; }
+        .highlight { color: #ffe8a3; font-weight: 700; }
+        .cover-footer {
+            position: absolute;
+            bottom: 15mm;
+            left: 0;
+            right: 0;
+            font-size: 8pt;
+            letter-spacing: 2.5px;
+            color: rgba(212, 175, 55, 0.55);
+            text-transform: uppercase;
+        }
 
         .content-wrapper {
             background: rgba(25, 20, 35, 0.85);
             border: 1px solid rgba(212, 175, 55, 0.3);
             border-radius: 16px;
-            padding: 40px 45px;
-            margin: 40px 50px;
+            padding: 28px 34px;
+            margin: 12px 8px;
         }
         .content-title {
-            font-size: 20pt;
+            font-size: 19pt;
             font-weight: 700;
             color: #d4af37;
             text-align: center;
-            margin-bottom: 30px;
+            margin-bottom: 24px;
+            padding-bottom: 14px;
+            border-bottom: 1px solid rgba(212, 175, 55, 0.3);
             letter-spacing: 1px;
             text-transform: uppercase;
         }
         .panel {
-            background: rgba(35, 28, 48, 0.7);
+            background: rgba(35, 28, 48, 0.72);
             border-left: 4px solid #d4af37;
             border-radius: 8px;
-            padding: 22px 26px;
-            margin: 30px 0;
+            padding: 20px 24px;
+            margin: 22px 0;
+            orphans: 3;
+            widows: 3;
         }
         .panel h3 {
             font-size: 14pt;
@@ -140,19 +193,26 @@ GROUP_A_TEMPLATE = """<!DOCTYPE html>
 </head>
 <body>
     <div class="container cover">
+        <div class="cover-frame"></div>
         <img src="cards/uslugi/logo.png" class="logo-top" alt="Logo">
         {% if sigil_photo %}
         <img src="{{ sigil_photo }}" class="sigil-header-img" alt="Сигил">
         {% else %}
-        <img src="cards/uslugi/head2.png" class="sigil-header-img" style="border-radius: 12px;" alt="Печать">
+        <img src="cards/uslugi/head2.png" class="sigil-header-img" style="border-radius: 14px;" alt="Печать">
         {% endif %}
         <div class="user-info-wrapper">
+            <div class="cover-kicker">ПЕРСОНАЛЬНЫЙ АРТЕФАКТ</div>
+            <div class="cover-ritual-title">{{ section_name }}</div>
+            <div class="cover-divider">✦ ✦ ✦</div>
             <div class="user-info">
-                РИТУАЛ: <span class="highlight">{{ section_name }}</span><br>
-                ИМЯ: <span class="highlight">{{ user_name }}</span><br>
-                ТОЧКА ВХОДА: {{ birth_info }}
+                <div>ИМЯ: <span class="highlight">{{ user_name }}</span></div>
+                <div>ТОЧКА ВХОДА: <span class="highlight">{{ birth_info }}</span></div>
+                {% if character_name or current_date %}
+                <div>ПРОВОДНИК: <span class="highlight">{{ character_name }}</span>{% if current_date %} • {{ current_date }}{% endif %}</div>
+                {% endif %}
             </div>
         </div>
+        <div class="cover-footer">АНТИ-ТАР • САКРАЛЬНАЯ АНАЛИТИКА</div>
     </div>
     <div style="page-break-before: always;"></div>
 
@@ -221,10 +281,10 @@ GROUP_B_TEMPLATE = """<!DOCTYPE html>
             size: A4;
             margin: 14mm 14mm 16mm 14mm;
             @bottom-right {
-                content: counter(page);
+                content: counter(page) " / " counter(pages);
                 font-family: 'Lora', serif;
                 font-size: 8.5pt;
-                color: rgba(212, 175, 55, 0.5);
+                color: rgba(212, 175, 55, 0.55);
             }
         }
         @page :first {
@@ -248,59 +308,110 @@ GROUP_B_TEMPLATE = """<!DOCTYPE html>
         }
         .cover {
             height: 297mm;
+            width: 100%;
             position: relative;
-            padding-top: 40px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 22mm 18mm;
             text-align: center;
             box-sizing: border-box;
             overflow: hidden;
         }
+        .cover-frame {
+            position: absolute;
+            top: 10mm;
+            right: 10mm;
+            bottom: 10mm;
+            left: 10mm;
+            border: 1px solid rgba(163, 193, 173, 0.35);
+            border-radius: 14px;
+            box-shadow: inset 0 0 28px rgba(163, 193, 173, 0.12);
+            pointer-events: none;
+        }
         .logo-top {
             display: block;
-            width: 25%;
-            margin: 0 auto 20px auto;
+            width: 120px;
+            max-width: 24%;
+            margin: 0 auto 18px auto;
         }
         .biometry-img {
             display: block;
-            max-width: 120mm;
-            max-height: 120mm;
-            margin: 30px auto;
+            max-width: 92mm;
+            max-height: 92mm;
+            margin: 0 auto 22px auto;
             border-radius: 50%;
-            border: 4px solid #a3c1ad;
-            box-shadow: 0 0 35px rgba(163, 193, 173, 0.7);
+            border: 3px solid #a3c1ad;
+            box-shadow: 0 0 35px rgba(163, 193, 173, 0.55);
         }
         .user-info-wrapper {
-            position: absolute;
-            bottom: 40mm;
-            left: 50%;
-            transform: translateX(-50%);
+            position: relative;
             background: rgba(8, 12, 20, 0.9);
-            padding: 20px 60px;
-            border-radius: 12px;
-            border: 2px solid #a3c1ad;
-            box-shadow: 0 0 30px rgba(163, 193, 173, 0.4);
-            min-width: 440px;
+            padding: 22px 36px;
+            border-radius: 14px;
+            border: 1.5px solid #a3c1ad;
+            box-shadow: 0 0 30px rgba(163, 193, 173, 0.35);
+            width: 84%;
+            max-width: 480px;
+            margin: 0 auto;
+            box-sizing: border-box;
+        }
+        .cover-kicker {
+            font-size: 8.5pt;
+            letter-spacing: 3px;
+            color: #a3c1ad;
+            text-transform: uppercase;
+            margin-bottom: 6px;
+            font-weight: 700;
+        }
+        .cover-ritual-title {
+            font-size: 16pt;
+            font-weight: 700;
+            color: #ffffff;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+            margin-bottom: 10px;
+        }
+        .cover-divider {
+            color: #a3c1ad;
+            letter-spacing: 6px;
+            font-size: 11pt;
+            margin-bottom: 12px;
         }
         .user-info {
-            font-size: 13pt;
-            font-weight: 700;
+            font-size: 11.5pt;
+            font-weight: 400;
             color: #c9daf8;
-            line-height: 1.6;
+            line-height: 1.7;
         }
-        .highlight { color: #ffffff; }
+        .highlight { color: #ffffff; font-weight: 700; }
+        .cover-footer {
+            position: absolute;
+            bottom: 15mm;
+            left: 0;
+            right: 0;
+            font-size: 8pt;
+            letter-spacing: 2.5px;
+            color: rgba(163, 193, 173, 0.55);
+            text-transform: uppercase;
+        }
 
         .content-wrapper {
             background: rgba(15, 23, 42, 0.85);
             border: 1px solid rgba(163, 193, 173, 0.3);
             border-radius: 16px;
-            padding: 40px 45px;
-            margin: 40px 50px;
+            padding: 28px 34px;
+            margin: 12px 8px;
         }
         .content-title {
-            font-size: 20pt;
+            font-size: 19pt;
             font-weight: 700;
             color: #a3c1ad;
             text-align: center;
-            margin-bottom: 30px;
+            margin-bottom: 24px;
+            padding-bottom: 14px;
+            border-bottom: 1px solid rgba(163, 193, 173, 0.3);
             letter-spacing: 1px;
             text-transform: uppercase;
         }
@@ -330,21 +441,28 @@ GROUP_B_TEMPLATE = """<!DOCTYPE html>
 </head>
 <body>
     <div class="container cover">
+        <div class="cover-frame"></div>
         <img src="cards/uslugi/logo.png" class="logo-top" alt="Logo">
         {% if eye_photo %}
         <img src="{{ eye_photo }}" class="biometry-img" alt="Радужка">
         {% elif palm_photos and palm_photos[0] %}
         <img src="{{ palm_photos[0] }}" class="biometry-img" alt="Линии ладони">
         {% else %}
-        <img src="cards/uslugi/head2.png" class="biometry-img" style="border-radius: 12px;" alt="Биометрия">
+        <img src="cards/uslugi/head2.png" class="biometry-img" style="border-radius: 14px;" alt="Биометрия">
         {% endif %}
         <div class="user-info-wrapper">
+            <div class="cover-kicker">САКРАЛЬНАЯ БИОМЕТРИЯ</div>
+            <div class="cover-ritual-title">{{ section_name }}</div>
+            <div class="cover-divider">✦ ✦ ✦</div>
             <div class="user-info">
-                РИТУАЛ: <span class="highlight">{{ section_name }}</span><br>
-                ИМЯ: <span class="highlight">{{ user_name }}</span><br>
-                ТОЧКА ВХОДА: {{ birth_info }}
+                <div>ИМЯ: <span class="highlight">{{ user_name }}</span></div>
+                <div>ТОЧКА ВХОДА: <span class="highlight">{{ birth_info }}</span></div>
+                {% if character_name or current_date %}
+                <div>ПРОВОДНИК: <span class="highlight">{{ character_name }}</span>{% if current_date %} • {{ current_date }}{% endif %}</div>
+                {% endif %}
             </div>
         </div>
+        <div class="cover-footer">АНТИ-ТАР • САКРАЛЬНАЯ АНАЛИТИКА</div>
     </div>
     <div style="page-break-before: always;"></div>
 
@@ -418,10 +536,10 @@ GROUP_C_TEMPLATE = """<!DOCTYPE html>
             size: A4;
             margin: 14mm 14mm 16mm 14mm;
             @bottom-right {
-                content: counter(page);
+                content: counter(page) " / " counter(pages);
                 font-family: 'Lora', serif;
                 font-size: 8.5pt;
-                color: rgba(212, 175, 55, 0.5);
+                color: rgba(212, 175, 55, 0.55);
             }
         }
         @page :first {
@@ -445,59 +563,124 @@ GROUP_C_TEMPLATE = """<!DOCTYPE html>
         }
         .cover {
             height: 297mm;
+            width: 100%;
             position: relative;
-            padding-top: 40px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 22mm 18mm;
             text-align: center;
             box-sizing: border-box;
             overflow: hidden;
         }
+        .cover-frame {
+            position: absolute;
+            top: 10mm;
+            right: 10mm;
+            bottom: 10mm;
+            left: 10mm;
+            border: 1px solid rgba(223, 154, 87, 0.35);
+            border-radius: 14px;
+            box-shadow: inset 0 0 28px rgba(223, 154, 87, 0.12);
+            pointer-events: none;
+        }
         .logo-top {
             display: block;
-            width: 25%;
+            width: 120px;
+            max-width: 24%;
             margin: 0 auto 20px auto;
+        }
+        .cover-emblem {
+            width: 68px;
+            height: 68px;
+            border-radius: 50%;
+            border: 1.5px solid #df9a57;
+            background: rgba(20, 13, 13, 0.85);
+            box-shadow: 0 0 26px rgba(223, 154, 87, 0.4);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 24pt;
+            color: #df9a57;
+            margin: 0 auto 22px auto;
         }
         .oracle-img {
             display: block;
-            max-width: 120mm;
-            max-height: 120mm;
-            margin: 30px auto;
-            border-radius: 8px;
+            max-width: 92mm;
+            max-height: 92mm;
+            margin: 0 auto 22px auto;
+            border-radius: 12px;
             border: 3px solid #df9a57;
-            box-shadow: 0 0 35px rgba(223, 154, 87, 0.6);
+            box-shadow: 0 0 35px rgba(223, 154, 87, 0.55);
         }
         .user-info-wrapper {
-            position: absolute;
-            bottom: 40mm;
-            left: 50%;
-            transform: translateX(-50%);
+            position: relative;
             background: rgba(20, 13, 13, 0.9);
-            padding: 20px 60px;
-            border-radius: 12px;
-            border: 2px solid #df9a57;
-            box-shadow: 0 0 30px rgba(223, 154, 87, 0.4);
-            min-width: 440px;
+            padding: 22px 36px;
+            border-radius: 14px;
+            border: 1.5px solid #df9a57;
+            box-shadow: 0 0 30px rgba(223, 154, 87, 0.35);
+            width: 84%;
+            max-width: 480px;
+            margin: 0 auto;
+            box-sizing: border-box;
+        }
+        .cover-kicker {
+            font-size: 8.5pt;
+            letter-spacing: 3px;
+            color: #df9a57;
+            text-transform: uppercase;
+            margin-bottom: 6px;
+            font-weight: 700;
+        }
+        .cover-ritual-title {
+            font-size: 16pt;
+            font-weight: 700;
+            color: #ffffff;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+            margin-bottom: 10px;
+        }
+        .cover-divider {
+            color: #df9a57;
+            letter-spacing: 6px;
+            font-size: 11pt;
+            margin-bottom: 12px;
         }
         .user-info {
-            font-size: 13pt;
-            font-weight: 700;
+            font-size: 11.5pt;
+            font-weight: 400;
             color: #f7c59f;
-            line-height: 1.6;
+            line-height: 1.7;
         }
-        .highlight { color: #ffffff; }
+        .highlight { color: #ffffff; font-weight: 700; }
+        .cover-footer {
+            position: absolute;
+            bottom: 15mm;
+            left: 0;
+            right: 0;
+            font-size: 8pt;
+            letter-spacing: 2.5px;
+            color: rgba(223, 154, 87, 0.55);
+            text-transform: uppercase;
+        }
 
         .content-wrapper {
             background: rgba(36, 21, 21, 0.85);
             border: 1px solid rgba(223, 154, 87, 0.3);
             border-radius: 16px;
-            padding: 40px 45px;
-            margin: 40px 50px;
+            padding: 28px 34px;
+            margin: 12px 8px;
         }
         .content-title {
-            font-size: 20pt;
+            font-size: 19pt;
             font-weight: 700;
             color: #df9a57;
             text-align: center;
-            margin-bottom: 30px;
+            margin-bottom: 24px;
+            padding-bottom: 14px;
+            border-bottom: 1px solid rgba(223, 154, 87, 0.3);
             letter-spacing: 1px;
             text-transform: uppercase;
         }
@@ -527,15 +710,22 @@ GROUP_C_TEMPLATE = """<!DOCTYPE html>
 </head>
 <body>
     <div class="container cover">
+        <div class="cover-frame"></div>
         <img src="cards/uslugi/logo.png" class="logo-top" alt="Logo">
-        <!-- FIX (аудит 2026-11-10): удален битый egypt_head.png - файла нет в cards/uslugi, WeasyPrint рисовал пустое место -->
+        <div class="cover-emblem">✦</div>
         <div class="user-info-wrapper">
+            <div class="cover-kicker">ДРЕВНИЙ ОРАКУЛ</div>
+            <div class="cover-ritual-title">{{ section_name }}</div>
+            <div class="cover-divider">✦ ✦ ✦</div>
             <div class="user-info">
-                РИТУАЛ: <span class="highlight">{{ section_name }}</span><br>
-                ИМЯ: <span class="highlight">{{ user_name }}</span><br>
-                ТОЧКА ВХОДА: {{ birth_info }}
+                <div>ИМЯ: <span class="highlight">{{ user_name }}</span></div>
+                <div>ТОЧКА ВХОДА: <span class="highlight">{{ birth_info }}</span></div>
+                {% if character_name or current_date %}
+                <div>ПРОВОДНИК: <span class="highlight">{{ character_name }}</span>{% if current_date %} • {{ current_date }}{% endif %}</div>
+                {% endif %}
             </div>
         </div>
+        <div class="cover-footer">АНТИ-ТАР • САКРАЛЬНАЯ АНАЛИТИКА</div>
     </div>
     <div style="page-break-before: always;"></div>
 
@@ -602,10 +792,10 @@ GROUP_D_TEMPLATE = """<!DOCTYPE html>
             size: A4;
             margin: 14mm 14mm 16mm 14mm;
             @bottom-right {
-                content: counter(page);
+                content: counter(page) " / " counter(pages);
                 font-family: 'Lora', serif;
                 font-size: 8.5pt;
-                color: rgba(212, 175, 55, 0.5);
+                color: rgba(212, 175, 55, 0.55);
             }
         }
         @page :first {
@@ -629,59 +819,124 @@ GROUP_D_TEMPLATE = """<!DOCTYPE html>
         }
         .cover {
             height: 297mm;
+            width: 100%;
             position: relative;
-            padding-top: 40px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 22mm 18mm;
             text-align: center;
             box-sizing: border-box;
             overflow: hidden;
         }
+        .cover-frame {
+            position: absolute;
+            top: 10mm;
+            right: 10mm;
+            bottom: 10mm;
+            left: 10mm;
+            border: 1px solid rgba(38, 166, 154, 0.35);
+            border-radius: 14px;
+            box-shadow: inset 0 0 28px rgba(38, 166, 154, 0.12);
+            pointer-events: none;
+        }
         .logo-top {
             display: block;
-            width: 25%;
+            width: 120px;
+            max-width: 24%;
             margin: 0 auto 20px auto;
+        }
+        .cover-emblem {
+            width: 68px;
+            height: 68px;
+            border-radius: 50%;
+            border: 1.5px solid #26a69a;
+            background: rgba(9, 9, 26, 0.85);
+            box-shadow: 0 0 26px rgba(38, 166, 154, 0.4);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 24pt;
+            color: #26a69a;
+            margin: 0 auto 22px auto;
         }
         .astro-map-img {
             display: block;
-            max-width: 120mm;
-            max-height: 120mm;
-            margin: 30px auto;
+            max-width: 92mm;
+            max-height: 92mm;
+            margin: 0 auto 22px auto;
             border-radius: 12px;
             border: 2px solid #26a69a;
             box-shadow: 0 0 35px rgba(38, 166, 154, 0.5);
         }
         .user-info-wrapper {
-            position: absolute;
-            bottom: 40mm;
-            left: 50%;
-            transform: translateX(-50%);
+            position: relative;
             background: rgba(9, 9, 26, 0.9);
-            padding: 20px 60px;
-            border-radius: 12px;
-            border: 2px solid #26a69a;
-            box-shadow: 0 0 30px rgba(38, 166, 154, 0.4);
-            min-width: 440px;
+            padding: 22px 36px;
+            border-radius: 14px;
+            border: 1.5px solid #26a69a;
+            box-shadow: 0 0 30px rgba(38, 166, 154, 0.35);
+            width: 84%;
+            max-width: 480px;
+            margin: 0 auto;
+            box-sizing: border-box;
+        }
+        .cover-kicker {
+            font-size: 8.5pt;
+            letter-spacing: 3px;
+            color: #26a69a;
+            text-transform: uppercase;
+            margin-bottom: 6px;
+            font-weight: 700;
+        }
+        .cover-ritual-title {
+            font-size: 16pt;
+            font-weight: 700;
+            color: #ffffff;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+            margin-bottom: 10px;
+        }
+        .cover-divider {
+            color: #26a69a;
+            letter-spacing: 6px;
+            font-size: 11pt;
+            margin-bottom: 12px;
         }
         .user-info {
-            font-size: 13pt;
-            font-weight: 700;
+            font-size: 11.5pt;
+            font-weight: 400;
             color: #80cbc4;
-            line-height: 1.6;
+            line-height: 1.7;
         }
-        .highlight { color: #ffffff; }
+        .highlight { color: #ffffff; font-weight: 700; }
+        .cover-footer {
+            position: absolute;
+            bottom: 15mm;
+            left: 0;
+            right: 0;
+            font-size: 8pt;
+            letter-spacing: 2.5px;
+            color: rgba(38, 166, 154, 0.55);
+            text-transform: uppercase;
+        }
 
         .content-wrapper {
             background: rgba(18, 18, 38, 0.85);
             border: 1px solid rgba(38, 166, 154, 0.3);
             border-radius: 16px;
-            padding: 40px 45px;
-            margin: 40px 50px;
+            padding: 28px 34px;
+            margin: 12px 8px;
         }
         .content-title {
-            font-size: 20pt;
+            font-size: 19pt;
             font-weight: 700;
             color: #26a69a;
             text-align: center;
-            margin-bottom: 30px;
+            margin-bottom: 24px;
+            padding-bottom: 14px;
+            border-bottom: 1px solid rgba(38, 166, 154, 0.3);
             letter-spacing: 1px;
             text-transform: uppercase;
         }
@@ -724,15 +979,22 @@ GROUP_D_TEMPLATE = """<!DOCTYPE html>
 </head>
 <body>
     <div class="container cover">
+        <div class="cover-frame"></div>
         <img src="cards/uslugi/logo.png" class="logo-top" alt="Logo">
-        <!-- FIX (аудит 2026-11-10): удален битый astro_map.png - файла нет в cards/uslugi -->
+        <div class="cover-emblem">✦</div>
         <div class="user-info-wrapper">
+            <div class="cover-kicker">ЗВЕЗДНЫЙ РЕЗОНАНС</div>
+            <div class="cover-ritual-title">{{ section_name }}</div>
+            <div class="cover-divider">✦ ✦ ✦</div>
             <div class="user-info">
-                РИТУАЛ: <span class="highlight">{{ section_name }}</span><br>
-                ИМЯ: <span class="highlight">{{ user_name }}</span><br>
-                ТОЧКА ВХОДА: {{ birth_info }}
+                <div>ИМЯ: <span class="highlight">{{ user_name }}</span></div>
+                <div>ТОЧКА ВХОДА: <span class="highlight">{{ birth_info }}</span></div>
+                {% if character_name or current_date %}
+                <div>ПРОВОДНИК: <span class="highlight">{{ character_name }}</span>{% if current_date %} • {{ current_date }}{% endif %}</div>
+                {% endif %}
             </div>
         </div>
+        <div class="cover-footer">АНТИ-ТАР • САКРАЛЬНАЯ АНАЛИТИКА</div>
     </div>
     <div style="page-break-before: always;"></div>
 
@@ -800,10 +1062,10 @@ GROUP_E_TEMPLATE = """<!DOCTYPE html>
             size: A4;
             margin: 14mm 14mm 16mm 14mm;
             @bottom-right {
-                content: counter(page);
+                content: counter(page) " / " counter(pages);
                 font-family: 'Lora', serif;
                 font-size: 8.5pt;
-                color: rgba(212, 175, 55, 0.5);
+                color: rgba(212, 175, 55, 0.55);
             }
         }
         @page :first {
@@ -827,16 +1089,47 @@ GROUP_E_TEMPLATE = """<!DOCTYPE html>
         }
         .cover {
             height: 297mm;
+            width: 100%;
             position: relative;
-            padding-top: 40px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 22mm 18mm;
             text-align: center;
             box-sizing: border-box;
             overflow: hidden;
         }
+        .cover-frame {
+            position: absolute;
+            top: 10mm;
+            right: 10mm;
+            bottom: 10mm;
+            left: 10mm;
+            border: 1px solid rgba(244, 212, 140, 0.35);
+            border-radius: 14px;
+            box-shadow: inset 0 0 28px rgba(212, 175, 55, 0.12);
+            pointer-events: none;
+        }
         .logo-top {
             display: block;
-            width: 28%;
-            margin: 0 auto 10px auto;
+            width: 120px;
+            max-width: 24%;
+            margin: 0 auto 20px auto;
+        }
+        .cover-emblem {
+            width: 68px;
+            height: 68px;
+            border-radius: 50%;
+            border: 1.5px solid #f4d48c;
+            background: rgba(20, 15, 35, 0.85);
+            box-shadow: 0 0 28px rgba(212, 175, 55, 0.45);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 24pt;
+            color: #f4d48c;
+            margin: 0 auto 22px auto;
         }
         .head-img {
             display: block;
@@ -847,61 +1140,99 @@ GROUP_E_TEMPLATE = """<!DOCTYPE html>
             margin: 0 auto;
         }
         .user-info-wrapper {
-            position: absolute;
-            bottom: 40mm;
-            left: 50%;
-            transform: translateX(-50%);
-            background: rgba(20, 15, 35, 0.85);
-            padding: 18px 75px;
-            border-radius: 16px;
-            box-shadow: 0 0 45px rgba(212, 175, 55, 0.78);
-            min-width: 460px;
-            max-width: 520px;
+            position: relative;
+            background: rgba(20, 15, 35, 0.9);
+            padding: 22px 36px;
+            border-radius: 14px;
+            border: 1.5px solid rgba(244, 212, 140, 0.75);
+            box-shadow: 0 0 36px rgba(212, 175, 55, 0.35);
+            width: 84%;
+            max-width: 480px;
+            margin: 0 auto;
+            box-sizing: border-box;
+        }
+        .cover-kicker {
+            font-size: 8.5pt;
+            letter-spacing: 3px;
+            color: #f4d48c;
+            text-transform: uppercase;
+            margin-bottom: 6px;
+            font-weight: 700;
+        }
+        .cover-ritual-title {
+            font-size: 16pt;
+            font-weight: 700;
+            color: #ffffff;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+            margin-bottom: 10px;
+        }
+        .cover-divider {
+            color: #f4d48c;
+            letter-spacing: 6px;
+            font-size: 11pt;
+            margin-bottom: 12px;
         }
         .user-info {
-            font-size: 14pt;
-            font-weight: 700;
-            color: #f4d48c;
-            line-height: 1.65;
-            letter-spacing: 0.5px;
+            font-size: 11.5pt;
+            font-weight: 400;
+            color: #e6d5b8;
+            line-height: 1.7;
+            letter-spacing: 0.3px;
         }
-        .highlight { color: #ffe8a3; }
+        .highlight { color: #ffe8a3; font-weight: 700; }
+        .cover-footer {
+            position: absolute;
+            bottom: 15mm;
+            left: 0;
+            right: 0;
+            font-size: 8pt;
+            letter-spacing: 2.5px;
+            color: rgba(244, 212, 140, 0.55);
+            text-transform: uppercase;
+        }
 
         .content-wrapper {
-            background: rgba(20, 15, 35, 0.7);
-            border-radius: 20px;
-            padding: 45px 50px;
-            margin: 60px 50px;
-            box-shadow: 0 12px 45px rgba(0,0,0,0.7);
+            background: rgba(20, 15, 35, 0.78);
+            border: 1px solid rgba(244, 212, 140, 0.25);
+            border-radius: 18px;
+            padding: 28px 34px;
+            margin: 12px 8px;
+            box-shadow: 0 12px 45px rgba(0,0,0,0.65);
         }
         .content-title {
-            font-size: 22pt;
+            font-size: 19pt;
             font-weight: 700;
             color: #f4d48c;
             text-align: center;
-            margin-bottom: 30px;
-            letter-spacing: 1.6px;
+            margin-bottom: 24px;
+            padding-bottom: 14px;
+            border-bottom: 1px solid rgba(244, 212, 140, 0.3);
+            letter-spacing: 1.2px;
             text-transform: uppercase;
         }
         .panel {
-            background: rgba(30, 20, 45, 0.6);
-            border-radius: 16px;
-            padding: 26px 30px;
-            margin: 42px 0;
-            box-shadow: 0 10px 30px rgba(0,0,0,0.6);
+            background: rgba(30, 20, 45, 0.68);
+            border-left: 4px solid #f4d48c;
+            border-radius: 10px;
+            padding: 20px 24px;
+            margin: 22px 0;
+            box-shadow: 0 8px 24px rgba(0,0,0,0.45);
+            orphans: 3;
+            widows: 3;
         }
         .panel h3 {
-            font-size: 14pt;
+            font-size: 13.5pt;
             font-weight: 700;
             color: #ffe8a3;
             margin-top: 0;
-            margin-bottom: 14px;
+            margin-bottom: 10px;
             text-transform: uppercase;
-            letter-spacing: 1px;
+            letter-spacing: 0.8px;
         }
         .panel p {
-            font-size: 16pt;
-            line-height: 1.6;
+            font-size: 12.5pt;
+            line-height: 1.68;
             margin: 0;
             text-align: justify;
         }
@@ -955,15 +1286,22 @@ GROUP_E_TEMPLATE = """<!DOCTYPE html>
 </head>
 <body>
     <div class="container cover">
+        <div class="cover-frame"></div>
         <img src="cards/uslugi/logo.png" class="logo-top" alt="Logo">
-        <!-- FIX (аудит 2026-11-10): удален битый taro_head.png - файла нет в cards/uslugi -->
+        <div class="cover-emblem">✦</div>
         <div class="user-info-wrapper">
+            <div class="cover-kicker">САКРАЛЬНОЕ ОТКРОВЕНИЕ</div>
+            <div class="cover-ritual-title">{{ section_name }}</div>
+            <div class="cover-divider">✦ ✦ ✦</div>
             <div class="user-info">
-                РИТУАЛ: <span class="highlight">{{ section_name }}</span><br>
-                ИМЯ: <span class="highlight">{{ user_name }}</span><br>
-                ТОЧКА ВХОДА: {{ birth_info }}
+                <div>ИМЯ: <span class="highlight">{{ user_name }}</span></div>
+                <div>ТОЧКА ВХОДА: <span class="highlight">{{ birth_info }}</span></div>
+                {% if character_name or current_date %}
+                <div>ПРОВОДНИК: <span class="highlight">{{ character_name }}</span>{% if current_date %} • {{ current_date }}{% endif %}</div>
+                {% endif %}
             </div>
         </div>
+        <div class="cover-footer">АНТИ-ТАР • САКРАЛЬНАЯ АНАЛИТИКА</div>
     </div>
     <div style="page-break-before: always;"></div>
 
@@ -1086,40 +1424,69 @@ TAROT_SPREAD_TEMPLATE = """<!DOCTYPE html>
         /* ---------------- COVER PAGE ---------------- */
         .cover {
             height: 297mm;
+            width: 100%;
             position: relative;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
             text-align: center;
             box-sizing: border-box;
-            padding-top: 25px;
+            padding: 20mm 18mm;
             page-break-inside: avoid;
             overflow: hidden;
         }
+        .cover-frame {
+            position: absolute;
+            top: 10mm;
+            right: 10mm;
+            bottom: 10mm;
+            left: 10mm;
+            border: 1px solid rgba(212, 175, 55, 0.35);
+            border-radius: 14px;
+            box-shadow: inset 0 0 28px rgba(212, 175, 55, 0.12);
+            pointer-events: none;
+        }
         .cover-logo {
             display: block;
-            width: 22%;
-            max-width: 120px;
-            margin: 0 auto 10px auto;
+            width: 115px;
+            max-width: 22%;
+            margin: 0 auto 16px auto;
         }
         .cover-art-box {
-            margin: 10px auto 18px auto;
+            margin: 0 auto 20px auto;
             text-align: center;
         }
         .cover-art {
-            max-width: 95mm;
-            max-height: 95mm;
+            max-width: 90mm;
+            max-height: 90mm;
             border-radius: 14px;
             border: 3px solid #d4af37;
-            box-shadow: 0 0 35px rgba(212, 175, 55, 0.55);
+            box-shadow: 0 0 35px rgba(212, 175, 55, 0.5);
             object-fit: contain;
             display: inline-block;
         }
         .cover-badge {
-            background: rgba(18, 12, 28, 0.9);
-            border: 2px solid #d4af37;
+            position: relative;
+            background: rgba(18, 12, 28, 0.92);
+            border: 1.5px solid #d4af37;
             border-radius: 14px;
-            box-shadow: 0 0 35px rgba(212, 175, 55, 0.45);
-            padding: 16px 36px;
+            box-shadow: 0 0 35px rgba(212, 175, 55, 0.4);
+            padding: 20px 36px;
             margin: 0 auto;
-            max-width: 500px;
+            width: 84%;
+            max-width: 490px;
+            box-sizing: border-box;
+        }
+        .cover-footer {
+            position: absolute;
+            bottom: 15mm;
+            left: 0;
+            right: 0;
+            font-size: 8pt;
+            letter-spacing: 2.5px;
+            color: rgba(212, 175, 55, 0.55);
+            text-transform: uppercase;
         }
         .cover-ritual-type {
             font-size: 11pt;
@@ -1425,6 +1792,7 @@ TAROT_SPREAD_TEMPLATE = """<!DOCTYPE html>
 <body>
     <!-- 1. COVER PAGE -->
     <div class="cover">
+        <div class="cover-frame"></div>
         <img src="cards/uslugi/logo.png" class="cover-logo" alt="Logo">
         {% if spread_cover %}
         <div class="cover-art-box">
@@ -1441,6 +1809,7 @@ TAROT_SPREAD_TEMPLATE = """<!DOCTYPE html>
                 <div>ПРОВОДНИК: <strong>{{ character_name }}</strong> • {{ current_date }}</div>
             </div>
         </div>
+        <div class="cover-footer">АНТИ-ТАР • САКРАЛЬНАЯ АНАЛИТИКА</div>
     </div>
 
     <!-- 2. CARDS GALLERY / OVERVIEW PAGE -->
