@@ -2217,14 +2217,19 @@ main > .section:nth-of-type(even) {
 /* ==========================================================================
    FAQ & Final CTA & Footer
    ========================================================================== */
+#faq {
+  background:
+    linear-gradient(180deg, rgba(9, 8, 19, 0.42), rgba(9, 8, 19, 0.58)),
+    url('assets/bg/Expanding_image_and_changing_angle_1d049100.jpg') center / cover no-repeat;
+}
+
 .faq-list {
   display: grid;
   gap: 14px;
 }
 
 .faq-item {
-  background: linear-gradient(135deg, rgba(31, 27, 56, 0.50), rgba(19, 17, 36, 0.62));
-  backdrop-filter: blur(10px);
+  background: linear-gradient(135deg, rgba(19, 17, 34, 0.34), rgba(11, 10, 20, 0.46));
   border: 1px solid var(--border);
   border-radius: var(--radius-sm);
   padding: 20px 24px;
@@ -2234,7 +2239,7 @@ main > .section:nth-of-type(even) {
 
 .faq-item[open] {
   border-color: var(--border-strong);
-  background: linear-gradient(135deg, rgba(40, 34, 72, 0.60), rgba(22, 19, 42, 0.70));
+  background: linear-gradient(135deg, rgba(24, 21, 44, 0.46), rgba(14, 12, 26, 0.58));
 }
 
 .faq-item summary {
