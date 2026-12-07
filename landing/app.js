@@ -1583,6 +1583,27 @@ document.addEventListener('keydown', (e) => {
   }
 });
 
+// Sticky/fixed header scroll state (transparent + large logo at top -> compact glass on scroll)
+const siteHeader = document.querySelector('.header');
+if (siteHeader) {
+  let headerTicking = false;
+  const syncHeaderScrollState = () => {
+    headerTicking = false;
+    siteHeader.classList.toggle('is-scrolled', window.scrollY > 24);
+  };
+  syncHeaderScrollState();
+  window.addEventListener(
+    'scroll',
+    () => {
+      if (!headerTicking) {
+        headerTicking = true;
+        window.requestAnimationFrame(syncHeaderScrollState);
+      }
+    },
+    { passive: true },
+  );
+}
+
 // Mobile burger menu
 const mobileMenuBtn = document.getElementById('mobileMenuBtn');
 const mobileNav = document.getElementById('mobileNav');
