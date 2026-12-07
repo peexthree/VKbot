@@ -1,11 +1,27 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" fill="none">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="24" height="24" fill="none">
   <defs>
-    <linearGradient id="sp" x1="4" y1="4" x2="28" y2="28" gradientUnits="userSpaceOnUse">
-      <stop stop-color="#c084fc"/>
-      <stop offset="1" stop-color="#ebc16c"/>
+    <linearGradient id="antitar-sparkles-gold" x1="2" y1="2" x2="22" y2="22" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#f3cd7a"/>
+      <stop offset="55%" stop-color="#ebc16c"/>
+      <stop offset="100%" stop-color="#a78bfa"/>
     </linearGradient>
+    <radialGradient id="antitar-sparkles-glow" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#f3cd7a" stop-opacity="0.45"/>
+      <stop offset="100%" stop-color="#ebc16c" stop-opacity="0"/>
+    </radialGradient>
   </defs>
-  <path d="M16 3l2.6 7.4L26 13l-7.4 2.6L16 23l-2.6-7.4L6 13l7.4-2.6L16 3z" stroke="url(#sp)" stroke-width="2" stroke-linejoin="round" fill="url(#sp)" fill-opacity="0.18"/>
-  <path d="M24.5 20l1 2.5 2.5 1-2.5 1-1 2.5-1-2.5-2.5-1 2.5-1 1-2.5z" fill="#ebc16c"/>
-  <circle cx="7" cy="23" r="1.5" fill="#c084fc"/>
+  <style>
+    .sp-main { transform-box: fill-box; transform-origin: center; animation: antitar-sp-pulse 2.6s ease-in-out infinite; }
+    .sp-s1 { transform-box: fill-box; transform-origin: center; animation: antitar-sp-twinkle 2.2s ease-in-out infinite 0.4s; }
+    .sp-s2 { transform-box: fill-box; transform-origin: center; animation: antitar-sp-twinkle 2.2s ease-in-out infinite 1.2s; }
+    .sp-aura { transform-box: fill-box; transform-origin: center; animation: antitar-sp-aura 2.6s ease-in-out infinite; }
+    @keyframes antitar-sp-pulse { 0%, 100% { transform: scale(1); opacity: 0.9; } 50% { transform: scale(1.09); opacity: 1; } }
+    @keyframes antitar-sp-twinkle { 0%, 100% { transform: scale(0.75); opacity: 0.45; } 50% { transform: scale(1.18); opacity: 1; } }
+    @keyframes antitar-sp-aura { 0%, 100% { transform: scale(0.85); opacity: 0.3; } 50% { transform: scale(1.22); opacity: 0.72; } }
+    @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
+  </style>
+  <circle class="sp-aura" cx="11" cy="11.5" r="7" fill="url(#antitar-sparkles-glow)"/>
+  <path class="sp-main" d="M11 3.2L12.75 9.25L18.8 11L12.75 12.75L11 18.8L9.25 12.75L3.2 11L9.25 9.25L11 3.2Z" stroke="url(#antitar-sparkles-gold)" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" fill="#ebc16c" fill-opacity="0.16"/>
+  <path class="sp-s1" d="M18.5 3.5L19.2 5.3L21 6L19.2 6.7L18.5 8.5L17.8 6.7L16 6L17.8 5.3L18.5 3.5Z" stroke="#f3cd7a" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" fill="#f3cd7a" fill-opacity="0.25"/>
+  <path class="sp-s2" d="M18 15.8L18.55 17.25L20 17.8L18.55 18.35L18 19.8L17.45 18.35L16 17.8L17.45 17.25L18 15.8Z" stroke="#a78bfa" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" fill="#8b5cf6" fill-opacity="0.25"/>
 </svg>

@@ -619,7 +619,8 @@ const I18N = {
     page_title: 'АНТИ-ТАР — 20 ИИ-наставников, Таро, Окуломантия и Хиромантия',
     nav_examples: 'Примеры ИИ',
     nav_showcase: 'Каталог',
-    nav_demo: 'Как работает',
+    nav_demo: 'Призрачный UI',
+    nav_tech: 'Технологии',
     nav_ritual: 'Карта Дня',
     nav_pricing: 'Тарифы',
     nav_faq: 'FAQ',
@@ -627,31 +628,48 @@ const I18N = {
     btn_start_tg: 'Telegram',
     hero_badge: 'VK • Telegram • Mini App',
     hero_title: 'Твой личный <span>ИИ-оракул</span> и 20 наставников без воды',
-    hero_sub: 'Расклады Таро, разбор по фото ладони и глаз, синастрия и PDF-отчёты. Один аккаунт синхронизирует прогресс между VK и Telegram.',
+    hero_sub: 'Персональные расклады Таро, сканер ладони и глаз по фото и PDF-отчёты за 15 секунд — в одном чате без спама.',
     cta_vk_bot: 'Открыть в VK',
     cta_tg_bot: 'Открыть в Telegram',
-    chip_free: 'Старт 0 ₽ и 50 ✨',
-    chip_personas: '20 ИИ-наставников',
-    chip_deck: '78 карт Таро',
+    trust_1_t: 'Старт 0 ₽ + 50 ✨',
+    trust_1_d: 'Без привязки карты',
+    trust_2_t: 'Без автосписаний',
+    trust_2_d: 'Оплата строго после ответа',
+    trust_3_t: '78 Арканов + 20 ИИ',
+    trust_3_d: 'Единый аккаунт VK и TG',
     hero_tab_tarot: 'Таро 78',
     hero_tab_persona: 'Наставник',
     hero_tab_photo: 'По фото',
     sim_brand: 'АНТИ-ТАР',
-    sim_btn_olesya: 'Олеся',
-    sim_btn_cherevatov: 'Череватов',
-    sim_btn_oculomancy: 'По глазам',
-    sim_btn_hiro: 'По ладони',
+    sim_btn_menu: 'Главное меню',
+    sim_btn_tarot: 'Расклад Таро',
+    sim_btn_scan: 'Скан по фото',
+    sim_btn_pdf: 'PDF-отчёт',
     sim_btn_vk: 'Открыть VK',
     sim_btn_tg: 'Telegram',
     demo_eyebrow: 'ПРИЗРАЧНЫЙ ИНТЕРФЕЙС',
-    demo_title: 'Работает как приложение прямо в чате',
-    demo_sub: 'Бот не спамит десятками сообщений — он обновляет одно интерактивное окно с крупными иллюстрациями.',
+    demo_title: 'Одно живое окно вместо 30 сообщений в чате',
+    demo_sub: 'Покликайте кнопки на экране слева: бот не заваливает переписку, а мгновенно перерисовывает одно сообщение — от меню до скана и PDF.',
     demo_s1_t: 'Чистый чат без спама',
-    demo_s1_d: 'Одно окно на всё: от выбора колоды до оплаты и сохранения разбора.',
-    demo_s2_t: 'Сканер по фото ладони и глаз',
-    demo_s2_d: 'Отправьте фото в чат — ИИ разберёт линии и сразу удалит снимок.',
-    demo_s3_t: 'Гримуар и PDF-отчёты',
-    demo_s3_d: 'Собирайте 78 карт в коллекцию и скачивайте глубокие расклады в PDF.',
+    demo_s1_d: 'Меню, выбор колоды, оплата и результат работают в одном редактируемом сообщении.',
+    demo_s2_t: 'Окуломантия по фото глаза',
+    demo_s2_d: 'Анализ взгляда и радужки за секунды — снимок удаляется сразу после ответа.',
+    demo_s3_t: 'Хиромантия по фото ладони',
+    demo_s3_d: 'Разбор линий судьбы, ума и сердца с персональными рекомендациями.',
+    demo_s4_t: 'Гримуар 78 карт и PDF',
+    demo_s4_d: 'Собирайте коллекцию Арканов и выгружайте глубокие расклады в PDF.',
+    tech_kicker: 'ТЕХНОЛОГИИ И ПРОДУКТ',
+    tech_title: 'Под капотом — скорость, память и честный биллинг',
+    tech_sub: 'Не шаблонный чат-бот, а полноценная ИИ-система с контекстной памятью и PDF-генератором.',
+    tech_c1_t: 'Ghost UI движок',
+    tech_c1_d: 'Интерфейс редактирует одно активное окно и блокирует двойные списания через Redis-локи.',
+    tech_c2_t: 'Память по тегам',
+    tech_c2_d: 'Наставник помнит ваши ключевые события и прошлые расклады — не нужно объяснять всё заново.',
+    tech_c3_t: 'Честный биллинг',
+    tech_c3_d: 'Курс 10 ✨ = 1 ₽. Энергия списывается строго после того, как ИИ успешно выдал ответ.',
+    tech_c4_t: 'PDF-отчёты и Гримуар',
+    tech_c4_d: 'Глубокие разборы (до 20 Арканов) сохраняются в оформленный PDF-документ прямо в чат.',
+    pdf_label: 'Пример PDF-отчёта · VIP 20 Арканов',
     examples_kicker: 'КАК ОТВЕЧАЕТ ИИ',
     examples_title: 'Один вопрос — три разных характера',
     examples_sub: 'Выбирайте наставника под настроение: от тёплой поддержки до жёсткого разбора.',
@@ -730,7 +748,8 @@ const I18N = {
     page_title: 'ANTI-TAR — 20 AI Mentors, Tarot, Oculomancy & Palmistry',
     nav_examples: 'AI Samples',
     nav_showcase: 'Catalog',
-    nav_demo: 'How It Works',
+    nav_demo: 'Ghost UI',
+    nav_tech: 'Tech',
     nav_ritual: 'Daily Card',
     nav_pricing: 'Pricing',
     nav_faq: 'FAQ',
@@ -738,31 +757,48 @@ const I18N = {
     btn_start_tg: 'Telegram',
     hero_badge: 'VK • Telegram • Mini App',
     hero_title: 'Your personal <span>AI Oracle</span> & 20 mentors — zero fluff',
-    hero_sub: 'Tarot spreads, eye & palm photo analysis, synastry, and PDF reports. One synced account across VK and Telegram.',
+    hero_sub: 'Personal Tarot spreads, eye & palm photo scanner, and PDF reports in 15 seconds — inside one spam-free chat.',
     cta_vk_bot: 'Open in VK',
     cta_tg_bot: 'Open in Telegram',
-    chip_free: '0 ₽ start & 50 ✨',
-    chip_personas: '20 AI Mentors',
-    chip_deck: '78 Tarot Cards',
+    trust_1_t: '0 ₽ Start + 50 ✨',
+    trust_1_d: 'No card required',
+    trust_2_t: 'No auto-charges',
+    trust_2_d: 'Charged only after reply',
+    trust_3_t: '78 Arcana + 20 AI',
+    trust_3_d: 'Synced VK & TG account',
     hero_tab_tarot: '78 Tarot',
     hero_tab_persona: 'Mentor AI',
     hero_tab_photo: 'Photo Scan',
     sim_brand: 'ANTI-TAR',
-    sim_btn_olesya: 'Olesya',
-    sim_btn_cherevatov: 'Cherevatov',
-    sim_btn_oculomancy: 'Eyes Scan',
-    sim_btn_hiro: 'Palm Scan',
+    sim_btn_menu: 'Main Menu',
+    sim_btn_tarot: 'Tarot Spread',
+    sim_btn_scan: 'Photo Scan',
+    sim_btn_pdf: 'PDF Report',
     sim_btn_vk: 'Open VK',
     sim_btn_tg: 'Telegram',
     demo_eyebrow: 'GHOST INTERFACE',
-    demo_title: 'Feels like a native app right inside chat',
-    demo_sub: 'Instead of flooding your chat, the bot updates one interactive window with large illustrations.',
+    demo_title: 'One live window instead of 30 chat messages',
+    demo_sub: 'Click the buttons on the left: the bot never floods your chat and smoothly rewrites a single message from menu to scan and PDF.',
     demo_s1_t: 'Clean chat, zero spam',
-    demo_s1_d: 'One active window for everything: from choosing a deck to saving your reading.',
-    demo_s2_t: 'Eye & palm photo scanner',
-    demo_s2_d: 'Send a photo in chat — AI analyzes the lines and deletes the image right after replying.',
-    demo_s3_t: 'Grimoire & PDF reports',
-    demo_s3_d: 'Collect all 78 Tarot cards and export deep spreads as glossy PDFs.',
+    demo_s1_d: 'Menu, deck selection, billing, and results stay inside one editable window.',
+    demo_s2_t: 'Eye photo oculomancy',
+    demo_s2_d: 'Reads gaze and iris patterns in seconds — photo deleted right after reply.',
+    demo_s3_t: 'Palm photo palmistry',
+    demo_s3_d: 'Detailed reading of life, head, and heart lines with personal advice.',
+    demo_s4_t: '78-card Grimoire & PDF',
+    demo_s4_d: 'Collect Arcana and export deep spreads into formatted PDF documents.',
+    tech_kicker: 'TECHNOLOGY & PRODUCT',
+    tech_title: 'Under the hood: speed, memory & fair billing',
+    tech_sub: 'Not a template chatbot — a full AI platform with tag memory and a PDF engine.',
+    tech_c1_t: 'Ghost UI Engine',
+    tech_c1_d: 'Edits one active window in place and prevents double charges via Redis locks.',
+    tech_c2_t: 'Tag Memory',
+    tech_c2_d: 'Your mentor remembers key life events and past readings — no repeating yourself.',
+    tech_c3_t: 'Fair Billing',
+    tech_c3_d: 'Rate 10 ✨ = 1 ₽. Energy is deducted strictly after the AI delivers a reply.',
+    tech_c4_t: 'PDF Reports & Grimoire',
+    tech_c4_d: 'Deep spreads (up to 20 Arcana) export directly to chat as polished PDF files.',
+    pdf_label: 'Sample PDF Report · VIP 20 Arcana',
     examples_kicker: 'HOW AI REPLIES',
     examples_title: 'One question — three distinct personalities',
     examples_sub: 'Pick a mentor for your mood: from warm support to unfiltered reality checks.',
@@ -937,7 +973,7 @@ const LEGAL_HTML = {
 let currentLang = 'ru';
 let currentPersonaFilter = 'all';
 let currentSpreadFilter = 'all';
-let currentSimKey = 'olesya';
+let currentSimKey = 'menu';
 let currentCard = null;
 let cardDrawn = false;
 
@@ -947,53 +983,87 @@ const CAT_LABELS = {
 };
 
 const SIM_STATES = {
-  olesya: {
-    img: 'assets/personas/o.webp',
-    title_ru: '🌸 Олеся Ивонченко на связи',
-    title_en: '🌸 Olesya Ivonchenko Online',
-    text_ru: '«Девочки-и-и! Выбери любой раздел прямо здесь — окно обновится на месте, без спама в чате.»',
-    text_en: '«Hey there! Pick any section right here — the window updates in place with zero chat spam.»',
-    status: 'GHOST_UI // OLESYA',
+  menu: {
+    img: 'assets/services/ANTITARO.webp',
+    title_ru: 'Главное меню · Баланс: 50 ✨',
+    title_en: 'Main Menu · Balance: 50 ✨',
+    text_ru: 'Активный наставник: Олеся Ивонченко. Нажми любую кнопку ниже — это же сообщение мгновенно перерисуется без спама в ленте.',
+    text_en: 'Active mentor: Olesya Ivonchenko. Tap any button below — this single message morphs in place with zero chat spam.',
+    status: 'GHOST UI · MENU',
+    log_ru: 'Окно обновлено: Главное меню (сообщений в чате: 1)',
+    log_en: 'Window updated: Main Menu (chat messages: 1)',
+    tags_ru: ['Контекст: Любовь', 'Спам: 0 сообщений'],
+    tags_en: ['Context: Love', 'Spam: 0 messages'],
   },
-  cherevatov: {
-    img: 'assets/personas/grok-2a2bd6a5-79e8-4a4a-ac02-133893f07f50.webp',
-    title_ru: '🕯 Влад Череватов • Скин активен',
-    title_en: '🕯 Vlad Cherevatov • Skin Active',
-    text_ru: '«Толик нашептал: хватит ходить вокруг да около. Задай прямой вопрос и забери свою силу.»',
-    text_en: '«Tolik whispered: stop beating around the bush. Ask directly and claim your power.»',
-    status: 'GHOST_UI // CHEREVATOV',
+  tarot: {
+    img: 'assets/cards/35.webp',
+    title_ru: 'Расклад «Триада Любви» · Выпал Король Жезлов',
+    title_en: 'Love Triad Spread · King of Wands Drawn',
+    text_ru: 'ИИ-разбор готов: «Он настроен решительно, но ждёт твоего знака. Пиши легко и уверенно — инициатива сработает.»',
+    text_en: 'AI reading ready: «He feels strong attraction and waits for a signal. Drop a light, confident message.»',
+    status: 'GHOST UI · TAROT',
+    log_ru: 'Окно перерисовано за 0.1с — без нового сообщения',
+    log_en: 'Window redrawn in 0.1s — no new chat message',
+    tags_ru: ['Тег сохранён: Отношения', 'Списано: 400 ✨'],
+    tags_en: ['Tag saved: Relationships', 'Charged: 400 ✨'],
   },
-  oculomancy: {
-    img: 'assets/services/Purple_demon_performing_oculomancy_202607121938.webp',
-    title_ru: '👁 Окуломантия: Зеркало души',
-    title_en: '👁 Oculomancy: Mirror of the Soul',
-    text_ru: '«Загрузи чёткое фото своих глаз при дневном свете — ИИ считает уровень напряжения и скрытый ресурс.»',
-    text_en: '«Upload a clear daylight photo of your eyes — AI reads tension levels and hidden reserves.»',
-    status: 'GHOST_UI // PHOTO_SCAN',
-  },
-  hiro: {
+  scan: {
     img: 'assets/services/hiro.webp',
-    title_ru: '✋ Хиромантия по фото',
-    title_en: '✋ Palm Reading by Photo',
-    text_ru: '«Сфотографируй ведущую ладонь — я разберу линии жизни, ума, сердца и ключевые развилки.»',
-    text_en: '«Snap a photo of your dominant palm — I will read your life, head, and heart lines.»',
-    status: 'GHOST_UI // PALM_AI',
+    title_ru: 'Фото-сканер · Хиромантия и Окуломантия',
+    title_en: 'Photo Scanner · Palmistry & Oculomancy',
+    text_ru: 'Линия сердца чёткая, выраженный холм Юпитера — сильная лидерская энергия. Оригинал фото удалён с сервера сразу после ответа.',
+    text_en: 'Clear heart line and strong Mount of Jupiter — leadership energy. Original photo deleted immediately after reply.',
+    status: 'GHOST UI · SCANNER',
+    log_ru: 'Анализ завершён · Фото удалено, окно обновлено',
+    log_en: 'Scan complete · Photo deleted, window updated',
+    tags_ru: ['Приватность: Фото удалено', 'Точность: Vision AI'],
+    tags_en: ['Privacy: Photo deleted', 'Engine: Vision AI'],
+  },
+  pdf: {
+    img: 'assets/ui/pdf-preview-mockup.webp',
+    title_ru: 'PDF-отчёт «20 Арканов» сформирован',
+    title_en: 'PDF Report «20 Arcana» Generated',
+    text_ru: 'Готовый 8-страничный разбор с картами, позициями и советами наставника отправлен в чат одним файлом.',
+    text_en: 'Polished 8-page spread report with card artwork and mentor guidance delivered directly as a PDF file.',
+    status: 'GHOST UI · PDF',
+    log_ru: 'PDF прикреплён в это же окно без спама',
+    log_en: 'PDF attached inside the same window',
+    tags_ru: ['Формат: PDF A4', 'Гримуар: +3 карты'],
+    tags_en: ['Format: PDF A4', 'Grimoire: +3 cards'],
   },
 };
 
 function renderSim(key) {
   currentSimKey = key;
-  const state = SIM_STATES[key];
-  if (!state) return;
+  const state = SIM_STATES[key] || SIM_STATES.menu;
   document.querySelectorAll('[data-sim]').forEach((b) => b.classList.toggle('active', b.dataset.sim === key));
   const img = document.getElementById('simImg');
   const title = document.getElementById('simTitle');
   const text = document.getElementById('simText');
   const status = document.getElementById('simStatus');
+  const logEl = document.getElementById('simActionLog');
+  const tagsEl = document.getElementById('simMetaTags');
+  const msgCard = document.getElementById('simMsgCard');
+  const morphBar = document.getElementById('ghostMorphBar');
+
   if (img) img.src = state.img;
   if (title) title.textContent = currentLang === 'ru' ? state.title_ru : state.title_en;
   if (text) text.textContent = currentLang === 'ru' ? state.text_ru : state.text_en;
   if (status) status.textContent = state.status;
+  if (logEl) logEl.textContent = currentLang === 'ru' ? state.log_ru : state.log_en;
+  if (tagsEl) {
+    const tags = currentLang === 'ru' ? state.tags_ru : state.tags_en;
+    tagsEl.innerHTML = tags.map((t) => `<span class="vk-meta-chip">${t}</span>`).join('');
+  }
+  if (msgCard) {
+    msgCard.classList.remove('is-morphing');
+    void msgCard.offsetWidth;
+    msgCard.classList.add('is-morphing');
+  }
+  if (morphBar) {
+    morphBar.classList.add('is-flash');
+    setTimeout(() => morphBar.classList.remove('is-flash'), 450);
+  }
 }
 
 function renderMarquee() {
@@ -1536,7 +1606,7 @@ if (typeof gsap !== 'undefined' && typeof ScrollTrigger !== 'undefined') {
     });
 
     gsap.utils.toArray('.section').forEach((sec) => {
-      const targets = sec.querySelectorAll('.section-header, .demo-grid, .examples-grid, .ritual-panel, .pricing-grid, .bento-card, .faq-list, .cta-box');
+      const targets = sec.querySelectorAll('.section-header, .demo-grid, .examples-grid, .tech-layout, .ritual-panel, .pricing-grid, .faq-list, .cta-box');
       if (!targets.length) return;
       gsap.from(targets, {
         y: 22,

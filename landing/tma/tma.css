@@ -1284,6 +1284,23 @@ body.focused-view .app-shell {
   text-align: center;
 }
 
+.tma-pill-icon {
+  flex-shrink: 0;
+  display: block;
+}
+
+.nav-svg {
+  display: block;
+  opacity: 0.72;
+  transition: opacity 0.18s ease, transform 0.18s ease;
+}
+
+.nav-item.active .nav-svg {
+  opacity: 1;
+  transform: scale(1.08);
+  filter: drop-shadow(0 0 8px rgba(235, 193, 108, 0.45));
+}
+
 @media (prefers-reduced-motion: reduce) {
   .card-3d-inner,
   .pick-card-inner {
