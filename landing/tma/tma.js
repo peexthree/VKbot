@@ -187,15 +187,59 @@
     return Array.isArray(window.TAROT_DECK) ? window.TAROT_DECK : [];
   }
 
-  function findCardById(id) {
+  function stripHtml(raw) {
+    if (!raw) return "";
+    return String(raw)
+      .replace(/<br\s*\/?>/gi, "\n")
+      .replace(/<\/p>/gi, "\n\n")
+      .replace(/<[^>]+>/g, "")
+      .replace(/\n{3,}/g, "\n\n")
+      .trim();
+  }
+
+  function findCardById(ref) {
     const deck = getDeck();
-    return deck.find((c) => Number(c.id) === Number(id)) || deck[0] || {
+    const fallback = deck[0] || {
       id: 0,
       name_ru: "Шут",
       sub_ru: "Новые начала",
       desc_ru: "Спонтанность, риск, прыжок веры.",
       name_en: "The Fool"
     };
+    if (ref === undefined || ref === null || ref === "") return fallback;
+
+    if (typeof ref === "object") {
+      if (ref.id !== undefined || ref.card_id !== undefined) {
+        return findCardById(ref.id !== undefined ? ref.id : ref.card_id);
+      }
+      if (ref.name_ru || ref.name) {
+        return findCardById(ref.name_ru || ref.name);
+      }
+    }
+
+    const rawStr = String(ref).trim();
+    if (/^\d+$/.test(rawStr)) {
+      const numId = Number(rawStr);
+      return deck.find((c) => Number(c.id) === numId) || fallback;
+    }
+
+    const normalized = rawStr
+      .replace(/\s*\([^)]*\)\s*/g, " ")
+      .replace(/^\d+[.\s:-]+/, "")
+      .trim()
+      .toLowerCase();
+
+    if (!normalized) return fallback;
+
+    return (
+      deck.find((c) => String(c.name_ru || "").trim().toLowerCase() === normalized) ||
+      deck.find((c) => String(c.name_en || "").trim().toLowerCase() === normalized) ||
+      deck.find((c) => {
+        const ru = String(c.name_ru || "").trim().toLowerCase();
+        return ru && (normalized.includes(ru) || ru.includes(normalized));
+      }) ||
+      fallback
+    );
   }
 
   function getGuideById(id) {
@@ -261,8 +305,10 @@
           id: h.id || `hist-${idx}`,
           spread_title: h.title || h.spread_title || h.section || "Расклад",
           created_at: h.created_at ? String(h.created_at).slice(0, 10) : "",
-          cards: Array.isArray(h.cards) ? h.cards : [],
-          reading: h.summary || h.reading || h.text || ""
+          cards: Array.isArray(h.card_ids) && h.card_ids.length
+            ? h.card_ids
+            : (Array.isArray(h.cards) ? h.cards : []),
+          reading: stripHtml(h.summary || h.reading || h.text || "")
         }));
     }
 

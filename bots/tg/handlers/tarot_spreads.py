@@ -428,8 +428,9 @@ async def cb_spread_pick(callback: CallbackQuery) -> None:
                 {
                     "section": spread_key,
                     "title": spread["title"],
+                    "card_ids": [int(c) for c in drawn_cards],
                     "cards": card_names,
-                    "summary": reading.strip()[:300],
+                    "summary": reading.strip()[:3500],
                     "created_at": datetime.datetime.now(datetime.timezone.utc).isoformat(),
                 }
             )
