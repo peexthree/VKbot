@@ -19,8 +19,11 @@ from bots.tg.profile_utils import (
     calculate_rank,
     get_lunar_phase_info,
     get_seasonal_line,
+    get_skin_asset_rel,
+    get_skin_display_name,
     get_skin_status_phrase,
     grimoire_progress_bar,
+    redeem_promo_for_tg_user,
     touch_daily_streak,
 )
 from bots.tg.ui import ghost_edit, resolve_asset_path
@@ -130,6 +133,15 @@ async def cmd_start(message: Message, command: CommandObject) -> None:
                 await update_tg_user(tg_id, {"purchased_sections": purchased})
                 logger.info(f"TG start attribution: tg_id={tg_id} source={source_tag}")
 
+    if args.startswith("promo_"):
+        promo_raw = args.removeprefix("promo_").strip()
+        promo_res = await redeem_promo_for_tg_user(tg_id, user, promo_raw)
+        if promo_res.get("ok"):
+            user = await get_user_by_tg(tg_id) or user
+            notice = f"🎟 <b>Шифр активирован!</b> {promo_res['message']}"
+        else:
+            notice = f"⚠️ {promo_res['message']}"
+
     user = await touch_daily_streak(tg_id, user)
     if not user.get("is_registered") and not args.startswith("link_"):
         from bots.tg.handlers.onboarding import start_onboarding
@@ -215,7 +227,9 @@ async def cb_profile(callback: CallbackQuery) -> None:
     birth = html.escape(user.get("birth_date") or "не указана")
     city = html.escape(user.get("birth_city") or "")
     birth_line = f"{birth} ({city})" if city else birth
-    skin = html.escape(user.get("active_skin") or "olesya")
+    skin_key = str(user.get("active_skin") or "olesya")
+    skin = html.escape(get_skin_display_name(skin_key))
+    profile_photo = resolve_asset_path(get_skin_asset_rel(skin_key)) or resolve_asset_path("uslugi/settings.jpeg")
     balance = int(user.get("balance") or 0)
     streak = int(user.get("visit_streak") or 0)
     level, rank = calculate_rank(user)
@@ -260,7 +274,7 @@ async def cb_profile(callback: CallbackQuery) -> None:
         callback.message.chat.id,
         text,
         reply_markup=profile_kb,
-        photo_path=resolve_asset_path("uslugi/settings.jpeg"),
+        photo_path=profile_photo,
         message_id=callback.message.message_id,
     )
 
@@ -347,7 +361,7 @@ async def cb_link_info(callback: CallbackQuery) -> None:
         callback.message.chat.id,
         text,
         reply_markup=profile_kb,
-        photo_path=resolve_asset_path("uslugi/settings.jpeg"),
+        photo_path=profile_photo,
         message_id=callback.message.message_id,
     )
 

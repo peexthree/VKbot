@@ -134,6 +134,27 @@
             </div>
           </div>
         </article>
+
+        <!-- Secret Cipher / Promo Code Card -->
+        <article id="promo-card" class="glass-card promo-card anim-in">
+          <div class="section-head">
+            <h2 class="section-title">Тайный шифр</h2>
+            <span class="badge badge-gold">+⚡ Энергия</span>
+          </div>
+          <p class="section-desc">Введи шифр из поста канала или промокод, чтобы активировать награду на аккаунт.</p>
+          <form id="promo-form" class="promo-form" autocomplete="off">
+            <input
+              type="text"
+              id="promo-code-input"
+              class="ritual-input promo-input"
+              maxlength="48"
+              placeholder="Например: ЗВЕЗДА-777"
+              aria-label="Шифр или промокод"
+            />
+            <button type="submit" id="btn-redeem-promo" class="btn-gold promo-submit-btn">Активировать</button>
+          </form>
+          <div id="promo-feedback" class="promo-feedback hidden" role="status" aria-live="polite"></div>
+        </article>
       </section>
 
       <!-- TAB 2: РАСКЛАДЫ -->

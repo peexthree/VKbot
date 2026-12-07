@@ -474,33 +474,17 @@ async def msg_promo_code(message: Message) -> None:
         )
         return
 
-    try:
-        res = await call_rpc(
-            "activate_hidden_promo",
-            {"p_vk_id": user.get("vk_id") or tg_id, "p_code": code},
-        )
-    except Exception as e:
-        logger.error(f"Ошибка call_rpc activate_hidden_promo для tg_id={tg_id}: {e}")
-        res = None
+    from bots.tg.profile_utils import redeem_promo_for_tg_user
 
-    if isinstance(res, dict) and res.get("status") == "success":
-        reward = res.get("reward", 0)
+    promo_res = await redeem_promo_for_tg_user(tg_id, user, code)
+    if promo_res.get("ok"):
+        reward = int(promo_res.get("reward") or 0)
         text = (
             f"🎟 <b>Промокод активирован!</b>\n\n"
             f"Матрица приняла ключ и начислила <b>+{reward} ✨</b>."
         )
-    elif isinstance(res, dict) and res.get("status") == "error":
-        err_code = res.get("code", "UNKNOWN")
-        if err_code == "NOT_FOUND":
-            text = "❌ Промокод не найден. Проверь правильность символов."
-        elif err_code == "ALREADY_ACTIVATED":
-            text = "⚠️ Ты уже активировал этот промокод ранее."
-        elif err_code == "LIMIT_REACHED":
-            text = "⏳ Лимит активаций этого промокода уже исчерпан."
-        else:
-            text = res.get("message") or "⚠️ Не удалось активировать промокод."
     else:
-        text = _SOFT_ERROR
+        text = f"⚠️ {promo_res.get('message') or 'Не удалось активировать промокод.'}"
 
     await ghost_edit(
         message.bot,

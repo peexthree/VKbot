@@ -23,7 +23,12 @@ from bots.tg.handlers.skins_grimoire import (
     get_skin_category,
 )
 from bots.tg.pdf_helper import get_consts_module
-from bots.tg.profile_utils import calculate_rank, get_lunar_phase_info, get_seasonal_line
+from bots.tg.profile_utils import (
+    calculate_rank,
+    get_lunar_phase_info,
+    get_seasonal_line,
+    redeem_promo_for_tg_user,
+)
 from bots.tg.reading_delivery import format_ai_reading
 from cache import acquire_distributed_lock, release_distributed_lock
 from cards_data import get_card_data, get_tarot_db
@@ -191,6 +196,7 @@ def _build_personas_payload(user: Optional[dict] = None) -> list[dict[str, Any]]
     names_map = getattr(consts, "SKIN_DISPLAY_NAMES", {})
     descs_map = getattr(consts, "CHARACTER_DESCRIPTIONS", {})
     visuals_map = getattr(consts, "SKIN_VISUALS", {})
+    phrases_map = getattr(consts, "SKIN_STATUS_PHRASES", {})
 
     owned_set = set(_owned_skins_list(user)) if user else set(_FREE_SKINS)
     active_skin = str((user or {}).get("active_skin") or "olesya")
@@ -198,9 +204,15 @@ def _build_personas_payload(user: Optional[dict] = None) -> list[dict[str, Any]]
     personas: list[dict[str, Any]] = []
     for key in SKIN_MAP:
         raw_desc = descs_map.get(key, "")
+        concept = ""
+        style = ""
+        effect = ""
         if isinstance(raw_desc, dict):
-            parts = [raw_desc.get("concept"), raw_desc.get("style"), raw_desc.get("effect")]
-            desc_text = "\n\n".join(str(p) for p in parts if p)
+            concept = str(raw_desc.get("concept") or "")
+            style = str(raw_desc.get("style") or "")
+            effect = str(raw_desc.get("effect") or "")
+            parts = [concept, style, effect]
+            desc_text = "\n\n".join(p for p in parts if p)
         else:
             desc_text = str(raw_desc or "")
 
@@ -209,14 +221,25 @@ def _build_personas_payload(user: Optional[dict] = None) -> list[dict[str, Any]]
         is_owned = key in owned_set
         quest_completed = False
         quest_text = ""
-        if category == "quest" and user is not None and not is_owned:
-            quest_completed, quest_text = _get_skin_quest_progress(user, key)
+        if category == "quest":
+            quest_completed, quest_text = _get_skin_quest_progress(user or {}, key)
+
+        if category == "free":
+            unlock_hint = "Базовый проводник — открыт с самого начала пути"
+        elif category == "premium":
+            unlock_hint = f"Открывается за {SKIN_UNLOCK_COST} ⚡ энергии"
+        else:
+            unlock_hint = quest_text.split("\n")[0] if quest_text else "Открывается за выполнение достижения"
 
         personas.append(
             {
                 "key": key,
                 "name": names_map.get(key, key),
                 "description": desc_text,
+                "concept": concept,
+                "style": style,
+                "effect": effect,
+                "quote": phrases_map.get(key, ""),
                 "visual": visuals_map.get(key, ""),
                 "category": category,
                 "is_free": category == "free",
@@ -226,6 +249,7 @@ def _build_personas_payload(user: Optional[dict] = None) -> list[dict[str, Any]]
                 "is_active": active_skin == key,
                 "quest_completed": bool(quest_completed),
                 "quest_text": quest_text,
+                "unlock_hint": unlock_hint,
             }
         )
     return personas
@@ -714,6 +738,53 @@ async def handle_tma_spread(request: web.Request) -> web.Response:
         await release_distributed_lock(lock_key)
 
 
+async def handle_tma_promo(request: web.Request) -> web.Response:
+    """POST /tg/api/promo — activate a hidden cipher or promo code for the TG user."""
+    tg_user, err = _authenticate(request)
+    if err is not None or tg_user is None:
+        return err  # type: ignore[return-value]
+
+    try:
+        body = await request.json()
+    except Exception:
+        return _json_error(request, "Некорректный JSON", status=400)
+
+    raw_code = str((body or {}).get("code") or "").strip()
+    if not raw_code:
+        return _json_error(request, "Введи шифр или промокод", status=400)
+
+    tg_id = int(tg_user["id"])
+    lock_key = f"tma_promo:{tg_id}"
+    if not await acquire_distributed_lock(lock_key, ttl=10):
+        return _json_error(request, "Подожди секунду…", status=429)
+
+    try:
+        user = await get_user_by_tg(tg_id, strict=True)
+        if not user:
+            return _json_error(request, "Профиль не найден", status=404)
+
+        res = await redeem_promo_for_tg_user(tg_id, user, raw_code)
+        if not res.get("ok"):
+            return _json_error(
+                request,
+                str(res.get("message") or "Не удалось активировать шифр"),
+                status=int(res.get("status_http") or 400),
+            )
+
+        return _json_response(
+            request,
+            {
+                "ok": True,
+                "code": res.get("promo_code"),
+                "reward": int(res.get("reward") or 0),
+                "balance": int(res.get("balance") or 0),
+                "message": res.get("message"),
+            },
+        )
+    finally:
+        await release_distributed_lock(lock_key)
+
+
 def register_tma_routes(app: web.Application) -> None:
     """Register all Telegram Mini App REST endpoints on the aiohttp application."""
     app.router.add_route("OPTIONS", "/tg/api/{tail:.*}", handle_tma_options)
@@ -722,3 +793,4 @@ def register_tma_routes(app: web.Application) -> None:
     app.router.add_post("/tg/api/daily_bonus", handle_tma_daily_bonus)
     app.router.add_post("/tg/api/card_of_day", handle_tma_card_of_day)
     app.router.add_post("/tg/api/spread", handle_tma_spread)
+    app.router.add_post("/tg/api/promo", handle_tma_promo)

@@ -719,6 +719,10 @@ const I18N = {
     free_banner_d: 'Попробуйте бота сразу после запуска без привязки карты. Ежедневные бонусы и квесты дают бесплатную энергию.',
     free_banner_vk: 'Забрать в VK',
     free_banner_tg: 'Забрать в TG',
+    promo_banner_t: 'Активировать тайный шифр или промокод',
+    promo_banner_d: 'Введи секретный шифр из поста канала или промокод, чтобы забрать энергию в Telegram или скопировать для VK-бота.',
+    promo_btn_tg: 'Активировать в TG',
+    promo_btn_vk: 'Для VK',
     t1_name: 'Спутник',
     t1_f1: 'Ежедневный «Шёпот звёзд» на 7 дней',
     t1_f2: 'Личный прогноз матрицы каждое утро',
@@ -861,6 +865,10 @@ const I18N = {
     free_banner_d: 'Try the bot immediately with no card required. Daily streaks and quests grant free energy.',
     free_banner_vk: 'Claim in VK',
     free_banner_tg: 'Claim in TG',
+    promo_banner_t: 'Redeem a secret cipher or promo code',
+    promo_banner_d: 'Enter a secret cipher from our channel or a promo code to activate energy in Telegram or copy it for VK.',
+    promo_btn_tg: 'Redeem in TG',
+    promo_btn_vk: 'For VK',
     t1_name: 'Satellite',
     t1_f1: 'Daily «Whisper of Stars» for 7 days',
     t1_f2: 'Personal matrix forecast every morning',
@@ -1582,6 +1590,75 @@ document.addEventListener('keydown', (e) => {
     }
   }
 });
+
+// Landing secret cipher / promo code activation (deep-link to TG or copy for VK)
+const landingPromoForm = document.getElementById('landingPromoForm');
+const landingPromoInput = document.getElementById('landingPromoInput');
+const landingPromoVkBtn = document.getElementById('landingPromoVkBtn');
+const landingPromoStatus = document.getElementById('landingPromoStatus');
+
+function setLandingPromoStatus(msg, isError = false) {
+  if (!landingPromoStatus) return;
+  landingPromoStatus.textContent = msg;
+  landingPromoStatus.classList.toggle('is-err', isError);
+  landingPromoStatus.classList.toggle('is-visible', Boolean(msg));
+}
+
+function getNormalizedLandingPromo() {
+  if (!landingPromoInput) return '';
+  return landingPromoInput.value.trim().toUpperCase().replace(/[^A-ZА-ЯЁ0-9_-]/g, '');
+}
+
+if (landingPromoForm && landingPromoInput) {
+  landingPromoForm.addEventListener('submit', (e) => {
+    e.preventDefault();
+    const code = getNormalizedLandingPromo();
+    if (!code) {
+      setLandingPromoStatus(
+        currentLang === 'en' ? 'Enter a cipher or promo code first.' : 'Сначала введи шифр или промокод.',
+        true,
+      );
+      landingPromoInput.focus();
+      return;
+    }
+    const tgUrl = `https://t.me/ANTITAR_BOT?start=promo_${encodeURIComponent(code)}`;
+    window.open(tgUrl, '_blank', 'noopener');
+    setLandingPromoStatus(
+      currentLang === 'en'
+        ? `Opening Telegram bot to activate ${code}…`
+        : `Открываю Telegram-бота для активации шифра ${code} — нажми «Start» в чате.`,
+      false,
+    );
+  });
+}
+
+if (landingPromoVkBtn && landingPromoInput) {
+  landingPromoVkBtn.addEventListener('click', async () => {
+    const code = getNormalizedLandingPromo();
+    if (!code) {
+      setLandingPromoStatus(
+        currentLang === 'en' ? 'Enter a cipher or promo code first.' : 'Сначала введи шифр или промокод.',
+        true,
+      );
+      landingPromoInput.focus();
+      return;
+    }
+    try {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        await navigator.clipboard.writeText(code);
+      }
+    } catch (_) {
+      // Ignore clipboard errors on restricted origins
+    }
+    window.open('https://vk.ru/im/convo/-219181948', '_blank', 'noopener');
+    setLandingPromoStatus(
+      currentLang === 'en'
+        ? `Code ${code} copied! In VK bot open Profile → «Ввести шифр» and paste it.`
+        : `Шифр ${code} скопирован! В VK-боте нажми «Профиль» → «✒️ Ввести шифр» и вставь его.`,
+      false,
+    );
+  });
+}
 
 // Sticky/fixed header scroll state (transparent + large logo at top -> compact glass on scroll)
 const siteHeader = document.querySelector('.header');

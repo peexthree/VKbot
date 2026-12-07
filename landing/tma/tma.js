@@ -331,10 +331,14 @@
           price: s.cost !== undefined ? Number(s.cost) : (s.price !== undefined ? Number(s.price) : (local.price ?? 500)),
           quote: s.quote || local.quote || "",
           desc: s.description || s.desc || local.desc || "",
+          concept: s.concept || local.concept || "",
+          style: s.style || local.style || "",
+          effect: s.effect || local.effect || "",
           is_owned: isOwned,
           is_active: Boolean(s.is_active),
           quest_completed: Boolean(s.quest_completed),
-          quest_text: s.quest_text || local.quest_text || ""
+          quest_text: s.quest_text || local.quest_text || "",
+          unlock_hint: s.unlock_hint || local.unlock_hint || ""
         };
       });
       const mergedUnlocked = new Set([...(state.user.unlocked_skins || []), ...ownedFromPayload]);
@@ -803,8 +807,12 @@
         unlockedSet.has(g.id) ||
         g.category === "free";
       const isQuest = g.category === "quest";
+      const isLocked = !isUnlocked;
 
-      const card = el("button", `guide-card ${isActive ? "is-active" : ""}`);
+      const card = el(
+        "button",
+        `guide-card ${isActive ? "is-active" : ""} ${isLocked ? "is-locked" : ""}`.trim()
+      );
       card.type = "button";
 
       const wrap = el("div", "guide-card-img-wrap");
@@ -815,25 +823,49 @@
       attachImgFallback(img, "../assets/personas/o.webp");
       wrap.appendChild(img);
 
+      if (isLocked) {
+        const lockBadge = el(
+          "span",
+          `guide-lock-badge ${isQuest && g.quest_completed ? "is-ready" : ""}`.trim(),
+          isQuest && g.quest_completed ? "🎁" : "🔒"
+        );
+        lockBadge.setAttribute("aria-hidden", "true");
+        wrap.appendChild(lockBadge);
+      }
+
       card.appendChild(wrap);
       card.appendChild(el("div", "guide-card-name", `${g.emoji || ""} ${g.name}`.trim()));
 
       let statusClass = "status-locked";
-      let statusLabel = `${g.price ?? 500} ✨`;
+      let statusLabel = `🔒 ${g.price ?? 500} ✨`;
       if (isActive) {
         statusClass = "status-active";
-        statusLabel = "Активен";
+        statusLabel = "⚡ Активен";
       } else if (isUnlocked) {
         statusClass = "status-unlocked";
-        statusLabel = "Открыт";
+        statusLabel = "✓ Открыт";
       } else if (isQuest && g.quest_completed) {
         statusClass = "status-unlocked";
         statusLabel = "🎁 Забрать";
       } else if (isQuest) {
         statusClass = "status-locked";
-        statusLabel = "🏆 Достижение";
+        statusLabel = "🔒 Ачивка";
       }
       card.appendChild(el("span", `guide-card-status ${statusClass}`, statusLabel));
+
+      let hintText = "";
+      if (isQuest && g.quest_text) {
+        hintText = String(g.quest_text).split("\n")[0];
+      } else if (g.unlock_hint) {
+        hintText = g.unlock_hint;
+      } else if (g.category === "free") {
+        hintText = "Базовый проводник";
+      } else if (isLocked) {
+        hintText = `Разблокировка за ${g.price ?? 500} ⚡`;
+      }
+      if (hintText) {
+        card.appendChild(el("div", "guide-card-hint", hintText));
+      }
 
       card.addEventListener("click", () => {
         haptic("impact", "light");
@@ -906,20 +938,63 @@
     attachImgFallback(img, "../assets/personas/o.webp");
     artWrap.appendChild(img);
 
+    const isQuest = guide.category === "quest";
     const nodes = [artWrap];
+
+    const statusRow = el("div", "modal-status-row");
+    const categoryLabel =
+      guide.category === "free"
+        ? "Базовый проводник"
+        : isQuest
+          ? "Награда за достижение"
+          : "Премиум-проводник";
+    statusRow.appendChild(el("span", "badge badge-violet", categoryLabel));
+
+    let accessBadgeText = "🔒 Заблокирован";
+    let accessBadgeClass = "badge badge-gold";
+    if (isActive) {
+      accessBadgeText = "⚡ Активен сейчас";
+    } else if (isUnlocked) {
+      accessBadgeText = "✓ Разблокирован";
+    } else if (isQuest && guide.quest_completed) {
+      accessBadgeText = "🎁 Можно забрать!";
+    }
+    statusRow.appendChild(el("span", accessBadgeClass, accessBadgeText));
+    nodes.push(statusRow);
+
     if (guide.quote) {
       nodes.push(el("div", "modal-quote", `«${guide.quote}»`));
     }
-    if (guide.desc) {
+
+    if (guide.concept || guide.style || guide.effect) {
+      const descList = el("div", "modal-desc-list");
+      [guide.concept, guide.style, guide.effect].filter(Boolean).forEach((part) => {
+        descList.appendChild(el("div", "modal-desc-item", part));
+      });
+      nodes.push(descList);
+    } else if (guide.desc) {
       nodes.push(el("p", "modal-text", guide.desc));
     }
 
-    const isQuest = guide.category === "quest";
-    if (!isUnlocked && isQuest && guide.quest_text) {
+    if (isQuest && guide.quest_text) {
       const questBox = el("div", "modal-quest");
-      questBox.appendChild(el("div", "modal-quest-title", "🎯 Достижение проводника"));
+      questBox.appendChild(
+        el("div", "modal-quest-title", isUnlocked ? "🏆 Ачивка выполнена" : "🎯 Как открыть (ачивка)")
+      );
       questBox.appendChild(el("div", "modal-quest-text", guide.quest_text));
       nodes.push(questBox);
+    } else {
+      const unlockBox = el("div", `modal-unlock-box ${isUnlocked ? "is-unlocked" : ""}`.trim());
+      unlockBox.appendChild(
+        el("div", "modal-unlock-title", isUnlocked ? "🔓 Доступ открыт" : "🔒 Как разблокировать")
+      );
+      const hint =
+        guide.unlock_hint ||
+        (guide.category === "free"
+          ? "Базовый проводник — доступен бесплатно с самого начала."
+          : `Открывается за ${guide.price ?? 500} ⚡ энергии на аккаунте.`);
+      unlockBox.appendChild(el("div", "modal-unlock-text", hint));
+      nodes.push(unlockBox);
     }
 
     if (isActive) {
@@ -1061,6 +1136,65 @@
     document.getElementById("modal-backdrop").addEventListener("click", (e) => {
       if (e.target.id === "modal-backdrop") closeModal();
     });
+
+    const promoForm = document.getElementById("promo-form");
+    if (promoForm) {
+      promoForm.addEventListener("submit", handlePromoSubmit);
+    }
+  }
+
+  async function handlePromoSubmit(e) {
+    e.preventDefault();
+    const input = document.getElementById("promo-code-input");
+    const btn = document.getElementById("btn-redeem-promo");
+    const feedback = document.getElementById("promo-feedback");
+    if (!input || !btn || !feedback) return;
+
+    const code = input.value.trim().toUpperCase();
+    if (!code) {
+      feedback.textContent = "Введи шифр или промокод.";
+      feedback.className = "promo-feedback is-err";
+      feedback.classList.remove("hidden");
+      return;
+    }
+
+    btn.disabled = true;
+    haptic("impact", "medium");
+
+    if (!state.offline) {
+      try {
+        const res = await apiFetch("/tg/api/promo", {
+          method: "POST",
+          body: { code }
+        });
+        if (res.balance !== undefined) state.user.energy = Number(res.balance);
+        renderHeaderAndOracle();
+        input.value = "";
+        feedback.textContent = res.message || `Шифр активирован: +${res.reward || 0} ✨`;
+        feedback.className = "promo-feedback is-ok";
+        feedback.classList.remove("hidden");
+        showToast(feedback.textContent);
+        haptic("notification", "success");
+      } catch (err) {
+        feedback.textContent = (err && err.message) || "Не удалось активировать шифр.";
+        feedback.className = "promo-feedback is-err";
+        feedback.classList.remove("hidden");
+        showToast(feedback.textContent);
+      } finally {
+        btn.disabled = false;
+      }
+      return;
+    }
+
+    // Офлайн-превью
+    state.user.energy += 50;
+    renderHeaderAndOracle();
+    input.value = "";
+    feedback.textContent = `Демо-режим: шифр ${code} принят (+50 ✨). В Telegram-боте начисляется реальная награда.`;
+    feedback.className = "promo-feedback is-ok";
+    feedback.classList.remove("hidden");
+    showToast("Шифр активирован (+50 ✨ демо)");
+    btn.disabled = false;
   }
 
   function applyInitialView() {

@@ -6,8 +6,10 @@ import os
 import random
 from typing import Any, Optional
 
+from loguru import logger
+
 from bots.tg.pdf_helper import get_consts_module
-from database import update_tg_user
+from database import add_energy_by_account, call_rpc, get_user_by_tg, update_tg_user
 
 _seasonal_mod: Any = None
 
@@ -115,3 +117,107 @@ async def touch_daily_streak(tg_id: int, user: dict) -> dict:
         {"last_active_date": today_str, "visit_streak": new_streak},
     )
     return updated or {**user, "last_active_date": today_str, "visit_streak": new_streak}
+
+
+def get_skin_display_name(skin_key: str) -> str:
+    try:
+        consts = get_consts_module()
+        return str(consts.SKIN_DISPLAY_NAMES.get(skin_key, skin_key))
+    except Exception:
+        return skin_key
+
+
+def get_skin_asset_rel(skin_key: str) -> str:
+    try:
+        consts = get_consts_module()
+        rel = consts.SKIN_VISUALS.get(skin_key)
+        if rel:
+            return str(rel)
+    except Exception:
+        pass
+    return "personas/o.webp"
+
+
+async def redeem_promo_for_tg_user(tg_id: int, user: dict, raw_code: str) -> dict[str, Any]:
+    """Активирует скрытый шифр/промокод для TG-пользователя и возвращает структурированный результат."""
+    code = (raw_code or "").strip().upper()
+    if not code:
+        return {
+            "ok": False,
+            "code": "EMPTY",
+            "status_http": 400,
+            "message": "Введи шифр или промокод.",
+        }
+
+    rpc_user_id = user.get("vk_id") or tg_id
+    try:
+        res = await call_rpc(
+            "activate_hidden_promo",
+            {"p_user_id": int(rpc_user_id), "p_code": code},
+        )
+    except Exception as e:
+        logger.error(f"Ошибка call_rpc activate_hidden_promo для tg_id={tg_id}: {e}")
+        return {
+            "ok": False,
+            "code": "RPC_ERROR",
+            "status_http": 500,
+            "message": "Звёзды сегодня туманны, попробуй через минуту.",
+        }
+
+    if isinstance(res, dict) and res.get("status") == "success":
+        reward = int(res.get("reward") or 0)
+        # Если у TG-пользователя нет привязанного vk_id, SQL UPDATE WHERE vk_id = p_user_id
+        # не затронет строку, поэтому начисляем энергию по account_id.
+        if not user.get("vk_id") and user.get("account_id") and reward > 0:
+            await add_energy_by_account(str(user["account_id"]), reward)
+
+        fresh = await get_user_by_tg(tg_id, strict=True)
+        new_balance = int((fresh or user).get("balance") or 0)
+        if not fresh:
+            new_balance = int(user.get("balance") or 0) + reward
+
+        return {
+            "ok": True,
+            "code": "SUCCESS",
+            "promo_code": code,
+            "reward": reward,
+            "balance": new_balance,
+            "message": f"Матрица приняла ключ и начислила +{reward} ✨!",
+        }
+
+    if isinstance(res, dict) and res.get("status") == "error":
+        err_code = str(res.get("code") or "UNKNOWN")
+        if err_code == "NOT_FOUND":
+            return {
+                "ok": False,
+                "code": err_code,
+                "status_http": 404,
+                "message": "Шифр не найден. Проверь символы или поищи свежий ключ в канале.",
+            }
+        if err_code == "ALREADY_ACTIVATED":
+            return {
+                "ok": False,
+                "code": err_code,
+                "status_http": 409,
+                "message": "Ты уже активировал этот шифр ранее.",
+            }
+        if err_code == "LIMIT_REACHED":
+            return {
+                "ok": False,
+                "code": err_code,
+                "status_http": 410,
+                "message": "Лимит активаций этого шифра уже исчерпан.",
+            }
+        return {
+            "ok": False,
+            "code": err_code,
+            "status_http": 400,
+            "message": str(res.get("message") or "Не удалось активировать шифр."),
+        }
+
+    return {
+        "ok": False,
+        "code": "UNKNOWN",
+        "status_http": 500,
+        "message": "Звёзды сегодня туманны, попробуй через минуту.",
+    }

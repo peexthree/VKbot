@@ -1011,7 +1011,7 @@ body.modal-open {
   color: inherit;
   text-align: left;
   cursor: pointer;
-  transition: border-color 0.2s ease, transform 0.15s ease;
+  transition: border-color 0.2s ease, transform 0.15s ease, opacity 0.2s ease;
 }
 
 .guide-card:active {
@@ -1023,13 +1023,54 @@ body.modal-open {
   box-shadow: 0 0 18px rgba(212, 175, 55, 0.16);
 }
 
+.guide-card.is-locked {
+  border-color: rgba(255, 255, 255, 0.08);
+}
+
+.guide-card.is-locked .guide-card-img {
+  opacity: 0.72;
+  filter: saturate(0.78);
+}
+
 .guide-card-img-wrap {
+  position: relative;
   width: 100%;
   aspect-ratio: 1 / 1;
   border-radius: 10px;
   background: var(--bg-indigo);
   overflow: hidden;
   padding: 4px;
+}
+
+.guide-lock-badge {
+  position: absolute;
+  top: 6px;
+  right: 6px;
+  width: 24px;
+  height: 24px;
+  border-radius: 999px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 12px;
+  background: rgba(7, 8, 15, 0.78);
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  backdrop-filter: blur(6px);
+}
+
+.guide-lock-badge.is-ready {
+  border-color: var(--gold);
+  background: rgba(212, 175, 55, 0.22);
+}
+
+.guide-card-hint {
+  font-size: 11px;
+  line-height: 1.3;
+  color: var(--text-secondary);
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
 }
 
 .guide-card-img {
@@ -1263,6 +1304,108 @@ body.focused-view .app-shell {
   color: var(--text-primary);
   line-height: 1.5;
   white-space: pre-line;
+}
+
+.modal-status-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.modal-unlock-box {
+  padding: 12px 14px;
+  border-radius: 12px;
+  background: rgba(212, 175, 55, 0.08);
+  border: 1px solid var(--border-gold);
+}
+
+.modal-unlock-box.is-unlocked {
+  background: rgba(16, 185, 129, 0.08);
+  border-color: rgba(16, 185, 129, 0.35);
+}
+
+.modal-unlock-title {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: #f6df90;
+  margin-bottom: 4px;
+}
+
+.modal-unlock-box.is-unlocked .modal-unlock-title {
+  color: #86efac;
+}
+
+.modal-unlock-text {
+  font-size: 13px;
+  color: var(--text-primary);
+  line-height: 1.45;
+}
+
+.modal-desc-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.modal-desc-item {
+  font-size: 13.5px;
+  line-height: 1.5;
+  color: var(--text-primary);
+  padding: 9px 12px;
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.03);
+  border: 1px solid rgba(255, 255, 255, 0.06);
+}
+
+/* Promo / Cipher Card */
+.promo-card {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.promo-form {
+  display: flex;
+  gap: 8px;
+  align-items: stretch;
+}
+
+.promo-input {
+  flex: 1;
+  min-width: 0;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  font-weight: 600;
+}
+
+.promo-submit-btn {
+  width: auto;
+  padding: 0 16px;
+  flex-shrink: 0;
+  white-space: nowrap;
+}
+
+.promo-feedback {
+  font-size: 12.5px;
+  line-height: 1.4;
+  padding: 8px 10px;
+  border-radius: 10px;
+}
+
+.promo-feedback.is-ok {
+  background: rgba(16, 185, 129, 0.14);
+  border: 1px solid rgba(16, 185, 129, 0.35);
+  color: #a7f3d0;
+}
+
+.promo-feedback.is-err {
+  background: rgba(239, 68, 68, 0.14);
+  border: 1px solid rgba(239, 68, 68, 0.35);
+  color: #fecaca;
 }
 
 /* Toast */
