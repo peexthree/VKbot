@@ -1,3 +1,3 @@
 User-agent: *
 Allow: /
-Sitemap: https://antitar.vercel.app/sitemap.xml
+Sitemap: https://antitar.ru/sitemap.xml
