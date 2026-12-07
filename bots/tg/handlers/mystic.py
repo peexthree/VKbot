@@ -28,7 +28,7 @@ from ai.logic import (
     sanitize_premium_tov,
     sanitize_user_input,
 )
-from bots.tg.reading_delivery import deliver_reading
+from bots.tg.reading_delivery import deliver_reading, format_ai_reading
 from bots.tg.ui import TheatricalLoader, ghost_edit, resolve_asset_path, start_dynamic_typing
 from cache import (
     acquire_distributed_lock,
@@ -354,6 +354,7 @@ async def _generate_vision_multi(
     for model, version in MODELS:
         payload = build_model_payload(model, parts, system_instruction_text)
         model_timed_out = False
+        model_unavailable = False
         for api_key in api_keys:
             url = f"{base_api_url}/{version}/{model}:generateContent?key={api_key}"
             for attempt in range(2):
@@ -382,6 +383,20 @@ async def _generate_vision_multi(
                                 break
                         elif resp.status == 429:
                             break
+                        elif resp.status in (500, 502, 503, 504):
+                            err_body = await resp.text()
+                            logger.warning(
+                                f"Vision transient API status {resp.status} on {model} (attempt {attempt + 1}/2): {err_body[:250]}"
+                            )
+                            if attempt == 0:
+                                await asyncio.sleep(0.8)
+                                continue
+                            break
+                        elif resp.status == 404:
+                            err_body = await resp.text()
+                            logger.warning(f"Vision model not found (404) on {model}: {err_body[:250]}")
+                            model_unavailable = True
+                            break
                         else:
                             err_body = await resp.text()
                             logger.error(f"Vision API error {resp.status} on {model}: {err_body[:300]}")
@@ -398,9 +413,10 @@ async def _generate_vision_multi(
                 except Exception as e:
                     logger.error(f"Vision unexpected error on {model}: {e}")
                     break
-            if model_timed_out:
+            if model_timed_out or model_unavailable:
                 break
 
+    logger.error("All keys and models exhausted for vision generation")
     return None
 
 
@@ -615,7 +631,7 @@ async def cb_micro_insight(callback: CallbackQuery) -> None:
         )
 
         insight = await generate_text(prompt=prompt, skin=skin)
-        if not insight or insight == "ERROR_RPM_LIMIT":
+        if not insight or insight in ("ERROR_RPM_LIMIT", "ERROR_AI_UNAVAILABLE"):
             raise RuntimeError(f"Micro-insight generation failed: {insight}")
 
         await deliver_reading(
@@ -756,7 +772,7 @@ async def msg_oculomancy_photo(message: Message) -> None:
 
         async with TheatricalLoader(message.bot, message.chat.id):
             reading = await _generate_vision_text(prompt=prompt, image_bytes=image_bytes, skin=skin)
-        if not reading or reading == "ERROR_RPM_LIMIT":
+        if not reading or reading in ("ERROR_RPM_LIMIT", "ERROR_AI_UNAVAILABLE"):
             raise RuntimeError(f"Oculomancy vision failed: {reading}")
 
         await deliver_reading(
@@ -937,7 +953,7 @@ async def _run_palmistry_analysis(
                 images_bytes_list=images_bytes_list,
                 skin=skin,
             )
-        if not reading or reading == "ERROR_RPM_LIMIT":
+        if not reading or reading in ("ERROR_RPM_LIMIT", "ERROR_AI_UNAVAILABLE"):
             raise RuntimeError(f"Vision generation failed: {reading}")
 
         await deliver_reading(
@@ -1165,7 +1181,7 @@ async def msg_dream_text(message: Message) -> None:
 
         async with TheatricalLoader(message.bot, message.chat.id):
             reading = await generate_text(prompt=prompt, skin=skin)
-        if not reading or reading == "ERROR_RPM_LIMIT":
+        if not reading or reading in ("ERROR_RPM_LIMIT", "ERROR_AI_UNAVAILABLE"):
             raise RuntimeError(f"Dream generation failed: {reading}")
 
         await deliver_reading(
@@ -1297,7 +1313,7 @@ async def msg_oracle_question(message: Message) -> None:
 
         async with TheatricalLoader(message.bot, message.chat.id):
             answer = await generate_text(prompt=prompt, skin=skin)
-        if not answer or answer == "ERROR_RPM_LIMIT":
+        if not answer or answer in ("ERROR_RPM_LIMIT", "ERROR_AI_UNAVAILABLE"):
             raise RuntimeError(f"Oracle generation failed: {answer}")
 
         await deliver_reading(
@@ -1414,7 +1430,7 @@ async def _run_secret_art_section(
         await start_dynamic_typing(bot, chat_id)
         async with TheatricalLoader(bot, chat_id):
             skin = user.get("active_skin") or "olesya"
-            reading = await generate_section(
+            raw_result = await generate_section(
                 section=section,
                 first_name=user.get("first_name") or "Путник",
                 date=user.get("birth_date") or "",
@@ -1423,10 +1439,11 @@ async def _run_secret_art_section(
                 partner_date=partner_date,
                 skin=skin,
                 purchased_skins=user.get("purchased_skins"),
-                return_json=False,
+                return_json=True,
             )
-            if not reading or reading == "ERROR_RPM_LIMIT":
-                raise RuntimeError(f"Secret art generation failed for {section}: {reading}")
+            reading = format_ai_reading(raw_result)
+            if not reading:
+                raise RuntimeError(f"Secret art generation failed for {section}: {raw_result}")
 
         await deliver_reading(
             bot,
@@ -1439,7 +1456,6 @@ async def _run_secret_art_section(
             user_name=user.get("first_name") or "Путник",
             birth_info=user.get("birth_date") or "—",
             basis_lines=basis_lines or [f"Проводник: {skin}"],
-            reply_markup=_result_kb(),
         )
     except Exception as e:
         logger.error(f"TG {section} failed for tg_id={tg_id}: {e}")
@@ -1450,6 +1466,7 @@ async def _run_secret_art_section(
             chat_id,
             "Звёзды сегодня туманны, попробуй через минуту. Энергия возвращена.",
             reply_markup=_cancel_to_mystic_kb(),
+            message_id=message_id,
         )
     finally:
         await release_distributed_lock(lock_key)
@@ -1538,7 +1555,7 @@ async def msg_sigil_wish(message: Message) -> None:
 
             await asyncio.to_thread(generate_sigil_image, wish_text, sigil_path)
             skin = user.get("active_skin") or "olesya"
-            reading = await generate_section(
+            raw_result = await generate_section(
                 section="sigil",
                 first_name=user.get("first_name") or "Путник",
                 date=user.get("birth_date") or "",
@@ -1547,10 +1564,11 @@ async def msg_sigil_wish(message: Message) -> None:
                 partner_date=wish_text,
                 skin=skin,
                 purchased_skins=user.get("purchased_skins"),
-                return_json=False,
+                return_json=True,
             )
-            if not reading or reading == "ERROR_RPM_LIMIT":
-                raise RuntimeError(f"Sigil generation failed: {reading}")
+            reading = format_ai_reading(raw_result)
+            if not reading:
+                raise RuntimeError(f"Sigil generation failed: {raw_result}")
 
         if os.path.exists(sigil_path):
             from aiogram.types import FSInputFile
@@ -1572,7 +1590,6 @@ async def msg_sigil_wish(message: Message) -> None:
             user_name=user.get("first_name") or "Путник",
             birth_info=user.get("birth_date") or "—",
             basis_lines=[f"Намерение: {wish_text[:100]}"],
-            reply_markup=_result_kb(),
         )
     except Exception as e:
         logger.error(f"TG sigil failed for tg_id={tg_id}: {e}")

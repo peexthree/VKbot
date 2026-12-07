@@ -272,7 +272,11 @@ async def _finish_onboarding(
     except Exception as e:
         logger.warning(f"Onboarding teaser failed for tg_id={tg_id}: {e}")
 
-    teaser_block = f"\n\n✨ <b>Твой стартовый инсайт:</b>\n{html.escape(teaser.strip())}" if teaser else ""
+    teaser_block = (
+        f"\n\n✨ <b>Твой стартовый инсайт:</b>\n{html.escape(teaser.strip())}"
+        if teaser and teaser not in ("ERROR_RPM_LIMIT", "ERROR_AI_UNAVAILABLE")
+        else ""
+    )
     channel_url = html.escape(get_tg_channel_url())
     await ghost_edit(
         bot,

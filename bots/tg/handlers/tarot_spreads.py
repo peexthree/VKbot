@@ -435,8 +435,8 @@ async def cb_spread_pick(callback: CallbackQuery) -> None:
                     prompt=prompt,
                     skin=skin,
                 )
-            if not reading or not isinstance(reading, str):
-                raise RuntimeError("AI returned empty response")
+            if not reading or not isinstance(reading, str) or reading in ("ERROR_RPM_LIMIT", "ERROR_AI_UNAVAILABLE"):
+                raise RuntimeError(f"AI returned invalid response: {reading}")
 
             unlocked = dict((user or {}).get("unlocked_cards") or {})
             for idx, card_id in enumerate(drawn_cards):

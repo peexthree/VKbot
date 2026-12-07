@@ -333,10 +333,11 @@ async def generate_text(
     for model, version in model_chain:
         payload = build_model_payload(model, parts, system_instruction_text)
         model_timed_out = False
+        model_unavailable = False
         for api_key in api_keys:
             url = f"{base_api_url}/{version}/{model}:generateContent?key={api_key}"
             safe_url = url.split("?key=")[0]
-            # До 2 попыток при сетевом сбое; при 429 переключаем ключ, при таймауте - сразу следующую модель
+            # До 2 попыток при сетевом сбое или 5xx; при 429 переключаем ключ, при 404/таймауте - сразу следующую модель
             for attempt in range(2):
                 try:
                     async with session.post(
@@ -392,6 +393,24 @@ async def generate_text(
                                 f"Rate limit hit for {model}, switching to next fallback/key"
                             )
                             break
+                        elif resp.status in (500, 502, 503, 504):
+                            error_text = await resp.text()
+                            _last_generation_error = f"HTTP {resp.status} на {model}"
+                            logger.warning(
+                                f"Transient API status {resp.status} on {model} (attempt {attempt + 1}/2): {error_text[:250]}"
+                            )
+                            if attempt < 1:
+                                await asyncio.sleep(0.8)
+                                continue
+                            break
+                        elif resp.status == 404:
+                            error_text = await resp.text()
+                            _last_generation_error = f"HTTP 404 на {model}"
+                            logger.warning(
+                                f"Model not found (404) on {safe_url}: {error_text[:250]}"
+                            )
+                            model_unavailable = True
+                            break
                         else:
                             error_text = await resp.text()
                             cf_ray = resp.headers.get("cf-ray", "N/A")
@@ -428,7 +447,7 @@ async def generate_text(
                     last_exception = e
                     logger.error(f"Unexpected error on URL {safe_url}: {type(e).__name__}: {e}")
                     break
-            if model_timed_out:
+            if model_timed_out or model_unavailable:
                 break
 
     logger.error(

@@ -1,8 +1,30 @@
+import importlib.util
 import json
+import os
 import re
 from loguru import logger
 from cards_data import get_card_data
 from ai.logic import generate_text, clean_ai_json, sanitize_user_input
+
+_secret_arts_mod = None
+
+
+def _get_secret_arts_logic():
+    """Загружает modules/tarot/secret_arts_logic.py напрямую, не триггеря modules/tarot/__init__.py (vkbottle)."""
+    global _secret_arts_mod
+    if _secret_arts_mod is not None:
+        return _secret_arts_mod
+    root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+    path = os.path.join(root, "modules", "tarot", "secret_arts_logic.py")
+    spec = importlib.util.spec_from_file_location("secret_arts_logic_standalone", path)
+    if spec is None or spec.loader is None:
+        import modules.tarot.secret_arts_logic as fallback_mod
+        _secret_arts_mod = fallback_mod
+        return _secret_arts_mod
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    _secret_arts_mod = mod
+    return _secret_arts_mod
 
 AVAILABLE_TAGS = [
     'гармония-в-финансах', 'поиск-любви', 'внутренний-свет', 'новые-горизонты',
@@ -172,13 +194,11 @@ async def generate_section(section: str, date: str, time: str, city: str, core_p
             dream_text = sanitize_user_input(partner_date or "Неизвестный сон")
             context_info += f" Толкование снов. Пользователю приснился следующий сон: <user_input>{dream_text}</user_input>. Проведи разбор символов подсознания."
         elif section == "egyptian_oracle":
-            from modules.tarot.secret_arts_logic import get_random_egyptian_oracle
-            drawn = get_random_egyptian_oracle()
+            drawn = _get_secret_arts_logic().get_random_egyptian_oracle()
             drawn_str = "; ".join([f"{d['name']} ({d['desc']})" for d in drawn])
             context_info += f" Древнеегипетский Оракул вытащил 3 свитка богов: {drawn_str}."
         elif section == "shadow_oracle":
-            from modules.tarot.secret_arts_logic import get_random_shadow_oracle
-            drawn = get_random_shadow_oracle()
+            drawn = _get_secret_arts_logic().get_random_shadow_oracle()
             drawn_str = "; ".join([f"{d['name']} ({d['desc']})" for d in drawn])
             context_info += f" Теневой Оракул Лилит выявил 3 руны теней по Юнгу: {drawn_str}."
         elif section == "totem":
@@ -190,8 +210,7 @@ async def generate_section(section: str, date: str, time: str, city: str, core_p
             location = sanitize_user_input(partner_date or "Место силы")
             context_info += f" Астро-Картография. Анализ географической точки силы пользователя в локации: '<user_input>{location}</user_input>'."
         elif section == "alchemist":
-            from modules.tarot.secret_arts_logic import calculate_alchemy_element
-            el = calculate_alchemy_element(date)
+            el = _get_secret_arts_logic().calculate_alchemy_element(date)
             context_info += f" Цифровой Алхимик. Расчет определил ведущий первоэлемент пользователя: {el['name']} ({el['latin']}) {el['symbol']}. Базовое свойство: {el['desc']}."
         elif section == "chrono":
             context_info += " Хроно-Прогноз. Персональные мистические биоритмы и ведьминские часы успеха на месяц вперед."
