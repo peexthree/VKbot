@@ -181,6 +181,9 @@
   }
 
   function getDeck() {
+    if (typeof TAROT_DECK !== "undefined" && Array.isArray(TAROT_DECK)) {
+      return TAROT_DECK;
+    }
     return Array.isArray(window.TAROT_DECK) ? window.TAROT_DECK : [];
   }
 
