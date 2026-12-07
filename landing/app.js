@@ -1767,7 +1767,7 @@ if (typeof gsap !== 'undefined' && typeof ScrollTrigger !== 'undefined') {
 // Interactive 3D Hero Stage (tab switching + pointer spotlight & tilt)
 const HERO_STAGE_ITEMS = {
   tarot: {
-    img: 'assets/services/ANTITARO.webp',
+    img: 'assets/ui/hero-tarot-stage.webp',
     alt_ru: 'АНТИ-ТАР — ИИ Таро и Оракул',
     alt_en: 'ANTI-TAR - AI Tarot & Oracle',
     label_ru: 'Таро · 78 Арканов',
