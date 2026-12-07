@@ -587,7 +587,7 @@ button {
 
 .hero-stage-dock {
   position: relative;
-  z-index: 4;
+  z-index: 6;
   display: inline-flex;
   align-items: center;
   gap: 6px;
@@ -597,6 +597,24 @@ button {
   backdrop-filter: blur(16px);
   border: 1px solid var(--border);
   box-shadow: 0 14px 36px rgba(0, 0, 0, 0.5);
+}
+
+.hero-mascot {
+  position: absolute;
+  right: -42px;
+  bottom: 66px;
+  width: 265px;
+  height: auto;
+  z-index: 5;
+  pointer-events: none;
+  object-fit: contain;
+  filter: drop-shadow(0 24px 44px rgba(0, 0, 0, 0.72)) drop-shadow(0 0 28px rgba(139, 92, 246, 0.36));
+  animation: mascotFloat 5.5s ease-in-out infinite;
+}
+
+@keyframes mascotFloat {
+  0%, 100% { transform: translateY(0px) rotate(0deg); }
+  50% { transform: translateY(-10px) rotate(1deg); }
 }
 
 .stage-tab {
@@ -1622,6 +1640,21 @@ main > .section:nth-of-type(even) {
   gap: 28px;
 }
 
+.cta-box-with-mascot {
+  display: grid;
+  grid-template-columns: 1.15fr 0.85fr;
+  align-items: center;
+  gap: 32px;
+  overflow: visible;
+  position: relative;
+}
+
+.cta-copy {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
 .cta-box p {
   color: var(--text-muted);
   font-size: 1.12rem;
@@ -1632,6 +1665,22 @@ main > .section:nth-of-type(even) {
   display: flex;
   flex-wrap: wrap;
   gap: 14px;
+  margin-top: 8px;
+}
+
+.cta-mascot-wrap {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+.cta-mascot {
+  width: 310px;
+  max-width: 100%;
+  height: auto;
+  object-fit: contain;
+  filter: drop-shadow(0 26px 48px rgba(0, 0, 0, 0.72)) drop-shadow(0 0 32px rgba(56, 189, 248, 0.28));
+  animation: mascotFloat 6s ease-in-out infinite reverse;
 }
 
 .footer {
@@ -1805,8 +1854,13 @@ main > .section:nth-of-type(even) {
   .hero-grid,
   .demo-grid,
   .ritual-panel,
-  .pricing-grid {
+  .pricing-grid,
+  .cta-box-with-mascot {
     grid-template-columns: 1fr;
+  }
+  .hero-mascot {
+    right: -12px;
+    width: 210px;
   }
   .examples-mobile-tabs {
     display: flex;
@@ -1958,6 +2012,15 @@ main > .section:nth-of-type(even) {
   }
   .cta-box {
     padding: 28px 22px;
+    text-align: center;
+  }
+  .cta-mascot {
+    width: 230px;
+  }
+  .hero-mascot {
+    right: -6px;
+    bottom: 42px;
+    width: 155px;
   }
   .cta-actions {
     width: 100%;
