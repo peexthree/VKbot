@@ -118,6 +118,45 @@ async def post_to_tg_channel(bot: Bot) -> bool:
         return False
 
 
+async def publish_custom_to_tg_channel(
+    bot: Bot,
+    text: str = "",
+    photo_file_id: Optional[str] = None,
+    parse_mode: Optional[ParseMode] = ParseMode.HTML,
+) -> bool:
+    """Публикует произвольный пост (текст или фото+подпись) в Telegram-канал с кнопкой бота."""
+    channel_id_raw = os.getenv("TG_CHANNEL_ID", "").strip()
+    if not channel_id_raw:
+        return False
+
+    chat_id: int | str = (
+        int(channel_id_raw) if channel_id_raw.lstrip("-").isdigit() else channel_id_raw
+    )
+    reply_markup = _build_channel_keyboard()
+
+    try:
+        if photo_file_id:
+            await bot.send_photo(
+                chat_id=chat_id,
+                photo=photo_file_id,
+                caption=text or None,
+                reply_markup=reply_markup,
+                parse_mode=parse_mode if text else None,
+            )
+        else:
+            await bot.send_message(
+                chat_id=chat_id,
+                text=text,
+                reply_markup=reply_markup,
+                parse_mode=parse_mode,
+            )
+        logger.info(f"TG autoposter: custom post published to {channel_id_raw}")
+        return True
+    except Exception as e:
+        logger.error(f"TG autoposter: failed to publish custom post to {channel_id_raw}: {e}")
+        return False
+
+
 def register_autoposter_job(scheduler, bot: Bot) -> None:
     """Регистрирует ежедневный крон-автопостинг в канал на 12:00 MSK (09:00 UTC)."""
     scheduler.add_job(

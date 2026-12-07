@@ -8,11 +8,12 @@ import os
 from typing import Optional
 
 from aiogram import F, Router
+from aiogram.enums import ParseMode
 from aiogram.filters import BaseFilter, Command, CommandObject
 from aiogram.types import CallbackQuery, InlineKeyboardButton, InlineKeyboardMarkup, Message
 from loguru import logger
 
-from bots.tg.autoposter import post_to_tg_channel
+from bots.tg.autoposter import post_to_tg_channel, publish_custom_to_tg_channel
 from bots.tg.ui import ghost_edit
 from cache import get_fsm_state, platform_key, set_fsm_state
 from database import (
@@ -36,6 +37,8 @@ _STEP_MASS_ENERGY = "tg_adm_mass_energy"
 _STEP_MASS_ENERGY_CONFIRM = "tg_adm_mass_energy_confirm"
 _STEP_FB_VIEW = "tg_adm_fb_view"
 _STEP_REPLY = "tg_adm_reply"
+_STEP_CHANNEL_POST = "tg_adm_channel_post"
+_STEP_CHANNEL_POST_CONFIRM = "tg_adm_channel_post_confirm"
 
 
 def _is_admin(tg_id: int) -> bool:
@@ -60,15 +63,21 @@ async def _clear_admin_fsm(tg_id: int) -> None:
 
 
 class _AdminFsmFilter(BaseFilter):
-    """Фильтр Redis FSM для текстовых шагов админ-панели."""
+    """Фильтр Redis FSM для шагов админ-панели."""
 
-    def __init__(self, step: str) -> None:
+    def __init__(self, step: str, allow_media: bool = False) -> None:
         self.step = step
+        self.allow_media = allow_media
 
     async def __call__(self, message: Message) -> bool:
-        if not message.from_user or not message.text:
+        if not message.from_user:
             return False
-        if message.text.startswith("/"):
+        if self.allow_media:
+            if not (message.text or message.photo):
+                return False
+        elif not message.text:
+            return False
+        if message.text and message.text.startswith("/"):
             return False
         if not _is_admin(message.from_user.id):
             return False
@@ -103,7 +112,10 @@ def _home_kb() -> InlineKeyboardMarkup:
             ],
             [
                 InlineKeyboardButton(text="📢 Рассылка", callback_data="tg_adm:broadcast"),
-                InlineKeyboardButton(text="📣 Пост в TG-канал", callback_data="tg_adm:autopost"),
+                InlineKeyboardButton(text="📣 Автопост в канал", callback_data="tg_adm:autopost"),
+            ],
+            [
+                InlineKeyboardButton(text="✍️ Свой пост в канал", callback_data="tg_adm:channel_post"),
             ],
             [
                 InlineKeyboardButton(text="🎁 Массовая энергия", callback_data="tg_adm:mass_energy"),
@@ -591,6 +603,139 @@ async def cb_admin_autopost(callback: CallbackQuery) -> None:
     )
 
 
+@router.callback_query(F.data == "tg_adm:channel_post")
+async def cb_admin_channel_post(callback: CallbackQuery) -> None:
+    if not callback.from_user or not callback.message or not callback.bot:
+        return
+    if not _is_admin(callback.from_user.id):
+        await callback.answer("⛔ Нет доступа.", show_alert=True)
+        return
+
+    if not os.getenv("TG_CHANNEL_ID", "").strip():
+        await callback.answer("⚠️ TG_CHANNEL_ID не задан.", show_alert=True)
+        await ghost_edit(
+            callback.bot,
+            callback.message.chat.id,
+            "⚠️ <b>Свой пост в TG-канал</b>\n\nПеременная окружения <code>TG_CHANNEL_ID</code> не задана.",
+            reply_markup=_back_home_kb(),
+            message_id=callback.message.message_id,
+        )
+        return
+
+    await callback.answer()
+    await set_fsm_state(
+        platform_key("tg", callback.from_user.id),
+        json.dumps({"step": _STEP_CHANNEL_POST}),
+        ttl=600,
+    )
+    await ghost_edit(
+        callback.bot,
+        callback.message.chat.id,
+        (
+            "✍️ <b>Свой пост в Telegram-канал</b>\n\n"
+            "Отправь текст поста (или фото с подписью) следующим сообщением.\n"
+            "Бот опубликует его в канал от лица канала и автоматически добавит кнопку <b>🔮 Открыть Оракула</b>."
+        ),
+        reply_markup=_cancel_kb(),
+        message_id=callback.message.message_id,
+    )
+
+
+@router.message(_AdminFsmFilter(_STEP_CHANNEL_POST, allow_media=True))
+async def msg_admin_channel_post(message: Message) -> None:
+    if not message.from_user or not message.bot:
+        return
+
+    html_body = (message.html_text or "").strip()
+    photo_file_id = message.photo[-1].file_id if message.photo else None
+
+    if not html_body and not photo_file_id:
+        await ghost_edit(
+            message.bot,
+            message.chat.id,
+            "⚠️ Отправь текст или фото с подписью:",
+            reply_markup=_cancel_kb(),
+        )
+        return
+
+    if photo_file_id and len(html_body) > 1024:
+        await ghost_edit(
+            message.bot,
+            message.chat.id,
+            f"⚠️ Подпись к фото слишком длинная ({len(html_body)}/1024 символов). Сократи текст и отправь снова:",
+            reply_markup=_cancel_kb(),
+        )
+        return
+
+    await set_fsm_state(
+        platform_key("tg", message.from_user.id),
+        json.dumps(
+            {
+                "step": _STEP_CHANNEL_POST_CONFIRM,
+                "html_text": html_body,
+                "photo_file_id": photo_file_id,
+            }
+        ),
+        ttl=600,
+    )
+    kb = InlineKeyboardMarkup(
+        inline_keyboard=[
+            [InlineKeyboardButton(text="✅ Опубликовать в канал", callback_data="tg_adm:channel_post_go")],
+            [InlineKeyboardButton(text="❌ Отмена", callback_data="tg_adm:home")],
+        ]
+    )
+    media_label = "Фото + подпись" if photo_file_id else "Текст"
+    preview = html_body[:350] + ("..." if len(html_body) > 350 else "")
+    await ghost_edit(
+        message.bot,
+        message.chat.id,
+        (
+            f"✍️ <b>Подтверждение поста в канал</b> ({media_label})\n\n"
+            f"{preview or '<i>без подписи</i>'}"
+        ),
+        reply_markup=kb,
+    )
+
+
+@router.callback_query(F.data == "tg_adm:channel_post_go")
+async def cb_admin_channel_post_go(callback: CallbackQuery) -> None:
+    if not callback.from_user or not callback.message or not callback.bot:
+        return
+    if not _is_admin(callback.from_user.id):
+        await callback.answer("⛔ Нет доступа.", show_alert=True)
+        return
+
+    state = await _get_admin_fsm(callback.from_user.id)
+    if state.get("step") != _STEP_CHANNEL_POST_CONFIRM:
+        await callback.answer("⚠️ Черновик поста устарел.", show_alert=True)
+        await _render_home(callback.bot, callback.message.chat.id, message_id=callback.message.message_id)
+        return
+
+    html_body = str(state.get("html_text") or "")
+    photo_file_id = state.get("photo_file_id")
+    await _clear_admin_fsm(callback.from_user.id)
+
+    await callback.answer("⏳ Публикую в канал...")
+    ok = await publish_custom_to_tg_channel(
+        callback.bot,
+        text=html_body,
+        photo_file_id=str(photo_file_id) if photo_file_id else None,
+        parse_mode=ParseMode.HTML,
+    )
+    if ok:
+        text = "✅ <b>Свой пост опубликован в Telegram-канал!</b>"
+    else:
+        text = "❌ <b>Не удалось опубликовать пост.</b> Проверь <code>TG_CHANNEL_ID</code> и права бота в канале."
+
+    await ghost_edit(
+        callback.bot,
+        callback.message.chat.id,
+        text,
+        reply_markup=_back_home_kb(),
+        message_id=callback.message.message_id,
+    )
+
+
 @router.callback_query(F.data == "tg_adm:mass_energy")
 async def cb_admin_mass_energy(callback: CallbackQuery) -> None:
     if not callback.from_user or not callback.message or not callback.bot:
@@ -802,6 +947,139 @@ async def cb_admin_feedbacks_mark(callback: CallbackQuery) -> None:
     else:
         await callback.answer("❌ Не удалось обновить отзывы.", show_alert=True)
         text = "❌ <b>Не удалось отметить отзывы как опубликованные.</b> Проверь логи."
+
+    await ghost_edit(
+        callback.bot,
+        callback.message.chat.id,
+        text,
+        reply_markup=_back_home_kb(),
+        message_id=callback.message.message_id,
+    )
+
+
+@router.callback_query(F.data == "tg_adm:channel_post")
+async def cb_admin_channel_post(callback: CallbackQuery) -> None:
+    if not callback.from_user or not callback.message or not callback.bot:
+        return
+    if not _is_admin(callback.from_user.id):
+        await callback.answer("⛔ Нет доступа.", show_alert=True)
+        return
+
+    if not os.getenv("TG_CHANNEL_ID", "").strip():
+        await callback.answer("⚠️ TG_CHANNEL_ID не задан.", show_alert=True)
+        await ghost_edit(
+            callback.bot,
+            callback.message.chat.id,
+            "⚠️ <b>Свой пост в TG-канал</b>\n\nПеременная окружения <code>TG_CHANNEL_ID</code> не задана.",
+            reply_markup=_back_home_kb(),
+            message_id=callback.message.message_id,
+        )
+        return
+
+    await callback.answer()
+    await set_fsm_state(
+        platform_key("tg", callback.from_user.id),
+        json.dumps({"step": _STEP_CHANNEL_POST}),
+        ttl=600,
+    )
+    await ghost_edit(
+        callback.bot,
+        callback.message.chat.id,
+        (
+            "✍️ <b>Свой пост в Telegram-канал</b>\n\n"
+            "Отправь текст поста (или фото с подписью) следующим сообщением.\n"
+            "Бот опубликует его в канал от лица канала и автоматически добавит кнопку <b>🔮 Открыть Оракула</b>."
+        ),
+        reply_markup=_cancel_kb(),
+        message_id=callback.message.message_id,
+    )
+
+
+@router.message(_AdminFsmFilter(_STEP_CHANNEL_POST, allow_media=True))
+async def msg_admin_channel_post(message: Message) -> None:
+    if not message.from_user or not message.bot:
+        return
+
+    html_body = (message.html_text or "").strip()
+    photo_file_id = message.photo[-1].file_id if message.photo else None
+
+    if not html_body and not photo_file_id:
+        await ghost_edit(
+            message.bot,
+            message.chat.id,
+            "⚠️ Отправь текст или фото с подписью:",
+            reply_markup=_cancel_kb(),
+        )
+        return
+
+    if photo_file_id and len(html_body) > 1024:
+        await ghost_edit(
+            message.bot,
+            message.chat.id,
+            f"⚠️ Подпись к фото слишком длинная ({len(html_body)}/1024 символов). Сократи текст и отправь снова:",
+            reply_markup=_cancel_kb(),
+        )
+        return
+
+    await set_fsm_state(
+        platform_key("tg", message.from_user.id),
+        json.dumps(
+            {
+                "step": _STEP_CHANNEL_POST_CONFIRM,
+                "html_text": html_body,
+                "photo_file_id": photo_file_id,
+            }
+        ),
+        ttl=600,
+    )
+    kb = InlineKeyboardMarkup(
+        inline_keyboard=[
+            [InlineKeyboardButton(text="✅ Опубликовать в канал", callback_data="tg_adm:channel_post_go")],
+            [InlineKeyboardButton(text="❌ Отмена", callback_data="tg_adm:home")],
+        ]
+    )
+    media_label = "Фото + подпись" if photo_file_id else "Текст"
+    preview = html_body[:350] + ("..." if len(html_body) > 350 else "")
+    await ghost_edit(
+        message.bot,
+        message.chat.id,
+        (
+            f"✍️ <b>Подтверждение поста в канал</b> ({media_label})\n\n"
+            f"{preview or '<i>без подписи</i>'}"
+        ),
+        reply_markup=kb,
+    )
+
+
+@router.callback_query(F.data == "tg_adm:channel_post_go")
+async def cb_admin_channel_post_go(callback: CallbackQuery) -> None:
+    if not callback.from_user or not callback.message or not callback.bot:
+        return
+    if not _is_admin(callback.from_user.id):
+        await callback.answer("⛔ Нет доступа.", show_alert=True)
+        return
+
+    state = await _get_admin_fsm(callback.from_user.id)
+    if state.get("step") != _STEP_CHANNEL_POST_CONFIRM:
+        await callback.answer("⚠️ Черновик поста устарел.", show_alert=True)
+        await _render_home(callback.bot, callback.message.chat.id, message_id=callback.message.message_id)
+        return
+
+    html_body = str(state.get("html_text") or "")
+    photo_file_id = state.get("photo_file_id")
+    await _clear_admin_fsm(callback.from_user.id)
+
+    await callback.answer("⏳ Публикую в канал...")
+    ok = await publish_custom_to_tg_channel(
+        callback.bot,
+        text=html_body,
+        photo_file_id=str(photo_file_id) if photo_file_id else None,
+        parse_mode=ParseMode.HTML,
+    )
+    if ok:
+        text = "✅ <b>Свой пост опубликован в Telegram-канал!</b>"
+    else:
+        text = "❌ <b>Не удалось опубликовать пост.</b> Проверь <code>TG_CHANNEL_ID</code> и права бота в канале."
 
     await ghost_edit(
         callback.bot,

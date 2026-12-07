@@ -1,7 +1,9 @@
 """Базовые хендлеры Telegram-бота: /start, привязка VK-аккаунта, профиль и меню."""
 
 import html
+import re
 from aiogram import F, Router
+from loguru import logger
 from aiogram.filters import Command, CommandObject, CommandStart
 from aiogram.types import CallbackQuery, InlineKeyboardButton, InlineKeyboardMarkup, Message, WebAppInfo
 
@@ -120,6 +122,13 @@ async def cmd_start(message: Message, command: CommandObject) -> None:
                     await add_energy_by_account(str(user["account_id"]), 50)
                     user = await get_user_by_tg(tg_id) or user
                 notice = "🎁 <b>Ты пришёл по приглашению!</b> Тебе начислено +50 ✨ энергии."
+        elif ref_raw:
+            source_tag = re.sub(r"[^a-zA-Z0-9_-]", "", ref_raw)[:64]
+            if source_tag:
+                purchased = dict(user.get("purchased_sections") or {})
+                purchased["utm_source"] = source_tag
+                await update_tg_user(tg_id, {"purchased_sections": purchased})
+                logger.info(f"TG start attribution: tg_id={tg_id} source={source_tag}")
 
     user = await touch_daily_streak(tg_id, user)
     if not user.get("is_registered") and not args.startswith("link_"):

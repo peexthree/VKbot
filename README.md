@@ -1,138 +1,141 @@
-# 🌌 VK Esoteric Bot — Таро • Астрология • Магия
+# 🔮 АНТИ-ТАР — кроссплатформенный ИИ-оракул (VK + Telegram)
 
-[![Python Version](https://img.shields.io/badge/python-3.11+-blue.svg)](https://www.python.org/downloads/)
-[![vkbottle](https://img.shields.io/badge/vkbottle-4.3.12-blueviolet.svg)](https://github.com/vkbottle/vkbottle)
-[![Gemini](https://img.shields.io/badge/AI-Gemini%202.0-orange.svg)](https://deepmind.google/technologies/gemini/)
-[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
+[![Python Version](https://img.shields.io/badge/python-3.11%20%7C%203.12-blue.svg)](https://www.python.org/downloads/)
+[![VK](https://img.shields.io/badge/VK-vkbottle%204.3-blueviolet.svg)](https://github.com/vkbottle/vkbottle)
+[![Telegram](https://img.shields.io/badge/Telegram-aiogram%203-blue.svg)](https://github.com/aiogram/aiogram)
+[![AI](https://img.shields.io/badge/AI-Gemini-orange.svg)](https://deepmind.google/technologies/gemini/)
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 
-**VK Esoteric Bot** — это высокотехнологичная SaaS-платформа для социальной сети ВКонтакте, предоставляющая персонализированные эзотерические услуги на базе искусственного интеллекта (Google Gemini 2.0).
+**АНТИ-ТАР** — эзотерическая ИИ-платформа «всё в одном»: VK-бот, Telegram-бот с Mini App, единый аккаунт и лендинг. 20 ИИ-наставников с разными характерами, карта дня из 78 арканов, хиромантия по фото, синастрия, гримуар и глянцевые PDF-отчёты.
 
-Бот спроектирован как полноценное мобильное приложение внутри VK с использованием «призрачного интерфейса» (максимальное редактирование сообщений вместо спама) и глубокой игровой механикой.
-
----
-
-## 🚀 Преимущества как SaaS-решения
-
-Продукт готов к коммерческому запуску «из коробки»:
-
-1.  **Готовая монетизация:** Полная интеграция с **VK Pay** и **VK Donut**. Внутренняя валюта «Энергия звёзд» (курс 10 ✨ = 1 ₽).
-2.  **Анти-фрод система:** Списание энергии происходит только после успешной генерации ответа ИИ.
-3.  **Админ-панель:** Встроенная консоль управления пользователями, балансами, рассылками и аналитикой прямо в интерфейсе бота.
-4.  **Реферальная система «Синдикат»:** Многоуровневая система приглашений с защитой от накруток (24ч окно активации).
-5.  **Масштабируемая архитектура:** Поддержка Webhooks для высокой нагрузки, Upstash Redis для кэширования и Supabase как надежная БД.
-6.  **ИИ-Скины:** Система персонажей с уникальными стилями общения (Олеся, Шэпс, Распутин и др.).
+| Площадка | Ссылка |
+| :--- | :--- |
+| 🤖 Telegram-бот | https://t.me/ANTITAR_BOT |
+| 📣 Telegram-канал | https://t.me/antitar_channel |
+| 💬 VK-бот | https://vk.ru/im/convo/-219181948 |
+| 🌐 Лендинг | https://antitar.vercel.app |
 
 ---
 
-## ✨ Основные возможности
+## ✨ Возможности
 
-*   🃏 **Карта Дня:** Бесплатный ежедневный ритуал с накопительными бонусами (стрики).
-*   🔮 **Глубокие разборы:** Таро, Синастрия (совместимость), Хиромантия (анализ фото ладоней), Сонник.
-*   🪐 **Ежедневные транзиты:** Автоматические уведомления с персональным прогнозом на день.
-*   📜 **PDF-отчёты:** Генерация красивых глянцевых отчётов с результатами гаданий.
-*   📖 **Гримуар:** Коллекционирование вытянутых карт с системой рангов и достижений.
-*   🎭 **Персонализация:** ИИ помнит историю ваших запросов через систему тегов.
+- 🃏 **Карта дня** — бесплатный ежедневный ритуал из 78 арканов со стриками и накопительными бонусами.
+- 📷 **Хиромантия по фото** — анализ снимка ладони через Gemini Vision.
+- 💞 **Синастрия** — совместимость по датам рождения.
+- 🌙 **Ежедневные транзиты** — персональный прогноз приходит сам.
+- 📜 **PDF-отчёты** — глянцевые отчёты по каждому платному разбору (Jinja2 + WeasyPrint).
+- 📖 **Гримуар** — коллекционирование вытянутых карт, ранги и «секретные искусства».
+- 🎭 **20 персонажей** — скины с уникальными стилями общения и разблокировкой через квесты.
+- 🤖 **«Призрачный интерфейс»** — бот редактирует свои сообщения, а не спамит ленту.
+- ✨ **Честный биллинг** — валюта «Энергия звёзд» (10 ✨ = 1 ₽); списание только после успешной генерации, при сбое энергия возвращается.
+- 🗂 **Единый аккаунт** — синхронизация профиля и гримуара между VK и Telegram.
 
----
+## 🏗 Архитектура
 
-## 🛠 Быстрый старт
+```
+[ Пользователь VK / Telegram ]
+        |
+[ vkbottle (VK) ]        [ aiogram 3 + Mini App (TG) ]
+        |                        |
+        └────> [ modules/ · bots/tg/ ]  <----> [ Upstash Redis: FSM + кэш + блокировки ]
+                        |
+        [ Supabase: профили, балансы, история, гримуар ]
+                        |
+        [ Gemini API: расклады, Vision, PDF-секции ]
+                        |
+        [ Сообщение · PDF (WeasyPrint) · YooKassa / Lavatop / VK Pay ]
+```
 
-### 1. Локальный запуск
-1.  Клонируйте репозиторий.
-2.  Установите зависимости:
-    ```bash
-    pip install -r requirements.txt.old  # Или используйте poetry
-    ```
-3.  Скопируйте `.env.example` в `.env` и заполните переменные (см. ниже).
-4.  Запустите бота:
-    ```bash
-    python main.py
-    ```
+## 📁 Структура репозитория
 
-### 2. Деплой на Render
+| Каталог / файл | Назначение |
+| :--- | :--- |
+| `main.py` | VK-бот: aiohttp-сервер, вебхуки VK, кроны, диагностика |
+| `modules/` | Логика VK: таро, платежи, админка, рассылки, скины |
+| `main_tg.py` + `bots/tg/` | Telegram-бот (aiogram 3): 13 хендлеров, платежи, TMA API, планировщик |
+| `landing/` | Лендинг (SEO, PWA) + Mini App `landing/tma/` |
+| `ai/` | Слой Gemini: ротация ключей, санитайз ввода, JSON-очистка |
+| `database/`, `cache.py` | Supabase и Upstash Redis |
+| `templates/` | HTML-шаблоны PDF-отчётов |
+| `prompts/` | Системные промпты и персонажи |
+| `tests/` | pytest: 33 тест-файла |
+| `.github/workflows/ci.yml` | CI: Python 3.11/3.12 |
 
-**Вариант A - нативный Python (проще, но без PDF):**
-1.  Runtime: `Python 3.12`.
-2.  Build Command:
-    ```bash
-    poetry install --no-root --no-cache
-    ```
-    (`poetry.lock` уже синхронизирован с `pyproject.toml`; apt-get в нативном рантайме не работает - файловая система read-only)
-3.  Start Command: `python main.py`.
+## 🚀 Быстрый старт
 
-**Вариант B - Docker (рекомендуется: работают платные PDF-отчеты):**
-1.  Runtime: `Docker` - Render сам возьмет `Dockerfile` из корня
-    (в нем уже установлены Pango для WeasyPrint и шрифты).
-2.  Start Command не нужен.
+### 1. VK-бот (vkbottle, pydantic v1)
 
-Дальше для обоих вариантов:
--   Добавьте все переменные из `.env.example` в разделе Environment Variables
-    (в проде используйте `SUPABASE_SERVICE_KEY` вместо anon-ключа и задайте `ADMIN_ID`).
--   Порт по умолчанию: `10000`, health check path: `/`.
--   Примените `database/security_fixes.sql` в Supabase SQL Editor ДО первого деплоя с этим кодом
-    (новый код использует RPC `spend_user_balance` из Phase A).
+```bash
+pip install -r requirements.txt   # или poetry install --no-root --no-cache
+cp .env.example .env              # заполните переменные VK_* из таблицы ниже
+python main.py                    # USE_WEBHOOKS=true → webhook, иначе long polling
+```
 
----
+### 2. Telegram-бот (aiogram 3, pydantic v2)
 
-## 🔑 Переменные окружения (.env)
+```bash
+pip install -r bots/tg/requirements.txt
+# переменные TG_* из таблицы ниже
+python main_tg.py                 # USE_WEBHOOKS=true → aiohttp-сервер + webhook
+```
+
+> ⚠️ VK- и TG-зависимости изолированы: `requirements.txt` (vkbottle + pydantic **v1**) и `bots/tg/requirements.txt` (aiogram 3 + pydantic **v2**). Запускать оба бота из одного окружения нельзя — используйте Docker (см. `Dockerfile` и `Dockerfile.tg`).
+
+## 🔑 Переменные окружения
+
+### VK-сервис
 
 | Переменная | Описание | Где получить |
 | :--- | :--- | :--- |
-| `VK_TOKEN` | Токен сообщества VK с правами доступа к сообщениям. | Настройки сообщества -> Работа с API |
-| `GEMINI_API_KEYS` | Список ключей Gemini через запятую (для ротации). | [Google AI Studio](https://aistudio.google.com/) |
-| `SUPABASE_URL` | URL вашего проекта Supabase. | [Supabase Console](https://supabase.com/) |
-| `SUPABASE_KEY` | Сервисный ключ (anon или service_role). | Supabase -> Settings -> API |
-| `UPSTASH_REDIS_URL`| URL Redis (rediss://...). | [Upstash](https://upstash.com/) |
-| `ADMIN_ID` | Ваш цифровой ID ВКонтакте. | [Узнать ID](https://vk.com/link) |
-| `VK_CONFIRMATION_CODE`| Код подтверждения сервера (для Webhook). | Настройки сообщества -> Callback API |
-| `VK_SECRET_KEY` | Секретный ключ Callback API. | Настройки сообщества -> Callback API |
+| `VK_TOKEN` | Токен сообщества | Настройки сообщества → Работа с API |
+| `VK_CONFIRMATION_CODE` | Код подтверждения Callback API | Настройки сообщества → Callback API |
+| `VK_SECRET_KEY` | Секрет Callback API | Настройки сообщества → Callback API |
+| `VK_MINI_APP_SECRET` | Секрет Mini App (Гримуар, /api/user/info) | Настройки сообщества → Мини-приложение |
+| `ADMIN_ID`, `GROUP_ID` | ID администратора и сообщества | vk.com |
+| `GEMINI_API_KEYS` | Ключи Gemini через запятую (ротация для отказоустойчивости) | [Google AI Studio](https://aistudio.google.com/) |
+| `SUPABASE_URL`, `SUPABASE_SERVICE_KEY` | БД; в проде — service_role | [Supabase](https://supabase.com/) → Settings → API |
+| `UPSTASH_REDIS_REST_URL/TOKEN` | Redis REST (FSM, кэш) | [Upstash](https://upstash.com/) |
+| `YOOKASSA_SHOP_ID/SECRET_KEY` | Платежи | [YooKassa](https://yookassa.ru/) |
 
-> **Важно:** Для корректной работы БД выполните SQL-запрос из файла `database_sync.sql` в редакторе Supabase.
+### Telegram-сервис
 
----
+| Переменная | Описание |
+| :--- | :--- |
+| `TG_BOT_TOKEN` | Токен бота из @BotFather |
+| `TG_WEBHOOK_PATH`, `TG_WEBHOOK_SECRET` | Путь и secret_token вебхука |
+| `WEBHOOK_BASE_URL` / `RENDER_EXTERNAL_URL` | Базовый URL для set_webhook |
+| `USE_WEBHOOKS`, `PORT` | `true` для webhook-режима, порт 10000 |
+| `TG_ADMIN_ID`, `TG_CHANNEL_ID`, `TG_CHANNEL_URL`, `TG_BOT_USERNAME` | Админ, канал и имена для рассылок |
+| `TG_TMA_URL`, `TG_TMA_ORIGIN` | Ссылка и origin Mini App |
+| `LAVATOP_API_KEY/URL/CURRENCY/DEFAULT_OFFER_ID/WEBHOOK_SECRET` | Платёжный провайдер Lavatop |
+| `YOOKASSA_SHOP_ID/SECRET_KEY`, `SENTRY_DSN` | Платежи и мониторинг |
 
-## 🏗 Структура проекта
+> Примените `database/security_fixes.sql` в Supabase SQL Editor **до** первого деплоя с этим кодом (используется RPC `spend_user_balance`).
 
-*   `main.py` — Точка входа, веб-сервер, воркеры и расписание (cron).
-*   `ai_service.py` — Ядро интеграции с Gemini ИИ.
-*   `modules/` — Функциональные модули:
-    *   `admin.py` — Консоль управления.
-    *   `tarot/` — Логика раскладов и Оракула.
-    *   `payments/` — Обработка платежей и VK Pay.
-    *   `registration/` — Онбординг и сбор данных.
-*   `prompts/` — Системные инструкции и настройки персонажей.
-*   `templates/` — HTML-шаблоны для генерации PDF.
-*   `database/` — Слой работы с Supabase.
+## ☁️ Деплой на Render
 
----
+- **VK-сервис:** blueprint `render.yaml` (все секреты через Environment Variables, `sync: false`). Для PDF-отчётов выбирайте рантайм **Docker** (`Dockerfile` ставит Pango для WeasyPrint — в нативном рантайме файловая система read-only).
+- **TG-сервис:** отдельный web service из `Dockerfile.tg` (Pango + кириллические шрифты), start: `python main_tg.py`, health check `/`.
 
-## 📖 Для разработчиков
+## 🛠 Разработка
 
-### Как добавить новый скин?
-Добавьте описание персонажа в `prompts/personas.py` и ссылку на изображение в `modules/utils/consts.py` (словарь `SKIN_ASSETS`).
-
-### Как добавить новый расклад?
-1.  Опишите логику в `modules/tarot/`.
-2.  Добавьте кнопку в `modules/keyboards.py`.
-3.  Зарегистрируйте обработчик в `modules/services.py`.
-
-### Тестирование
 ```bash
-PYTHONPATH=. python -m pytest tests/
+PYTHONPATH=. python -m pytest tests/   # тесты
 ```
 
----
+- **Новый скин:** описание в `prompts/personas.py` + ассет в `modules/utils/consts.py` (`SKIN_ASSETS`).
+- **Новый расклад:** логика в `modules/tarot/` → кнопка в `modules/keyboards.py` → обработчик в `modules/services.py` (аналогично `bots/tg/handlers/` для TG).
 
 ## ❗ Troubleshooting
 
-*   **VKAPIError_9 (Flood Control):** Бот автоматически делает паузы между запросами. Если ошибка сохраняется, увеличьте задержку в `modules/utils/ui.py`.
-*   **Ошибка 911 (Keyboard invalid):** VK ограничивает клавиатуры 6 рядами по 5 кнопок. Проверьте динамическую генерацию.
-*   **Пустой PDF:** Убедитесь, что установлены системные зависимости для WeasyPrint (особенно на Linux).
+- **VKAPIError_9 (Flood Control):** паузы уже встроены (`modules/utils/ui.py`); при ошибках увеличьте задержку.
+- **Ошибка 911 (Keyboard invalid):** VK ограничивает клавиатуры 6×5 — проверьте динамическую генерацию.
+- **Пустой PDF:** убедитесь, что установлены Pango/WeasyPrint (в нативном рантайме Render недоступны — используйте Docker).
+- **Poetry на Render:** `poetry.lock` собран Poetry 2.4.1 — пинируйте `POETRY_VERSION`, иначе lock читается как «изменён».
 
----
+## 📜 Лицензия и дисклеймер
 
-## 📜 Лицензия
-Проект распространяется под лицензией MIT. Использование в коммерческих целях разрешено.
+Проект распространяется под лицензией [MIT](LICENSE). Сервис носит **развлекательный характер, 18+** и не заменяет консультации профильных специалистов.
 
 ---
 *Разработано с душой и магией ИИ.*
