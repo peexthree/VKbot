@@ -1621,10 +1621,7 @@ main > .section:nth-of-type(even) {
 }
 
 .ritual-panel {
-  background:
-    linear-gradient(135deg, rgba(19, 17, 31, 0.46), rgba(11, 11, 18, 0.60)),
-    url('assets/bg/ritual-altar-bg.webp') center / cover no-repeat;
-  backdrop-filter: blur(10px);
+  background: linear-gradient(135deg, rgba(19, 17, 34, 0.32), rgba(11, 10, 20, 0.44));
   border: 1px solid var(--border-strong);
   border-radius: 26px;
   padding: 40px;
@@ -1632,12 +1629,15 @@ main > .section:nth-of-type(even) {
   grid-template-columns: 0.9fr 1.1fr;
   gap: 44px;
   align-items: center;
-  box-shadow: 0 28px 70px rgba(0, 0, 0, 0.6);
+  box-shadow:
+    0 28px 70px rgba(0, 0, 0, 0.55),
+    inset 0 1px 0 rgba(255, 255, 255, 0.16),
+    inset 0 0 32px rgba(139, 92, 246, 0.08);
 }
 
 .ritual-media {
   background:
-    radial-gradient(circle at 50% 45%, rgba(139, 92, 246, 0.24), rgba(235, 193, 108, 0.1) 55%, rgba(20, 17, 38, 0.58) 90%),
+    radial-gradient(circle at 50% 45%, rgba(139, 92, 246, 0.2), rgba(235, 193, 108, 0.08) 55%, rgba(20, 17, 38, 0.34) 90%),
     url('assets/bg/sacred-grid.svg');
   background-size: auto, 180px 180px;
   border: 1px solid var(--border-strong);
