@@ -54,15 +54,31 @@
             "name": "Можно ли пользоваться ботом АНТИ-ТАР бесплатно?",
             "acceptedAnswer": {
               "@type": "Answer",
-              "text": "Да. Ежедневная «Карта Дня», 50 ✨ на старте и 3 базовых ИИ-наставника (Олеся Ивонченко, Александр Шеппс, Вольф Мессинг) доступны бесплатно сразу после запуска. Ещё 10 скинов можно открыть за активность и квесты."
+              "text": "Да. Ежедневная «Карта Дня», 50 ✨ на старте и 3 базовых ИИ-наставника (Олеся Ивонченко, Александр Шеппс, Вольф Мессинг) доступны бесплатно сразу после запуска. Ещё 10 наставников можно открыть бесплатно за активность и квесты."
             }
           },
           {
             "@type": "Question",
-            "name": "Сколько стоят платные разборы и тарифы?",
+            "name": "Что такое Энергия звёзд (✨) и сколько списывается за расклад?",
             "acceptedAnswer": {
               "@type": "Answer",
-              "text": "Внутренняя валюта - Энергия звёзд по курсу 10 ✨ = 1 ₽. Разовые расклады и оракулы стоят от 100 ✨ (10 ₽) до 3 000 ✨ (300 ₽). Тарифы «Шёпота звёзд»: Спутник (7 дней) - 990 ✨, Оракул (30 дней) - 2 900 ✨, VIP-Адепт (30 дней с безлимитом на Сонник и Хиромантию) - 5 900 ✨."
+              "text": "Внутренняя валюта - Энергия звёзд по курсу 10 ✨ = 1 ₽. Микро-инсайт стоит 100 ✨ (10 ₽), триады Таро - 400–500 ✨ (40–50 ₽), глубокие расклады - 700–1200 ✨, VIP 20 Арканов с PDF-книгой - 1900–2900 ✨. Тарифы «Шёпота звёзд» начинаются от 990 ✨."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Что будет, если энергии ✨ не хватает?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Баланс никогда не уходит в минус. Бот заранее предупредит до запуска платного расклада и предложит получить энергию бесплатно через ежедневные бонусы, квесты и рефералов либо пополнить баланс от 10 ₽."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Правда ли расклад готовится за 15 секунд?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Да. Асинхронная очередь и Ghost UI без пересылки лишних сообщений позволяют получать большинство ответов и раскладов за 10–15 секунд."
             }
           },
           {
@@ -88,17 +104,15 @@
   </script>
 </head>
 <body>
-  <div id="scrollProgress" class="scroll-progress"></div>
-
   <header class="header">
+    <div id="scrollProgress" class="scroll-progress" aria-hidden="true"></div>
     <div class="container header-inner">
       <a href="#" class="brand">
         <img src="assets/ic_app_logo.png" alt="АНТИ-ТАР логотип" width="56" height="56" />
         <span>АНТИ-ТАР</span>
       </a>
       <nav class="nav">
-        <a href="#examples" data-i18n="nav_examples">Примеры ИИ</a>
-        <a href="#showcase" data-i18n="nav_showcase">Каталог</a>
+        <a href="#showcase" data-i18n="nav_showcase">Наставники и каталог</a>
         <a href="#demo" data-i18n="nav_demo">Призрачный UI</a>
         <a href="#tech" data-i18n="nav_tech">Технологии</a>
         <a href="#ritual" data-i18n="nav_ritual">Карта Дня</a>
@@ -111,11 +125,11 @@
           <button type="button" class="lang-btn" data-lang="en">EN</button>
         </div>
         <a href="https://t.me/ANTITAR_BOT" target="_blank" rel="noopener" class="btn btn-tg btn-sm">
-          <img src="assets/icons/tg-portal.svg" alt="" width="28" height="28" class="btn-icon" />
+          <img src="assets/icons/tg-portal.svg" alt="" aria-hidden="true" width="28" height="28" class="btn-icon" />
           <span data-i18n="btn_start_tg">Telegram</span>
         </a>
         <a href="https://vk.ru/im/convo/-219181948" target="_blank" rel="noopener" class="btn btn-vk btn-sm">
-          <img src="assets/icons/vk-portal.svg" alt="" width="28" height="28" class="btn-icon" />
+          <img src="assets/icons/vk-portal.svg" alt="" aria-hidden="true" width="28" height="28" class="btn-icon" />
           <span data-i18n="btn_start_vk">VK</span>
         </a>
         <button type="button" id="mobileMenuBtn" class="mobile-menu-btn" aria-label="Открыть меню" aria-expanded="false" aria-controls="mobileNav">☰</button>
@@ -124,8 +138,7 @@
   </header>
 
   <nav id="mobileNav" class="mobile-nav" aria-label="Мобильная навигация">
-    <a href="#examples" data-i18n="nav_examples">Примеры ИИ</a>
-    <a href="#showcase" data-i18n="nav_showcase">Каталог</a>
+    <a href="#showcase" data-i18n="nav_showcase">Наставники и каталог</a>
     <a href="#demo" data-i18n="nav_demo">Призрачный UI</a>
     <a href="#tech" data-i18n="nav_tech">Технологии</a>
     <a href="#ritual" data-i18n="nav_ritual">Карта Дня</a>
@@ -133,12 +146,12 @@
     <a href="#faq" data-i18n="nav_faq">FAQ</a>
     <div class="mobile-nav-ctas">
       <a href="https://vk.ru/im/convo/-219181948" target="_blank" rel="noopener" class="btn btn-vk">
-        <img src="assets/icons/vk-portal.svg" alt="" width="34" height="34" class="btn-icon" />
-        <span data-i18n="cta_vk_bot">Открыть в VK</span>
+        <img src="assets/icons/vk-portal.svg" alt="" aria-hidden="true" width="34" height="34" class="btn-icon" />
+        <span data-i18n="cta_vk_bot">Попробовать в VK</span>
       </a>
       <a href="https://t.me/ANTITAR_BOT" target="_blank" rel="noopener" class="btn btn-tg">
-        <img src="assets/icons/tg-portal.svg" alt="" width="34" height="34" class="btn-icon" />
-        <span data-i18n="cta_tg_bot">Открыть в Telegram</span>
+        <img src="assets/icons/tg-portal.svg" alt="" aria-hidden="true" width="34" height="34" class="btn-icon" />
+        <span data-i18n="cta_tg_bot">Попробовать в Telegram</span>
       </a>
     </div>
   </nav>
@@ -160,32 +173,32 @@
           </p>
           <div class="hero-cta">
             <a href="https://vk.ru/im/convo/-219181948" target="_blank" rel="noopener" class="btn btn-vk hero-btn-main">
-              <img src="assets/icons/vk-portal.svg" alt="" width="36" height="36" class="btn-icon" />
-              <span data-i18n="cta_vk_bot">Открыть в VK</span>
+              <img src="assets/icons/vk-portal.svg" alt="" aria-hidden="true" width="36" height="36" class="btn-icon" />
+              <span data-i18n="cta_vk_bot">Попробовать в VK</span>
             </a>
             <a href="https://t.me/ANTITAR_BOT" target="_blank" rel="noopener" class="btn btn-tg hero-btn-sec">
-              <img src="assets/icons/tg-portal.svg" alt="" width="36" height="36" class="btn-icon" />
-              <span data-i18n="cta_tg_bot">Открыть в Telegram</span>
+              <img src="assets/icons/tg-portal.svg" alt="" aria-hidden="true" width="36" height="36" class="btn-icon" />
+              <span data-i18n="cta_tg_bot">Попробовать в Telegram</span>
             </a>
           </div>
 
           <div class="hero-trust-bar">
             <div class="trust-item">
-              <img src="assets/icons/sparkles-energy.svg" alt="" width="38" height="38" />
+              <img src="assets/icons/sparkles-energy.svg" alt="" aria-hidden="true" width="38" height="38" />
               <div>
                 <strong data-i18n="trust_1_t">Старт 0 ₽ + 50 ✨</strong>
-                <span data-i18n="trust_1_d">Без привязки карты</span>
+                <span data-i18n="trust_1_d">3 наставника бесплатно, без карты</span>
               </div>
             </div>
             <div class="trust-item">
-              <img src="assets/icons/shield-antifraud.svg" alt="" width="38" height="38" />
+              <img src="assets/icons/shield-antifraud.svg" alt="" aria-hidden="true" width="38" height="38" />
               <div>
                 <strong data-i18n="trust_2_t">Без автосписаний</strong>
                 <span data-i18n="trust_2_d">Оплата строго после ответа</span>
               </div>
             </div>
             <div class="trust-item">
-              <img src="assets/icons/card-spark.svg" alt="" width="38" height="38" />
+              <img src="assets/icons/card-spark.svg" alt="" aria-hidden="true" width="38" height="38" />
               <div>
                 <strong data-i18n="trust_3_t">78 Арканов + 20 ИИ</strong>
                 <span data-i18n="trust_3_d">Единый аккаунт VK и TG</span>
@@ -197,20 +210,14 @@
         <div class="hero-stage" id="heroStage">
           <div class="hero-orbit" aria-hidden="true"></div>
           <div class="hero-deck-3d" id="heroDeck3d">
-            <div class="hero-card-side left" data-hero-card="persona">
-              <img src="assets/personas/o.webp" alt="Олеся Ивонченко - ИИ-наставник" />
-            </div>
             <div class="hero-card-main" id="heroCardMain">
               <div class="hero-frame-bar">
-                <span id="heroStageLabel">AI TAROT · 78 ARCANA</span>
-                <span class="hero-live-pill"><i></i>ONLINE</span>
+                <span id="heroStageLabel">Таро · 78 Арканов</span>
+                <span class="hero-live-pill"><i aria-hidden="true"></i>Онлайн</span>
               </div>
               <div class="hero-card-media">
-                <img id="heroMainImg" src="assets/services/ANTITARO.webp" alt="АНТИ-ТАР - ИИ Таро и Оракул" data-lightbox />
+                <img id="heroMainImg" src="assets/services/ANTITARO.webp" alt="АНТИ-ТАР — ИИ Таро и Оракул" data-lightbox />
               </div>
-            </div>
-            <div class="hero-card-side right" data-hero-card="photo">
-              <img src="assets/services/hiro.webp" alt="Хиромантия и сканер по фото" />
             </div>
           </div>
           <div class="hero-stage-dock" role="tablist" aria-label="Предпросмотр модулей">
@@ -234,84 +241,14 @@
       </div>
     </div>
 
-    <!-- Real AI Response Examples: Large Visual Portraits -->
-    <section id="examples" class="section">
-      <div class="container">
-        <div class="section-header">
-          <div>
-            <div class="section-kicker" data-i18n="examples_kicker">КАК ОТВЕЧАЕТ ИИ</div>
-            <h2 data-i18n="examples_title">Один вопрос - три разных характера</h2>
-            <p data-i18n="examples_sub">Выбирайте наставника под настроение: от тёплой поддержки до жёсткого разбора.</p>
-          </div>
-          <div class="prompt-pill" data-i18n="examples_prompt">«Что он ко мне чувствует и стоит ли писать первой?»</div>
-        </div>
-
-        <div class="examples-mobile-tabs" role="tablist" aria-label="Выбор примера ответа">
-          <button type="button" class="example-tab active" data-example-tab="0">Олеся</button>
-          <button type="button" class="example-tab" data-example-tab="1">Лариса</button>
-          <button type="button" class="example-tab" data-example-tab="2">Череватов</button>
-        </div>
-
-        <div class="examples-grid">
-          <article class="example-card is-active" data-example-card="0">
-            <div class="example-media">
-              <img src="assets/personas/o.webp" alt="Олеся Ивонченко" data-lightbox />
-              <img src="assets/icons/zoom-expand.svg" alt="" width="20" height="20" class="zoom-hint" />
-            </div>
-            <div class="example-content">
-              <div class="example-head">
-                <span class="tag-badge base" data-i18n="tag_base">Бесплатно</span>
-                <h3 data-i18n="ex1_name">Олеся Ивонченко</h3>
-              </div>
-              <p class="example-body" data-i18n="ex1_text">
-                «Выдохни! Тут не холод, а ступор: он не знает, как подступиться. Напиши первой лёгкий повод - и поток сдвинется.»
-              </p>
-            </div>
-          </article>
-
-          <article class="example-card" data-example-card="1">
-            <div class="example-media">
-              <img src="assets/personas/grok-image-19cf0e49-9c5c-412b-a727-bddf96cb34dd.jpg_202605312156.webp" alt="Лариса Гузиева" data-lightbox />
-              <img src="assets/icons/zoom-expand.svg" alt="" width="20" height="20" class="zoom-hint" />
-            </div>
-            <div class="example-content">
-              <div class="example-head">
-                <span class="tag-badge premium" data-i18n="tag_premium">Премиум</span>
-                <h3 data-i18n="ex2_name">Лариса Гузиева</h3>
-              </div>
-              <p class="example-body" data-i18n="ex2_text">
-                «Снимай розовые очки. Когда человек хочет - он находит время. Не пиши первой: увидишь цену его чувств за 48 часов.»
-              </p>
-            </div>
-          </article>
-
-          <article class="example-card" data-example-card="2">
-            <div class="example-media">
-              <img src="assets/personas/grok-2a2bd6a5-79e8-4a4a-ac02-133893f07f50.webp" alt="Влад Череватов" data-lightbox />
-              <img src="assets/icons/zoom-expand.svg" alt="" width="20" height="20" class="zoom-hint" />
-            </div>
-            <div class="example-content">
-              <div class="example-head">
-                <span class="tag-badge premium" data-i18n="tag_premium">Премиум</span>
-                <h3 data-i18n="ex3_name">Влад Череватов</h3>
-              </div>
-              <p class="example-body" data-i18n="ex3_text">
-                «Тяга жгучая, но он боится потерять контроль. Не пиши с позиции просителя - бей уверенно либо держи паузу.»
-              </p>
-            </div>
-          </article>
-        </div>
-      </div>
-    </section>
-
-    <!-- Unified Showcase: Large Art Cards -->
+    <!-- Unified Showcase: Mentors (with AI reply comparison), Scanners, Spreads -->
     <section id="showcase" class="section">
       <div class="container">
         <div class="section-header">
           <div>
             <div class="section-kicker" data-i18n="showcase_kicker">КАТАЛОГ ВОЗМОЖНОСТЕЙ</div>
             <h2 data-i18n="showcase_title">Наставники, сканеры и расклады</h2>
-            <p data-i18n="showcase_sub">Листайте коллекции персонажей, фото-сканеры и авторские расклады Таро.</p>
+            <p data-i18n="showcase_sub">Выберите характер ответа ИИ, полистайте 20 наставников, фото-сканеры и авторские расклады Таро.</p>
           </div>
         </div>
 
@@ -321,8 +258,39 @@
           <button type="button" class="showcase-tab" data-showcase-tab="spreads" role="tab" aria-selected="false" data-i18n="tab_spreads">10 Раскладов</button>
         </div>
 
-        <!-- Tab 1: Personas -->
+        <!-- Tab 1: Personas + Integrated AI Reply Comparison -->
         <div class="showcase-pane is-active" id="personas" data-showcase-pane="personas">
+          <div class="examples-compare-bar" aria-label="Сравнение ответов ИИ на один вопрос">
+            <div class="examples-compare-head">
+              <div class="examples-compare-prompt">
+                <span class="compare-badge" data-i18n="examples_kicker">Один вопрос — 3 стиля ответа</span>
+                <strong data-i18n="examples_prompt">«Что он ко мне чувствует и стоит ли писать первой?»</strong>
+              </div>
+              <div class="examples-compare-tabs" role="tablist" aria-label="Выбор наставника для примера">
+                <button type="button" class="example-tab active" data-example-tab="0" role="tab" aria-selected="true" data-i18n="ex1_tab">Олеся · Мягко</button>
+                <button type="button" class="example-tab" data-example-tab="1" role="tab" aria-selected="false" data-i18n="ex2_tab">Лариса · Жёстко</button>
+                <button type="button" class="example-tab" data-example-tab="2" role="tab" aria-selected="false" data-i18n="ex3_tab">Влад · С характером</button>
+              </div>
+            </div>
+            <div class="examples-compare-body">
+              <div class="compare-quote is-active" data-example-card="0">
+                <span class="tag-badge base" data-i18n="tag_base">Бесплатно</span>
+                <span class="compare-author" data-i18n="ex1_name">Олеся Ивонченко:</span>
+                <span class="compare-text" data-i18n="ex1_text">«Выдохни! Тут не холод, а ступор: он не знает, как подступиться. Напиши первой лёгкий повод - и поток сдвинется.»</span>
+              </div>
+              <div class="compare-quote" data-example-card="1">
+                <span class="tag-badge premium" data-i18n="tag_premium">Премиум</span>
+                <span class="compare-author" data-i18n="ex2_name">Лариса Гузиева:</span>
+                <span class="compare-text" data-i18n="ex2_text">«Снимай розовые очки. Когда человек хочет - он находит время. Не пиши первой: увидишь цену его чувств за 48 часов.»</span>
+              </div>
+              <div class="compare-quote" data-example-card="2">
+                <span class="tag-badge premium" data-i18n="tag_premium">Премиум</span>
+                <span class="compare-author" data-i18n="ex3_name">Влад Череватов:</span>
+                <span class="compare-text" data-i18n="ex3_text">«Тяга жгучая, но он боится потерять контроль. Не пиши с позиции просителя - бей уверенно либо держи паузу.»</span>
+              </div>
+            </div>
+          </div>
+
           <div class="carousel-toolbar">
             <div class="filter-pills" id="personaFilters">
               <button type="button" class="filter-pill active" data-filter="all" data-i18n="filter_all">Все (20)</button>
@@ -331,7 +299,7 @@
               <button type="button" class="filter-pill" data-filter="ach" data-i18n="filter_ach">За квесты (10)</button>
             </div>
             <div class="carousel-nav">
-              <img src="assets/icons/arrow-swipe.svg" alt="" width="38" height="38" class="swipe-icon" />
+              <img src="assets/icons/arrow-swipe.svg" alt="" aria-hidden="true" width="38" height="38" class="swipe-icon" />
               <span id="personasCounter" class="carousel-counter">1 / 20</span>
               <button class="nav-circle" type="button" data-scroll-target="personasTrack" data-dir="-1" aria-label="Назад">←</button>
               <button class="nav-circle" type="button" data-scroll-target="personasTrack" data-dir="1" aria-label="Вперёд">→</button>
@@ -339,7 +307,7 @@
           </div>
           <div id="personasTrack" class="carousel-track"></div>
           <p id="achHint" class="ach-hint" data-i18n="ach_hint">
-            10 скинов открываются бесплатно за активность: ежедневные визиты, коллекцию карт и квесты.
+            10 наставников за квесты открываются бесплатно за активность: ежедневные визиты, коллекцию карт и задания внутри бота.
           </p>
         </div>
 
@@ -348,7 +316,7 @@
           <div class="carousel-toolbar">
             <div class="showcase-pane-note" data-i18n="services_sub">Окуломантия и хиромантия по фото, матрица судьбы, сонник, синастрия и Гримуар.</div>
             <div class="carousel-nav">
-              <img src="assets/icons/arrow-swipe.svg" alt="" width="38" height="38" class="swipe-icon" />
+              <img src="assets/icons/arrow-swipe.svg" alt="" aria-hidden="true" width="38" height="38" class="swipe-icon" />
               <span id="servicesCounter" class="carousel-counter">1 / 25</span>
               <button class="nav-circle" type="button" data-scroll-target="servicesTrack" data-dir="-1" aria-label="Назад">←</button>
               <button class="nav-circle" type="button" data-scroll-target="servicesTrack" data-dir="1" aria-label="Вперёд">→</button>
@@ -367,7 +335,7 @@
               <button type="button" class="filter-pill" data-spread-filter="vip" data-i18n="sp_filter_vip">VIP 20 Арканов + PDF</button>
             </div>
             <div class="carousel-nav">
-              <img src="assets/icons/arrow-swipe.svg" alt="" width="38" height="38" class="swipe-icon" />
+              <img src="assets/icons/arrow-swipe.svg" alt="" aria-hidden="true" width="38" height="38" class="swipe-icon" />
               <span id="spreadsCounter" class="carousel-counter">1 / 10</span>
               <button class="nav-circle" type="button" data-scroll-target="spreadsTrack" data-dir="-1" aria-label="Назад">←</button>
               <button class="nav-circle" type="button" data-scroll-target="spreadsTrack" data-dir="1" aria-label="Вперёд">→</button>
@@ -421,11 +389,11 @@
                 <button type="button" class="vk-key" data-sim="scan" data-i18n="sim_btn_scan">Скан по фото</button>
                 <button type="button" class="vk-key" data-sim="pdf" data-i18n="sim_btn_pdf">PDF-отчёт</button>
                 <a href="https://vk.ru/im/convo/-219181948" target="_blank" rel="noopener" class="vk-key vk-key-link vk-key-vk">
-                  <img src="assets/icons/vk-portal.svg" alt="" width="28" height="28" />
+                  <img src="assets/icons/vk-portal.svg" alt="" aria-hidden="true" width="28" height="28" />
                   <span data-i18n="sim_btn_vk">Открыть VK</span>
                 </a>
                 <a href="https://t.me/ANTITAR_BOT" target="_blank" rel="noopener" class="vk-key vk-key-link vk-key-tg">
-                  <img src="assets/icons/tg-portal.svg" alt="" width="28" height="28" />
+                  <img src="assets/icons/tg-portal.svg" alt="" aria-hidden="true" width="28" height="28" />
                   <span data-i18n="sim_btn_tg">Telegram</span>
                 </a>
               </div>
@@ -433,8 +401,8 @@
           </div>
         </div>
 
-        <div>
-          <div class="section-kicker" data-i18n="demo_eyebrow">ПРИЗРАЧНЫЙ ИНТЕРФЕЙС</div>
+        <div class="demo-copy-panel">
+          <div class="section-kicker kicker-violet" data-i18n="demo_eyebrow">ПРИЗРАЧНЫЙ ИНТЕРФЕЙС</div>
           <h2 data-i18n="demo_title">Одно живое окно вместо 30 сообщений в чате</h2>
           <p class="section-lead" data-i18n="demo_sub">
             Покликайте кнопки на экране слева: бот не заваливает переписку, а мгновенно перерисовывает одно сообщение - от меню до скана и PDF.
@@ -442,28 +410,28 @@
           <div class="demo-steps">
             <div class="demo-step">
               <div class="demo-step-head">
-                <img src="assets/icons/ghost-window.svg" alt="" width="54" height="54" />
+                <img src="assets/icons/ghost-window.svg" alt="" aria-hidden="true" width="54" height="54" />
                 <strong data-i18n="demo_s1_t">Чистый чат без спама</strong>
               </div>
               <span data-i18n="demo_s1_d">Меню, выбор колоды, оплата и результат работают в одном редактируемом сообщении.</span>
             </div>
             <div class="demo-step">
               <div class="demo-step-head">
-                <img src="assets/icons/eye-scan.svg" alt="" width="54" height="54" />
+                <img src="assets/icons/eye-scan.svg" alt="" aria-hidden="true" width="54" height="54" />
                 <strong data-i18n="demo_s2_t">Окуломантия по фото глаза</strong>
               </div>
               <span data-i18n="demo_s2_d">Анализ взгляда и радужки за секунды - снимок удаляется сразу после ответа.</span>
             </div>
             <div class="demo-step">
               <div class="demo-step-head">
-                <img src="assets/icons/palm-scan.svg" alt="" width="54" height="54" />
+                <img src="assets/icons/palm-scan.svg" alt="" aria-hidden="true" width="54" height="54" />
                 <strong data-i18n="demo_s3_t">Хиромантия по фото ладони</strong>
               </div>
               <span data-i18n="demo_s3_d">Разбор линий судьбы, ума и сердца с персональными рекомендациями.</span>
             </div>
             <div class="demo-step">
               <div class="demo-step-head">
-                <img src="assets/icons/pdf-grimoire.svg" alt="" width="54" height="54" />
+                <img src="assets/icons/pdf-grimoire.svg" alt="" aria-hidden="true" width="54" height="54" />
                 <strong data-i18n="demo_s4_t">Гримуар 78 карт и PDF</strong>
               </div>
               <span data-i18n="demo_s4_d">Собирайте коллекцию Арканов и выгружайте глубокие расклады в PDF.</span>
@@ -478,8 +446,8 @@
       <div class="container">
         <div class="section-header">
           <div>
-            <div class="section-kicker" data-i18n="tech_kicker">ТЕХНОЛОГИИ И ПРОДУКТ</div>
-            <h2 data-i18n="tech_title">Под капотом - скорость, память и честный биллинг</h2>
+            <div class="section-kicker kicker-cyan kicker-plain" data-i18n="tech_kicker">Технологии и продукт</div>
+            <h2 data-i18n="tech_title">Под капотом — скорость, память и честный биллинг</h2>
             <p data-i18n="tech_sub">Не шаблонный чат-бот, а полноценная ИИ-система с контекстной памятью и PDF-генератором.</p>
           </div>
         </div>
@@ -487,22 +455,22 @@
         <div class="tech-layout">
           <div class="tech-cards-grid">
             <article class="tech-card">
-              <img src="assets/icons/tech-ghost-ui.svg" alt="" width="74" height="74" />
+              <img src="assets/icons/tech-ghost-ui.svg" alt="" aria-hidden="true" width="74" height="74" />
               <h3 data-i18n="tech_c1_t">Ghost UI движок</h3>
               <p data-i18n="tech_c1_d">Интерфейс редактирует одно активное окно и блокирует двойные списания через Redis-локи.</p>
             </article>
             <article class="tech-card">
-              <img src="assets/icons/tech-memory-tags.svg" alt="" width="74" height="74" />
+              <img src="assets/icons/tech-memory-tags.svg" alt="" aria-hidden="true" width="74" height="74" />
               <h3 data-i18n="tech_c2_t">Память по тегам</h3>
               <p data-i18n="tech_c2_d">Наставник помнит ваши ключевые события и прошлые расклады - не нужно объяснять всё заново.</p>
             </article>
             <article class="tech-card">
-              <img src="assets/icons/tech-fair-billing.svg" alt="" width="74" height="74" />
+              <img src="assets/icons/tech-fair-billing.svg" alt="" aria-hidden="true" width="74" height="74" />
               <h3 data-i18n="tech_c3_t">Честный биллинг</h3>
               <p data-i18n="tech_c3_d">Курс 10 ✨ = 1 ₽. Энергия списывается строго после того, как ИИ успешно выдал ответ.</p>
             </article>
             <article class="tech-card">
-              <img src="assets/icons/tech-pdf-export.svg" alt="" width="74" height="74" />
+              <img src="assets/icons/tech-pdf-export.svg" alt="" aria-hidden="true" width="74" height="74" />
               <h3 data-i18n="tech_c4_t">PDF-отчёты и Гримуар</h3>
               <p data-i18n="tech_c4_d">Глубокие разборы (до 20 Арканов) сохраняются в оформленный PDF-документ прямо в чат.</p>
             </article>
@@ -557,11 +525,11 @@
               <p id="ritualCardText"></p>
               <div class="ritual-cta-wrap">
                 <a href="https://vk.ru/im/convo/-219181948" target="_blank" rel="noopener" class="btn btn-vk btn-sm">
-                  <img src="assets/icons/vk-portal.svg" alt="" width="32" height="32" class="btn-icon" />
+                  <img src="assets/icons/vk-portal.svg" alt="" aria-hidden="true" width="32" height="32" class="btn-icon" />
                   <span data-i18n="ritual_continue_vk">Полный разбор в VK</span>
                 </a>
                 <a href="https://t.me/ANTITAR_BOT" target="_blank" rel="noopener" class="btn btn-tg btn-sm">
-                  <img src="assets/icons/tg-portal.svg" alt="" width="32" height="32" class="btn-icon" />
+                  <img src="assets/icons/tg-portal.svg" alt="" aria-hidden="true" width="32" height="32" class="btn-icon" />
                   <span data-i18n="ritual_continue_tg">Полный разбор в Telegram</span>
                 </a>
               </div>
@@ -576,15 +544,16 @@
       <div class="container">
         <div class="section-header">
           <div>
-            <div class="section-kicker" data-i18n="pricing_kicker">ТАРИФЫ И СТАРТ</div>
-            <h2 data-i18n="pricing_title">Начните бесплатно - платите только за то, что нужно</h2>
-            <p data-i18n="pricing_sub">Без скрытых подписок. Разовые расклады от 10 ₽ (100 ✨) - списание строго после ответа ИИ.</p>
+            <div class="section-kicker kicker-mint" data-i18n="pricing_kicker">ТАРИФЫ И СТАРТ</div>
+            <h2 data-i18n="pricing_title">Начните бесплатно — платите только за то, что нужно</h2>
+            <p data-i18n="pricing_sub">Без скрытых подписок. Разовые расклады от 10 ₽ (100 ✨) — списание строго после ответа ИИ.</p>
           </div>
+          <div class="rate-pill" data-i18n="pricing_rate_pill">Курс: <strong>10 ✨ = 1 ₽</strong> · Без автосписаний</div>
         </div>
 
         <div class="free-entry-banner">
           <div class="free-entry-info">
-            <img src="assets/icons/tier-free.svg" alt="" width="82" height="82" class="tier-icon" />
+            <img src="assets/icons/tier-free.svg" alt="" aria-hidden="true" width="82" height="82" class="tier-icon" />
             <div>
               <strong data-i18n="free_banner_t">Бесплатный старт: 50 ✨ + Карта Дня + 3 наставника</strong>
               <p data-i18n="free_banner_d">Запустите бота без привязки карты. Ежедневные бонусы и квесты дают бесплатную энергию.</p>
@@ -592,11 +561,11 @@
           </div>
           <div class="free-entry-actions">
             <a href="https://vk.ru/im/convo/-219181948" target="_blank" rel="noopener" class="btn btn-vk">
-              <img src="assets/icons/vk-portal.svg" alt="" width="32" height="32" class="btn-icon" />
+              <img src="assets/icons/vk-portal.svg" alt="" aria-hidden="true" width="32" height="32" class="btn-icon" />
               <span data-i18n="free_banner_vk">Забрать в VK</span>
             </a>
             <a href="https://t.me/ANTITAR_BOT" target="_blank" rel="noopener" class="btn btn-tg">
-              <img src="assets/icons/tg-portal.svg" alt="" width="32" height="32" class="btn-icon" />
+              <img src="assets/icons/tg-portal.svg" alt="" aria-hidden="true" width="32" height="32" class="btn-icon" />
               <span data-i18n="free_banner_tg">Забрать в TG</span>
             </a>
           </div>
@@ -606,7 +575,7 @@
           <article class="price-card">
             <div class="price-head">
               <div class="price-title-row">
-                <img src="assets/icons/tier-satellite.svg" alt="" width="80" height="80" />
+                <img src="assets/icons/tier-satellite.svg" alt="" aria-hidden="true" width="80" height="80" />
                 <div>
                   <span class="mono-index">7 ДНЕЙ</span>
                   <h3 data-i18n="t1_name">Спутник</h3>
@@ -617,15 +586,15 @@
             <ul class="price-list">
               <li data-i18n="t1_f1">Ежедневный «Шёпот звёзд» на 7 дней</li>
               <li data-i18n="t1_f2">Личный прогноз матрицы каждое утро</li>
-              <li data-i18n="t1_f3">Скин «Граф Сен-Жермен» в подарок</li>
+              <li data-i18n="t1_f3">Наставник «Граф Сен-Жермен» в подарок</li>
             </ul>
             <div class="price-actions">
               <a href="https://vk.ru/im/convo/-219181948" target="_blank" rel="noopener" class="btn btn-outline btn-sm">
-                <img src="assets/icons/vk-portal.svg" alt="" width="28" height="28" class="btn-icon" />
+                <img src="assets/icons/vk-portal.svg" alt="" aria-hidden="true" width="28" height="28" class="btn-icon" />
                 <span data-i18n="t_btn_vk">В VK</span>
               </a>
               <a href="https://t.me/ANTITAR_BOT" target="_blank" rel="noopener" class="btn btn-outline btn-sm">
-                <img src="assets/icons/tg-portal.svg" alt="" width="28" height="28" class="btn-icon" />
+                <img src="assets/icons/tg-portal.svg" alt="" aria-hidden="true" width="28" height="28" class="btn-icon" />
                 <span data-i18n="t_btn_tg">В Telegram</span>
               </a>
             </div>
@@ -634,7 +603,7 @@
           <article class="price-card">
             <div class="price-head">
               <div class="price-title-row">
-                <img src="assets/icons/tier-oracle.svg" alt="" width="80" height="80" />
+                <img src="assets/icons/tier-oracle.svg" alt="" aria-hidden="true" width="80" height="80" />
                 <div>
                   <span class="mono-index">30 ДНЕЙ</span>
                   <h3 data-i18n="t2_name">Оракул</h3>
@@ -645,24 +614,25 @@
             <ul class="price-list">
               <li data-i18n="t2_f1">Ежедневный «Шёпот звёзд» на 30 дней</li>
               <li data-i18n="t2_f2">Персональные транзиты и советы дня</li>
-              <li data-i18n="t2_f3">Скин «Граф Сен-Жермен» в подарок</li>
+              <li data-i18n="t2_f3">Наставник «Граф Сен-Жермен» в подарок</li>
             </ul>
             <div class="price-actions">
               <a href="https://vk.ru/im/convo/-219181948" target="_blank" rel="noopener" class="btn btn-outline btn-sm">
-                <img src="assets/icons/vk-portal.svg" alt="" width="28" height="28" class="btn-icon" />
+                <img src="assets/icons/vk-portal.svg" alt="" aria-hidden="true" width="28" height="28" class="btn-icon" />
                 <span data-i18n="t_btn_vk">В VK</span>
               </a>
               <a href="https://t.me/ANTITAR_BOT" target="_blank" rel="noopener" class="btn btn-outline btn-sm">
-                <img src="assets/icons/tg-portal.svg" alt="" width="28" height="28" class="btn-icon" />
+                <img src="assets/icons/tg-portal.svg" alt="" aria-hidden="true" width="28" height="28" class="btn-icon" />
                 <span data-i18n="t_btn_tg">В Telegram</span>
               </a>
             </div>
           </article>
 
           <article class="price-card featured">
+            <div class="price-featured-badge" data-i18n="t3_badge">★ Максимум выгоды</div>
             <div class="price-head">
               <div class="price-title-row">
-                <img src="assets/icons/tier-vip.svg" alt="" width="80" height="80" />
+                <img src="assets/icons/tier-vip.svg" alt="" aria-hidden="true" width="80" height="80" />
                 <div>
                   <span class="mono-index">30 ДНЕЙ · VIP</span>
                   <h3 data-i18n="t3_name">VIP-Адепт</h3>
@@ -671,17 +641,17 @@
               <div class="price-val">5 900 ✨ <span>≈ 590 ₽</span></div>
             </div>
             <ul class="price-list">
-              <li data-i18n="t3_f1">«Шёпот звёзд» на 30 дней + скин</li>
+              <li data-i18n="t3_f1">«Шёпот звёзд» на 30 дней + наставник</li>
               <li data-i18n="t3_f2">Безлимит на ИИ-Сонник и Хиромантию</li>
               <li data-i18n="t3_f3">Вечный доступ к Натальной карте</li>
             </ul>
             <div class="price-actions">
               <a href="https://vk.ru/im/convo/-219181948" target="_blank" rel="noopener" class="btn btn-vk btn-sm">
-                <img src="assets/icons/vk-portal.svg" alt="" width="28" height="28" class="btn-icon" />
+                <img src="assets/icons/vk-portal.svg" alt="" aria-hidden="true" width="28" height="28" class="btn-icon" />
                 <span data-i18n="t_btn_vk">В VK</span>
               </a>
               <a href="https://t.me/ANTITAR_BOT" target="_blank" rel="noopener" class="btn btn-tg btn-sm">
-                <img src="assets/icons/tg-portal.svg" alt="" width="28" height="28" class="btn-icon" />
+                <img src="assets/icons/tg-portal.svg" alt="" aria-hidden="true" width="28" height="28" class="btn-icon" />
                 <span data-i18n="t_btn_tg">В Telegram</span>
               </a>
             </div>
@@ -695,23 +665,35 @@
       <div class="container">
         <div class="section-header">
           <div>
-            <div class="section-kicker" data-i18n="faq_kicker">ЧАСТЫЕ ВОПРОСЫ</div>
+            <div class="section-kicker kicker-violet kicker-plain" data-i18n="faq_kicker">Частые вопросы</div>
             <h2 data-i18n="faq_title">Главное за 30 секунд</h2>
           </div>
         </div>
 
         <div class="faq-list">
-          <details class="faq-item">
+          <details class="faq-item" open>
             <summary data-i18n="faq1_q">Можно ли пользоваться бесплатно?</summary>
-            <p data-i18n="faq1_a">Да. При старте вы получаете 50 ✨, ежедневную «Карту Дня» и 3 базовых ИИ-наставников бесплатно. Ещё 10 персонажей открываются за активность и квесты.</p>
+            <p data-i18n="faq1_a">Да. При старте вы получаете 50 ✨, ежедневную «Карту Дня» и 3 базовых ИИ-наставников бесплатно. Ещё 10 наставников открываются бесплатно за активность и квесты.</p>
+          </details>
+          <details class="faq-item">
+            <summary data-i18n="faq5_q">Что такое Энергия звёзд (✨) и сколько списывается за расклад?</summary>
+            <p data-i18n="faq5_a">Это внутренняя валюта по курсу 10 ✨ = 1 ₽. Микро-инсайт стоит 100 ✨ (10 ₽), триады Таро — 400–500 ✨ (40–50 ₽), глубокие разборы — 700–1200 ✨, VIP на 20 Арканов с PDF-книгой — 1900–2900 ✨.</p>
+          </details>
+          <details class="faq-item">
+            <summary data-i18n="faq6_q">Что будет, если энергии ✨ не хватает?</summary>
+            <p data-i18n="faq6_a">Баланс никогда не уходит в минус. Бот заранее предупредит перед запуском платного модуля и предложит бесплатные способы пополнения (ежедневный стрик, квесты, рефералы) или пополнение от 10 ₽.</p>
           </details>
           <details class="faq-item">
             <summary data-i18n="faq2_q">Есть ли скрытые подписки или автосписания?</summary>
             <p data-i18n="faq2_a">Нет. Регулярных автосписаний нет: энергия (10 ✨ = 1 ₽) списывается только по вашему подтверждению и строго после готового ответа ИИ.</p>
           </details>
           <details class="faq-item">
+            <summary data-i18n="faq7_q">Правда ли расклад готовится за 15 секунд?</summary>
+            <p data-i18n="faq7_a">Да. Асинхронная очередь и Ghost UI без пересылки лишних сообщений позволяют получать большинство ответов и раскладов за 10–15 секунд.</p>
+          </details>
+          <details class="faq-item">
             <summary data-i18n="faq3_q">Как работают хиромантия и окуломантия по фото?</summary>
-            <p data-i18n="faq3_a">Отправьте чёткое фото ладони или глаз при дневном свете прямо в чат - ИИ разберёт детали, а сам снимок удаляется сразу после ответа и не используется для биометрии.</p>
+            <p data-i18n="faq3_a">Отправьте чёткое фото ладони или глаз при дневном свете прямо в чат — ИИ разберёт детали, а сам снимок удаляется сразу после ответа и не используется для биометрии.</p>
           </details>
           <details class="faq-item">
             <summary data-i18n="faq4_q">Синхронизируются ли VK и Telegram?</summary>
@@ -727,15 +709,15 @@
         <div class="cta-box cta-box-with-mascot">
           <div class="cta-copy">
             <h2 data-i18n="cta_title">Готовы заглянуть за занавес?</h2>
-            <p data-i18n="cta_desc">Запустите АНТИ-ТАР в VK или Telegram - 50 ✨ и Карта Дня уже ждут внутри.</p>
+            <p data-i18n="cta_desc">Запустите АНТИ-ТАР в VK или Telegram — 50 ✨, 3 наставника и Карта Дня уже ждут внутри.</p>
             <div class="cta-actions">
               <a href="https://vk.ru/im/convo/-219181948" target="_blank" rel="noopener" class="btn btn-vk btn-lg">
-                <img src="assets/icons/vk-portal.svg" alt="" width="36" height="36" class="btn-icon" />
-                <span data-i18n="cta_vk_bot">Открыть в VK</span>
+                <img src="assets/icons/vk-portal.svg" alt="" aria-hidden="true" width="36" height="36" class="btn-icon" />
+                <span data-i18n="cta_final_vk">Забрать 50 ✨ в VK</span>
               </a>
               <a href="https://t.me/ANTITAR_BOT" target="_blank" rel="noopener" class="btn btn-tg btn-lg">
-                <img src="assets/icons/tg-portal.svg" alt="" width="36" height="36" class="btn-icon" />
-                <span data-i18n="cta_tg_bot">Открыть в Telegram</span>
+                <img src="assets/icons/tg-portal.svg" alt="" aria-hidden="true" width="36" height="36" class="btn-icon" />
+                <span data-i18n="cta_final_tg">Забрать 50 ✨ в Telegram</span>
               </a>
             </div>
           </div>

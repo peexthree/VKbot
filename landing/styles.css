@@ -84,14 +84,25 @@ button {
   font-family: inherit;
 }
 
+h1, h2, h3 {
+  text-wrap: balance;
+}
+
+p {
+  text-wrap: pretty;
+}
+
 .scroll-progress {
-  position: fixed;
-  top: 0;
+  position: absolute;
+  bottom: -2px;
   left: 0;
   height: 3px;
-  width: 0%;
+  width: 100%;
+  transform: scaleX(0);
+  transform-origin: left center;
   background: linear-gradient(90deg, var(--accent-bright), var(--gold));
-  z-index: 120;
+  z-index: 65;
+  pointer-events: none;
 }
 
 .container {
@@ -289,29 +300,29 @@ button {
 }
 
 .btn-vk {
-  background: linear-gradient(135deg, #0a84ff 0%, #0066e6 100%);
-  border-color: rgba(110, 180, 255, 0.5);
+  background: linear-gradient(135deg, #0066db 0%, #004eb3 100%);
+  border-color: rgba(110, 180, 255, 0.55);
   color: #fff;
   box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.28),
-    0 12px 30px rgba(0, 119, 255, 0.32);
+    inset 0 1px 0 rgba(255, 255, 255, 0.24),
+    0 12px 30px rgba(0, 102, 219, 0.34);
 }
 
 .btn-vk:hover {
-  background: linear-gradient(135deg, #1f8fff 0%, #0077ff 100%);
+  background: linear-gradient(135deg, #0b74eb 0%, #0059cc 100%);
   border-color: #7cc0ff;
   box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.35),
-    0 16px 38px rgba(0, 119, 255, 0.48);
+    inset 0 1px 0 rgba(255, 255, 255, 0.32),
+    0 16px 38px rgba(0, 102, 219, 0.48);
 }
 
 .btn-tg {
-  background: linear-gradient(135deg, #2fb4f5 0%, #1d8ec9 100%);
-  border-color: rgba(125, 211, 252, 0.45);
+  background: linear-gradient(135deg, #0e86c7 0%, #0b6ca3 100%);
+  border-color: rgba(125, 211, 252, 0.5);
   color: #fff;
   box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.28),
-    0 12px 30px rgba(38, 165, 228, 0.28);
+    inset 0 1px 0 rgba(255, 255, 255, 0.24),
+    0 12px 30px rgba(14, 134, 199, 0.3);
 }
 
 .btn-tg:hover {
@@ -584,12 +595,13 @@ button {
 .hero-card-main {
   position: relative;
   z-index: 3;
-  width: 84%;
-  background: linear-gradient(155deg, rgba(34, 29, 62, 0.54), rgba(20, 17, 38, 0.64));
+  width: 100%;
+  max-width: 460px;
+  background: linear-gradient(155deg, rgba(34, 29, 62, 0.72), rgba(20, 17, 38, 0.84));
   backdrop-filter: blur(16px);
   border: 1px solid var(--border-strong);
   border-radius: 24px;
-  padding: 12px;
+  padding: 14px;
   box-shadow:
     inset 0 1px 0 rgba(255, 255, 255, 0.18),
     0 36px 90px rgba(0, 0, 0, 0.72),
@@ -601,9 +613,9 @@ button {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  font-size: 0.82rem;
+  font-size: 0.84rem;
   font-weight: 600;
-  letter-spacing: 0.04em;
+  letter-spacing: 0.02em;
   color: var(--text-muted);
   padding: 4px 8px 10px;
 }
@@ -617,7 +629,7 @@ button {
   border: 1px solid rgba(52, 211, 153, 0.35);
   padding: 3px 10px;
   border-radius: 999px;
-  font-size: 0.76rem;
+  font-size: 0.78rem;
 }
 
 .hero-live-pill i {
@@ -752,6 +764,24 @@ main > .section:nth-of-type(even) {
   letter-spacing: 0.1em;
   color: var(--gold);
   margin-bottom: 10px;
+}
+
+.section-kicker.kicker-violet {
+  color: var(--accent-bright);
+}
+
+.section-kicker.kicker-cyan {
+  color: #7dd3fc;
+}
+
+.section-kicker.kicker-mint {
+  color: #86efac;
+}
+
+.section-kicker.kicker-plain {
+  text-transform: none;
+  letter-spacing: 0.02em;
+  font-size: 0.94rem;
 }
 
 .section-header h2,
@@ -1160,10 +1190,102 @@ main > .section:nth-of-type(even) {
   margin-top: 18px;
   padding: 16px 20px;
   border-radius: var(--radius-sm);
-  background: var(--accent-soft);
-  border: 1px solid rgba(167, 139, 250, 0.28);
+  background: rgba(25, 22, 46, 0.94);
+  border: 1px solid var(--border-strong);
   font-size: 0.98rem;
-  color: var(--text);
+  color: #f3f0ff;
+}
+
+.examples-compare-bar {
+  background: rgba(25, 22, 46, 0.88);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 20px 22px;
+  margin-bottom: 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.examples-compare-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+}
+
+.examples-compare-prompt {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.compare-badge {
+  font-size: 0.78rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--gold);
+}
+
+.examples-compare-prompt strong {
+  font-size: 1.04rem;
+  color: #fff;
+}
+
+.examples-compare-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.example-tab {
+  border: 1px solid var(--border);
+  background: rgba(15, 13, 29, 0.75);
+  color: var(--text-muted);
+  font-size: 0.9rem;
+  font-weight: 600;
+  padding: 8px 14px;
+  border-radius: 999px;
+  cursor: pointer;
+  transition: background-color 0.2s, border-color 0.2s, color 0.2s;
+}
+
+.example-tab:hover {
+  border-color: var(--accent-bright);
+  color: #fff;
+}
+
+.example-tab.active {
+  background: var(--accent-soft);
+  border-color: var(--accent-bright);
+  color: #fff;
+}
+
+.compare-quote {
+  display: none;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 10px;
+  padding-top: 12px;
+  border-top: 1px dashed rgba(255, 255, 255, 0.12);
+  font-size: 0.98rem;
+  line-height: 1.55;
+}
+
+.compare-quote.is-active {
+  display: flex;
+}
+
+.compare-author {
+  font-weight: 700;
+  color: var(--gold);
+}
+
+.compare-text {
+  color: #f1eefc;
+  flex: 1 1 320px;
 }
 
 .spread-meta {
@@ -1210,7 +1332,7 @@ main > .section:nth-of-type(even) {
    ========================================================================== */
 #demo {
   background:
-    linear-gradient(180deg, rgba(9, 8, 19, 0.48), rgba(9, 8, 19, 0.64)),
+    linear-gradient(90deg, rgba(15, 13, 29, 0.68) 0%, rgba(15, 13, 29, 0.88) 46%, rgba(15, 13, 29, 0.95) 100%),
     url('assets/bg/runes-table-bg.jpg') center / cover no-repeat;
 }
 
@@ -1748,9 +1870,23 @@ main > .section:nth-of-type(even) {
 /* ==========================================================================
    Pricing Section
    ========================================================================== */
+.rate-pill {
+  font-size: 0.96rem;
+  color: #f3f0ff;
+  background: rgba(25, 22, 46, 0.92);
+  border: 1px solid var(--border-strong);
+  border-radius: 999px;
+  padding: 10px 18px;
+  white-space: nowrap;
+}
+
+.rate-pill strong {
+  color: var(--gold);
+}
+
 .free-entry-banner {
-  background: linear-gradient(135deg, rgba(34, 197, 94, 0.12), rgba(139, 92, 246, 0.14));
-  border: 1px solid rgba(34, 197, 94, 0.34);
+  background: linear-gradient(135deg, rgba(20, 34, 40, 0.94), rgba(25, 22, 46, 0.96));
+  border: 1px solid rgba(52, 211, 153, 0.45);
   border-radius: var(--radius);
   padding: 24px 28px;
   display: flex;
@@ -1777,12 +1913,12 @@ main > .section:nth-of-type(even) {
   display: block;
   font-family: var(--display);
   font-size: 1.2rem;
-  color: #86efac;
+  color: #a7f3d0;
   margin-bottom: 4px;
 }
 
 .free-entry-banner p {
-  color: var(--text-muted);
+  color: #e4e0f4;
   font-size: 1rem;
   max-width: 720px;
 }
@@ -1820,11 +1956,25 @@ main > .section:nth-of-type(even) {
 }
 
 .price-card.featured {
+  position: relative;
   border-color: var(--border-strong);
   background:
-    radial-gradient(circle at 50% 0%, rgba(235, 193, 108, 0.2), transparent 60%),
-    linear-gradient(180deg, rgba(44, 34, 68, 0.58), rgba(20, 17, 36, 0.68));
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.18), 0 24px 58px rgba(235, 193, 108, 0.16);
+    radial-gradient(circle at 50% 0%, rgba(235, 193, 108, 0.14), transparent 55%),
+    linear-gradient(180deg, rgba(33, 29, 60, 0.85), rgba(20, 17, 36, 0.94));
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.16), 0 24px 58px rgba(0, 0, 0, 0.45);
+}
+
+.price-featured-badge {
+  position: absolute;
+  top: -13px;
+  right: 22px;
+  background: var(--gold);
+  color: #141024;
+  font-size: 0.78rem;
+  font-weight: 800;
+  padding: 4px 12px;
+  border-radius: 999px;
+  letter-spacing: 0.03em;
 }
 
 .price-title-row {
@@ -1946,7 +2096,7 @@ main > .section:nth-of-type(even) {
 }
 
 .cta-box {
-  background: linear-gradient(135deg, rgba(139, 92, 246, 0.2), rgba(235, 193, 108, 0.12));
+  background: linear-gradient(135deg, rgba(29, 25, 54, 0.96), rgba(20, 17, 38, 0.98));
   border: 1px solid var(--border-strong);
   border-radius: 26px;
   padding: 48px 40px;
@@ -1955,6 +2105,7 @@ main > .section:nth-of-type(even) {
   align-items: center;
   justify-content: space-between;
   gap: 28px;
+  box-shadow: inset 0 1px 0 rgba(235, 193, 108, 0.18), 0 26px 64px rgba(0, 0, 0, 0.55);
 }
 
 .cta-box-with-mascot {
@@ -1973,7 +2124,7 @@ main > .section:nth-of-type(even) {
 }
 
 .cta-box p {
-  color: var(--text-muted);
+  color: #e4e0f4;
   font-size: 1.12rem;
   max-width: 560px;
 }
@@ -2055,7 +2206,7 @@ main > .section:nth-of-type(even) {
 
 .disclaimer {
   font-size: 0.88rem;
-  color: #847f97;
+  color: #b8b2cc;
   line-height: 1.55;
   flex: 1 1 320px;
 }
@@ -2196,42 +2347,10 @@ main > .section:nth-of-type(even) {
     width: 190px;
     max-width: 100%;
   }
-  .examples-mobile-tabs {
-    display: flex;
-    gap: 8px;
-    overflow-x: auto;
-    padding-bottom: 4px;
-    margin-bottom: 16px;
-    scrollbar-width: none;
-  }
-  .examples-mobile-tabs::-webkit-scrollbar {
-    display: none;
-  }
-  .example-tab {
-    flex: 1 0 auto;
-    border: 1px solid var(--border);
-    background: var(--bg-surface);
-    color: var(--text-muted);
-    font-size: 0.94rem;
-    font-weight: 600;
-    padding: 10px 16px;
-    border-radius: 999px;
-    cursor: pointer;
-  }
-  .example-tab.active {
-    background: var(--accent-soft);
-    border-color: var(--accent-bright);
-    color: #fff;
-  }
-  .examples-grid {
-    display: block;
-  }
-  .example-card {
-    display: none;
-  }
-  .example-card.is-active {
-    display: flex;
-    animation: paneFadeIn 0.22s ease;
+  #demo {
+    background:
+      linear-gradient(180deg, rgba(15, 13, 29, 0.88), rgba(15, 13, 29, 0.94)),
+      url('assets/bg/runes-table-bg.jpg') center / cover no-repeat;
   }
 }
 
@@ -2359,5 +2478,22 @@ main > .section:nth-of-type(even) {
   }
   .cta-actions .btn {
     width: 100%;
+  }
+  .rate-pill {
+    white-space: normal;
+    text-align: center;
+  }
+  .examples-compare-bar {
+    padding: 16px;
+  }
+  .footer-links {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px 16px;
+    width: 100%;
+  }
+  .footer-links a {
+    line-height: 1.35;
+    font-size: 0.9rem;
   }
 }

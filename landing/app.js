@@ -617,8 +617,7 @@ const TAROT_SPREADS_DATA = [
 const I18N = {
   ru: {
     page_title: 'АНТИ-ТАР - 20 ИИ-наставников, Таро, Окуломантия и Хиромантия',
-    nav_examples: 'Примеры ИИ',
-    nav_showcase: 'Каталог',
+    nav_showcase: 'Наставники и каталог',
     nav_demo: 'Призрачный UI',
     nav_tech: 'Технологии',
     nav_ritual: 'Карта Дня',
@@ -629,10 +628,12 @@ const I18N = {
     hero_badge: 'VK • Telegram • Mini App',
     hero_title: 'Твой личный <span>ИИ-оракул</span> и 20 наставников без воды',
     hero_sub: 'Персональные расклады Таро, сканер ладони и глаз по фото и PDF-отчёты за 15 секунд - в одном чате без спама.',
-    cta_vk_bot: 'Открыть в VK',
-    cta_tg_bot: 'Открыть в Telegram',
+    cta_vk_bot: 'Попробовать в VK',
+    cta_tg_bot: 'Попробовать в Telegram',
+    cta_final_vk: 'Забрать 50 ✨ в VK',
+    cta_final_tg: 'Забрать 50 ✨ в Telegram',
     trust_1_t: 'Старт 0 ₽ + 50 ✨',
-    trust_1_d: 'Без привязки карты',
+    trust_1_d: '3 наставника бесплатно, без карты',
     trust_2_t: 'Без автосписаний',
     trust_2_d: 'Оплата строго после ответа',
     trust_3_t: '78 Арканов + 20 ИИ',
@@ -658,8 +659,8 @@ const I18N = {
     demo_s3_d: 'Разбор линий судьбы, ума и сердца с персональными рекомендациями.',
     demo_s4_t: 'Гримуар 78 карт и PDF',
     demo_s4_d: 'Собирайте коллекцию Арканов и выгружайте глубокие расклады в PDF.',
-    tech_kicker: 'ТЕХНОЛОГИИ И ПРОДУКТ',
-    tech_title: 'Под капотом - скорость, память и честный биллинг',
+    tech_kicker: 'Технологии и продукт',
+    tech_title: 'Под капотом — скорость, память и честный биллинг',
     tech_sub: 'Не шаблонный чат-бот, а полноценная ИИ-система с контекстной памятью и PDF-генератором.',
     tech_c1_t: 'Ghost UI движок',
     tech_c1_d: 'Интерфейс редактирует одно активное окно и блокирует двойные списания через Redis-локи.',
@@ -670,21 +671,24 @@ const I18N = {
     tech_c4_t: 'PDF-отчёты и Гримуар',
     tech_c4_d: 'Глубокие разборы (до 20 Арканов) сохраняются в оформленный PDF-документ прямо в чат.',
     pdf_label: 'Пример PDF-отчёта · VIP 20 Арканов',
-    examples_kicker: 'КАК ОТВЕЧАЕТ ИИ',
+    examples_kicker: 'Один вопрос — 3 стиля ответа',
     examples_title: 'Один вопрос - три разных характера',
     examples_sub: 'Выбирайте наставника под настроение: от тёплой поддержки до жёсткого разбора.',
     examples_prompt: '«Что он ко мне чувствует и стоит ли писать первой?»',
     tag_base: 'Бесплатно',
     tag_premium: 'Премиум',
-    ex1_name: 'Олеся Ивонченко',
+    ex1_tab: 'Олеся · Мягко',
+    ex2_tab: 'Лариса · Жёстко',
+    ex3_tab: 'Влад · С характером',
+    ex1_name: 'Олеся Ивонченко:',
     ex1_text: '«Выдохни! Тут не холод, а ступор: он не знает, как подступиться. Напиши первой лёгкий повод - и поток сдвинется.»',
-    ex2_name: 'Лариса Гузиева',
+    ex2_name: 'Лариса Гузиева:',
     ex2_text: '«Снимай розовые очки. Когда человек хочет - он находит время. Не пиши первой: увидишь цену его чувств за 48 часов.»',
-    ex3_name: 'Влад Череватов',
+    ex3_name: 'Влад Череватов:',
     ex3_text: '«Тяга жгучая, но он боится потерять контроль. Не пиши с позиции просителя - бей уверенно либо держи паузу.»',
     showcase_kicker: 'КАТАЛОГ ВОЗМОЖНОСТЕЙ',
     showcase_title: 'Наставники, сканеры и расклады',
-    showcase_sub: 'Листайте коллекции персонажей, фото-сканеры и авторские расклады Таро.',
+    showcase_sub: 'Выберите характер ответа ИИ, полистайте 20 наставников, фото-сканеры и авторские расклады Таро.',
     tab_personas: '20 Наставников',
     tab_services: '25 Модулей',
     tab_spreads: '10 Раскладов',
@@ -692,7 +696,7 @@ const I18N = {
     filter_base: 'Бесплатные (3)',
     filter_premium: 'Премиум (7)',
     filter_ach: 'За квесты (10)',
-    ach_hint: '10 скинов открываются бесплатно за активность: ежедневные визиты, коллекцию карт и квесты.',
+    ach_hint: '10 наставников за квесты открываются бесплатно за активность: ежедневные визиты, коллекцию карт и задания внутри бота.',
     services_sub: 'Окуломантия и хиромантия по фото, матрица судьбы, сонник, синастрия и Гримуар.',
     sp_filter_all: 'Все (10)',
     sp_filter_triad: 'Триады 400–500 ✨',
@@ -707,8 +711,9 @@ const I18N = {
     ritual_continue_vk: 'Полный разбор в VK',
     ritual_continue_tg: 'Полный разбор в Telegram',
     pricing_kicker: 'ТАРИФЫ И СТАРТ',
-    pricing_title: 'Начните бесплатно - платите только за то, что нужно',
-    pricing_sub: 'Никаких скрытых подписок. Разовые расклады от 10 ₽ (100 ✨), списание - строго после ответа ИИ.',
+    pricing_title: 'Начните бесплатно — платите только за то, что нужно',
+    pricing_sub: 'Без скрытых подписок. Разовые расклады от 10 ₽ (100 ✨) — списание строго после ответа ИИ.',
+    pricing_rate_pill: 'Курс: <strong>10 ✨ = 1 ₽</strong> · Без автосписаний',
     free_banner_t: 'Бесплатный старт: 50 ✨ + Карта Дня + 3 наставника',
     free_banner_d: 'Попробуйте бота сразу после запуска без привязки карты. Ежедневные бонусы и квесты дают бесплатную энергию.',
     free_banner_vk: 'Забрать в VK',
@@ -716,29 +721,36 @@ const I18N = {
     t1_name: 'Спутник',
     t1_f1: 'Ежедневный «Шёпот звёзд» на 7 дней',
     t1_f2: 'Личный прогноз матрицы каждое утро',
-    t1_f3: 'Скин «Граф Сен-Жермен» в подарок',
+    t1_f3: 'Наставник «Граф Сен-Жермен» в подарок',
     t2_name: 'Оракул',
     t2_f1: 'Ежедневный «Шёпот звёзд» на 30 дней',
     t2_f2: 'Персональные транзиты и советы дня',
-    t2_f3: 'Скин «Граф Сен-Жермен» в подарок',
+    t2_f3: 'Наставник «Граф Сен-Жермен» в подарок',
+    t3_badge: '★ Максимум выгоды',
     t3_name: 'VIP-Адепт',
-    t3_f1: '«Шёпот звёзд» на 30 дней + скин',
+    t3_f1: '«Шёпот звёзд» на 30 дней + наставник',
     t3_f2: 'Безлимит на ИИ-Сонник и Хиромантию',
     t3_f3: 'Вечный доступ к Натальной карте',
     t_btn_vk: 'В VK',
     t_btn_tg: 'В Telegram',
-    faq_kicker: 'ЧАСТЫЕ ВОПРОСЫ',
+    faq_kicker: 'Частые вопросы',
     faq_title: 'Главное за 30 секунд',
     faq1_q: 'Можно ли пользоваться бесплатно?',
-    faq1_a: 'Да. При старте вы получаете 50 ✨, ежедневную «Карту Дня» и 3 базовых ИИ-наставников бесплатно. Ещё 10 персонажей открываются за активность и квесты.',
+    faq1_a: 'Да. При старте вы получаете 50 ✨, ежедневную «Карту Дня» и 3 базовых ИИ-наставников бесплатно. Ещё 10 наставников открываются бесплатно за активность и квесты.',
+    faq5_q: 'Что такое Энергия звёзд (✨) и сколько списывается за расклад?',
+    faq5_a: 'Это внутренняя валюта по курсу 10 ✨ = 1 ₽. Микро-инсайт стоит 100 ✨ (10 ₽), триады Таро — 400–500 ✨ (40–50 ₽), глубокие разборы — 700–1200 ✨, VIP на 20 Арканов с PDF-книгой — 1900–2900 ✨.',
+    faq6_q: 'Что будет, если энергии ✨ не хватает?',
+    faq6_a: 'Баланс никогда не уходит в минус. Бот заранее предупредит перед запуском платного модуля и предложит бесплатные способы пополнения (ежедневный стрик, квесты, рефералы) или пополнение от 10 ₽.',
     faq2_q: 'Есть ли скрытые подписки или автосписания?',
     faq2_a: 'Нет. Регулярных автосписаний нет: энергия (10 ✨ = 1 ₽) списывается только по вашему подтверждению и строго после готового ответа ИИ.',
+    faq7_q: 'Правда ли расклад готовится за 15 секунд?',
+    faq7_a: 'Да. Асинхронная очередь и Ghost UI без пересылки лишних сообщений позволяют получать большинство ответов и раскладов за 10–15 секунд.',
     faq3_q: 'Как работают хиромантия и окуломантия по фото?',
-    faq3_a: 'Отправьте чёткое фото ладони или глаз при дневном свете прямо в чат - ИИ разберёт детали, а сам снимок удаляется сразу после ответа и не используется для биометрии.',
+    faq3_a: 'Отправьте чёткое фото ладони или глаз при дневном свете прямо в чат — ИИ разберёт детали, а сам снимок удаляется сразу после ответа и не используется для биометрии.',
     faq4_q: 'Синхронизируются ли VK и Telegram?',
     faq4_a: 'Да, в боте есть единый аккаунт: ваш баланс энергии, открытые персонажи и собранная коллекция Гримуара синхронизируются между VK, Telegram и Mini App.',
     cta_title: 'Готовы заглянуть за занавес?',
-    cta_desc: 'Запустите АНТИ-ТАР в VK или Telegram - 50 ✨ и Карта Дня уже ждут внутри.',
+    cta_desc: 'Запустите АНТИ-ТАР в VK или Telegram — 50 ✨, 3 наставника и Карта Дня уже ждут внутри.',
     footer_requisites: 'Оператор сервиса: Сычёв Игорь Матвеевич (самозанятый, НПД, ФЗ № 422-ФЗ) • ИНН: 026906141678 • <a href="mailto:security@appseal.online">security@appseal.online</a> • <a href="https://vk.ru/taroanti" target="_blank" rel="noopener">vk.ru/taroanti</a>',
     legal_offer: 'Публичная оферта',
     legal_privacy: 'Политика конфиденциальности',
@@ -746,8 +758,7 @@ const I18N = {
   },
   en: {
     page_title: 'ANTI-TAR - 20 AI Mentors, Tarot, Oculomancy & Palmistry',
-    nav_examples: 'AI Samples',
-    nav_showcase: 'Catalog',
+    nav_showcase: 'Mentors & Catalog',
     nav_demo: 'Ghost UI',
     nav_tech: 'Tech',
     nav_ritual: 'Daily Card',
@@ -758,10 +769,12 @@ const I18N = {
     hero_badge: 'VK • Telegram • Mini App',
     hero_title: 'Your personal <span>AI Oracle</span> & 20 mentors - zero fluff',
     hero_sub: 'Personal Tarot spreads, eye & palm photo scanner, and PDF reports in 15 seconds - inside one spam-free chat.',
-    cta_vk_bot: 'Open in VK',
-    cta_tg_bot: 'Open in Telegram',
+    cta_vk_bot: 'Try in VK',
+    cta_tg_bot: 'Try in Telegram',
+    cta_final_vk: 'Claim 50 ✨ in VK',
+    cta_final_tg: 'Claim 50 ✨ in Telegram',
     trust_1_t: '0 ₽ Start + 50 ✨',
-    trust_1_d: 'No card required',
+    trust_1_d: '3 free mentors, no card needed',
     trust_2_t: 'No auto-charges',
     trust_2_d: 'Charged only after reply',
     trust_3_t: '78 Arcana + 20 AI',
@@ -799,21 +812,24 @@ const I18N = {
     tech_c4_t: 'PDF Reports & Grimoire',
     tech_c4_d: 'Deep spreads (up to 20 Arcana) export directly to chat as polished PDF files.',
     pdf_label: 'Sample PDF Report · VIP 20 Arcana',
-    examples_kicker: 'HOW AI REPLIES',
+    examples_kicker: 'One question — 3 styles',
     examples_title: 'One question - three distinct personalities',
     examples_sub: 'Pick a mentor for your mood: from warm support to unfiltered reality checks.',
     examples_prompt: '«What does he feel for me and should I text first?»',
     tag_base: 'Free',
     tag_premium: 'Premium',
-    ex1_name: 'Olesya Ivonchenko',
+    ex1_tab: 'Olesya · Warm',
+    ex2_tab: 'Larisa · Direct',
+    ex3_tab: 'Vlad · Bold',
+    ex1_name: 'Olesya Ivonchenko:',
     ex1_text: '«Breathe out! It is not coldness, just freeze mode. Drop a light hook first - and the flow starts moving.»',
-    ex2_name: 'Larisa Guzeeva',
+    ex2_name: 'Larisa Guzeeva:',
     ex2_text: '«Take off the rose-colored glasses. When someone wants to be around, they find time. Hold back and watch.»',
-    ex3_name: 'Vlad Cherevatov',
+    ex3_name: 'Vlad Cherevatov:',
     ex3_text: '«The pull is fierce, but he fears losing control. Never text needy - strike confident or hold silence.»',
     showcase_kicker: 'EXPLORE FEATURES',
     showcase_title: 'Mentors, scanners & spreads',
-    showcase_sub: 'Switch tabs to browse 20 AI personas, photo scanners, and signature Tarot spreads.',
+    showcase_sub: 'Compare AI reply styles, browse 20 mentors, photo scanners, and signature Tarot spreads.',
     tab_personas: '20 Mentors',
     tab_services: '25 Modules',
     tab_spreads: '10 Spreads',
@@ -821,7 +837,7 @@ const I18N = {
     filter_base: 'Free (3)',
     filter_premium: 'Premium (7)',
     filter_ach: 'Quests (10)',
-    ach_hint: '10 skins unlock for free via daily streaks, card collection, and quests.',
+    ach_hint: '10 quest mentors unlock for free via daily streaks, card collection, and in-bot tasks.',
     services_sub: 'Oculomancy & palmistry by photo, Destiny Matrix, Dream Book, synastry, and Grimoire.',
     sp_filter_all: 'All (10)',
     sp_filter_triad: 'Triads 400–500 ✨',
@@ -838,6 +854,7 @@ const I18N = {
     pricing_kicker: 'PRICING & FREE START',
     pricing_title: 'Start free - pay only for what you use',
     pricing_sub: 'Zero hidden subscriptions. Single spreads from 10 ₽ (100 ✨), charged strictly after AI reply.',
+    pricing_rate_pill: 'Rate: <strong>10 ✨ = 1 ₽</strong> · No auto-charges',
     free_banner_t: 'Free start: 50 ✨ + Daily Card + 3 mentors',
     free_banner_d: 'Try the bot immediately with no card required. Daily streaks and quests grant free energy.',
     free_banner_vk: 'Claim in VK',
@@ -845,13 +862,14 @@ const I18N = {
     t1_name: 'Satellite',
     t1_f1: 'Daily «Whisper of Stars» for 7 days',
     t1_f2: 'Personal matrix forecast every morning',
-    t1_f3: 'Bonus «Count Saint-Germain» skin',
+    t1_f3: 'Bonus «Count Saint-Germain» mentor',
     t2_name: 'Oracle',
     t2_f1: 'Daily «Whisper of Stars» for 30 days',
     t2_f2: 'Personal transits & daily guidance',
-    t2_f3: 'Bonus «Count Saint-Germain» skin',
+    t2_f3: 'Bonus «Count Saint-Germain» mentor',
+    t3_badge: '★ Best Value',
     t3_name: 'VIP Adept',
-    t3_f1: '30-day «Whisper of Stars» + skin',
+    t3_f1: '30-day «Whisper of Stars» + mentor',
     t3_f2: 'Unlimited AI Dream Book & Palmistry',
     t3_f3: 'Lifetime access to Natal Chart',
     t_btn_vk: 'In VK',
@@ -859,15 +877,21 @@ const I18N = {
     faq_kicker: 'FAQ',
     faq_title: 'Key answers in 30 seconds',
     faq1_q: 'Can I use ANTI-TAR for free?',
-    faq1_a: 'Yes. You get 50 ✨ on start, a free daily Card of the Day, and 3 base AI mentors. 10 more personas unlock through activity and quests.',
+    faq1_a: 'Yes. You get 50 ✨ on start, a free daily Card of the Day, and 3 base AI mentors. 10 more mentors unlock for free through activity and quests.',
+    faq5_q: 'What is Star Energy (✨) and how much does a reading cost?',
+    faq5_a: 'Star Energy is our in-bot currency at 10 ✨ = 1 ₽. Micro-Insight costs 100 ✨ (10 ₽), Tarot triads are 400–500 ✨, deep spreads are 700–1200 ✨, and VIP 20-card PDF books are 1900–2900 ✨.',
+    faq6_q: 'What happens if I run out of ✨ energy?',
+    faq6_a: 'Your balance never goes negative. The bot warns you before running a paid module and offers free ways to earn energy (daily streaks, quests, referrals) or top-ups from 10 ₽.',
     faq2_q: 'Are there hidden subscriptions or auto-charges?',
     faq2_a: 'No. There are zero auto-charges: Star Energy (10 ✨ = 1 ₽) is deducted only after your confirmation and a completed AI reply.',
+    faq7_q: 'Does a reading really take 15 seconds?',
+    faq7_a: 'Yes. Async generation and Ghost UI without message spam deliver most readings in 10–15 seconds.',
     faq3_q: 'How do palm and eye photo readings work?',
     faq3_a: 'Send a clear daylight photo of your palm or eyes directly in chat - AI analyzes the details, and your photo is deleted immediately after replying.',
     faq4_q: 'Do VK and Telegram sync?',
     faq4_a: 'Yes, one unified account syncs your Star Energy balance, unlocked mentors, and Grimoire collection across VK, Telegram, and Mini App.',
     cta_title: 'Ready to look behind the curtain?',
-    cta_desc: 'Launch ANTI-TAR in VK or Telegram - 50 ✨ and your Card of the Day are waiting.',
+    cta_desc: 'Launch ANTI-TAR in VK or Telegram - 50 ✨, 3 mentors, and your Card of the Day are waiting.',
     footer_requisites: 'Operator: Igor Matveevich Sychev (Self-employed, Federal Law No. 422-FZ) • INN: 026906141678 • <a href="mailto:security@appseal.online">security@appseal.online</a> • <a href="https://vk.ru/taroanti" target="_blank" rel="noopener">vk.ru/taroanti</a>',
     legal_offer: 'Public Offer',
     legal_privacy: 'Privacy Policy',
@@ -1046,7 +1070,10 @@ function renderSim(key) {
   const msgCard = document.getElementById('simMsgCard');
   const morphBar = document.getElementById('ghostMorphBar');
 
-  if (img) img.src = state.img;
+  if (img) {
+    img.src = state.img;
+    img.alt = currentLang === 'ru' ? state.title_ru : state.title_en;
+  }
   if (title) title.textContent = currentLang === 'ru' ? state.title_ru : state.title_en;
   if (text) text.textContent = currentLang === 'ru' ? state.text_ru : state.text_en;
   if (status) status.textContent = state.status;
@@ -1085,16 +1112,28 @@ function updateCarouselCounter(trackId, counterId) {
   const track = document.getElementById(trackId);
   const counter = document.getElementById(counterId);
   if (!track || !counter) return;
-  const cards = track.querySelectorAll('.slide-card');
+  const cards = Array.from(track.querySelectorAll('.slide-card'));
   const total = cards.length;
   if (!total) {
     counter.textContent = '0 / 0';
     return;
   }
-  const firstCard = cards[0];
-  const step = (firstCard ? firstCard.offsetWidth : 365) + 22;
-  const current = Math.min(total, Math.max(1, Math.round(track.scrollLeft / step) + 1));
-  counter.textContent = `${current} / ${total}`;
+  const scrollLeft = track.scrollLeft;
+  if (scrollLeft <= 8) {
+    counter.textContent = `1 / ${total}`;
+    return;
+  }
+  let closestIdx = 0;
+  let minDiff = Infinity;
+  const baseLeft = cards[0].offsetLeft;
+  for (let i = 0; i < cards.length; i++) {
+    const diff = Math.abs((cards[i].offsetLeft - baseLeft) - scrollLeft);
+    if (diff < minDiff) {
+      minDiff = diff;
+      closestIdx = i;
+    }
+  }
+  counter.textContent = `${closestIdx + 1} / ${total}`;
 }
 
 function renderPersonas() {
@@ -1115,7 +1154,7 @@ function renderPersonas() {
         <article class="slide-card">
           <div class="slide-media">
             <img src="${p.img}" alt="${name}" loading="lazy" />
-            <img src="assets/icons/zoom-expand.svg" alt="" width="34" height="34" class="zoom-hint" />
+            <img src="assets/icons/zoom-expand.svg" alt="" aria-hidden="true" width="34" height="34" class="zoom-hint" />
           </div>
           <div class="slide-body">
             <span class="tag-badge ${p.cat}">${catLabel}</span>
@@ -1142,7 +1181,7 @@ function renderServices() {
       <article class="slide-card">
         <div class="slide-media">
           <img src="${s.img}" alt="${title}" loading="lazy" />
-          <img src="assets/icons/zoom-expand.svg" alt="" width="20" height="20" class="zoom-hint" />
+          <img src="assets/icons/zoom-expand.svg" alt="" aria-hidden="true" width="20" height="20" class="zoom-hint" />
         </div>
         <div class="slide-body">
           <span class="tag-badge">${s.tag}</span>
@@ -1176,7 +1215,7 @@ function renderSpreads() {
         <article class="slide-card">
           <div class="slide-media">
             <img src="${sp.img}" alt="${title}" loading="lazy" />
-            <img src="assets/icons/zoom-expand.svg" alt="" width="34" height="34" class="zoom-hint" />
+            <img src="assets/icons/zoom-expand.svg" alt="" aria-hidden="true" width="34" height="34" class="zoom-hint" />
           </div>
           <div class="slide-body">
             <div class="spread-meta">
@@ -1282,11 +1321,15 @@ document.querySelectorAll('[data-scroll-target]').forEach((btn) => {
   });
 });
 
-// Mobile tabs for AI response examples
+// Interactive tabs for AI response comparison inside Showcase
 document.querySelectorAll('[data-example-tab]').forEach((tab) => {
   tab.addEventListener('click', () => {
     const idx = tab.dataset.exampleTab;
-    document.querySelectorAll('[data-example-tab]').forEach((t) => t.classList.toggle('active', t === tab));
+    document.querySelectorAll('[data-example-tab]').forEach((t) => {
+      const isSelected = t === tab;
+      t.classList.toggle('active', isSelected);
+      t.setAttribute('aria-selected', String(isSelected));
+    });
     document.querySelectorAll('[data-example-card]').forEach((card) => {
       card.classList.toggle('is-active', card.dataset.exampleCard === idx);
     });
@@ -1536,12 +1579,18 @@ if (savedLang !== 'ru') {
   applyLanguage(savedLang);
 } else {
   renderMarquee();
-  renderSim('olesya');
+  renderSim('menu');
   renderPersonas();
   renderServices();
   renderSpreads();
   renderLegalModals();
 }
+
+window.addEventListener('resize', () => {
+  updateCarouselCounter('personasTrack', 'personasCounter');
+  updateCarouselCounter('servicesTrack', 'servicesCounter');
+  updateCarouselCounter('spreadsTrack', 'spreadsCounter');
+}, { passive: true });
 
 // Subtle 3D tilt on desktop hover
 const phoneDevice = document.getElementById('phoneDevice');
@@ -1578,7 +1627,7 @@ if (typeof gsap !== 'undefined' && typeof ScrollTrigger !== 'undefined') {
 
   mm.add('(prefers-reduced-motion: no-preference)', () => {
     gsap.to('#scrollProgress', {
-      width: '100%',
+      scaleX: 1,
       ease: 'none',
       scrollTrigger: {
         trigger: document.body,
@@ -1629,21 +1678,24 @@ if (typeof gsap !== 'undefined' && typeof ScrollTrigger !== 'undefined') {
 const HERO_STAGE_ITEMS = {
   tarot: {
     img: 'assets/services/ANTITARO.webp',
-    alt_ru: 'АНТИ-ТАР - ИИ Таро и Оракул',
+    alt_ru: 'АНТИ-ТАР — ИИ Таро и Оракул',
     alt_en: 'ANTI-TAR - AI Tarot & Oracle',
-    label: 'AI TAROT · 78 ARCANA',
+    label_ru: 'Таро · 78 Арканов',
+    label_en: 'AI Tarot · 78 Arcana',
   },
   persona: {
     img: 'assets/personas/o.webp',
-    alt_ru: 'Олеся Ивонченко - ИИ-наставник',
+    alt_ru: 'Олеся Ивонченко — ИИ-наставник',
     alt_en: 'Olesya Ivonchenko - AI Mentor',
-    label: 'MENTOR · OLESYA AI',
+    label_ru: 'Наставник · Олеся',
+    label_en: 'Mentor · Olesya AI',
   },
   photo: {
     img: 'assets/services/hiro.webp',
     alt_ru: 'Хиромантия и сканер по фото',
     alt_en: 'Palmistry & Photo Scanner',
-    label: 'SCANNER · PALMISTRY AI',
+    label_ru: 'Скан · Хиромантия',
+    label_en: 'Scanner · Palmistry AI',
   },
 };
 
@@ -1659,7 +1711,7 @@ function setHeroStageItem(key) {
   setTimeout(() => {
     heroMainImg.src = item.img;
     heroMainImg.alt = currentLang === 'ru' ? item.alt_ru : item.alt_en;
-    if (heroStageLabel) heroStageLabel.textContent = item.label;
+    if (heroStageLabel) heroStageLabel.textContent = currentLang === 'ru' ? item.label_ru : item.label_en;
     heroMainImg.style.opacity = '1';
   }, 110);
 
