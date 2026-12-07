@@ -220,8 +220,8 @@ const SERVICES = [
     tag: 'PHOTO AI',
     title_ru: 'Хиромантия по фото ладони',
     title_en: 'Palm Reading by Photo',
-    desc_ru: 'Загрузите снимок ладони — ИИ считает линии жизни, ума, сердца и даст детальный прогноз.',
-    desc_en: 'Upload a palm photo — AI reads your life, head, and heart lines.',
+    desc_ru: 'Загрузите снимок ладони - ИИ считает линии жизни, ума, сердца и даст детальный прогноз.',
+    desc_en: 'Upload a palm photo - AI reads your life, head, and heart lines.',
   },
   {
     img: 'assets/services/Purple_demon_holding_glowing_sigil_202607121938.webp',
@@ -616,7 +616,7 @@ const TAROT_SPREADS_DATA = [
 
 const I18N = {
   ru: {
-    page_title: 'АНТИ-ТАР — 20 ИИ-наставников, Таро, Окуломантия и Хиромантия',
+    page_title: 'АНТИ-ТАР - 20 ИИ-наставников, Таро, Окуломантия и Хиромантия',
     nav_examples: 'Примеры ИИ',
     nav_showcase: 'Каталог',
     nav_demo: 'Призрачный UI',
@@ -628,7 +628,7 @@ const I18N = {
     btn_start_tg: 'Telegram',
     hero_badge: 'VK • Telegram • Mini App',
     hero_title: 'Твой личный <span>ИИ-оракул</span> и 20 наставников без воды',
-    hero_sub: 'Персональные расклады Таро, сканер ладони и глаз по фото и PDF-отчёты за 15 секунд — в одном чате без спама.',
+    hero_sub: 'Персональные расклады Таро, сканер ладони и глаз по фото и PDF-отчёты за 15 секунд - в одном чате без спама.',
     cta_vk_bot: 'Открыть в VK',
     cta_tg_bot: 'Открыть в Telegram',
     trust_1_t: 'Старт 0 ₽ + 50 ✨',
@@ -649,39 +649,39 @@ const I18N = {
     sim_btn_tg: 'Telegram',
     demo_eyebrow: 'ПРИЗРАЧНЫЙ ИНТЕРФЕЙС',
     demo_title: 'Одно живое окно вместо 30 сообщений в чате',
-    demo_sub: 'Покликайте кнопки на экране слева: бот не заваливает переписку, а мгновенно перерисовывает одно сообщение — от меню до скана и PDF.',
+    demo_sub: 'Покликайте кнопки на экране слева: бот не заваливает переписку, а мгновенно перерисовывает одно сообщение - от меню до скана и PDF.',
     demo_s1_t: 'Чистый чат без спама',
     demo_s1_d: 'Меню, выбор колоды, оплата и результат работают в одном редактируемом сообщении.',
     demo_s2_t: 'Окуломантия по фото глаза',
-    demo_s2_d: 'Анализ взгляда и радужки за секунды — снимок удаляется сразу после ответа.',
+    demo_s2_d: 'Анализ взгляда и радужки за секунды - снимок удаляется сразу после ответа.',
     demo_s3_t: 'Хиромантия по фото ладони',
     demo_s3_d: 'Разбор линий судьбы, ума и сердца с персональными рекомендациями.',
     demo_s4_t: 'Гримуар 78 карт и PDF',
     demo_s4_d: 'Собирайте коллекцию Арканов и выгружайте глубокие расклады в PDF.',
     tech_kicker: 'ТЕХНОЛОГИИ И ПРОДУКТ',
-    tech_title: 'Под капотом — скорость, память и честный биллинг',
+    tech_title: 'Под капотом - скорость, память и честный биллинг',
     tech_sub: 'Не шаблонный чат-бот, а полноценная ИИ-система с контекстной памятью и PDF-генератором.',
     tech_c1_t: 'Ghost UI движок',
     tech_c1_d: 'Интерфейс редактирует одно активное окно и блокирует двойные списания через Redis-локи.',
     tech_c2_t: 'Память по тегам',
-    tech_c2_d: 'Наставник помнит ваши ключевые события и прошлые расклады — не нужно объяснять всё заново.',
+    tech_c2_d: 'Наставник помнит ваши ключевые события и прошлые расклады - не нужно объяснять всё заново.',
     tech_c3_t: 'Честный биллинг',
     tech_c3_d: 'Курс 10 ✨ = 1 ₽. Энергия списывается строго после того, как ИИ успешно выдал ответ.',
     tech_c4_t: 'PDF-отчёты и Гримуар',
     tech_c4_d: 'Глубокие разборы (до 20 Арканов) сохраняются в оформленный PDF-документ прямо в чат.',
     pdf_label: 'Пример PDF-отчёта · VIP 20 Арканов',
     examples_kicker: 'КАК ОТВЕЧАЕТ ИИ',
-    examples_title: 'Один вопрос — три разных характера',
+    examples_title: 'Один вопрос - три разных характера',
     examples_sub: 'Выбирайте наставника под настроение: от тёплой поддержки до жёсткого разбора.',
     examples_prompt: '«Что он ко мне чувствует и стоит ли писать первой?»',
     tag_base: 'Бесплатно',
     tag_premium: 'Премиум',
     ex1_name: 'Олеся Ивонченко',
-    ex1_text: '«Выдохни! Тут не холод, а ступор: он не знает, как подступиться. Напиши первой лёгкий повод — и поток сдвинется.»',
+    ex1_text: '«Выдохни! Тут не холод, а ступор: он не знает, как подступиться. Напиши первой лёгкий повод - и поток сдвинется.»',
     ex2_name: 'Лариса Гузиева',
-    ex2_text: '«Снимай розовые очки. Когда человек хочет — он находит время. Не пиши первой: увидишь цену его чувств за 48 часов.»',
+    ex2_text: '«Снимай розовые очки. Когда человек хочет - он находит время. Не пиши первой: увидишь цену его чувств за 48 часов.»',
     ex3_name: 'Влад Череватов',
-    ex3_text: '«Тяга жгучая, но он боится потерять контроль. Не пиши с позиции просителя — бей уверенно либо держи паузу.»',
+    ex3_text: '«Тяга жгучая, но он боится потерять контроль. Не пиши с позиции просителя - бей уверенно либо держи паузу.»',
     showcase_kicker: 'КАТАЛОГ ВОЗМОЖНОСТЕЙ',
     showcase_title: 'Наставники, сканеры и расклады',
     showcase_sub: 'Листайте коллекции персонажей, фото-сканеры и авторские расклады Таро.',
@@ -701,14 +701,14 @@ const I18N = {
     sp_positions_toggle: 'Посмотреть позиции расклада ↓',
     ritual_badge: 'ПОПРОБУЙ ПРЯМО СЕЙЧАС',
     ritual_title: 'Вытяни свою Карту Дня из 78 Арканов',
-    ritual_desc: 'Нажмите на кнопку — вытянем карту из полной колоды АНТИ-ТАР. Персональный разбор по вашей дате рождения ждёт в боте.',
+    ritual_desc: 'Нажмите на кнопку - вытянем карту из полной колоды АНТИ-ТАР. Персональный разбор по вашей дате рождения ждёт в боте.',
     ritual_btn: 'Вытянуть карту',
     ritual_btn_again: 'Вытянуть другую карту',
     ritual_continue_vk: 'Полный разбор в VK',
     ritual_continue_tg: 'Полный разбор в Telegram',
     pricing_kicker: 'ТАРИФЫ И СТАРТ',
-    pricing_title: 'Начните бесплатно — платите только за то, что нужно',
-    pricing_sub: 'Никаких скрытых подписок. Разовые расклады от 10 ₽ (100 ✨), списание — строго после ответа ИИ.',
+    pricing_title: 'Начните бесплатно - платите только за то, что нужно',
+    pricing_sub: 'Никаких скрытых подписок. Разовые расклады от 10 ₽ (100 ✨), списание - строго после ответа ИИ.',
     free_banner_t: 'Бесплатный старт: 50 ✨ + Карта Дня + 3 наставника',
     free_banner_d: 'Попробуйте бота сразу после запуска без привязки карты. Ежедневные бонусы и квесты дают бесплатную энергию.',
     free_banner_vk: 'Забрать в VK',
@@ -734,18 +734,18 @@ const I18N = {
     faq2_q: 'Есть ли скрытые подписки или автосписания?',
     faq2_a: 'Нет. Регулярных автосписаний нет: энергия (10 ✨ = 1 ₽) списывается только по вашему подтверждению и строго после готового ответа ИИ.',
     faq3_q: 'Как работают хиромантия и окуломантия по фото?',
-    faq3_a: 'Отправьте чёткое фото ладони или глаз при дневном свете прямо в чат — ИИ разберёт детали, а сам снимок удаляется сразу после ответа и не используется для биометрии.',
+    faq3_a: 'Отправьте чёткое фото ладони или глаз при дневном свете прямо в чат - ИИ разберёт детали, а сам снимок удаляется сразу после ответа и не используется для биометрии.',
     faq4_q: 'Синхронизируются ли VK и Telegram?',
     faq4_a: 'Да, в боте есть единый аккаунт: ваш баланс энергии, открытые персонажи и собранная коллекция Гримуара синхронизируются между VK, Telegram и Mini App.',
     cta_title: 'Готовы заглянуть за занавес?',
-    cta_desc: 'Запустите АНТИ-ТАР в VK или Telegram — 50 ✨ и Карта Дня уже ждут внутри.',
+    cta_desc: 'Запустите АНТИ-ТАР в VK или Telegram - 50 ✨ и Карта Дня уже ждут внутри.',
     footer_requisites: 'Оператор сервиса: Сычёв Игорь Матвеевич (самозанятый, НПД, ФЗ № 422-ФЗ) • ИНН: 026906141678 • <a href="mailto:security@appseal.online">security@appseal.online</a> • <a href="https://vk.ru/taroanti" target="_blank" rel="noopener">vk.ru/taroanti</a>',
     legal_offer: 'Публичная оферта',
     legal_privacy: 'Политика конфиденциальности',
     legal_disclaimer: '18+. Сервис «АНТИ-ТАР» носит исключительно развлекательный и информационный характер. Результаты работы ИИ-моделей не являются медицинской, юридической, финансовой или психологической консультацией.',
   },
   en: {
-    page_title: 'ANTI-TAR — 20 AI Mentors, Tarot, Oculomancy & Palmistry',
+    page_title: 'ANTI-TAR - 20 AI Mentors, Tarot, Oculomancy & Palmistry',
     nav_examples: 'AI Samples',
     nav_showcase: 'Catalog',
     nav_demo: 'Ghost UI',
@@ -756,8 +756,8 @@ const I18N = {
     btn_start_vk: 'VK',
     btn_start_tg: 'Telegram',
     hero_badge: 'VK • Telegram • Mini App',
-    hero_title: 'Your personal <span>AI Oracle</span> & 20 mentors — zero fluff',
-    hero_sub: 'Personal Tarot spreads, eye & palm photo scanner, and PDF reports in 15 seconds — inside one spam-free chat.',
+    hero_title: 'Your personal <span>AI Oracle</span> & 20 mentors - zero fluff',
+    hero_sub: 'Personal Tarot spreads, eye & palm photo scanner, and PDF reports in 15 seconds - inside one spam-free chat.',
     cta_vk_bot: 'Open in VK',
     cta_tg_bot: 'Open in Telegram',
     trust_1_t: '0 ₽ Start + 50 ✨',
@@ -782,35 +782,35 @@ const I18N = {
     demo_s1_t: 'Clean chat, zero spam',
     demo_s1_d: 'Menu, deck selection, billing, and results stay inside one editable window.',
     demo_s2_t: 'Eye photo oculomancy',
-    demo_s2_d: 'Reads gaze and iris patterns in seconds — photo deleted right after reply.',
+    demo_s2_d: 'Reads gaze and iris patterns in seconds - photo deleted right after reply.',
     demo_s3_t: 'Palm photo palmistry',
     demo_s3_d: 'Detailed reading of life, head, and heart lines with personal advice.',
     demo_s4_t: '78-card Grimoire & PDF',
     demo_s4_d: 'Collect Arcana and export deep spreads into formatted PDF documents.',
     tech_kicker: 'TECHNOLOGY & PRODUCT',
     tech_title: 'Under the hood: speed, memory & fair billing',
-    tech_sub: 'Not a template chatbot — a full AI platform with tag memory and a PDF engine.',
+    tech_sub: 'Not a template chatbot - a full AI platform with tag memory and a PDF engine.',
     tech_c1_t: 'Ghost UI Engine',
     tech_c1_d: 'Edits one active window in place and prevents double charges via Redis locks.',
     tech_c2_t: 'Tag Memory',
-    tech_c2_d: 'Your mentor remembers key life events and past readings — no repeating yourself.',
+    tech_c2_d: 'Your mentor remembers key life events and past readings - no repeating yourself.',
     tech_c3_t: 'Fair Billing',
     tech_c3_d: 'Rate 10 ✨ = 1 ₽. Energy is deducted strictly after the AI delivers a reply.',
     tech_c4_t: 'PDF Reports & Grimoire',
     tech_c4_d: 'Deep spreads (up to 20 Arcana) export directly to chat as polished PDF files.',
     pdf_label: 'Sample PDF Report · VIP 20 Arcana',
     examples_kicker: 'HOW AI REPLIES',
-    examples_title: 'One question — three distinct personalities',
+    examples_title: 'One question - three distinct personalities',
     examples_sub: 'Pick a mentor for your mood: from warm support to unfiltered reality checks.',
     examples_prompt: '«What does he feel for me and should I text first?»',
     tag_base: 'Free',
     tag_premium: 'Premium',
     ex1_name: 'Olesya Ivonchenko',
-    ex1_text: '«Breathe out! It is not coldness, just freeze mode. Drop a light hook first — and the flow starts moving.»',
+    ex1_text: '«Breathe out! It is not coldness, just freeze mode. Drop a light hook first - and the flow starts moving.»',
     ex2_name: 'Larisa Guzeeva',
     ex2_text: '«Take off the rose-colored glasses. When someone wants to be around, they find time. Hold back and watch.»',
     ex3_name: 'Vlad Cherevatov',
-    ex3_text: '«The pull is fierce, but he fears losing control. Never text needy — strike confident or hold silence.»',
+    ex3_text: '«The pull is fierce, but he fears losing control. Never text needy - strike confident or hold silence.»',
     showcase_kicker: 'EXPLORE FEATURES',
     showcase_title: 'Mentors, scanners & spreads',
     showcase_sub: 'Switch tabs to browse 20 AI personas, photo scanners, and signature Tarot spreads.',
@@ -836,7 +836,7 @@ const I18N = {
     ritual_continue_vk: 'Full reading in VK',
     ritual_continue_tg: 'Full reading in Telegram',
     pricing_kicker: 'PRICING & FREE START',
-    pricing_title: 'Start free — pay only for what you use',
+    pricing_title: 'Start free - pay only for what you use',
     pricing_sub: 'Zero hidden subscriptions. Single spreads from 10 ₽ (100 ✨), charged strictly after AI reply.',
     free_banner_t: 'Free start: 50 ✨ + Daily Card + 3 mentors',
     free_banner_d: 'Try the bot immediately with no card required. Daily streaks and quests grant free energy.',
@@ -863,11 +863,11 @@ const I18N = {
     faq2_q: 'Are there hidden subscriptions or auto-charges?',
     faq2_a: 'No. There are zero auto-charges: Star Energy (10 ✨ = 1 ₽) is deducted only after your confirmation and a completed AI reply.',
     faq3_q: 'How do palm and eye photo readings work?',
-    faq3_a: 'Send a clear daylight photo of your palm or eyes directly in chat — AI analyzes the details, and your photo is deleted immediately after replying.',
+    faq3_a: 'Send a clear daylight photo of your palm or eyes directly in chat - AI analyzes the details, and your photo is deleted immediately after replying.',
     faq4_q: 'Do VK and Telegram sync?',
     faq4_a: 'Yes, one unified account syncs your Star Energy balance, unlocked mentors, and Grimoire collection across VK, Telegram, and Mini App.',
     cta_title: 'Ready to look behind the curtain?',
-    cta_desc: 'Launch ANTI-TAR in VK or Telegram — 50 ✨ and your Card of the Day are waiting.',
+    cta_desc: 'Launch ANTI-TAR in VK or Telegram - 50 ✨ and your Card of the Day are waiting.',
     footer_requisites: 'Operator: Igor Matveevich Sychev (Self-employed, Federal Law No. 422-FZ) • INN: 026906141678 • <a href="mailto:security@appseal.online">security@appseal.online</a> • <a href="https://vk.ru/taroanti" target="_blank" rel="noopener">vk.ru/taroanti</a>',
     legal_offer: 'Public Offer',
     legal_privacy: 'Privacy Policy',
@@ -879,11 +879,11 @@ const LEGAL_HTML = {
   offer: {
     ru: `
       <p>Настоящий документ является официальным предложением (Публичной офертой) Исполнителя в соответствии со статьёй 437 Гражданского кодекса Российской Федерации.</p>
-      <p><strong>АНТИ-ТАР — Таро • Астрология • Интерактивный ИИ-сервис</strong></p>
+      <p><strong>АНТИ-ТАР - Таро • Астрология • Интерактивный ИИ-сервис</strong></p>
       <p><strong>Важный дисклеймер:</strong> Все материалы, прогнозы, расклады и ответы Системы носят исключительно развлекательно-информационный, художественный и сатирический характер. Исполнитель не несёт ответственности за жизненные решения, принятые Пользователем на основе сгенерированных текстов.</p>
       <p>Факт использования бота, нажатие кнопки запуска («Начать» / «/Start»), любых кнопок интерфейса или совершение оплаты означает полное, информированное и безоговорочное согласие Пользователя с условиями настоящей Оферты (акцепт Оферты) и <a href="privacy.html" class="legal-link-gold">Политикой конфиденциальности</a>.</p>
       <h4>1. Предмет оферты</h4>
-      <p>1.1. Исполнитель предоставляет Пользователю доступ к бесплатному и дополнительному платному цифровому функционалу интерактивного чат-бота (далее — «Система») в интерфейсе социальной сети ВКонтакте.</p>
+      <p>1.1. Исполнитель предоставляет Пользователю доступ к бесплатному и дополнительному платному цифровому функционалу интерактивного чат-бота (далее - «Система») в интерфейсе социальной сети ВКонтакте.</p>
       <p>1.2. Система генерирует информационно-развлекательные тексты на основе алгоритмов и моделей искусственного интеллекта (Gemini) без участия человека-эксперта.</p>
       <p>1.3. Все услуги оказываются исключительно в цифровой форме непосредственно в диалоге мессенджера ВКонтакте.</p>
       <h4>2. Отказ от гарантий и ограничение ответственности</h4>
@@ -897,18 +897,18 @@ const LEGAL_HTML = {
       <p>3.1. Оплата дополнительных функций (внутренней цифровой единицы «Энергия звёзд» по курсу 10 ✨ = 1 ₽ или тарифов доступа) осуществляется добровольно через платёжные сервисы ЮKassa (ООО НКО «ЮМани») или VK Donut. Исполнитель не имеет доступа к реквизитам банковских карт Пользователя.</p>
       <p>3.2. Внутренняя валюта списывается только после успешной генерации ответа Системой. При техническом сбое без выдачи результата списание не производится либо энергия возвращается на баланс.</p>
       <p>3.3. Услуга заключается в мгновенном предоставлении цифрового контента, поэтому после фактического оказания услуги (получения сгенерированного ответа) возврат средств за потреблённую услугу не производится в соответствии с законодательством РФ о цифровом контенте.</p>
-      <p>3.4. В Системе полностью отсутствуют скрытые автоматические подписки и рекуррентные списания — любые покупки совершаются только по явному разовому подтверждению Пользователя.</p>
+      <p>3.4. В Системе полностью отсутствуют скрытые автоматические подписки и рекуррентные списания - любые покупки совершаются только по явному разовому подтверждению Пользователя.</p>
       <h4>4. Минимизация и обработка данных</h4>
       <p>4.1. Сервис работает по принципу минимизации данных: для базового использования не запрашиваются ФИО, паспортные данные, номер телефона и платёжные реквизиты. Адрес электронной почты запрашивается только при добровольном использовании опциональной функции «Привязать Email» (для переноса прогресса в мобильное приложение).</p>
       <p>4.2. Для работы интерфейса используется обезличенный числовой идентификатор диалога платформы VK. Временное состояние диалога кэшируется в оперативной памяти (Redis), а история разборов, контекстные теги, текстовый профиль и данные «Карты Судьбы» хранятся в базе данных (Supabase) до их очистки Пользователем. Команда «Сброс аккаунта» удаляет историю разборов, теги, текстовый профиль и временный кэш Redis, сохраняя баланс звёзд, покупки и привязанный email. Фотографии для модулей «Окуломантия» и «Хиромантия» обрабатываются через временные файлы с немедленным удалением после ответа и не используются для биометрической идентификации.</p>
       <h4>5. Прочие условия и разрешение споров</h4>
       <p>5.1. Исполнитель вправе вносить изменения в настоящую Оферту в одностороннем порядке путём публикации новой редакции.</p>
       <p>5.2. Исполнитель вправе ограничить доступ Пользователя при спаме, попытках взлома, обхода системных промптов (Prompt Injection / Jailbreak) или нарушения правил платформы ВКонтакте.</p>
-      <p>5.3. К отношениям сторон применяется законодательство Российской Федерации. Досудебные обращения направляются на <a href="mailto:security@appseal.online">security@appseal.online</a> (срок рассмотрения — до 30 календарных дней).</p>
+      <p>5.3. К отношениям сторон применяется законодательство Российской Федерации. Досудебные обращения направляются на <a href="mailto:security@appseal.online">security@appseal.online</a> (срок рассмотрения - до 30 календарных дней).</p>
       <p><em>Дата последней редакции: 6 декабря 2026 г.</em></p>
       <div class="legal-requisites">
         <strong>Оператор сервиса:</strong><br/>
-        Сычёв Игорь Матвеевич — самозанятый, применяющий специальный налоговый режим «Налог на профессиональный доход» (Федеральный закон № 422-ФЗ).<br/>
+        Сычёв Игорь Матвеевич - самозанятый, применяющий специальный налоговый режим «Налог на профессиональный доход» (Федеральный закон № 422-ФЗ).<br/>
         ИНН: 026906141678 · e-mail: <a href="mailto:security@appseal.online">security@appseal.online</a><br/>
         Сообщество VK: <a href="https://vk.ru/taroanti" target="_blank" rel="noopener">https://vk.ru/taroanti</a><br/><br/>
         <em>Реквизиты указаны в соответствии с ч. 4 ст. 4 Федерального закона № 422-ФЗ. Платежи обрабатывает ООО НКО «ЮМани» (ЮKassa), ОГРН 1127711000031, лицензия Банка России № 3510-К; чек направляется плательщику автоматически.</em>
@@ -927,7 +927,7 @@ const LEGAL_HTML = {
       <p>Governed by the laws of the Russian Federation with a mandatory 30-day pre-trial claim procedure via <a href="mailto:security@appseal.online">security@appseal.online</a>. Last updated: December 6, 2026.</p>
       <div class="legal-requisites">
         <strong>Service Operator & Contact:</strong><br/>
-        Igor Matveevich Sychev — self-employed under the Special Tax Regime «Professional Income Tax» (Federal Law No. 422-FZ).<br/>
+        Igor Matveevich Sychev - self-employed under the Special Tax Regime «Professional Income Tax» (Federal Law No. 422-FZ).<br/>
         Tax ID (INN): 026906141678 · e-mail: <a href="mailto:security@appseal.online">security@appseal.online</a><br/>
         VK Community: <a href="https://vk.ru/taroanti" target="_blank" rel="noopener">https://vk.ru/taroanti</a><br/><br/>
         <em>Details provided pursuant to Part 4, Art. 4 of Federal Law No. 422-FZ. Payments are processed by NCO «YooMoney» LLC (YooKassa), OGRN 1127711000031, Bank of Russia License No. 3510-K; a receipt is sent to the payer automatically.</em>
@@ -984,11 +984,11 @@ const CAT_LABELS = {
 
 const SIM_STATES = {
   menu: {
-    img: 'assets/services/ANTITARO.webp',
+    img: 'assets/ui/ghost-menu-screen.jpg',
     title_ru: 'Главное меню · Баланс: 50 ✨',
     title_en: 'Main Menu · Balance: 50 ✨',
-    text_ru: 'Активный наставник: Олеся Ивонченко. Нажми любую кнопку ниже — это же сообщение мгновенно перерисуется без спама в ленте.',
-    text_en: 'Active mentor: Olesya Ivonchenko. Tap any button below — this single message morphs in place with zero chat spam.',
+    text_ru: 'Активный наставник: Олеся Ивонченко. Нажми любую кнопку ниже - это же сообщение мгновенно перерисуется без спама в ленте.',
+    text_en: 'Active mentor: Olesya Ivonchenko. Tap any button below - this single message morphs in place with zero chat spam.',
     status: 'GHOST UI · MENU',
     log_ru: 'Окно обновлено: Главное меню (сообщений в чате: 1)',
     log_en: 'Window updated: Main Menu (chat messages: 1)',
@@ -999,11 +999,11 @@ const SIM_STATES = {
     img: 'assets/cards/35.webp',
     title_ru: 'Расклад «Триада Любви» · Выпал Король Жезлов',
     title_en: 'Love Triad Spread · King of Wands Drawn',
-    text_ru: 'ИИ-разбор готов: «Он настроен решительно, но ждёт твоего знака. Пиши легко и уверенно — инициатива сработает.»',
+    text_ru: 'ИИ-разбор готов: «Он настроен решительно, но ждёт твоего знака. Пиши легко и уверенно - инициатива сработает.»',
     text_en: 'AI reading ready: «He feels strong attraction and waits for a signal. Drop a light, confident message.»',
     status: 'GHOST UI · TAROT',
-    log_ru: 'Окно перерисовано за 0.1с — без нового сообщения',
-    log_en: 'Window redrawn in 0.1s — no new chat message',
+    log_ru: 'Окно перерисовано за 0.1с - без нового сообщения',
+    log_en: 'Window redrawn in 0.1s - no new chat message',
     tags_ru: ['Тег сохранён: Отношения', 'Списано: 400 ✨'],
     tags_en: ['Tag saved: Relationships', 'Charged: 400 ✨'],
   },
@@ -1011,8 +1011,8 @@ const SIM_STATES = {
     img: 'assets/services/hiro.webp',
     title_ru: 'Фото-сканер · Хиромантия и Окуломантия',
     title_en: 'Photo Scanner · Palmistry & Oculomancy',
-    text_ru: 'Линия сердца чёткая, выраженный холм Юпитера — сильная лидерская энергия. Оригинал фото удалён с сервера сразу после ответа.',
-    text_en: 'Clear heart line and strong Mount of Jupiter — leadership energy. Original photo deleted immediately after reply.',
+    text_ru: 'Линия сердца чёткая, выраженный холм Юпитера - сильная лидерская энергия. Оригинал фото удалён с сервера сразу после ответа.',
+    text_en: 'Clear heart line and strong Mount of Jupiter - leadership energy. Original photo deleted immediately after reply.',
     status: 'GHOST UI · SCANNER',
     log_ru: 'Анализ завершён · Фото удалено, окно обновлено',
     log_en: 'Scan complete · Photo deleted, window updated',
@@ -1115,7 +1115,7 @@ function renderPersonas() {
         <article class="slide-card">
           <div class="slide-media">
             <img src="${p.img}" alt="${name}" loading="lazy" />
-            <img src="assets/icons/zoom-expand.svg" alt="" width="20" height="20" class="zoom-hint" />
+            <img src="assets/icons/zoom-expand.svg" alt="" width="34" height="34" class="zoom-hint" />
           </div>
           <div class="slide-body">
             <span class="tag-badge ${p.cat}">${catLabel}</span>
@@ -1176,7 +1176,7 @@ function renderSpreads() {
         <article class="slide-card">
           <div class="slide-media">
             <img src="${sp.img}" alt="${title}" loading="lazy" />
-            <img src="assets/icons/zoom-expand.svg" alt="" width="20" height="20" class="zoom-hint" />
+            <img src="assets/icons/zoom-expand.svg" alt="" width="34" height="34" class="zoom-hint" />
           </div>
           <div class="slide-body">
             <div class="spread-meta">
@@ -1629,14 +1629,14 @@ if (typeof gsap !== 'undefined' && typeof ScrollTrigger !== 'undefined') {
 const HERO_STAGE_ITEMS = {
   tarot: {
     img: 'assets/services/ANTITARO.webp',
-    alt_ru: 'АНТИ-ТАР — ИИ Таро и Оракул',
-    alt_en: 'ANTI-TAR — AI Tarot & Oracle',
+    alt_ru: 'АНТИ-ТАР - ИИ Таро и Оракул',
+    alt_en: 'ANTI-TAR - AI Tarot & Oracle',
     label: 'AI TAROT · 78 ARCANA',
   },
   persona: {
     img: 'assets/personas/o.webp',
-    alt_ru: 'Олеся Ивонченко — ИИ-наставник',
-    alt_en: 'Olesya Ivonchenko — AI Mentor',
+    alt_ru: 'Олеся Ивонченко - ИИ-наставник',
+    alt_en: 'Olesya Ivonchenko - AI Mentor',
     label: 'MENTOR · OLESYA AI',
   },
   photo: {

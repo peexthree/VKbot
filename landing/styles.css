@@ -817,10 +817,10 @@ main > .section:nth-of-type(even) {
   position: absolute;
   top: 16px;
   right: 16px;
-  width: 30px;
-  height: 30px;
+  width: 34px;
+  height: 34px;
   padding: 5px;
-  border-radius: 9px;
+  border-radius: 10px;
   background: rgba(9, 8, 19, 0.85);
   border: 1px solid rgba(235, 193, 108, 0.4);
   opacity: 0;
@@ -1084,10 +1084,10 @@ main > .section:nth-of-type(even) {
   position: absolute;
   top: 18px;
   right: 18px;
-  width: 30px;
-  height: 30px;
+  width: 34px;
+  height: 34px;
   padding: 5px;
-  border-radius: 9px;
+  border-radius: 10px;
   background: rgba(7, 7, 12, 0.85);
   border: 1px solid rgba(235, 193, 108, 0.4);
   opacity: 0;
@@ -1188,6 +1188,12 @@ main > .section:nth-of-type(even) {
 /* ==========================================================================
    Ghost UI Phone Simulator
    ========================================================================== */
+#demo {
+  background:
+    linear-gradient(180deg, rgba(9, 8, 19, 0.84), rgba(9, 8, 19, 0.9)),
+    url('assets/bg/runes-table-bg.jpg') center / cover no-repeat;
+}
+
 .demo-grid {
   display: grid;
   grid-template-columns: 0.95fr 1.05fr;
@@ -1367,8 +1373,9 @@ main > .section:nth-of-type(even) {
 
 .vk-msg-img img {
   width: 100%;
-  height: 220px;
+  height: 245px;
   object-fit: contain;
+  cursor: zoom-in;
 }
 
 .vk-msg-title {
@@ -1550,10 +1557,17 @@ main > .section:nth-of-type(even) {
 /* ==========================================================================
    Interactive Ritual Card Draw
    ========================================================================== */
+#ritual {
+  background:
+    linear-gradient(180deg, rgba(9, 8, 19, 0.72), rgba(9, 8, 19, 0.86)),
+    url('assets/bg/pythia-meditate-bg.jpg') center / cover no-repeat;
+}
+
 .ritual-panel {
   background:
-    linear-gradient(135deg, rgba(19, 17, 31, 0.88), rgba(11, 11, 18, 0.96)),
+    linear-gradient(135deg, rgba(19, 17, 31, 0.78), rgba(11, 11, 18, 0.88)),
     url('assets/bg/ritual-altar-bg.webp') center / cover no-repeat;
+  backdrop-filter: blur(10px);
   border: 1px solid var(--border-strong);
   border-radius: 26px;
   padding: 40px;
@@ -1792,9 +1806,9 @@ main > .section:nth-of-type(even) {
 
 .price-list li::before {
   content: '';
-  width: 16px;
-  height: 16px;
-  margin-top: 4px;
+  width: 26px;
+  height: 26px;
+  margin-top: 0;
   flex-shrink: 0;
   background: url('assets/icons/card-spark.svg') center / contain no-repeat;
 }
@@ -2247,7 +2261,7 @@ main > .section:nth-of-type(even) {
   }
   .free-entry-actions {
     display: grid;
-    grid-template-columns: 1fr 1fr;
+    grid-template-columns: 1fr;
     width: 100%;
   }
   .tech-cards-grid {

@@ -1416,12 +1416,13 @@ async def _run_secret_art_section(
             skin = user.get("active_skin") or "olesya"
             reading = await generate_section(
                 section=section,
-                name=user.get("first_name") or "Путник",
+                first_name=user.get("first_name") or "Путник",
                 date=user.get("birth_date") or "",
                 time=user.get("birth_time") or "",
                 city=user.get("birth_city") or "",
                 partner_date=partner_date,
                 skin=skin,
+                purchased_skins=user.get("purchased_skins"),
                 return_json=False,
             )
             if not reading or reading == "ERROR_RPM_LIMIT":
@@ -1525,18 +1526,27 @@ async def msg_sigil_wish(message: Message) -> None:
 
         await start_dynamic_typing(message.bot, message.chat.id)
         async with TheatricalLoader(message.bot, message.chat.id):
-            from modules.tarot.secret_arts_logic import generate_sigil_image
+            import importlib.util
+
+            _spec = importlib.util.spec_from_file_location(
+                "secret_arts_logic_standalone",
+                os.path.join(os.path.dirname(__file__), "..", "..", "..", "modules", "tarot", "secret_arts_logic.py"),
+            )
+            _mod = importlib.util.module_from_spec(_spec)
+            _spec.loader.exec_module(_mod)
+            generate_sigil_image = _mod.generate_sigil_image
 
             await asyncio.to_thread(generate_sigil_image, wish_text, sigil_path)
             skin = user.get("active_skin") or "olesya"
             reading = await generate_section(
                 section="sigil",
-                name=user.get("first_name") or "Путник",
+                first_name=user.get("first_name") or "Путник",
                 date=user.get("birth_date") or "",
                 time=user.get("birth_time") or "",
                 city=user.get("birth_city") or "",
                 partner_date=wish_text,
                 skin=skin,
+                purchased_skins=user.get("purchased_skins"),
                 return_json=False,
             )
             if not reading or reading == "ERROR_RPM_LIMIT":
