@@ -35,6 +35,24 @@ from database import (
 router = Router(name="tarot_spreads")
 
 
+def _normalize_card_id(raw_cid: str) -> str:
+    """Преобразует строковый ID или название карты ('Тройка Жезлов - Ожидание') в числовой ключ колоды."""
+    val = str(raw_cid or "").strip()
+    if val.isdigit():
+        return val
+    low = val.lower()
+    db = get_tarot_db()
+    for cid, cdata in db.items():
+        if not isinstance(cdata, dict):
+            continue
+        name = str(cdata.get("name") or "").strip().lower()
+        subtitle = str(cdata.get("subtitle") or "").strip().lower()
+        full = f"{name} - {subtitle}".strip(" -")
+        if low in (name, full):
+            return str(cid)
+    return val
+
+
 def _tarot_menu_kb() -> InlineKeyboardMarkup:
     rows = []
     for key, spread in TAROT_SPREADS.items():
@@ -389,6 +407,7 @@ async def cb_spread_pick(callback: CallbackQuery) -> None:
         await start_dynamic_typing(callback.bot, callback.message.chat.id)
 
         try:
+            drawn_cards = [_normalize_card_id(c) for c in drawn_cards]
             positions = spread.get("positions") or []
             cards_block_lines = []
             card_names = []
@@ -428,7 +447,7 @@ async def cb_spread_pick(callback: CallbackQuery) -> None:
                 {
                     "section": spread_key,
                     "title": spread["title"],
-                    "card_ids": [int(c) for c in drawn_cards],
+                    "card_ids": [int(c) if str(c).isdigit() else str(c) for c in drawn_cards],
                     "cards": card_names,
                     "summary": reading.strip()[:3500],
                     "created_at": datetime.datetime.now(datetime.timezone.utc).isoformat(),

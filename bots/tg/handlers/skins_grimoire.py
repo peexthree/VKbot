@@ -309,9 +309,9 @@ async def cb_skin_claim(callback: CallbackQuery) -> None:
         await callback.answer()
         return
 
-    if skin_key in _QUEST_SKINS:
+    if skin_key not in _QUEST_SKINS:
         await callback.answer(
-            "Этого проводника нельзя купить — он открывается только за выполнение достижения!",
+            "Этот проводник открывается за энергию в магазине, а не за достижение.",
             show_alert=True,
         )
         return

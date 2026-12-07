@@ -1412,7 +1412,7 @@ async def _run_secret_art_section(
             charged = True
 
         await start_dynamic_typing(bot, chat_id)
-        async with TheatricalLoader(bot, chat_id, message_id=message_id):
+        async with TheatricalLoader(bot, chat_id):
             skin = user.get("active_skin") or "olesya"
             reading = await generate_section(
                 section=section,

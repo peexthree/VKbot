@@ -679,7 +679,7 @@ async def handle_tma_spread(request: web.Request) -> web.Response:
             {
                 "section": spread_key,
                 "title": spread["title"],
-                "card_ids": [int(c) for c in drawn_cards],
+                "card_ids": [int(c) if str(c).isdigit() else str(c) for c in drawn_cards],
                 "cards": card_names,
                 "summary": reading.strip()[:3500],
                 "created_at": datetime.datetime.now(datetime.timezone.utc).isoformat(),

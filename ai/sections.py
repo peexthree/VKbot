@@ -90,7 +90,11 @@ async def generate_section(section: str, date: str, time: str, city: str, core_p
     if purchased_skins is None:
         purchased_skins = ["olesya"]
 
-    if skin not in purchased_skins:
+    if skin == "Олеся Ивонченко":
+        skin = "olesya"
+
+    allowed_skins = set(purchased_skins) | {"olesya", "sheps_alex", "messing"}
+    if skin not in allowed_skins:
         logger.warning(f"Security Alert: User attempted to bypass limits and use locked skin '{skin}'. Overwriting to 'olesya'.")
         skin = "olesya"
 
@@ -231,12 +235,25 @@ async def generate_section(section: str, date: str, time: str, city: str, core_p
                 if not (clean.strip().startswith('{') or clean.strip().startswith('[')):
                     return res.replace('\\\\n', '\n').replace('\\n', '\n')
                 data = json.loads(clean, strict=False)
-                for k, v in data.items():
-                    if isinstance(v, str):
-                        data[k] = v.replace('\\\\n', '\n').replace('\\n', '\n')
-                    elif isinstance(v, list):
-                        data[k] = [i.replace('\\\\n', '\n').replace('\\n', '\n') if isinstance(i, str) else i for i in v]
-                return data
+                if isinstance(data, dict):
+                    if not data:
+                        return {"text": "ERROR_AI_UNAVAILABLE"}
+                    for k, v in data.items():
+                        if isinstance(v, str):
+                            data[k] = v.replace('\\\\n', '\n').replace('\\n', '\n')
+                        elif isinstance(v, list):
+                            data[k] = [i.replace('\\\\n', '\n').replace('\\n', '\n') if isinstance(i, str) else i for i in v]
+                    return data
+                if isinstance(data, list):
+                    if not data:
+                        return {"text": "ERROR_AI_UNAVAILABLE"}
+                    cleaned_items = [
+                        i.replace('\\\\n', '\n').replace('\\n', '\n') if isinstance(i, str) else str(i)
+                        for i in data
+                        if i is not None
+                    ]
+                    return {"text": "\n\n".join(cleaned_items)}
+                return {"text": "ERROR_AI_UNAVAILABLE"}
             except Exception as e:
                 logger.error(f"Failed to parse JSON from AI: {e}. Attempting manual extraction.")
                 return res.replace('\\\\n', '\n').replace('\\n', '\n')

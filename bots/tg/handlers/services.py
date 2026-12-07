@@ -171,6 +171,25 @@ def _parse_partner_input(text: str) -> Optional[tuple[str, str]]:
     return name_part, date_str
 
 
+def _extract_reading_text(value: object) -> str:
+    """Рекурсивно извлекает читаемый текст из dict/list ответа ИИ."""
+    if isinstance(value, str):
+        return value.strip()
+    if isinstance(value, list):
+        parts = [_extract_reading_text(item) for item in value]
+        return "\n".join(p for p in parts if p)
+    if isinstance(value, dict):
+        parts = []
+        for k, v in value.items():
+            if k in ("star_code", "error", "status"):
+                continue
+            extracted = _extract_reading_text(v)
+            if extracted:
+                parts.append(extracted)
+        return "\n\n".join(parts)
+    return ""
+
+
 async def _execute_service_generation(
     bot: Bot,
     chat_id: int,
@@ -261,20 +280,17 @@ async def _execute_service_generation(
                 or ""
             )
             if not isinstance(reading, str) or not reading.strip():
-                str_parts = [
-                    str(v).strip()
-                    for k, v in result.items()
-                    if isinstance(v, str) and len(v.strip()) > 20 and k not in ("star_code",)
-                ]
-                reading = "\n\n".join(str_parts)
+                reading = _extract_reading_text(result)
             reading = str(reading).strip()
+        elif isinstance(result, list):
+            reading = _extract_reading_text(result)
         elif isinstance(result, str):
             reading = result.strip()
         else:
             reading = ""
 
         if not reading or reading in ("ERROR_RPM_LIMIT", "ERROR_AI_UNAVAILABLE"):
-            raise RuntimeError(f"AI generation failed for section={key}: {reading}")
+            raise RuntimeError(f"AI generation failed for section={key}: {reading or type(result).__name__}")
 
         purchased = dict(user.get("purchased_sections") or {})
         if key != "synastry":

@@ -1,11 +1,10 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="24" height="24" fill="none">
   <defs>
-    <linearGradient id="antitar-tg-grad" x1="2" y1="2" x2="22" y2="22" gradientUnits="userSpaceOnUse">
-      <stop offset="0%" stop-color="#38bdf8"/>
-      <stop offset="50%" stop-color="#a78bfa"/>
-      <stop offset="100%" stop-color="#f3cd7a"/>
+    <linearGradient id="tgAppGrad" x1="12" y1="0" x2="12" y2="24" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#2AABEE"/>
+      <stop offset="100%" stop-color="#229ED9"/>
     </linearGradient>
   </defs>
-  <circle cx="12" cy="12" r="10" stroke="url(#antitar-tg-grad)" stroke-width="1.4" stroke-opacity="0.7"/>
-  <path d="M16.9 7.6L6.6 11.6C5.9 11.9 5.9 12.4 6.5 12.6L9.1 13.4L15.2 9.6C15.5 9.4 15.8 9.5 15.5 9.8L10.6 14.2L10.4 17C10.7 17 10.8 16.9 11 16.7L12.4 15.3L15.2 17.4C15.7 17.7 16.1 17.5 16.2 16.9L17.9 8.5C18.1 7.8 17.6 7.3 16.9 7.6Z" fill="url(#antitar-tg-grad)"/>
+  <circle cx="12" cy="12" r="12" fill="url(#tgAppGrad)"/>
+  <path d="M5.491 11.74l11.57-4.461c.537-.194 1.006.131.832.943l.001-.001-1.97 9.281c-.146.658-.537.818-1.084.508l-3-2.211-1.447 1.394c-.16.16-.295.295-.605.295l.213-3.053 5.56-5.023c.242-.213-.054-.333-.373-.121l-6.871 4.326-2.962-.924c-.643-.204-.657-.643.136-.953z" fill="#FFFFFF"/>
 </svg>
