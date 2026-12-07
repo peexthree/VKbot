@@ -16,7 +16,7 @@
   <meta property="og:image:height" content="630" />
   <meta name="twitter:card" content="summary_large_image" />
   <meta name="twitter:title" content="АНТИ-ТАР — 20 ИИ-наставников и 20+ инструментов" />
-  <meta name="twitter:description" content="Призрачный интерфейс без спама, память по тегам, честный биллинг (10 ✨ = 1 ₽) и 20 харизматичных ИИ-персонажей в VK." />
+  <meta name="twitter:description" content="Призрачный интерфейс без спама, память по тегам, честный биллинг (10 ✨ = 1 ₽) и 20 харизматичных ИИ-персонажей в VK и Telegram." />
   <meta name="twitter:image" content="https://antitar.vercel.app/assets/ui/og-cover.jpg" />
   <meta name="theme-color" content="#08070d" />
   <link rel="manifest" href="manifest.webmanifest" />
@@ -51,7 +51,7 @@
             "name": "Можно ли пользоваться ботом АНТИ-ТАР бесплатно?",
             "acceptedAnswer": {
               "@type": "Answer",
-              "text": "Да. Ежедневная «Карта Дня» и 3 базовых ИИ-наставника (Олеся Ивонченко, Александр Шеппс, Вольф Мессинг) доступны бесплатно сразу после запуска. Ещё 10 скинов можно открыть за активность и квесты."
+              "text": "Да. Ежедневная «Карта Дня», 50 ✨ на старте и 3 базовых ИИ-наставника (Олеся Ивонченко, Александр Шеппс, Вольф Мессинг) доступны бесплатно сразу после запуска. Ещё 10 скинов можно открыть за активность и квесты."
             }
           },
           {
@@ -72,26 +72,10 @@
           },
           {
             "@type": "Question",
-            "name": "Что такое «Призрачный интерфейс»?",
-            "acceptedAnswer": {
-              "@type": "Answer",
-              "text": "Вместо того чтобы заваливать диалог десятками сообщений, бот редактирует одно активное окно с иллюстрацией и кнопками. Чат остаётся чистым, как в мобильном приложении."
-            }
-          },
-          {
-            "@type": "Question",
-            "name": "Как работают окуломантия и хиромантия по фото?",
-            "acceptedAnswer": {
-              "@type": "Answer",
-              "text": "Вы отправляете чёткое фото глаз или ведущей ладони при дневном освещении прямо в чат VK. Мультимодальный ИИ анализирует линии, детали и формирует подробный разбор."
-            }
-          },
-          {
-            "@type": "Question",
             "name": "Собирает ли бот персональные данные и фото?",
             "acceptedAnswer": {
               "@type": "Answer",
-              "text": "Для базовой работы сервис не запрашивает ФИО, паспорт, телефон или данные банковских карт (email можно указать только добровольно через опциональную привязку для переноса прогресса). В БД хранятся история разборов, теги, профиль и параметры «Карты Судьбы» для памяти ИИ, а временное состояние сессии — в Redis. Команда «Сброс аккаунта» стирает историю, теги, текстовый профиль и кэш Redis, сохраняя баланс и покупки. Загружаемые фото удаляются сразу после ответа и не используются для биометрии."
+              "text": "Для базовой работы сервис не запрашивает ФИО, паспорт, телефон или данные банковских карт. Загружаемые фото глаз и ладони удаляются сразу после ответа ИИ и не используются для биометрии."
             }
           }
         ]
@@ -110,11 +94,10 @@
         <span>АНТИ-ТАР</span>
       </a>
       <nav class="nav">
-        <a href="#demo" data-i18n="nav_demo">Интерфейс</a>
         <a href="#examples" data-i18n="nav_examples">Примеры ИИ</a>
-        <a href="#personas" data-i18n="nav_personas">20 Персонажей</a>
-        <a href="#services" data-i18n="nav_services">Услуги</a>
-        <a href="#spreads" data-i18n="nav_spreads">Расклады</a>
+        <a href="#showcase" data-i18n="nav_showcase">Каталог</a>
+        <a href="#demo" data-i18n="nav_demo">Как работает</a>
+        <a href="#ritual" data-i18n="nav_ritual">Карта Дня</a>
         <a href="#pricing" data-i18n="nav_pricing">Тарифы</a>
         <a href="#faq" data-i18n="nav_faq">FAQ</a>
       </nav>
@@ -131,17 +114,16 @@
   </header>
 
   <nav id="mobileNav" class="mobile-nav" aria-label="Мобильная навигация">
-    <a href="#demo" data-i18n="nav_demo">Интерфейс</a>
     <a href="#examples" data-i18n="nav_examples">Примеры ИИ</a>
-    <a href="#personas" data-i18n="nav_personas">20 Персонажей</a>
-    <a href="#services" data-i18n="nav_services">Услуги</a>
-    <a href="#spreads" data-i18n="nav_spreads">Расклады</a>
+    <a href="#showcase" data-i18n="nav_showcase">Каталог</a>
+    <a href="#demo" data-i18n="nav_demo">Как работает</a>
+    <a href="#ritual" data-i18n="nav_ritual">Карта Дня</a>
     <a href="#pricing" data-i18n="nav_pricing">Тарифы</a>
     <a href="#faq" data-i18n="nav_faq">FAQ</a>
   </nav>
 
   <main>
-    <!-- Hero (Attention) -->
+    <!-- Hero -->
     <section class="hero" id="hero">
       <canvas id="heroCanvas" class="hero-canvas" aria-hidden="true"></canvas>
       <div class="hero-glow" aria-hidden="true"></div>
@@ -149,42 +131,26 @@
         <div class="hero-copy">
           <div class="eyebrow">
             <span class="live-dot" aria-hidden="true"></span>
-            <span data-i18n="hero_badge">VK + Telegram + Mini App • Единый аккаунт и синхронизация</span>
+            <span data-i18n="hero_badge">VK • Telegram • Mini App</span>
           </div>
-          <h1 data-i18n="hero_title">Не просто бот, а <span>целая ИИ-экосистема</span> для разборов судьбы</h1>
+          <h1 data-i18n="hero_title">Твой личный <span>ИИ-оракул</span> и 20 наставников без воды</h1>
           <p class="hero-sub" data-i18n="hero_sub">
-            20 харизматичных ИИ-наставников, анализ по фото ладони и глаз, авторские расклады Таро, синастрия и PDF-отчёты.
-            Полная синхронизация между ВКонтакте и Telegram (баланс, скины и Гримуар всегда с тобой).
+            Расклады Таро, разбор по фото ладони и глаз, синастрия и PDF-отчёты. Один аккаунт синхронизирует прогресс между VK и Telegram.
           </p>
           <div class="hero-cta">
             <a href="https://vk.ru/im/convo/-219181948" target="_blank" rel="noopener" class="btn btn-primary hero-btn-main">
               <img src="assets/icons/vk-portal.svg" alt="" width="20" height="20" class="btn-icon" />
-              <span data-i18n="cta_vk_bot">Бот в VK</span>
+              <span data-i18n="cta_vk_bot">Открыть в VK</span>
             </a>
             <a href="https://t.me/ANTITAR_BOT" target="_blank" rel="noopener" class="btn btn-outline hero-btn-sec">
               <img src="assets/icons/tg-portal.svg" alt="" width="20" height="20" class="btn-icon" />
-              <span data-i18n="cta_tg_bot">Бот в Telegram</span>
-            </a>
-            <a href="https://vk.ru/taroanti" target="_blank" rel="noopener" class="hero-link-inline" data-i18n="cta_vk_group">
-              Сообщество VK →
-            </a>
-            <a href="https://t.me/antitar_channel" target="_blank" rel="noopener" class="hero-link-inline" data-i18n="cta_tg_channel">
-              Канал Telegram →
+              <span data-i18n="cta_tg_bot">Открыть в Telegram</span>
             </a>
           </div>
-          <div class="metrics-bar">
-            <div class="metric-cell">
-              <strong class="metric-head"><img src="assets/icons/sparkles-energy.svg" alt="" width="18" height="18" /> 0 ₽</strong>
-              <span data-i18n="stat_free">старт: 50 ✨, Карта Дня и 3 скина бесплатно</span>
-            </div>
-            <div class="metric-cell">
-              <strong>20 / 78</strong>
-              <span data-i18n="stat_personas">ИИ-наставников и полная колода Таро</span>
-            </div>
-            <div class="metric-cell">
-              <strong class="metric-head"><img src="assets/icons/shield-antifraud.svg" alt="" width="18" height="18" /> 10 ✨ = 1 ₽</strong>
-              <span data-i18n="stat_antifraud">списание строго после ответа ИИ</span>
-            </div>
+          <div class="hero-chips">
+            <span class="hero-chip"><img src="assets/icons/sparkles-energy.svg" alt="" width="15" height="15" /> <span data-i18n="chip_free">Старт 0 ₽ и 50 ✨</span></span>
+            <span class="hero-chip" data-i18n="chip_personas">20 ИИ-наставников</span>
+            <span class="hero-chip" data-i18n="chip_deck">78 карт Таро</span>
           </div>
         </div>
 
@@ -196,8 +162,8 @@
             </div>
             <div class="hero-card-main" id="heroCardMain">
               <div class="hero-frame-bar">
-                <span id="heroStageLabel">ANTITAR // GHOST_UI</span>
-                <span class="hero-live-pill"><i></i>VK &amp; TG • SYNC</span>
+                <span id="heroStageLabel">ANTITAR // TAROT 78</span>
+                <span class="hero-live-pill"><i></i>VK &amp; TG</span>
               </div>
               <div class="hero-card-media">
                 <img id="heroMainImg" src="assets/services/ANTITARO.webp" alt="АНТИ-ТАР — ИИ Таро и Оракул" data-lightbox />
@@ -225,16 +191,145 @@
         <span>✦ Слушаю шёпот твоей души...</span>
         <span>✦ Приподнимаю завесу тайны...</span>
         <span>✦ Извлекаю скрытые смыслы твоего пути...</span>
-        <span>✦ Настраиваюсь на твой поток...</span>
-        <span>✦ Открываю тайный гримуар...</span>
-        <span>✦ Развязываю кармические узлы...</span>
-        <span>✦ Слушаю шёпот твоей души...</span>
-        <span>✦ Приподнимаю завесу тайны...</span>
-        <span>✦ Извлекаю скрытые смыслы твоего пути...</span>
       </div>
     </div>
 
-    <!-- 3D Phone Mockup: Interactive Ghost UI Demo -->
+    <!-- Real AI Response Examples: Interactive Tabs on Mobile, Grid on Desktop -->
+    <section id="examples" class="section">
+      <div class="container">
+        <div class="section-header">
+          <div>
+            <div class="section-kicker" data-i18n="examples_kicker">01 // КАК ОТВЕЧАЕТ ИИ</div>
+            <h2 data-i18n="examples_title">Один вопрос — три разных характера</h2>
+            <p data-i18n="examples_sub">Выбирайте наставника под настроение: от тёплой поддержки до жёсткого разбора без прикрас.</p>
+          </div>
+          <div class="prompt-pill" data-i18n="examples_prompt">«Что он ко мне чувствует и стоит ли писать первой?»</div>
+        </div>
+
+        <div class="examples-mobile-tabs" role="tablist" aria-label="Выбор примера ответа">
+          <button type="button" class="example-tab active" data-example-tab="0">🌸 Олеся</button>
+          <button type="button" class="example-tab" data-example-tab="1">🔥 Лариса</button>
+          <button type="button" class="example-tab" data-example-tab="2">🕯 Череватов</button>
+        </div>
+
+        <div class="examples-grid">
+          <article class="example-card is-active" data-example-card="0">
+            <div class="example-head">
+              <img src="assets/personas/o.webp" alt="Олеся Ивонченко" data-lightbox />
+              <div>
+                <span class="tag-badge base" data-i18n="tag_base">Базовый</span>
+                <h3 data-i18n="ex1_name">Олеся Ивонченко</h3>
+              </div>
+            </div>
+            <p class="example-body" data-i18n="ex1_text">
+              «Девочки-и-и, выдохни! По раскладу тут не холод, а классический ступор: он сам не понимает, как к тебе подступиться без потери лица. Писать первой можно, но не с допросом „что между нами“, а лёгким поводом — дай ему зацепку, и поток сам сдвинется.»
+            </p>
+          </article>
+
+          <article class="example-card" data-example-card="1">
+            <div class="example-head">
+              <img src="assets/personas/grok-image-19cf0e49-9c5c-412b-a727-bddf96cb34dd.jpg_202605312156.webp" alt="Лариса Гузиева" data-lightbox />
+              <div>
+                <span class="tag-badge premium" data-i18n="tag_premium">Премиум</span>
+                <h3 data-i18n="ex2_name">Лариса Гузиева</h3>
+              </div>
+            </div>
+            <p class="example-body" data-i18n="ex2_text">
+              «Дорогая, давай снимем розовые очки прямо сейчас. Если человек хочет быть рядом — он находит время, а не пропадает на три дня. У него к тебе интерес на уровне эго: приятно, что ты ждёшь. Не пиши первой — увидишь реальную цену его чувств за 48 часов.»
+            </p>
+          </article>
+
+          <article class="example-card" data-example-card="2">
+            <div class="example-head">
+              <img src="assets/personas/grok-2a2bd6a5-79e8-4a4a-ac02-133893f07f50.webp" alt="Влад Череватов" data-lightbox />
+              <div>
+                <span class="tag-badge premium" data-i18n="tag_premium">Премиум</span>
+                <h3 data-i18n="ex3_name">Влад Череватов</h3>
+              </div>
+            </div>
+            <p class="example-body" data-i18n="ex3_text">
+              «Толик мне тут сразу карту перевернул: тяга есть, причём жгучая, но мужик боится потерять контроль и показать слабость. Если напишешь с позиции просителя — сольёшь силу. Бей коротко и уверенно, либо выдержи паузу и заставь его выйти на связь.»
+            </p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- Unified Showcase: Personas / Services / Spreads under 1 clean tab bar -->
+    <section id="showcase" class="section">
+      <div class="container">
+        <div class="section-header">
+          <div>
+            <div class="section-kicker" data-i18n="showcase_kicker">02 // КАТАЛОГ ВОЗМОЖНОСТЕЙ</div>
+            <h2 data-i18n="showcase_title">Наставники, сканеры и расклады</h2>
+            <p data-i18n="showcase_sub">Переключайте вкладки, чтобы посмотреть всех персонажей, модули по фото или авторские расклады Таро.</p>
+          </div>
+        </div>
+
+        <div class="showcase-tabs" role="tablist" aria-label="Разделы каталога">
+          <button type="button" class="showcase-tab active" data-showcase-tab="personas" role="tab" aria-selected="true" data-i18n="tab_personas">✨ 20 Наставников</button>
+          <button type="button" class="showcase-tab" data-showcase-tab="services" role="tab" aria-selected="false" data-i18n="tab_services">🔮 25 Модулей</button>
+          <button type="button" class="showcase-tab" data-showcase-tab="spreads" role="tab" aria-selected="false" data-i18n="tab_spreads">🃏 10 Раскладов</button>
+        </div>
+
+        <!-- Tab 1: Personas -->
+        <div class="showcase-pane is-active" id="personas" data-showcase-pane="personas">
+          <div class="carousel-toolbar">
+            <div class="filter-pills" id="personaFilters">
+              <button type="button" class="filter-pill active" data-filter="all" data-i18n="filter_all">Все (20)</button>
+              <button type="button" class="filter-pill" data-filter="base" data-i18n="filter_base">Бесплатные (3)</button>
+              <button type="button" class="filter-pill" data-filter="premium" data-i18n="filter_premium">Премиум (7)</button>
+              <button type="button" class="filter-pill" data-filter="ach" data-i18n="filter_ach">За квесты (10)</button>
+            </div>
+            <div class="carousel-nav">
+              <img src="assets/icons/arrow-swipe.svg" alt="" width="20" height="20" class="swipe-icon" />
+              <span id="personasCounter" class="carousel-counter">1 / 20</span>
+              <button class="nav-circle" type="button" data-scroll-target="personasTrack" data-dir="-1" aria-label="Назад">←</button>
+              <button class="nav-circle" type="button" data-scroll-target="personasTrack" data-dir="1" aria-label="Вперёд">→</button>
+            </div>
+          </div>
+          <div id="personasTrack" class="carousel-track"></div>
+          <p id="achHint" class="ach-hint" data-i18n="ach_hint">
+            💡 10 скинов открываются бесплатно за активность: ежедневные визиты, коллекцию карт и квесты.
+          </p>
+        </div>
+
+        <!-- Tab 2: Services -->
+        <div class="showcase-pane" id="services" data-showcase-pane="services">
+          <div class="carousel-toolbar">
+            <div class="showcase-pane-note" data-i18n="services_sub">Окуломантия и хиромантия по фото, матрица судьбы, сонник, синастрия и Гримуар.</div>
+            <div class="carousel-nav">
+              <img src="assets/icons/arrow-swipe.svg" alt="" width="20" height="20" class="swipe-icon" />
+              <span id="servicesCounter" class="carousel-counter">1 / 25</span>
+              <button class="nav-circle" type="button" data-scroll-target="servicesTrack" data-dir="-1" aria-label="Назад">←</button>
+              <button class="nav-circle" type="button" data-scroll-target="servicesTrack" data-dir="1" aria-label="Вперёд">→</button>
+            </div>
+          </div>
+          <div id="servicesTrack" class="carousel-track"></div>
+        </div>
+
+        <!-- Tab 3: Spreads -->
+        <div class="showcase-pane" id="spreads" data-showcase-pane="spreads">
+          <div class="carousel-toolbar">
+            <div class="filter-pills" id="spreadFilters">
+              <button type="button" class="filter-pill active" data-spread-filter="all" data-i18n="sp_filter_all">Все (10)</button>
+              <button type="button" class="filter-pill" data-spread-filter="triad" data-i18n="sp_filter_triad">Триады 400–500 ✨</button>
+              <button type="button" class="filter-pill" data-spread-filter="deep" data-i18n="sp_filter_deep">Глубокие 700–1200 ✨</button>
+              <button type="button" class="filter-pill" data-spread-filter="vip" data-i18n="sp_filter_vip">VIP 20 Арканов + PDF</button>
+            </div>
+            <div class="carousel-nav">
+              <img src="assets/icons/arrow-swipe.svg" alt="" width="20" height="20" class="swipe-icon" />
+              <span id="spreadsCounter" class="carousel-counter">1 / 10</span>
+              <button class="nav-circle" type="button" data-scroll-target="spreadsTrack" data-dir="-1" aria-label="Назад">←</button>
+              <button class="nav-circle" type="button" data-scroll-target="spreadsTrack" data-dir="1" aria-label="Вперёд">→</button>
+            </div>
+          </div>
+          <div id="spreadsTrack" class="carousel-track"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Interactive Ghost UI Preview -->
     <section id="demo" class="section">
       <div class="container demo-grid">
         <div class="phone-stage">
@@ -262,190 +357,45 @@
               <div class="vk-kbd">
                 <button type="button" class="vk-key active" data-sim="olesya" data-i18n="sim_btn_olesya">🌸 Олеся</button>
                 <button type="button" class="vk-key" data-sim="cherevatov" data-i18n="sim_btn_cherevatov">🕯 Череватов</button>
-                <button type="button" class="vk-key" data-sim="oculomancy" data-i18n="sim_btn_oculomancy">👁 Окуломантия</button>
-                <button type="button" class="vk-key" data-sim="hiro" data-i18n="sim_btn_hiro">✋ Хиромантия</button>
-                <a href="https://vk.ru/im/convo/-219181948" target="_blank" rel="noopener" class="vk-key vk-key-full" data-i18n="sim_btn_launch">
-                  ⚡ Запустить настоящего бота в VK
-                </a>
+                <button type="button" class="vk-key" data-sim="oculomancy" data-i18n="sim_btn_oculomancy">👁 По глазам</button>
+                <button type="button" class="vk-key" data-sim="hiro" data-i18n="sim_btn_hiro">✋ По ладони</button>
+                <a href="https://vk.ru/im/convo/-219181948" target="_blank" rel="noopener" class="vk-key" data-i18n="sim_btn_vk">⚡ Открыть VK</a>
+                <a href="https://t.me/ANTITAR_BOT" target="_blank" rel="noopener" class="vk-key" data-i18n="sim_btn_tg">✈️ Telegram</a>
               </div>
             </div>
           </div>
         </div>
 
         <div>
-          <div class="section-kicker" data-i18n="demo_eyebrow">01 // ИНТЕРАКТИВНОЕ ПРЕВЬЮ</div>
-          <h2 data-i18n="demo_title">
-            Покликайте, как работает «Призрачный интерфейс»
-          </h2>
+          <div class="section-kicker" data-i18n="demo_eyebrow">03 // ПРИЗРАЧНЫЙ ИНТЕРФЕЙС</div>
+          <h2 data-i18n="demo_title">Работает как приложение прямо в чате</h2>
           <p class="section-lead" data-i18n="demo_sub">
-            В отличие от обычных ботов, которые заваливают переписку десятками сообщений, АНТИ-ТАР редактирует одно активное окно и ведёт вас как полноценное мобильное приложение.
+            Бот не заваливает переписку десятками сообщений — он аккуратно обновляет одно интерактивное окно с иллюстрациями и кнопками.
           </p>
           <div class="demo-steps">
             <div class="demo-step">
               <div class="demo-step-head">
-                <img src="assets/icons/ghost-window.svg" alt="" width="28" height="28" />
-                <strong data-i18n="demo_s1_t">1. Живая смена оптики</strong>
+                <img src="assets/icons/ghost-window.svg" alt="" width="24" height="24" />
+                <strong data-i18n="demo_s1_t">Чистый чат без спама</strong>
               </div>
-              <span data-i18n="demo_s1_d">Переключайтесь между 20 ИИ-персонажами на лету — каждый читает вашу ситуацию по-своему.</span>
+              <span data-i18n="demo_s1_d">Одно окно на всё: от выбора колоды до оплаты и сохранения разбора.</span>
             </div>
             <div class="demo-step">
               <div class="demo-step-head">
-                <span class="demo-dual-icons">
-                  <img src="assets/icons/eye-scan.svg" alt="" width="26" height="26" />
-                  <img src="assets/icons/palm-scan.svg" alt="" width="26" height="26" />
-                </span>
-                <strong data-i18n="demo_s2_t">2. Анализ фото ладони и глаз</strong>
+                <img src="assets/icons/palm-scan.svg" alt="" width="24" height="24" />
+                <strong data-i18n="demo_s2_t">Сканер по фото ладони и глаз</strong>
               </div>
-              <span data-i18n="demo_s2_d">Просто отправьте фото в чат: мультимодальный ИИ считает линии и детали.</span>
+              <span data-i18n="demo_s2_d">Отправьте фото в чат — ИИ разберёт линии и удалит снимок сразу после ответа.</span>
             </div>
             <div class="demo-step">
               <div class="demo-step-head">
-                <img src="assets/icons/pdf-grimoire.svg" alt="" width="28" height="28" />
-                <strong data-i18n="demo_s3_t">3. Глянцевые PDF и Гримуар</strong>
+                <img src="assets/icons/pdf-grimoire.svg" alt="" width="24" height="24" />
+                <strong data-i18n="demo_s3_t">Гримуар и PDF-отчёты</strong>
               </div>
-              <span data-i18n="demo_s3_d">Каждый разбор можно сохранить в коллекцию или скачать в красивом PDF-формате.</span>
+              <span data-i18n="demo_s3_d">Собирайте коллекцию из 78 карт и скачивайте глубокие расклады в красивом PDF.</span>
             </div>
           </div>
         </div>
-      </div>
-    </section>
-
-    <!-- Real AI Response Examples: 1 Question -> 3 Personas -->
-    <section id="examples" class="section">
-      <div class="container">
-        <div class="section-header">
-          <div>
-            <div class="section-kicker" data-i18n="examples_kicker">02 // ПРИМЕРЫ ОТВЕТОВ ИИ</div>
-            <h2 data-i18n="examples_title">Один вопрос — три абсолютно разных разбора</h2>
-            <p data-i18n="examples_sub">Скины в АНТИ-ТАР — не просто картинки. Они полностью меняют стиль мышления, лексику и подачу нейросети.</p>
-          </div>
-          <div class="prompt-pill" data-i18n="examples_prompt">Запрос: «Что он ко мне чувствует и стоит ли писать первой?»</div>
-        </div>
-
-        <div class="examples-grid">
-          <article class="example-card">
-            <div class="example-head">
-              <img src="assets/personas/o.webp" alt="Олеся Ивонченко" data-lightbox />
-              <div>
-                <span class="tag-badge base" data-i18n="tag_base">Базовый</span>
-                <h3 data-i18n="ex1_name">Олеся Ивонченко</h3>
-              </div>
-            </div>
-            <p class="example-body" data-i18n="ex1_text">
-              «Девочки-и-и, выдохни! По раскладу тут не холод, а классический ступор: он сам не понимает, как к тебе подступиться без потери лица. Писать первой можно, но не с допросом „что между нами“, а лёгким поводом — дай ему зацепку, и поток сам сдвинется с мёртвой точки.»
-            </p>
-          </article>
-
-          <article class="example-card">
-            <div class="example-head">
-              <img src="assets/personas/grok-image-19cf0e49-9c5c-412b-a727-bddf96cb34dd.jpg_202605312156.webp" alt="Лариса Гузиева" data-lightbox />
-              <div>
-                <span class="tag-badge premium" data-i18n="tag_premium">Премиум</span>
-                <h3 data-i18n="ex2_name">Лариса Гузиева</h3>
-              </div>
-            </div>
-            <p class="example-body" data-i18n="ex2_text">
-              «Дорогая, давай снимем розовые очки прямо сейчас. Если человек хочет быть рядом — он находит время, а не пропадает на три дня с „загрузом на работе“. У него к тебе интерес на уровне эго: приятно, что ты ждёшь. Не пиши первой. Займись собой — и увидишь реальную цену его чувств за 48 часов.»
-            </p>
-          </article>
-
-          <article class="example-card">
-            <div class="example-head">
-              <img src="assets/personas/grok-2a2bd6a5-79e8-4a4a-ac02-133893f07f50.webp" alt="Влад Череватов" data-lightbox />
-              <div>
-                <span class="tag-badge premium" data-i18n="tag_premium">Премиум</span>
-                <h3 data-i18n="ex3_name">Влад Череватов</h3>
-              </div>
-            </div>
-            <p class="example-body" data-i18n="ex3_text">
-              «Толик мне тут сразу карту перевернул: тяга есть, причём жгучая, но мужик боится потерять контроль и показать слабость. Если напишешь с позиции просителя — сольёшь силу. Бей коротко и уверенно, без оправданий, либо выдержи паузу и заставь его самого выйти на связь.»
-            </p>
-          </article>
-        </div>
-      </div>
-    </section>
-
-    <!-- 20 Personas Carousel -->
-    <section id="personas" class="section">
-      <div class="container">
-        <div class="section-header">
-          <div>
-            <div class="section-kicker" data-i18n="personas_eyebrow">03 // 20 ИИ-ПЕРСОНАЖЕЙ</div>
-            <h2 data-i18n="personas_title">Все 20 ИИ-наставников АНТИ-ТАР</h2>
-            <p data-i18n="personas_sub">Каждый персонаж меняет стиль, лексику и угол зрения — от мягкой поддержки до хирургического психоанализа и чернокнижия. Нажмите на любую иллюстрацию, чтобы открыть целиком.</p>
-          </div>
-        </div>
-
-        <div class="carousel-toolbar">
-          <div class="filter-pills" id="personaFilters">
-            <button type="button" class="filter-pill active" data-filter="all" data-i18n="filter_all">Все (20)</button>
-            <button type="button" class="filter-pill" data-filter="base" data-i18n="filter_base">Базовые (3)</button>
-            <button type="button" class="filter-pill" data-filter="premium" data-i18n="filter_premium">Премиум (7)</button>
-            <button type="button" class="filter-pill" data-filter="ach" data-i18n="filter_ach">Ачивки (10)</button>
-          </div>
-          <div class="carousel-nav">
-            <img src="assets/icons/arrow-swipe.svg" alt="" width="22" height="22" class="swipe-icon" />
-            <span id="personasCounter" class="carousel-counter">1 / 20</span>
-            <button class="nav-circle" type="button" data-scroll-target="personasTrack" data-dir="-1" aria-label="Назад">←</button>
-            <button class="nav-circle" type="button" data-scroll-target="personasTrack" data-dir="1" aria-label="Вперёд">→</button>
-          </div>
-        </div>
-
-        <div id="personasTrack" class="carousel-track"></div>
-        <p id="achHint" class="ach-hint" data-i18n="ach_hint">
-          💡 10 достиженческих скинов открываются бесплатно за активность: ежедневный стрик визитов, коллекцию Гримуара (0/78 карт), приглашения в «Синдикат» (до ранга Теневого Архитектора) и выполнение квестов.
-        </p>
-      </div>
-    </section>
-
-    <!-- Services & Oracles Carousel -->
-    <section id="services" class="section">
-      <div class="container">
-        <div class="section-header">
-          <div>
-            <div class="section-kicker" data-i18n="services_eyebrow">04 // КАТАЛОГ МОДУЛЕЙ</div>
-            <h2 data-i18n="services_title">Оракулы, сканеры по фото и авторские расклады</h2>
-            <p data-i18n="services_sub">Листайте карусель, чтобы увидеть реальные модули внутри бота — от окуломантии и хиромантии до Гримуара и Синдиката.</p>
-          </div>
-          <div class="carousel-nav">
-            <img src="assets/icons/arrow-swipe.svg" alt="" width="22" height="22" class="swipe-icon" />
-            <span id="servicesCounter" class="carousel-counter">1 / 25</span>
-            <button class="nav-circle" type="button" data-scroll-target="servicesTrack" data-dir="-1" aria-label="Назад">←</button>
-            <button class="nav-circle" type="button" data-scroll-target="servicesTrack" data-dir="1" aria-label="Вперёд">→</button>
-          </div>
-        </div>
-
-        <div id="servicesTrack" class="carousel-track"></div>
-      </div>
-    </section>
-
-    <!-- 10 Author Tarot Spreads -->
-    <section id="spreads" class="section">
-      <div class="container">
-        <div class="section-header">
-          <div>
-            <div class="section-kicker" data-i18n="spreads_kicker">04.5 // 10 АВТОРСКИХ РАСКЛАДОВ ТАРО</div>
-            <h2 data-i18n="spreads_title">От экспресс-триады за 400 ✨ до VIP-книги на 20 Арканов</h2>
-            <p data-i18n="spreads_sub">Каждый расклад — готовый сценарий со строгими позициями: от острых вопросов в любви до глубокой трансформации личности с сохранением в глянцевый PDF.</p>
-          </div>
-        </div>
-
-        <div class="carousel-toolbar">
-          <div class="filter-pills" id="spreadFilters">
-            <button type="button" class="filter-pill active" data-spread-filter="all" data-i18n="sp_filter_all">Все (10)</button>
-            <button type="button" class="filter-pill" data-spread-filter="triad" data-i18n="sp_filter_triad">Триады 400–500 ✨ (3)</button>
-            <button type="button" class="filter-pill" data-spread-filter="deep" data-i18n="sp_filter_deep">Глубокие 700–1200 ✨ (5)</button>
-            <button type="button" class="filter-pill" data-spread-filter="vip" data-i18n="sp_filter_vip">VIP 20 Арканов + PDF (2)</button>
-          </div>
-          <div class="carousel-nav">
-            <img src="assets/icons/arrow-swipe.svg" alt="" width="22" height="22" class="swipe-icon" />
-            <span id="spreadsCounter" class="carousel-counter">1 / 10</span>
-            <button class="nav-circle" type="button" data-scroll-target="spreadsTrack" data-dir="-1" aria-label="Назад">←</button>
-            <button class="nav-circle" type="button" data-scroll-target="spreadsTrack" data-dir="1" aria-label="Вперёд">→</button>
-          </div>
-        </div>
-
-        <div id="spreadsTrack" class="carousel-track"></div>
       </div>
     </section>
 
@@ -466,10 +416,10 @@
             </div>
           </div>
           <div>
-            <div class="section-kicker" data-i18n="ritual_badge">05 // БЕСПЛАТНЫЙ РИТУАЛ (78 КАРТ)</div>
-            <h2 class="ritual-title" data-i18n="ritual_title">Вытяни свою Карту Дня из полной колоды</h2>
+            <div class="section-kicker" data-i18n="ritual_badge">04 // ПОПРОБУЙ ПРЯМО СЕЙЧАС</div>
+            <h2 class="ritual-title" data-i18n="ritual_title">Вытяни свою Карту Дня из 78 Арканов</h2>
             <p class="ritual-desc" data-i18n="ritual_desc">
-              Нажмите на кнопку — система вытянет случайный Аркан из 78 карт колоды АНТИ-ТАР с 3D-переворотом. Полный персональный разбор с учётом вашей даты рождения ждёт в VK.
+              Нажмите на кнопку — вытянем случайную карту из полной колоды АНТИ-ТАР. Персональный разбор с учётом вашей даты рождения ждёт в боте.
             </p>
             <button id="drawCardBtn" type="button" class="btn btn-accent" data-i18n="ritual_btn">Вытянуть карту</button>
             <div id="ritualResult" class="ritual-result">
@@ -477,8 +427,11 @@
               <h4 id="ritualCardName"></h4>
               <p id="ritualCardText"></p>
               <div class="ritual-cta-wrap">
-                <a href="https://vk.ru/im/convo/-219181948" target="_blank" rel="noopener" class="btn btn-primary btn-sm" data-i18n="ritual_continue">
-                  Получить полный разбор в VK
+                <a href="https://vk.ru/im/convo/-219181948" target="_blank" rel="noopener" class="btn btn-primary btn-sm" data-i18n="ritual_continue_vk">
+                  Полный разбор в VK
+                </a>
+                <a href="https://t.me/ANTITAR_BOT" target="_blank" rel="noopener" class="btn btn-outline btn-sm" data-i18n="ritual_continue_tg">
+                  Полный разбор в Telegram
                 </a>
               </div>
             </div>
@@ -487,48 +440,28 @@
       </div>
     </section>
 
-    <!-- Transparent Pricing & Free Start -->
+    <!-- Transparent Pricing -->
     <section id="pricing" class="section">
       <div class="container">
         <div class="section-header">
           <div>
-            <div class="section-kicker" data-i18n="pricing_kicker">06 // ЧЕСТНАЯ ЭКОНОМИКА</div>
-            <h2 data-i18n="pricing_title">Бесплатный старт и прозрачные тарифы</h2>
-            <p data-i18n="pricing_sub">Никаких скрытых подписок и автосписаний. Вы сами решаете, оставаться на бесплатном доступе или открывать глубокие модули по курсу 10 ✨ = 1 ₽.</p>
+            <div class="section-kicker" data-i18n="pricing_kicker">05 // ТАРИФЫ И СТАРТ</div>
+            <h2 data-i18n="pricing_title">Начните бесплатно — платите только за то, что нужно</h2>
+            <p data-i18n="pricing_sub">Никаких скрытых подписок. Разовые расклады от 10 ₽ (100 ✨), списание — строго после ответа ИИ.</p>
           </div>
         </div>
 
         <div class="free-entry-banner">
           <div class="free-entry-info">
-            <img src="assets/icons/tier-free.svg" alt="" width="44" height="44" class="tier-icon" />
+            <img src="assets/icons/tier-free.svg" alt="" width="40" height="40" class="tier-icon" />
             <div>
-              <strong data-i18n="free_banner_t">Вход 0 ₽ — 50 ✨ на старте и ежедневная халява</strong>
-              <p data-i18n="free_banner_d">После быстрого онбординга вы сразу получаете 50 ✨ приветственной энергии, ежедневную «Карту Дня», 3 базовых ИИ-наставника и 10 скинов за достижения. Разовые модули и оракулы стоят от 100 ✨ (10 ₽) до 3 000 ✨ (300 ₽).</p>
+              <strong data-i18n="free_banner_t">Бесплатный старт: 50 ✨ + Карта Дня + 3 наставника</strong>
+              <p data-i18n="free_banner_d">Попробуйте бота сразу после запуска без привязки карты. Ежедневные бонусы и квесты дают бесплатную энергию.</p>
             </div>
           </div>
-          <a href="https://vk.ru/im/convo/-219181948" target="_blank" rel="noopener" class="btn btn-primary btn-sm" data-i18n="free_banner_cta">Забрать 50 ✨ в VK</a>
-        </div>
-
-        <div class="free-perks-grid">
-          <div class="perk-card">
-            <span class="perk-val">+50 ✨</span>
-            <h4 data-i18n="perk1_t">Приветственный дар</h4>
-            <p data-i18n="perk1_d">Начисляется автоматически сразу после знакомства с ботом.</p>
-          </div>
-          <div class="perk-card">
-            <span class="perk-val">100–500 ✨</span>
-            <h4 data-i18n="perk2_t">Стрик за визиты</h4>
-            <p data-i18n="perk2_d">Ежедневный бонус при входе: растёт с 100 ✨ до 500 ✨ в день за серию.</p>
-          </div>
-          <div class="perk-card">
-            <span class="perk-val">PROMO</span>
-            <h4 data-i18n="perk3_t">Посты с промокодами</h4>
-            <p data-i18n="perk3_d">В сообществе VK каждый день выходят посты от ИИ-персонажей с тайными шифрами на энергию.</p>
-          </div>
-          <div class="perk-card">
-            <span class="perk-val">+500 ✨ & 20%</span>
-            <h4 data-i18n="perk4_t">Синдикат и квесты</h4>
-            <p data-i18n="perk4_d">+500 ✨ вам и другу, +300 ✨ за репост, +200 ✨ за отзыв и ранги до Архитектора.</p>
+          <div class="free-entry-actions">
+            <a href="https://vk.ru/im/convo/-219181948" target="_blank" rel="noopener" class="btn btn-primary btn-sm" data-i18n="free_banner_vk">Забрать в VK</a>
+            <a href="https://t.me/ANTITAR_BOT" target="_blank" rel="noopener" class="btn btn-outline btn-sm" data-i18n="free_banner_tg">Забрать в TG</a>
           </div>
         </div>
 
@@ -536,9 +469,9 @@
           <article class="price-card">
             <div class="price-head">
               <div class="price-title-row">
-                <img src="assets/icons/tier-satellite.svg" alt="" width="42" height="42" />
+                <img src="assets/icons/tier-satellite.svg" alt="" width="38" height="38" />
                 <div>
-                  <span class="mono-index">7 DAYS // SATELLITE</span>
+                  <span class="mono-index">7 ДНЕЙ</span>
                   <h3 data-i18n="t1_name">Спутник</h3>
                 </div>
               </div>
@@ -546,18 +479,21 @@
             </div>
             <ul class="price-list">
               <li data-i18n="t1_f1">Ежедневный «Шёпот звёзд» на 7 дней</li>
-              <li data-i18n="t1_f2">Личный навигатор матрицы каждое утро</li>
+              <li data-i18n="t1_f2">Личный прогноз матрицы каждое утро</li>
               <li data-i18n="t1_f3">Скин «Граф Сен-Жермен» в подарок</li>
             </ul>
-            <a href="https://vk.ru/im/convo/-219181948" target="_blank" rel="noopener" class="btn btn-outline btn-sm" data-i18n="t_btn">Подключить в VK</a>
+            <div class="price-actions">
+              <a href="https://vk.ru/im/convo/-219181948" target="_blank" rel="noopener" class="btn btn-outline btn-sm" data-i18n="t_btn_vk">В VK</a>
+              <a href="https://t.me/ANTITAR_BOT" target="_blank" rel="noopener" class="btn btn-outline btn-sm" data-i18n="t_btn_tg">В Telegram</a>
+            </div>
           </article>
 
           <article class="price-card">
             <div class="price-head">
               <div class="price-title-row">
-                <img src="assets/icons/tier-oracle.svg" alt="" width="42" height="42" />
+                <img src="assets/icons/tier-oracle.svg" alt="" width="38" height="38" />
                 <div>
-                  <span class="mono-index">30 DAYS // ORACLE</span>
+                  <span class="mono-index">30 ДНЕЙ</span>
                   <h3 data-i18n="t2_name">Оракул</h3>
                 </div>
               </div>
@@ -568,105 +504,33 @@
               <li data-i18n="t2_f2">Персональные транзиты и советы дня</li>
               <li data-i18n="t2_f3">Скин «Граф Сен-Жермен» в подарок</li>
             </ul>
-            <a href="https://vk.ru/im/convo/-219181948" target="_blank" rel="noopener" class="btn btn-outline btn-sm" data-i18n="t_btn">Подключить в VK</a>
+            <div class="price-actions">
+              <a href="https://vk.ru/im/convo/-219181948" target="_blank" rel="noopener" class="btn btn-outline btn-sm" data-i18n="t_btn_vk">В VK</a>
+              <a href="https://t.me/ANTITAR_BOT" target="_blank" rel="noopener" class="btn btn-outline btn-sm" data-i18n="t_btn_tg">В Telegram</a>
+            </div>
           </article>
 
           <article class="price-card featured">
             <div class="price-head">
               <div class="price-title-row">
-                <img src="assets/icons/tier-vip.svg" alt="" width="42" height="42" />
+                <img src="assets/icons/tier-vip.svg" alt="" width="38" height="38" />
                 <div>
-                  <span class="mono-index">30 DAYS // VIP ADEPT</span>
+                  <span class="mono-index">30 ДНЕЙ // VIP</span>
                   <h3 data-i18n="t3_name">VIP-Адепт</h3>
                 </div>
               </div>
               <div class="price-val">5 900 ✨ <span>≈ 590 ₽</span></div>
             </div>
             <ul class="price-list">
-              <li data-i18n="t3_f1">«Шёпот звёзд» на 30 дней + скин Сен-Жермена</li>
-              <li data-i18n="t3_f2">Полный безлимит на ИИ-Сонник и Хиромантию</li>
-              <li data-i18n="t3_f3">Вечный доступ к полной Натальной карте</li>
+              <li data-i18n="t3_f1">«Шёпот звёзд» на 30 дней + скин</li>
+              <li data-i18n="t3_f2">Безлимит на ИИ-Сонник и Хиромантию</li>
+              <li data-i18n="t3_f3">Вечный доступ к Натальной карте</li>
             </ul>
-            <a href="https://vk.ru/im/convo/-219181948" target="_blank" rel="noopener" class="btn btn-primary btn-sm" data-i18n="t_btn">Подключить в VK</a>
+            <div class="price-actions">
+              <a href="https://vk.ru/im/convo/-219181948" target="_blank" rel="noopener" class="btn btn-primary btn-sm" data-i18n="t_btn_vk">В VK</a>
+              <a href="https://t.me/ANTITAR_BOT" target="_blank" rel="noopener" class="btn btn-outline btn-sm" data-i18n="t_btn_tg">В Telegram</a>
+            </div>
           </article>
-        </div>
-
-        <p class="pricing-note" data-i18n="pricing_note">
-          Быстрый «Микро-инсайт» — от 100 ✨ (10 ₽). Пакеты пополнения: от 99 ₽ (трипваер) и 500 ₽ (5 000 ✨) до 3 500 ₽ (50 000 ✨ — выгода 30%). Hook&Pay: при доплате за тизер вы получаете и разбор, и всю энергию. Оплата через ЮKassa или VK Donut.
-        </p>
-      </div>
-    </section>
-
-    <!-- Tech Architecture -->
-    <section id="tech" class="section">
-      <div class="container">
-        <div class="section-header">
-          <div>
-            <div class="section-kicker" data-i18n="tech_eyebrow">07 // ИНЖЕНЕРНЫЙ УРОВЕНЬ</div>
-            <h2 data-i18n="tech_title">Почему АНТИ-ТАР работает как SaaS</h2>
-            <p data-i18n="tech_sub">Под капотом — асинхронный движок, Redis-блокировки, память контекста и анти-фрод биллинг.</p>
-          </div>
-        </div>
-        <div class="bento-grid bento-6">
-          <div class="bento-card">
-            <div class="bento-head">
-              <img src="assets/icons/tech-ghost-ui.svg" alt="" width="34" height="34" />
-              <span class="mono-index">01 // GHOST_UI</span>
-            </div>
-            <h3 data-i18n="f1_t">Призрачный интерфейс</h3>
-            <p data-i18n="f1_d">Бот редактирует текущее окно вместо того, чтобы заваливать чат десятками сообщений.</p>
-          </div>
-          <div class="bento-card">
-            <div class="bento-head">
-              <img src="assets/icons/tech-memory-tags.svg" alt="" width="34" height="34" />
-              <span class="mono-index">02 // MEMORY_TAGS</span>
-            </div>
-            <h3 data-i18n="f2_t">Память и теги</h3>
-            <p data-i18n="f2_d">ИИ запоминает ключевые события и прошлые запросы пользователя для точных разборов.</p>
-          </div>
-          <div class="bento-card">
-            <div class="bento-head">
-              <img src="assets/icons/tech-fair-billing.svg" alt="" width="34" height="34" />
-              <span class="mono-index">03 // FAIR_BILLING</span>
-            </div>
-            <h3 data-i18n="f3_t">Анти-фрод и Hook&Pay</h3>
-            <p data-i18n="f3_d">Энергия звёзд списывается строго после успешного ответа ИИ, а при доплате за тизер баланс не сгорает.</p>
-          </div>
-          <div class="bento-card">
-            <div class="bento-head">
-              <img src="assets/icons/tech-pdf-export.svg" alt="" width="34" height="34" />
-              <span class="mono-index">04 // PDF_GRIMOIRE</span>
-            </div>
-            <h3 data-i18n="f4_t">Гримуар 0/78 и PDF-книги</h3>
-            <p data-i18n="f4_d">Коллекция из 78 карт, уровни и ранги до Теневого Архитектора, плюс глянцевые PDF-отчёты.</p>
-          </div>
-          <div class="bento-card">
-            <div class="bento-head">
-              <img src="assets/icons/sparkles-energy.svg" alt="" width="34" height="34" />
-              <span class="mono-index">05 // SEASONAL_GATES</span>
-            </div>
-            <h3 data-i18n="f5_t">Сезонный круг «8 Врат»</h3>
-            <p data-i18n="f5_d">Имболк, Остара, Белтейн, Лита, Лугнасад, Мабон, Самайн и Йоль органично вплетаются в Карту Дня и Шёпот звёзд.</p>
-          </div>
-          <div class="bento-card">
-            <div class="bento-head">
-              <img src="assets/icons/shield-antifraud.svg" alt="" width="34" height="34" />
-              <span class="mono-index">06 // MATRIX_4_LAYERS</span>
-            </div>
-            <h3 data-i18n="f6_t">4 слоя матрицы и Микро-инсайт</h3>
-            <p data-i18n="f6_d">Глубокий расчёт (Сексуальность, Деньги, Тень, Путь) по дате, времени и городу рождения + быстрый инсайт за 100 ✨.</p>
-          </div>
-        </div>
-
-        <div class="pdf-showcase">
-          <div class="pdf-showcase-copy">
-            <span class="mono-index">PDF_BOOK // GRIMOIRE_PREVIEW</span>
-            <h3 data-i18n="pdf_preview_t">Глянцевые PDF-отчёты и Гримуар 0/78</h3>
-            <p data-i18n="pdf_preview_d">Каждый глубокий расклад, Карта Судьбы и 20-арканный VIP-разбор упаковываются в фирменный PDF-документ, который удобно сохранить или распечатать. Нажмите на превью, чтобы рассмотреть детали.</p>
-          </div>
-          <div class="pdf-showcase-media">
-            <img src="assets/ui/pdf-preview-mockup.webp" alt="Превью глянцевого PDF-отчёта и Гримуара АНТИ-ТАР" data-lightbox />
-          </div>
         </div>
       </div>
     </section>
@@ -676,36 +540,27 @@
       <div class="container">
         <div class="section-header">
           <div>
-            <div class="section-kicker" data-i18n="faq_kicker">08 // ЧАСТЫЕ ВОПРОСЫ</div>
-            <h2 data-i18n="faq_title">Ответы на главные вопросы</h2>
-            <p data-i18n="faq_sub">Всё о бесплатном доступе, оплате, приватности данных и работе фото-сканеров.</p>
+            <div class="section-kicker" data-i18n="faq_kicker">06 // ЧАСТЫЕ ВОПРОСЫ</div>
+            <h2 data-i18n="faq_title">Главное за 30 секунд</h2>
           </div>
         </div>
 
         <div class="faq-list">
-          <details class="faq-item" open>
-            <summary data-i18n="faq1_q">Можно ли пользоваться ботом АНТИ-ТАР бесплатно?</summary>
-            <p data-i18n="faq1_a">Да. Ежедневная «Карта Дня» и 3 базовых ИИ-наставника (Олеся Ивонченко, Александр Шеппс, Вольф Мессинг) доступны бесплатно сразу после запуска. Ещё 10 скинов можно открыть за активность и квесты.</p>
+          <details class="faq-item">
+            <summary data-i18n="faq1_q">Можно ли пользоваться бесплатно?</summary>
+            <p data-i18n="faq1_a">Да. При старте вы получаете 50 ✨, ежедневную «Карту Дня» и 3 базовых ИИ-наставников бесплатно. Ещё 10 персонажей открываются за активность и квесты.</p>
           </details>
           <details class="faq-item">
-            <summary data-i18n="faq2_q">Сколько стоят платные разборы и тарифы?</summary>
-            <p data-i18n="faq2_a">Внутренняя валюта — Энергия звёзд по курсу 10 ✨ = 1 ₽. Разовые расклады и оракулы стоят от 100 ✨ (10 ₽) до 3 000 ✨ (300 ₽). Тарифы «Шёпота звёзд»: Спутник (7 дней) — 990 ✨, Оракул (30 дней) — 2 900 ✨, VIP-Адепт (30 дней с безлимитом на Сонник и Хиромантию) — 5 900 ✨.</p>
+            <summary data-i18n="faq2_q">Есть ли скрытые подписки или автосписания?</summary>
+            <p data-i18n="faq2_a">Нет. Регулярных автосписаний нет: энергия (10 ✨ = 1 ₽) списывается только по вашему подтверждению и строго после готового ответа ИИ.</p>
           </details>
           <details class="faq-item">
-            <summary data-i18n="faq3_q">Есть ли скрытые подписки или автосписания?</summary>
-            <p data-i18n="faq3_a">Нет. В системе полностью отсутствуют скрытые регулярные платежи и автосписания. Энергия списывается только по вашему явному подтверждению и строго после успешной генерации ответа ИИ.</p>
+            <summary data-i18n="faq3_q">Как работают хиромантия и окуломантия по фото?</summary>
+            <p data-i18n="faq3_a">Отправьте чёткое фото ладони или глаз при дневном свете прямо в чат — ИИ разберёт детали, а сам снимок удаляется сразу после ответа и не используется для биометрии.</p>
           </details>
           <details class="faq-item">
-            <summary data-i18n="faq4_q">Что такое «Призрачный интерфейс»?</summary>
-            <p data-i18n="faq4_a">Вместо того чтобы заваливать диалог десятками сообщений, бот редактирует одно активное окно с иллюстрацией и кнопками. Чат остаётся чистым, как в мобильном приложении.</p>
-          </details>
-          <details class="faq-item">
-            <summary data-i18n="faq5_q">Как работают окуломантия и хиромантия по фото?</summary>
-            <p data-i18n="faq5_a">Вы отправляете чёткое фото глаз или ведущей ладони при дневном освещении прямо в чат VK. Мультимодальный ИИ анализирует линии, детали и формирует подробный разбор.</p>
-          </details>
-          <details class="faq-item">
-            <summary data-i18n="faq6_q">Собирает ли бот персональные данные и фото?</summary>
-            <p data-i18n="faq6_a">Для базовой работы сервис не запрашивает ФИО, паспорт, телефон или данные банковских карт (email можно указать только добровольно через опциональную привязку для переноса прогресса). В БД хранятся история разборов, теги, профиль и параметры «Карты Судьбы» для памяти ИИ, а временное состояние сессии — в Redis. Команда «Сброс аккаунта» стирает историю, теги, текстовый профиль и кэш Redis, сохраняя баланс и покупки. Загружаемые фото удаляются сразу после ответа и не используются для биометрии.</p>
+            <summary data-i18n="faq4_q">Синхронизируются ли VK и Telegram?</summary>
+            <p data-i18n="faq4_a">Да, в боте есть единый аккаунт: ваш баланс энергии, открытые персонажи и собранная коллекция Гримуара синхронизируются между VK, Telegram и Mini App.</p>
           </details>
         </div>
       </div>
@@ -717,19 +572,17 @@
         <div class="cta-box">
           <div>
             <h2 data-i18n="cta_title">Готовы заглянуть за занавес?</h2>
-            <p data-i18n="cta_desc">Запустите АНТИ-ТАР в ВКонтакте или Telegram — единый аккаунт автоматически синхронизирует баланс энергии, скины и Гримуар между платформами.</p>
+            <p data-i18n="cta_desc">Запустите АНТИ-ТАР в VK или Telegram — 50 ✨ и Карта Дня уже ждут внутри.</p>
           </div>
           <div class="cta-actions">
             <a href="https://vk.ru/im/convo/-219181948" target="_blank" rel="noopener" class="btn btn-primary">
               <img src="assets/icons/vk-portal.svg" alt="" width="18" height="18" class="btn-icon" />
-              <span data-i18n="cta_vk_bot">Бот в VK</span>
+              <span data-i18n="cta_vk_bot">Открыть в VK</span>
             </a>
             <a href="https://t.me/ANTITAR_BOT" target="_blank" rel="noopener" class="btn btn-outline">
               <img src="assets/icons/tg-portal.svg" alt="" width="18" height="18" class="btn-icon" />
-              <span data-i18n="cta_tg_bot">Бот в Telegram</span>
+              <span data-i18n="cta_tg_bot">Открыть в Telegram</span>
             </a>
-            <a href="https://vk.ru/taroanti" target="_blank" rel="noopener" class="btn btn-outline" data-i18n="cta_vk_group">Сообщество VK</a>
-            <a href="https://t.me/antitar_channel" target="_blank" rel="noopener" class="btn btn-outline" data-i18n="cta_tg_channel">Канал Telegram</a>
           </div>
         </div>
       </div>
@@ -748,8 +601,8 @@
         <div class="footer-links">
           <a href="terms.html" data-modal="offerModal" data-i18n="legal_offer">Публичная оферта</a>
           <a href="privacy.html" data-modal="privacyModal" data-i18n="legal_privacy">Политика конфиденциальности</a>
-          <a href="https://vk.ru/taroanti" target="_blank" rel="noopener">VK</a>
-          <a href="https://t.me/antitar_channel" target="_blank" rel="noopener">Telegram</a>
+          <a href="https://vk.ru/taroanti" target="_blank" rel="noopener">Сообщество VK</a>
+          <a href="https://t.me/antitar_channel" target="_blank" rel="noopener">Канал TG</a>
           <a href="tma/" target="_blank" rel="noopener">Mini App</a>
         </div>
       </div>
