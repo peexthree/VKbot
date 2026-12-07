@@ -1049,8 +1049,8 @@ async def cmd_give(message: Message, command: CommandObject) -> None:
         await message.answer("⚠️ Ожидаются целые числа: <code>/give &lt;tg_id&gt; &lt;amount&gt;</code>")
         return
 
-    if amount <= 0:
-        await message.answer("⚠️ Количество энергии должно быть положительным числом.")
+    if amount <= 0 or amount > 1_000_000_000:
+        await message.answer("⚠️ Количество энергии должно быть от 1 до 1 000 000 000.")
         return
 
     user = await get_user_by_tg(target_tg_id)

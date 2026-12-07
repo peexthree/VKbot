@@ -5,7 +5,6 @@
 # извлечения тегов, парсинга JSON/дат рождения и микро-запросов.
 FAST_LITE_MODELS = [
     ("models/gemini-3.5-flash-lite", "v1beta"),
-    ("models/gemini-2.5-flash-lite", "v1beta"),
     ("models/gemini-3.1-flash-lite", "v1beta"),
     ("models/gemma-4-26b-a4b-it", "v1beta"),
     ("models/gemma-4-31b-it", "v1beta"),
@@ -21,7 +20,6 @@ FAST_LITE_MODELS = [
 MODELS = [
     ("models/gemini-3.5-flash-lite", "v1beta"),
     ("models/gemini-4-hydrogen", "v1beta"),
-    ("models/gemini-2.5-flash-lite", "v1beta"),
     ("models/gemini-3-flash-preview", "v1beta"),
     ("models/gemini-2.5-flash", "v1beta"),
     ("models/gemini-3.6-flash", "v1beta"),

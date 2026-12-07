@@ -208,7 +208,7 @@ def build_model_payload(
     model: str,
     parts: list[dict],
     system_instruction_text: str = "",
-    max_output_tokens: int = 4096,
+    max_output_tokens: int = 8192,
     temperature: float | None = 0.8,
 ) -> dict:
     """Формирует payload под особенности конкретной линейки (Gemini 2.5/3.x, Gemma 4)."""
@@ -347,7 +347,9 @@ async def generate_text(
                         if resp.status == 200:
                             res_data = await resp.json()
                             try:
-                                resp_parts = res_data["candidates"][0]["content"]["parts"]
+                                candidate = res_data["candidates"][0]
+                                finish_reason = candidate.get("finishReason", "")
+                                resp_parts = candidate["content"]["parts"]
                                 text = "".join(
                                     part["text"]
                                     for part in resp_parts
@@ -356,6 +358,23 @@ async def generate_text(
 
                                 if not text and resp_parts:
                                     text = resp_parts[-1].get("text", "")
+
+                                if finish_reason and finish_reason != "STOP":
+                                    logger.warning(
+                                        f"Non-STOP finishReason={finish_reason} on {model} (len={len(text)})"
+                                    )
+
+                                if (
+                                    not is_background
+                                    and not json_mode
+                                    and len(content_text) > 120
+                                    and len(text.strip()) < 120
+                                ):
+                                    logger.warning(
+                                        f"Truncated/short AI response on {model} ({len(text.strip())} chars, finishReason={finish_reason}), falling back"
+                                    )
+                                    _last_generation_error = f"Обрезанный ответ на {model} ({finish_reason})"
+                                    break
 
                                 # Жесткая очистка на уровне кода
                                 text = text.replace("*", "").replace("—", "-")
