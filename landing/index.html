@@ -26,7 +26,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="styles.css?v=20261207-2" />
+  <link rel="stylesheet" href="styles.css?v=20261207-3" />
 
   <script type="application/ld+json">
   {
@@ -403,19 +403,32 @@
                 </div>
               </div>
 
-              <div class="vk-kbd">
-                <button type="button" class="vk-key active" data-sim="menu" data-i18n="sim_btn_menu">Главное меню</button>
-                <button type="button" class="vk-key" data-sim="tarot" data-i18n="sim_btn_tarot">Расклад Таро</button>
-                <button type="button" class="vk-key" data-sim="scan" data-i18n="sim_btn_scan">Скан по фото</button>
-                <button type="button" class="vk-key" data-sim="pdf" data-i18n="sim_btn_pdf">PDF-отчёт</button>
-                <a href="https://vk.ru/im/convo/-219181948" target="_blank" rel="noopener" class="vk-key vk-key-link vk-key-vk">
-                  <img src="assets/icons/vk-portal.svg" alt="" aria-hidden="true" width="28" height="28" />
-                  <span data-i18n="sim_btn_vk">Открыть VK</span>
-                </a>
-                <a href="https://t.me/ANTITAR_BOT" target="_blank" rel="noopener" class="vk-key vk-key-link vk-key-tg">
-                  <img src="assets/icons/tg-portal.svg" alt="" aria-hidden="true" width="28" height="28" />
-                  <span data-i18n="sim_btn_tg">Telegram</span>
-                </a>
+              <div class="phone-dock" id="phoneDock">
+                <button
+                  type="button"
+                  class="phone-dock-toggle"
+                  id="phoneDockToggle"
+                  aria-expanded="false"
+                  aria-controls="simKbd"
+                >
+                  <span class="phone-dock-dot"></span>
+                  <span data-i18n="sim_dock_toggle">Меню бота</span>
+                  <span class="phone-dock-chevron" aria-hidden="true">▲</span>
+                </button>
+                <div class="vk-kbd" id="simKbd">
+                  <button type="button" class="vk-key active" data-sim="menu" data-i18n="sim_btn_menu">Гримуар</button>
+                  <button type="button" class="vk-key" data-sim="tarot" data-i18n="sim_btn_tarot">Расклад Таро</button>
+                  <button type="button" class="vk-key" data-sim="scan" data-i18n="sim_btn_scan">Скан по фото</button>
+                  <button type="button" class="vk-key" data-sim="pdf" data-i18n="sim_btn_pdf">PDF-отчёт</button>
+                  <a href="https://vk.ru/im/convo/-219181948" target="_blank" rel="noopener" class="vk-key vk-key-link vk-key-vk">
+                    <img src="assets/icons/vk-portal.svg" alt="" aria-hidden="true" width="28" height="28" />
+                    <span data-i18n="sim_btn_vk">Открыть VK</span>
+                  </a>
+                  <a href="https://t.me/ANTITAR_BOT" target="_blank" rel="noopener" class="vk-key vk-key-link vk-key-tg">
+                    <img src="assets/icons/tg-portal.svg" alt="" aria-hidden="true" width="28" height="28" />
+                    <span data-i18n="sim_btn_tg">Telegram</span>
+                  </a>
+                </div>
               </div>
             </div>
           </div>
@@ -828,6 +841,6 @@
   <script src="vendor/gsap.min.js"></script>
   <script src="vendor/ScrollTrigger.min.js"></script>
   <script src="tarot_deck.js"></script>
-  <script src="app.js?v=20261207-2"></script>
+  <script src="app.js?v=20261207-3"></script>
 </body>
 </html>

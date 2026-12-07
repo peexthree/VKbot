@@ -642,7 +642,8 @@ const I18N = {
     hero_tab_persona: 'Наставник',
     hero_tab_photo: 'По фото',
     sim_brand: 'АНТИ-ТАР',
-    sim_btn_menu: 'Главное меню',
+    sim_dock_toggle: 'Меню бота',
+    sim_btn_menu: 'Гримуар',
     sim_btn_tarot: 'Расклад Таро',
     sim_btn_scan: 'Скан по фото',
     sim_btn_pdf: 'PDF-отчёт',
@@ -783,7 +784,8 @@ const I18N = {
     hero_tab_persona: 'Mentor AI',
     hero_tab_photo: 'Photo Scan',
     sim_brand: 'ANTI-TAR',
-    sim_btn_menu: 'Main Menu',
+    sim_dock_toggle: 'Bot Menu',
+    sim_btn_menu: 'Grimoire',
     sim_btn_tarot: 'Tarot Spread',
     sim_btn_scan: 'Photo Scan',
     sim_btn_pdf: 'PDF Report',
@@ -1603,6 +1605,22 @@ if (mobileMenuBtn && mobileNav) {
   });
 }
 
+const phoneDock = document.getElementById('phoneDock');
+const phoneDockToggle = document.getElementById('phoneDockToggle');
+
+function setPhoneDockOpen(isOpen) {
+  if (!phoneDock || !phoneDockToggle) return;
+  phoneDock.classList.toggle('is-open', isOpen);
+  phoneDockToggle.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
+}
+
+if (phoneDockToggle) {
+  phoneDockToggle.addEventListener('click', () => {
+    const isOpen = phoneDock ? !phoneDock.classList.contains('is-open') : false;
+    setPhoneDockOpen(isOpen);
+  });
+}
+
 document.querySelectorAll('[data-sim]').forEach((btn) => {
   btn.addEventListener('click', () => {
     const target = btn.dataset.sim;
@@ -1612,12 +1630,16 @@ document.querySelectorAll('[data-sim]').forEach((btn) => {
       simEasterTimer = setTimeout(() => { simMenuTapCount = 0; }, 1800);
       if (simMenuTapCount >= 3) {
         triggerSimEasterEgg();
+        setPhoneDockOpen(false);
         return;
       }
     } else {
       simMenuTapCount = 0;
     }
     renderSim(target);
+    if (target === 'menu') {
+      setPhoneDockOpen(false);
+    }
   });
 });
 
