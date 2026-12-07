@@ -9,7 +9,7 @@ from aiogram.filters import BaseFilter
 from aiogram.types import CallbackQuery, InlineKeyboardButton, InlineKeyboardMarkup, Message
 from loguru import logger
 
-from bots.tg.keyboards import back_to_menu_kb
+from bots.tg.keyboards import back_to_menu_kb, get_tg_channel_url
 from bots.tg.ui import ghost_edit, resolve_asset_path
 from cache import (
     acquire_distributed_lock,
@@ -429,11 +429,20 @@ async def cb_promo_prompt(callback: CallbackQuery) -> None:
 
     tg_id = callback.from_user.id
     await set_fsm_state(platform_key("tg", tg_id), json.dumps({"step": _STEP_PROMO}), ttl=600)
+    promo_kb = InlineKeyboardMarkup(
+        inline_keyboard=[
+            [InlineKeyboardButton(text="📢 Канал с промокодами", url=get_tg_channel_url())],
+            [InlineKeyboardButton(text="⬅️ Назад в VIP-магазин", callback_data="tg:vip_store")],
+            [InlineKeyboardButton(text="⬅️ В главное меню", callback_data="tg:menu")],
+        ]
+    )
     await ghost_edit(
         callback.bot,
         callback.message.chat.id,
-        "🎟 <b>Активация промокода</b>\n\nОтправь промокод ответным сообщением:",
-        reply_markup=_store_back_kb(),
+        "🎟 <b>Активация промокода</b>\n\n"
+        "Отправь промокод ответным сообщением.\n"
+        "💡 <i>Новые тайные шифры на энергию выходят в нашем Telegram-канале!</i>",
+        reply_markup=promo_kb,
         message_id=callback.message.message_id,
     )
 

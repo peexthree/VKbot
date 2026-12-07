@@ -4,6 +4,11 @@ import os
 from aiogram.types import InlineKeyboardButton, InlineKeyboardMarkup, WebAppInfo
 
 
+def get_tg_channel_url() -> str:
+    """Возвращает URL официального Telegram-канала АНТИ-ТАР."""
+    return os.getenv("TG_CHANNEL_URL", "https://t.me/antitar_channel").strip()
+
+
 def build_tma_url(view: str = "", tab: str = "") -> str:
     """Возвращает URL Mini App с опциональным сфокусированным разделом."""
     base = os.getenv("TG_TMA_URL", "https://antitar.vercel.app/tma/").strip()
@@ -72,6 +77,7 @@ def community_hub_kb() -> InlineKeyboardMarkup:
     """Подменю-хаб «Круг и Помощь»."""
     return InlineKeyboardMarkup(
         inline_keyboard=[
+            [InlineKeyboardButton(text="📢 Канал АНТИ-ТАР", url=get_tg_channel_url())],
             [InlineKeyboardButton(text="👥 Мой круг (Рефералы)", callback_data="tg:referral")],
             [
                 InlineKeyboardButton(text="📖 Гид", callback_data="tg:guide"),

@@ -16,6 +16,7 @@ from aiogram.types import CallbackQuery, InlineKeyboardButton, InlineKeyboardMar
 from loguru import logger
 
 from ai.core import init_session
+from ai.sections import generate_section
 from ai.logic import (
     SANITIZATION_TABLE,
     acquire_ai_slot,
@@ -62,6 +63,141 @@ _STEP_PALM_2 = "tg_waiting_palm_photo_2"
 _STEP_EYE = "tg_waiting_eye_photo"
 _STEP_DREAM = "tg_waiting_dream_text"
 _STEP_ORACLE = "tg_waiting_oracle_question"
+_STEP_SIGIL = "tg_waiting_sigil_wish"
+_STEP_ASTRO_GEO = "tg_waiting_astro_geo"
+
+_MYSTIC_PRACTICES: list[dict] = [
+    {
+        "key": "sigil",
+        "title": "🎨 Сигил-Мастер: Генератор знаков",
+        "cost": 1000,
+        "desc": "Трансформируй сокровенное желание в уникальный графический сигил по канонам практической магии и получи инструкцию активации.",
+        "image": "uslugi/Purple_demon_holding_glowing_sigil_202607121938.jpeg",
+        "callback": "tg:sigil",
+    },
+    {
+        "key": "egyptian_oracle",
+        "title": "🏺 Древний Египетский Оракул",
+        "cost": 700,
+        "desc": "Свитки Судьбы из Книги Тота: три священных пророчества богов Гелиополя, раскрывающие векторы твоего триумфа и скрытые преграды.",
+        "image": "uslugi/Purple_demon_Egyptian_oracle_tarot_202607121938.jpeg",
+        "callback": "tg:egyptian_oracle",
+    },
+    {
+        "key": "totem",
+        "title": "🐾 Тотемный проводник (Шаман)",
+        "cost": 900,
+        "desc": "Определение твоего священного животного силы через шаманский выбор стихии, сакральное послание от тотема и советы.",
+        "image": "uslugi/Purple_demon_guides_phantom_beast_202607121938.jpeg",
+        "callback": "tg:totem",
+    },
+    {
+        "key": "shadow_oracle",
+        "title": "👤 Теневой Оракул Лилит",
+        "cost": 700,
+        "desc": "Встреча с подавленными желаниями и теневой стороной личности по Карлу Юнгу. Трансформация внутренних демонов в ресурс силы.",
+        "image": "uslugi/Purple_demon_holding_obsidian_st…_202607121938.jpeg",
+        "callback": "tg:shadow_oracle",
+    },
+    {
+        "key": "alchemist",
+        "title": "🧪 Цифровой Алхимик",
+        "cost": 700,
+        "desc": "Расчёт ведущего первоэлемента (Философская Ртуть, Сера или Соль) по дате рождения и персональная формула баланса.",
+        "image": "uslugi/Purple_demon_holding_alembic_flask_202607121938.jpeg",
+        "callback": "tg:alchemist",
+    },
+    {
+        "key": "karma",
+        "title": "🧬 Кармический навигатор",
+        "cost": 900,
+        "desc": "Тайны прошлых воплощений, кармические уроки и ключ к решению текущих жизненных узлов.",
+        "image": "uslugi/Purple_demon_turns_cosmic_wheel_202607121938.jpeg",
+        "callback": "tg:karma",
+    },
+    {
+        "key": "astro_geo",
+        "title": "🗺 Астро-картография",
+        "cost": 900,
+        "desc": "Введи любой город или страну и узнай, какие энергии принесёт тебе это место: богатство, любовь, перемены или испытания.",
+        "image": "uslugi/Purple_demon_opens_map_202607121938.jpeg",
+        "callback": "tg:astro_geo",
+    },
+    {
+        "key": "chrono",
+        "title": "⏱ Хроно-прогноз",
+        "cost": 700,
+        "desc": "Расчёт личных «ведьминских часов» и пиков интуитивной активности на месяц вперёд.",
+        "image": "uslugi/Purple_demon_holds_pocket_watch_202607121938.jpeg",
+        "callback": "tg:chrono",
+    },
+    {
+        "key": "charoslov",
+        "title": "🌾 Славянский Чарослов",
+        "cost": 600,
+        "desc": "Старообрядческие заговоры, обереги и ведовские практики защиты и привлечения блага на сегодняшний день.",
+        "image": "uslugi/Purple_demon_weaving_violet_energy_202607121938.jpeg",
+        "callback": "tg:charoslov",
+    },
+    {
+        "key": "oculomancy",
+        "title": "👁 Окуломантия: Зеркало души",
+        "cost": OCULOMANCY_COST,
+        "desc": "Загрузи крупное фото глаза: мультимодальный ИИ считает узоры радужки и выдаст глубокий психологический портрет.",
+        "image": "uslugi/Purple_demon_performing_oculomancy_202607121938.jpeg",
+        "callback": "tg:oculomancy",
+    },
+    {
+        "key": "palmistry",
+        "title": "✋ Хиромантия (по фото ладони)",
+        "cost": PALMISTRY_COST,
+        "desc": "Чтение судьбы, потенциала, сердца и карьеры по линиям твоих ладоней. Бесплатно с активным VIP.",
+        "image": "uslugi/hiro.jpeg",
+        "callback": "tg:palmistry",
+        "vip_free": True,
+    },
+    {
+        "key": "dream",
+        "title": "🌙 Сонник",
+        "cost": DREAM_COST,
+        "desc": "Толкование снов через призму архетипов и символов подсознания. Бесплатно с активным VIP.",
+        "image": "uslugi/dream.jpeg",
+        "callback": "tg:dream",
+        "vip_free": True,
+    },
+    {
+        "key": "oracle",
+        "title": "🔮 Спроси у звезд (Оракул)",
+        "cost": ORACLE_COST,
+        "desc": "Прямой ответ звёздного Оракула на твой самый волнующий вопрос.",
+        "image": "uslugi/Fluffy_pointing_at_constellation_202607122311.jpeg",
+        "callback": "tg:oracle",
+    },
+    {
+        "key": "antitaro",
+        "title": "🃏 Анти-Таро (Без иллюзий)",
+        "cost": 500,
+        "desc": "Честный, трезвый взгляд на ситуацию без розовых очков и прямой совет, как действовать прямо сейчас.",
+        "image": "uslugi/ANTITARO.jpeg",
+        "callback": "tg:antitaro",
+    },
+    {
+        "key": "micro_insight",
+        "title": "✨ Микро-инсайт",
+        "cost": MICRO_INSIGHT_COST,
+        "desc": "Быстрый и точный совет твоего Проводника на ближайшие несколько часов.",
+        "image": "uslugi/Fluffy_holding_sacred_seal_202607122311.jpeg",
+        "callback": "tg:micro_insight",
+    },
+    {
+        "key": "destiny_card",
+        "title": "⭐ Карта Судьбы",
+        "cost": 0,
+        "desc": "Твой главный Старший Аркан по дате рождения и жизненный архетип.",
+        "image": "uslugi/WAYLIFE.jpeg",
+        "callback": "tg:destiny_card",
+    },
+]
 
 
 class _MysticStepFilter(BaseFilter):
@@ -102,6 +238,27 @@ def _is_vip(user: Optional[dict]) -> bool:
         return expires_at > datetime.datetime.now(datetime.timezone.utc)
     except Exception:
         return False
+
+
+def _mystic_carousel_kb(idx: int, practice: dict, effective_cost: int, can_afford: bool) -> InlineKeyboardMarkup:
+    total = len(_MYSTIC_PRACTICES)
+    prev_idx = (idx - 1) % total
+    next_idx = (idx + 1) % total
+    cost_label = "Бесплатно" if effective_cost == 0 else f"{effective_cost} ✨"
+    rows = [
+        [
+            InlineKeyboardButton(text="◀️", callback_data=f"tg:mystic:{prev_idx}"),
+            InlineKeyboardButton(text=f"{idx + 1} / {total}", callback_data="tg:noop"),
+            InlineKeyboardButton(text="▶️", callback_data=f"tg:mystic:{next_idx}"),
+        ]
+    ]
+    if can_afford:
+        rows.append([InlineKeyboardButton(text=f"✨ Выбрать ({cost_label})", callback_data=practice["callback"])])
+    else:
+        rows.append([InlineKeyboardButton(text="💎 Пополнить энергию", callback_data="tg:topup")])
+    rows.append([InlineKeyboardButton(text="⬅️ Назад в каталог", callback_data="tg:catalog")])
+    rows.append([InlineKeyboardButton(text="⬅️ В главное меню", callback_data="tg:menu")])
+    return InlineKeyboardMarkup(inline_keyboard=rows)
 
 
 def _mystic_menu_kb() -> InlineKeyboardMarkup:
@@ -263,6 +420,7 @@ async def _generate_vision_text(
 
 
 @router.callback_query(F.data == "tg:mystic")
+@router.callback_query(F.data.startswith("tg:mystic:"))
 async def cb_mystic_menu(callback: CallbackQuery) -> None:
     await callback.answer()
     if not callback.from_user or not callback.message or not callback.bot:
@@ -271,21 +429,39 @@ async def cb_mystic_menu(callback: CallbackQuery) -> None:
     tg_id = callback.from_user.id
     await set_fsm_state(platform_key("tg", tg_id), "")
 
+    raw = callback.data or ""
+    idx = 0
+    if raw.startswith("tg:mystic:"):
+        tail = raw.split(":", 2)[-1]
+        if tail.isdigit():
+            idx = int(tail) % len(_MYSTIC_PRACTICES)
+
+    practice = _MYSTIC_PRACTICES[idx]
     user = await get_user_by_tg(tg_id)
     balance = int((user or {}).get("balance") or 0)
-    vip_note = "\n👑 <b>VIP-доступ активен:</b> Хиромантия и Сонник бесплатны!" if _is_vip(user) else ""
+    is_vip = _is_vip(user)
+    effective_cost = 0 if (practice.get("vip_free") and is_vip) else int(practice["cost"])
+    can_afford = effective_cost == 0 or balance >= effective_cost
+
+    if effective_cost == 0:
+        cost_line = "✅ <b>Доступно бесплатно</b>" + (" (по VIP)" if practice.get("vip_free") and is_vip else "")
+    elif can_afford:
+        cost_line = f"✨ Стоимость: <b>{effective_cost} ✨</b> | Баланс: <b>{balance} ✨</b>"
+    else:
+        cost_line = f"⚠️ Не хватает энергии (нужно <b>{effective_cost} ✨</b>, баланс <b>{balance} ✨</b>)"
 
     text = (
-        "✋ <b>Тайные знания</b>\n\n"
-        f"⚡ Твой баланс: <b>{balance} ✨</b>{vip_note}\n\n"
-        "Выбери практику, к которой хочешь обратиться:"
+        f"✋ <b>Тайные знания и Оракулы ({idx + 1}/{len(_MYSTIC_PRACTICES)})</b>\n\n"
+        f"<b>{html.escape(practice['title'])}</b>\n"
+        f"{html.escape(practice['desc'])}\n\n"
+        f"{cost_line}"
     )
     await ghost_edit(
         callback.bot,
         callback.message.chat.id,
         text,
-        reply_markup=_mystic_menu_kb(),
-        photo_path=resolve_asset_path("uslugi/Purple_demon_holding_glowing_sigil_202607121938.jpeg"),
+        reply_markup=_mystic_carousel_kb(idx, practice, effective_cost, can_afford),
+        photo_path=resolve_asset_path(practice["image"]),
         message_id=callback.message.message_id,
     )
 
@@ -1180,4 +1356,469 @@ async def cb_referral(callback: CallbackQuery) -> None:
         reply_markup=_result_kb(),
         photo_path=resolve_asset_path("uslugi/syndicate.jpeg"),
         message_id=callback.message.message_id,
+    )
+
+
+# --- Расширенные практики (Сигил-Мастер, Египетский/Теневой оракул, Шаман-Тотем, Алхимик, Карма, Астро-гео, Хроно, Чарослов, Анти-Таро) ---
+
+async def _run_secret_art_section(
+    bot: Bot,
+    chat_id: int,
+    tg_id: int,
+    *,
+    section: str,
+    title: str,
+    cost: int,
+    partner_date: str = "",
+    message_id: Optional[int] = None,
+    basis_lines: Optional[list[str]] = None,
+) -> None:
+    user = await get_user_by_tg(tg_id, strict=True)
+    if not user or not user.get("account_id"):
+        await ghost_edit(
+            bot,
+            chat_id,
+            "⚠️ Профиль не найден. Нажми /start.",
+            reply_markup=_cancel_to_mystic_kb(),
+            message_id=message_id,
+        )
+        return
+
+    account_id = str(user["account_id"])
+    lock_key = f"mystic:{section}:{account_id}"
+    if not await acquire_distributed_lock(lock_key, ttl=90):
+        await ghost_edit(
+            bot,
+            chat_id,
+            "⏳ Ритуал уже выполняется, подожди немного ✨",
+            reply_markup=_cancel_to_mystic_kb(),
+            message_id=message_id,
+        )
+        return
+
+    charged = False
+    try:
+        if cost > 0:
+            new_balance = await spend_user_balance_by_account(account_id, cost)
+            if new_balance is None:
+                await ghost_edit(
+                    bot,
+                    chat_id,
+                    f"⚠️ Недостаточно энергии (нужно <b>{cost} ✨</b>).",
+                    reply_markup=_insufficient_energy_kb(),
+                    message_id=message_id,
+                )
+                return
+            charged = True
+
+        await start_dynamic_typing(bot, chat_id)
+        async with TheatricalLoader(bot, chat_id, message_id=message_id):
+            skin = user.get("active_skin") or "olesya"
+            reading = await generate_section(
+                section=section,
+                name=user.get("first_name") or "Путник",
+                date=user.get("birth_date") or "",
+                time=user.get("birth_time") or "",
+                city=user.get("birth_city") or "",
+                partner_date=partner_date,
+                skin=skin,
+                return_json=False,
+            )
+            if not reading or reading == "ERROR_RPM_LIMIT":
+                raise RuntimeError(f"Secret art generation failed for {section}: {reading}")
+
+        await deliver_reading(
+            bot,
+            chat_id,
+            tg_id,
+            section=section,
+            title=title,
+            reading_text=reading,
+            skin_key=skin,
+            user_name=user.get("first_name") or "Путник",
+            birth_info=user.get("birth_date") or "—",
+            basis_lines=basis_lines or [f"Проводник: {skin}"],
+            reply_markup=_result_kb(),
+        )
+    except Exception as e:
+        logger.error(f"TG {section} failed for tg_id={tg_id}: {e}")
+        if charged and cost > 0:
+            await add_energy_by_account(account_id, cost)
+        await ghost_edit(
+            bot,
+            chat_id,
+            "Звёзды сегодня туманны, попробуй через минуту. Энергия возвращена.",
+            reply_markup=_cancel_to_mystic_kb(),
+        )
+    finally:
+        await release_distributed_lock(lock_key)
+
+
+@router.callback_query(F.data == "tg:sigil")
+async def cb_sigil_start(callback: CallbackQuery) -> None:
+    await callback.answer()
+    if not callback.from_user or not callback.message or not callback.bot:
+        return
+    tg_id = callback.from_user.id
+    user = await get_user_by_tg(tg_id)
+    balance = int((user or {}).get("balance") or 0)
+    if balance < 1000:
+        await ghost_edit(
+            callback.bot,
+            callback.message.chat.id,
+            f"⚠️ Для Сигил-Мастера нужно <b>1000 ✨</b> (баланс: <b>{balance} ✨</b>).",
+            reply_markup=_insufficient_energy_kb(),
+            message_id=callback.message.message_id,
+        )
+        return
+    await set_fsm_state(platform_key("tg", tg_id), json.dumps({"step": _STEP_SIGIL}), ttl=600)
+    await ghost_edit(
+        callback.bot,
+        callback.message.chat.id,
+        "🎨 <b>Сигил-Мастер (1000 ✨)</b>\n\n"
+        "Опиши своё сокровенное желание одним или несколькими предложениями — я создам уникальный графический сигил и инструкцию активации:",
+        reply_markup=_cancel_to_mystic_kb(),
+        photo_path=resolve_asset_path("uslugi/Purple_demon_holding_glowing_sigil_202607121938.jpeg"),
+        message_id=callback.message.message_id,
+    )
+
+
+@router.message(_MysticStepFilter(_STEP_SIGIL))
+async def msg_sigil_wish(message: Message) -> None:
+    if not message.from_user or not message.bot or not message.text:
+        return
+    wish_text = message.text.strip()
+    if len(wish_text) < 5:
+        await ghost_edit(
+            message.bot,
+            message.chat.id,
+            "Опиши желание чуть подробнее (хотя бы 5 символов), чтобы начертить точный сигил.",
+            reply_markup=_cancel_to_mystic_kb(),
+        )
+        return
+
+    tg_id = message.from_user.id
+    await set_fsm_state(platform_key("tg", tg_id), "")
+    user = await get_user_by_tg(tg_id, strict=True)
+    if not user or not user.get("account_id"):
+        return
+
+    account_id = str(user["account_id"])
+    lock_key = f"mystic:sigil:{account_id}"
+    if not await acquire_distributed_lock(lock_key, ttl=90):
+        await ghost_edit(message.bot, message.chat.id, "⏳ Сигил уже создаётся...", reply_markup=_cancel_to_mystic_kb())
+        return
+
+    charged = False
+    sigil_path = f"temp_sigil_tg_{tg_id}.png"
+    try:
+        new_balance = await spend_user_balance_by_account(account_id, 1000)
+        if new_balance is None:
+            await ghost_edit(
+                message.bot,
+                message.chat.id,
+                "⚠️ Недостаточно энергии для Сигил-Мастера (нужно <b>1000 ✨</b>).",
+                reply_markup=_insufficient_energy_kb(),
+            )
+            return
+        charged = True
+
+        await start_dynamic_typing(message.bot, message.chat.id)
+        async with TheatricalLoader(message.bot, message.chat.id):
+            from modules.tarot.secret_arts_logic import generate_sigil_image
+
+            await asyncio.to_thread(generate_sigil_image, wish_text, sigil_path)
+            skin = user.get("active_skin") or "olesya"
+            reading = await generate_section(
+                section="sigil",
+                name=user.get("first_name") or "Путник",
+                date=user.get("birth_date") or "",
+                time=user.get("birth_time") or "",
+                city=user.get("birth_city") or "",
+                partner_date=wish_text,
+                skin=skin,
+                return_json=False,
+            )
+            if not reading or reading == "ERROR_RPM_LIMIT":
+                raise RuntimeError(f"Sigil generation failed: {reading}")
+
+        if os.path.exists(sigil_path):
+            from aiogram.types import FSInputFile
+
+            await message.bot.send_photo(
+                chat_id=message.chat.id,
+                photo=FSInputFile(sigil_path),
+                caption=f"🎨 <b>Твой личный сигил готов!</b>\n<i>Запрос: «{html.escape(wish_text[:120])}»</i>",
+            )
+
+        await deliver_reading(
+            message.bot,
+            message.chat.id,
+            tg_id,
+            section="sigil",
+            title="🎨 Сигил-Мастер: Активация знака",
+            reading_text=reading,
+            skin_key=skin,
+            user_name=user.get("first_name") or "Путник",
+            birth_info=user.get("birth_date") or "—",
+            basis_lines=[f"Намерение: {wish_text[:100]}"],
+            reply_markup=_result_kb(),
+        )
+    except Exception as e:
+        logger.error(f"TG sigil failed for tg_id={tg_id}: {e}")
+        if charged:
+            await add_energy_by_account(account_id, 1000)
+        await ghost_edit(
+            message.bot,
+            message.chat.id,
+            "Звёзды сегодня туманны, попробуй через минуту. Энергия возвращена.",
+            reply_markup=_cancel_to_mystic_kb(),
+        )
+    finally:
+        if os.path.exists(sigil_path):
+            try:
+                os.remove(sigil_path)
+            except Exception:
+                pass
+        await release_distributed_lock(lock_key)
+
+
+@router.callback_query(F.data == "tg:astro_geo")
+async def cb_astro_geo_start(callback: CallbackQuery) -> None:
+    await callback.answer()
+    if not callback.from_user or not callback.message or not callback.bot:
+        return
+    tg_id = callback.from_user.id
+    user = await get_user_by_tg(tg_id)
+    balance = int((user or {}).get("balance") or 0)
+    if balance < 900:
+        await ghost_edit(
+            callback.bot,
+            callback.message.chat.id,
+            f"⚠️ Для Астро-картографии нужно <b>900 ✨</b> (баланс: <b>{balance} ✨</b>).",
+            reply_markup=_insufficient_energy_kb(),
+            message_id=callback.message.message_id,
+        )
+        return
+    await set_fsm_state(platform_key("tg", tg_id), json.dumps({"step": _STEP_ASTRO_GEO}), ttl=600)
+    await ghost_edit(
+        callback.bot,
+        callback.message.chat.id,
+        "🗺 <b>Астро-картография (900 ✨)</b>\n\n"
+        "Напиши город или страну, которые хочешь проверить на влияние планетарных линий (например: <i>Бали, Москва, Стамбул</i>):",
+        reply_markup=_cancel_to_mystic_kb(),
+        photo_path=resolve_asset_path("uslugi/Purple_demon_opens_map_202607121938.jpeg"),
+        message_id=callback.message.message_id,
+    )
+
+
+@router.message(_MysticStepFilter(_STEP_ASTRO_GEO))
+async def msg_astro_geo(message: Message) -> None:
+    if not message.from_user or not message.bot or not message.text:
+        return
+    location = message.text.strip()[:120]
+    if len(location) < 2:
+        await ghost_edit(message.bot, message.chat.id, "Введи корректное название города или страны.", reply_markup=_cancel_to_mystic_kb())
+        return
+    tg_id = message.from_user.id
+    await set_fsm_state(platform_key("tg", tg_id), "")
+    await _run_secret_art_section(
+        message.bot,
+        message.chat.id,
+        tg_id,
+        section="astro_geo",
+        title=f"🗺 Астро-картография: {location}",
+        cost=900,
+        partner_date=location,
+        basis_lines=[f"Локация: {location}"],
+    )
+
+
+@router.callback_query(F.data == "tg:totem")
+async def cb_totem_menu(callback: CallbackQuery) -> None:
+    await callback.answer()
+    if not callback.message or not callback.bot:
+        return
+    kb = InlineKeyboardMarkup(
+        inline_keyboard=[
+            [InlineKeyboardButton(text="🐺 Лес и Земля (Сила и Опора)", callback_data="tg:totem_pick:Лес и Земля")],
+            [InlineKeyboardButton(text="🦅 Небо и Ветер (Ясность и Полёт)", callback_data="tg:totem_pick:Небо и Ветер")],
+            [InlineKeyboardButton(text="🐋 Вода и Глубина (Интуиция)", callback_data="tg:totem_pick:Вода и Глубина")],
+            [InlineKeyboardButton(text="🐆 Огонь и Тень (Воля и Страсть)", callback_data="tg:totem_pick:Огонь и Тень")],
+            [InlineKeyboardButton(text="⬅️ Назад к практикам", callback_data="tg:mystic")],
+        ]
+    )
+    await ghost_edit(
+        callback.bot,
+        callback.message.chat.id,
+        "🐾 <b>Тотемный проводник (900 ✨)</b>\n\n"
+        "Какая шаманская стихия сейчас откликается в тебе сильнее всего?",
+        reply_markup=kb,
+        photo_path=resolve_asset_path("uslugi/Purple_demon_guides_phantom_beast_202607121938.jpeg"),
+        message_id=callback.message.message_id,
+    )
+
+
+@router.callback_query(F.data.startswith("tg:totem_pick:"))
+async def cb_totem_pick(callback: CallbackQuery) -> None:
+    await callback.answer()
+    if not callback.from_user or not callback.message or not callback.bot:
+        return
+    choice = (callback.data or "").split(":", 2)[-1]
+    await _run_secret_art_section(
+        callback.bot,
+        callback.message.chat.id,
+        callback.from_user.id,
+        section="totem",
+        title="🐾 Тотемный проводник",
+        cost=900,
+        partner_date=f"Выбор стихии: {choice}",
+        message_id=callback.message.message_id,
+        basis_lines=[f"Стихия: {choice}"],
+    )
+
+
+@router.callback_query(F.data == "tg:karma")
+async def cb_karma_menu(callback: CallbackQuery) -> None:
+    await callback.answer()
+    if not callback.message or not callback.bot:
+        return
+    kb = InlineKeyboardMarkup(
+        inline_keyboard=[
+            [InlineKeyboardButton(text="💞 Любовь и союзы", callback_data="tg:karma_pick:Любовь и союзы")],
+            [InlineKeyboardButton(text="💰 Деньги и долги", callback_data="tg:karma_pick:Деньги и долги")],
+            [InlineKeyboardButton(text="🧭 Призвание души", callback_data="tg:karma_pick:Призвание души")],
+            [InlineKeyboardButton(text="🕯 Род и корни", callback_data="tg:karma_pick:Род и корни")],
+            [InlineKeyboardButton(text="⬅️ Назад к практикам", callback_data="tg:mystic")],
+        ]
+    )
+    await ghost_edit(
+        callback.bot,
+        callback.message.chat.id,
+        "🧬 <b>Кармический навигатор (900 ✨)</b>\n\n"
+        "Какой жизненный узел ты хочешь распутать прямо сейчас?",
+        reply_markup=kb,
+        photo_path=resolve_asset_path("uslugi/Purple_demon_turns_cosmic_wheel_202607121938.jpeg"),
+        message_id=callback.message.message_id,
+    )
+
+
+@router.callback_query(F.data.startswith("tg:karma_pick:"))
+async def cb_karma_pick(callback: CallbackQuery) -> None:
+    await callback.answer()
+    if not callback.from_user or not callback.message or not callback.bot:
+        return
+    choice = (callback.data or "").split(":", 2)[-1]
+    await _run_secret_art_section(
+        callback.bot,
+        callback.message.chat.id,
+        callback.from_user.id,
+        section="karma",
+        title="🧬 Кармический навигатор",
+        cost=900,
+        partner_date=f"Запрос кармы: {choice}",
+        message_id=callback.message.message_id,
+        basis_lines=[f"Вектор: {choice}"],
+    )
+
+
+@router.callback_query(F.data == "tg:egyptian_oracle")
+async def cb_egyptian_oracle(callback: CallbackQuery) -> None:
+    await callback.answer()
+    if not callback.from_user or not callback.message or not callback.bot:
+        return
+    await _run_secret_art_section(
+        callback.bot,
+        callback.message.chat.id,
+        callback.from_user.id,
+        section="egyptian_oracle",
+        title="🏺 Древний Египетский Оракул",
+        cost=700,
+        message_id=callback.message.message_id,
+        basis_lines=["Книга Тота · 3 свитка богов Гелиополя"],
+    )
+
+
+@router.callback_query(F.data == "tg:shadow_oracle")
+async def cb_shadow_oracle(callback: CallbackQuery) -> None:
+    await callback.answer()
+    if not callback.from_user or not callback.message or not callback.bot:
+        return
+    await _run_secret_art_section(
+        callback.bot,
+        callback.message.chat.id,
+        callback.from_user.id,
+        section="shadow_oracle",
+        title="👤 Теневой Оракул Лилит",
+        cost=700,
+        message_id=callback.message.message_id,
+        basis_lines=["Теневые руны по Юнгу"],
+    )
+
+
+@router.callback_query(F.data == "tg:alchemist")
+async def cb_alchemist(callback: CallbackQuery) -> None:
+    await callback.answer()
+    if not callback.from_user or not callback.message or not callback.bot:
+        return
+    await _run_secret_art_section(
+        callback.bot,
+        callback.message.chat.id,
+        callback.from_user.id,
+        section="alchemist",
+        title="🧪 Цифровой Алхимик",
+        cost=700,
+        message_id=callback.message.message_id,
+        basis_lines=["Расчёт первоэлемента (Ртуть / Сера / Соль)"],
+    )
+
+
+@router.callback_query(F.data == "tg:chrono")
+async def cb_chrono(callback: CallbackQuery) -> None:
+    await callback.answer()
+    if not callback.from_user or not callback.message or not callback.bot:
+        return
+    await _run_secret_art_section(
+        callback.bot,
+        callback.message.chat.id,
+        callback.from_user.id,
+        section="chrono",
+        title="⏱ Хроно-прогноз",
+        cost=700,
+        message_id=callback.message.message_id,
+        basis_lines=["Личные ведьминские часы на 30 дней"],
+    )
+
+
+@router.callback_query(F.data == "tg:charoslov")
+async def cb_charoslov(callback: CallbackQuery) -> None:
+    await callback.answer()
+    if not callback.from_user or not callback.message or not callback.bot:
+        return
+    await _run_secret_art_section(
+        callback.bot,
+        callback.message.chat.id,
+        callback.from_user.id,
+        section="charoslov",
+        title="🌾 Славянский Чарослов",
+        cost=600,
+        message_id=callback.message.message_id,
+        basis_lines=["Обереги и ведовские практики дня"],
+    )
+
+
+@router.callback_query(F.data == "tg:antitaro")
+async def cb_antitaro(callback: CallbackQuery) -> None:
+    await callback.answer()
+    if not callback.from_user or not callback.message or not callback.bot:
+        return
+    await _run_secret_art_section(
+        callback.bot,
+        callback.message.chat.id,
+        callback.from_user.id,
+        section="antitaro",
+        title="🃏 Анти-Таро: Взгляд без иллюзий",
+        cost=500,
+        message_id=callback.message.message_id,
+        basis_lines=["Трезвый разбор без розовых очков"],
     )

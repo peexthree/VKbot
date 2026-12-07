@@ -159,6 +159,11 @@ async def cmd_menu(message: Message) -> None:
     )
 
 
+@router.callback_query(F.data == "tg:noop")
+async def cb_noop(callback: CallbackQuery) -> None:
+    await callback.answer()
+
+
 @router.callback_query(F.data == "tg:menu")
 async def cb_menu(callback: CallbackQuery) -> None:
     await callback.answer()
@@ -295,7 +300,8 @@ async def cb_community_hub(callback: CallbackQuery) -> None:
         callback.bot,
         callback.message.chat.id,
         "🤝 <b>Круг и Помощь</b>\n\n"
-        "Приглашай друзей за +150 ✨ и 20% от их покупок, читай гид или пиши в поддержку:",
+        "📢 Подписывайся на наш Telegram-канал с ежедневными прогнозами и тайными промокодами.\n"
+        "👥 Приглашай друзей за +150 ✨ и 20% от их покупок, читай гид или пиши в поддержку:",
         reply_markup=community_hub_kb(),
         photo_path=resolve_asset_path("uslugi/syndicate.jpeg"),
         message_id=callback.message.message_id,
@@ -381,7 +387,8 @@ async def cb_community_hub(callback: CallbackQuery) -> None:
         callback.bot,
         callback.message.chat.id,
         "🤝 <b>Круг и Помощь</b>\n\n"
-        "Приглашай друзей за +150 ✨ и 20% от их покупок, читай гид или пиши в поддержку:",
+        "📢 Подписывайся на наш Telegram-канал с ежедневными прогнозами и тайными промокодами.\n"
+        "👥 Приглашай друзей за +150 ✨ и 20% от их покупок, читай гид или пиши в поддержку:",
         reply_markup=community_hub_kb(),
         photo_path=resolve_asset_path("uslugi/syndicate.jpeg"),
         message_id=callback.message.message_id,

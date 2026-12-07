@@ -98,6 +98,31 @@ def _existing_photo(path: Optional[str]) -> Optional[str]:
     return None
 
 
+_SERVICE_KEYS = list(SERVICE_SECTIONS.keys())
+
+
+def _service_carousel_kb(idx: int, key: str, cost: int, is_free: bool, can_afford: bool) -> InlineKeyboardMarkup:
+    total = len(_SERVICE_KEYS)
+    prev_idx = (idx - 1) % total
+    next_idx = (idx + 1) % total
+    rows = [
+        [
+            InlineKeyboardButton(text="◀️", callback_data=f"tg:services:{prev_idx}"),
+            InlineKeyboardButton(text=f"{idx + 1} / {total}", callback_data="tg:noop"),
+            InlineKeyboardButton(text="▶️", callback_data=f"tg:services:{next_idx}"),
+        ]
+    ]
+    if is_free:
+        rows.append([InlineKeyboardButton(text="✨ Открыть разбор (0 ✨)", callback_data=f"tg:svc_go:{key}")])
+    elif can_afford:
+        rows.append([InlineKeyboardButton(text=f"✨ Открыть разбор ({cost} ✨)", callback_data=f"tg:svc_go:{key}")])
+    else:
+        rows.append([InlineKeyboardButton(text="💎 Пополнить энергию", callback_data="tg:topup")])
+    rows.append([InlineKeyboardButton(text="⬅️ Назад в каталог", callback_data="tg:catalog")])
+    rows.append([InlineKeyboardButton(text="⬅️ В главное меню", callback_data="tg:menu")])
+    return InlineKeyboardMarkup(inline_keyboard=rows)
+
+
 def _services_menu_kb() -> InlineKeyboardMarkup:
     rows = []
     for key, svc in SERVICE_SECTIONS.items():
@@ -310,24 +335,46 @@ async def _execute_service_generation(
 
 
 @router.callback_query(F.data == "tg:services")
+@router.callback_query(F.data.startswith("tg:services:"))
 async def cb_services_menu(callback: CallbackQuery) -> None:
     await callback.answer()
     if not callback.from_user or not callback.message or not callback.bot:
         return
 
+    raw = callback.data or ""
+    idx = 0
+    if raw.startswith("tg:services:"):
+        tail = raw.split(":", 2)[-1]
+        if tail.isdigit():
+            idx = int(tail) % len(_SERVICE_KEYS)
+
+    key = _SERVICE_KEYS[idx]
+    svc = SERVICE_SECTIONS[key]
     user = await get_user_by_tg(callback.from_user.id)
     balance = int((user or {}).get("balance") or 0)
+    cost, is_free = _effective_cost(key, user)
+    can_afford = is_free or balance >= cost
+
+    if is_free:
+        status_line = "✅ <b>Открыто по Натальной карте</b> (0 ✨)"
+    elif can_afford:
+        status_line = f"✨ Стоимость: <b>{cost} ✨</b> | Баланс: <b>{balance} ✨</b>"
+    else:
+        status_line = f"⚠️ Не хватает энергии (нужно <b>{cost} ✨</b>, баланс <b>{balance} ✨</b>)"
+
     text = (
-        "🌌 <b>Сакральные разборы и Синастрия</b>\n\n"
-        f"⚡ Твой баланс: <b>{balance} ✨</b>\n\n"
-        "Выбери направление для глубокого разбора:"
+        f"🌌 <b>Натальные разборы и PDF ({idx + 1}/{len(_SERVICE_KEYS)})</b>\n\n"
+        f"<b>{html.escape(svc['title'])}</b>\n"
+        f"{html.escape(svc['desc'])}\n\n"
+        f"{status_line}\n"
+        "📜 После разбора ты получишь персональный <b>PDF-отчёт</b>."
     )
     await ghost_edit(
         callback.bot,
         callback.message.chat.id,
         text,
-        reply_markup=_services_menu_kb(),
-        photo_path=_existing_photo("cards/uslugi/services.jpeg"),
+        reply_markup=_service_carousel_kb(idx, key, cost, is_free, can_afford),
+        photo_path=_existing_photo(svc.get("image")),
         message_id=callback.message.message_id,
     )
 

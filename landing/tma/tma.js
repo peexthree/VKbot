@@ -825,11 +825,16 @@
     const body = document.getElementById("modal-body");
     body.innerHTML = "";
     contentNodes.forEach((n) => body.appendChild(n));
-    document.getElementById("modal-backdrop").classList.remove("hidden");
+    const backdrop = document.getElementById("modal-backdrop");
+    backdrop.classList.remove("hidden");
+    const sheet = backdrop.querySelector(".modal-sheet");
+    if (sheet) sheet.scrollTop = 0;
+    document.body.classList.add("modal-open");
   }
 
   function closeModal() {
     document.getElementById("modal-backdrop").classList.add("hidden");
+    document.body.classList.remove("modal-open");
   }
 
   function openCardModal(cardObj) {

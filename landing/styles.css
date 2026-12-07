@@ -139,9 +139,9 @@ img {
   width: 38px;
   height: 38px;
   border-radius: 10px;
-  border: 1px solid var(--border-strong);
   object-fit: contain;
-  background: #0d0c14;
+  background: transparent;
+  filter: drop-shadow(0 0 10px rgba(168, 85, 247, 0.55));
 }
 
 .nav {

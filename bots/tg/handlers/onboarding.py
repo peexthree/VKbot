@@ -12,7 +12,7 @@ from aiogram.types import CallbackQuery, InlineKeyboardButton, InlineKeyboardMar
 from loguru import logger
 
 from ai.logic import generate_text
-from bots.tg.keyboards import main_menu_kb
+from bots.tg.keyboards import get_tg_channel_url, main_menu_kb
 from bots.tg.profile_utils import calculate_rank, get_lunar_phase_info, get_seasonal_line, get_skin_status_phrase
 from bots.tg.ui import ghost_edit, resolve_asset_path
 from cache import get_fsm_state, platform_key, set_fsm_state, set_temp_birth_data
@@ -273,11 +273,13 @@ async def _finish_onboarding(
         logger.warning(f"Onboarding teaser failed for tg_id={tg_id}: {e}")
 
     teaser_block = f"\n\n✨ <b>Твой стартовый инсайт:</b>\n{html.escape(teaser.strip())}" if teaser else ""
+    channel_url = html.escape(get_tg_channel_url())
     await ghost_edit(
         bot,
         chat_id,
         f"🎉 <b>Настройка завершена!</b>\n"
-        f"📍 {html.escape(core_profile)}{teaser_block}",
+        f"📍 {html.escape(core_profile)}{teaser_block}\n\n"
+        f"📢 <a href=\"{channel_url}\">Наш Telegram-канал</a> — прогнозы дня и тайные промокоды.",
         reply_markup=main_menu_kb(is_vk_linked=bool(user.get("vk_id"))),
         photo_path=resolve_asset_path("uslugi/main_menu.jpeg"),
         message_id=message_id,
