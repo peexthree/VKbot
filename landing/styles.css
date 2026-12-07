@@ -1,17 +1,17 @@
 :root {
-  --bg: #090813;
-  --bg-surface: #12101f;
-  --bg-surface-2: #19162b;
-  --bg-glass: rgba(18, 16, 31, 0.78);
-  --border: rgba(255, 255, 255, 0.12);
-  --border-strong: rgba(235, 193, 108, 0.38);
-  --text: #f5f5f7;
-  --text-muted: #b4b0c5;
+  --bg: #0f0d1d;
+  --bg-surface: #19162e;
+  --bg-surface-2: #221e3d;
+  --bg-glass: rgba(26, 22, 48, 0.78);
+  --border: rgba(255, 255, 255, 0.14);
+  --border-strong: rgba(235, 193, 108, 0.42);
+  --text: #f7f6fb;
+  --text-muted: #c2bdd4;
   --accent: #8b5cf6;
   --accent-bright: #a78bfa;
-  --accent-soft: rgba(139, 92, 246, 0.18);
+  --accent-soft: rgba(139, 92, 246, 0.22);
   --gold: #ebc16c;
-  --gold-soft: rgba(235, 193, 108, 0.14);
+  --gold-soft: rgba(235, 193, 108, 0.16);
   --vk-blue: #0077ff;
   --tg-blue: #26a5e4;
   --radius: 20px;
@@ -41,9 +41,9 @@ body {
   color: var(--text);
   background-color: var(--bg);
   background-image:
-    radial-gradient(1100px 640px at 8% 0%, rgba(139, 92, 246, 0.2), transparent 62%),
-    radial-gradient(900px 580px at 92% 14%, rgba(235, 193, 108, 0.12), transparent 58%),
-    radial-gradient(850px 520px at 50% 55%, rgba(79, 70, 229, 0.1), transparent 65%),
+    radial-gradient(1100px 660px at 8% 0%, rgba(139, 92, 246, 0.28), transparent 62%),
+    radial-gradient(950px 600px at 92% 14%, rgba(235, 193, 108, 0.16), transparent 58%),
+    radial-gradient(900px 560px at 50% 55%, rgba(99, 102, 241, 0.16), transparent 65%),
     url('assets/bg/sacred-grid.svg');
   background-size: auto, auto, auto, 240px 240px;
   line-height: 1.6;
@@ -358,7 +358,7 @@ button {
   padding: 64px 0 80px;
   border-bottom: 1px solid var(--border);
   background:
-    linear-gradient(180deg, rgba(7, 7, 12, 0.35), rgba(7, 7, 12, 0.96)),
+    linear-gradient(180deg, rgba(15, 13, 29, 0.3), rgba(15, 13, 29, 0.88)),
     url('assets/bg/hero-nebula.webp') center / cover no-repeat;
 }
 
@@ -547,8 +547,11 @@ button {
   width: 60%;
   aspect-ratio: 1 / 1;
   border-radius: 20px;
-  background: #0d0d15;
-  border: 1px solid rgba(255, 255, 255, 0.16);
+  background:
+    radial-gradient(circle at 50% 45%, rgba(139, 92, 246, 0.28), rgba(25, 22, 46, 0.95) 80%),
+    url('assets/bg/sacred-grid.svg');
+  background-size: auto, 180px 180px;
+  border: 1px solid rgba(255, 255, 255, 0.18);
   box-shadow: 0 24px 60px rgba(0, 0, 0, 0.65);
   cursor: pointer;
   overflow: hidden;
@@ -581,12 +584,15 @@ button {
   position: relative;
   z-index: 3;
   width: 84%;
-  background: rgba(15, 15, 24, 0.9);
+  background: linear-gradient(155deg, rgba(34, 29, 62, 0.9), rgba(20, 17, 38, 0.94));
   backdrop-filter: blur(18px);
   border: 1px solid var(--border-strong);
   border-radius: 24px;
   padding: 12px;
-  box-shadow: 0 36px 90px rgba(0, 0, 0, 0.78), 0 0 75px rgba(139, 92, 246, 0.22);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.18),
+    0 36px 90px rgba(0, 0, 0, 0.72),
+    0 0 80px rgba(139, 92, 246, 0.28);
   transform: translateZ(24px);
 }
 
@@ -623,7 +629,10 @@ button {
 .hero-card-media {
   border-radius: 16px;
   overflow: hidden;
-  background: #090910;
+  background:
+    radial-gradient(circle at 50% 45%, rgba(139, 92, 246, 0.28), rgba(235, 193, 108, 0.08) 52%, rgba(19, 16, 36, 0.96) 90%),
+    url('assets/bg/sacred-grid.svg');
+  background-size: auto, 180px 180px;
 }
 
 .hero-card-media img {
@@ -684,7 +693,7 @@ button {
    Marquee
    ========================================================================== */
 .marquee-strip {
-  background: #0b0b12;
+  background: linear-gradient(90deg, #17132c 0%, #241d44 50%, #17132c 100%);
   color: var(--gold);
   border-bottom: 1px solid var(--border);
   overflow: hidden;
@@ -788,29 +797,34 @@ main > .section:nth-of-type(even) {
 }
 
 .example-card {
-  background: var(--bg-surface);
+  background: linear-gradient(160deg, rgba(32, 27, 58, 0.88), rgba(19, 17, 36, 0.94));
+  backdrop-filter: blur(12px);
   border: 1px solid var(--border);
   border-radius: var(--radius);
   overflow: hidden;
   display: flex;
   flex-direction: column;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.1), 0 18px 40px rgba(0, 0, 0, 0.4);
   transition: transform 0.22s ease, border-color 0.22s ease, box-shadow 0.22s ease;
 }
 
 .example-card:hover {
   transform: translateY(-4px);
   border-color: var(--border-strong);
-  box-shadow: 0 24px 50px rgba(0, 0, 0, 0.55);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.16), 0 24px 54px rgba(139, 92, 246, 0.22);
 }
 
 .example-media {
   position: relative;
-  background: radial-gradient(circle at 50% 45%, rgba(139, 92, 246, 0.2), #0b0a14 75%);
+  background:
+    radial-gradient(circle at 50% 42%, rgba(139, 92, 246, 0.32), rgba(235, 193, 108, 0.1) 50%, rgba(20, 17, 38, 0.92) 88%),
+    url('assets/bg/sacred-grid.svg');
+  background-size: auto, 180px 180px;
   padding: 18px 18px 0;
   display: flex;
   align-items: center;
   justify-content: center;
-  border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
 }
 
 .example-media .zoom-hint {
@@ -1055,24 +1069,29 @@ main > .section:nth-of-type(even) {
 .slide-card {
   flex: 0 0 365px;
   scroll-snap-align: start;
-  background: var(--bg-surface);
+  background: linear-gradient(165deg, rgba(33, 28, 60, 0.88), rgba(19, 17, 35, 0.95));
+  backdrop-filter: blur(12px);
   border: 1px solid var(--border);
   border-radius: var(--radius);
   overflow: hidden;
   display: flex;
   flex-direction: column;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.1), 0 16px 36px rgba(0, 0, 0, 0.42);
   transition: border-color 0.2s ease, transform 0.2s ease, box-shadow 0.2s ease;
 }
 
 .slide-card:hover {
   border-color: var(--border-strong);
   transform: translateY(-4px);
-  box-shadow: 0 22px 48px rgba(0, 0, 0, 0.55);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.16), 0 24px 52px rgba(139, 92, 246, 0.22);
 }
 
 .slide-media {
   position: relative;
-  background: #090910;
+  background:
+    radial-gradient(circle at 50% 45%, rgba(139, 92, 246, 0.28), rgba(56, 189, 248, 0.08) 55%, rgba(19, 17, 36, 0.94) 90%),
+    url('assets/bg/sacred-grid.svg');
+  background-size: auto, 180px 180px;
   padding: 12px 12px 0;
   display: flex;
   align-items: center;
@@ -1225,13 +1244,14 @@ main > .section:nth-of-type(even) {
 .phone-device {
   width: 100%;
   max-width: 420px;
-  background: #14141f;
+  background: linear-gradient(160deg, #282342 0%, #171429 100%);
   border-radius: 40px;
   padding: 14px;
-  border: 1.5px solid rgba(235, 193, 108, 0.38);
+  border: 1.5px solid rgba(235, 193, 108, 0.45);
   box-shadow:
-    0 36px 85px rgba(0, 0, 0, 0.78),
-    inset 0 0 0 1px rgba(255, 255, 255, 0.08);
+    0 36px 85px rgba(0, 0, 0, 0.72),
+    0 0 60px rgba(139, 92, 246, 0.2),
+    inset 0 1px 0 rgba(255, 255, 255, 0.16);
   transform-style: preserve-3d;
   transition: transform 0.2s ease-out;
   position: relative;
@@ -1353,8 +1373,9 @@ main > .section:nth-of-type(even) {
 }
 
 .vk-msg {
-  background: #201f31;
-  border: 1px solid rgba(235, 193, 108, 0.2);
+  background: linear-gradient(160deg, rgba(42, 37, 70, 0.92), rgba(26, 23, 46, 0.95));
+  backdrop-filter: blur(12px);
+  border: 1px solid rgba(235, 193, 108, 0.28);
   border-radius: 16px;
   padding: 14px;
   font-size: 0.95rem;
@@ -1363,12 +1384,16 @@ main > .section:nth-of-type(even) {
   display: flex;
   flex-direction: column;
   gap: 10px;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.1);
 }
 
 .vk-msg-img {
   border-radius: 12px;
   overflow: hidden;
-  background: #090910;
+  background:
+    radial-gradient(circle at 50% 45%, rgba(139, 92, 246, 0.26), rgba(20, 17, 38, 0.95) 85%),
+    url('assets/bg/sacred-grid.svg');
+  background-size: auto, 160px 160px;
 }
 
 .vk-msg-img img {
@@ -1443,7 +1468,10 @@ main > .section:nth-of-type(even) {
 }
 
 .tech-card {
-  background: var(--bg-glass);
+  background:
+    linear-gradient(155deg, rgba(35, 30, 66, 0.88), rgba(20, 17, 38, 0.94)),
+    url('assets/bg/sacred-grid.svg');
+  background-size: auto, 180px 180px;
   backdrop-filter: blur(12px);
   border: 1px solid var(--border);
   border-radius: var(--radius);
@@ -1451,12 +1479,32 @@ main > .section:nth-of-type(even) {
   display: flex;
   flex-direction: column;
   gap: 10px;
-  transition: transform 0.2s ease, border-color 0.2s ease;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12), 0 16px 36px rgba(0, 0, 0, 0.35);
+  transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.tech-card:nth-child(2) {
+  background:
+    radial-gradient(circle at 85% 15%, rgba(56, 189, 248, 0.14), transparent 55%),
+    linear-gradient(155deg, rgba(30, 32, 66, 0.88), rgba(18, 17, 38, 0.94));
+}
+
+.tech-card:nth-child(3) {
+  background:
+    radial-gradient(circle at 85% 15%, rgba(235, 193, 108, 0.14), transparent 55%),
+    linear-gradient(155deg, rgba(38, 30, 56, 0.88), rgba(20, 17, 36, 0.94));
+}
+
+.tech-card:nth-child(4) {
+  background:
+    radial-gradient(circle at 85% 15%, rgba(167, 139, 250, 0.18), transparent 55%),
+    linear-gradient(155deg, rgba(34, 27, 64, 0.88), rgba(19, 16, 36, 0.94));
 }
 
 .tech-card:hover {
-  transform: translateY(-3px);
+  transform: translateY(-4px);
   border-color: var(--border-strong);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.18), 0 22px 48px rgba(139, 92, 246, 0.2);
 }
 
 .tech-card h3 {
@@ -1480,13 +1528,12 @@ main > .section:nth-of-type(even) {
 }
 
 .pdf-preview-box {
-  background: var(--bg-surface);
+  background: linear-gradient(155deg, rgba(40, 33, 72, 0.9), rgba(20, 17, 38, 0.95));
   border: 1px solid var(--border-strong);
   border-radius: var(--radius);
-  padding: 14px;
-  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.6);
-  width: 82%;
-  margin-right: auto;
+  padding: 16px;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.16), 0 24px 60px rgba(0, 0, 0, 0.55);
+  width: 100%;
 }
 
 .pdf-preview-label {
@@ -1504,19 +1551,20 @@ main > .section:nth-of-type(even) {
   cursor: zoom-in;
 }
 
-.tech-mascot-wrap {
-  position: absolute;
-  right: -18px;
-  bottom: -14px;
-  z-index: 4;
-  pointer-events: none;
+.ritual-action-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
 }
 
-.tech-mascot {
-  width: 265px;
+.ritual-mascot {
+  width: 210px;
+  max-width: 44%;
   height: auto;
   object-fit: contain;
-  filter: drop-shadow(0 24px 46px rgba(0, 0, 0, 0.75)) drop-shadow(0 0 28px rgba(139, 92, 246, 0.36));
+  flex-shrink: 0;
+  filter: drop-shadow(0 20px 40px rgba(0, 0, 0, 0.7)) drop-shadow(0 0 26px rgba(139, 92, 246, 0.36));
   animation: mascotFloat 5.5s ease-in-out infinite;
 }
 
@@ -1528,10 +1576,18 @@ main > .section:nth-of-type(even) {
 }
 
 .demo-step {
-  background: var(--bg-surface);
+  background: linear-gradient(145deg, rgba(31, 27, 56, 0.85), rgba(19, 17, 36, 0.92));
+  backdrop-filter: blur(10px);
   border: 1px solid var(--border);
   border-radius: var(--radius-sm);
   padding: 20px 22px;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.1);
+  transition: transform 0.2s ease, border-color 0.2s ease;
+}
+
+.demo-step:hover {
+  transform: translateX(4px);
+  border-color: var(--border-strong);
 }
 
 .demo-step-head {
@@ -1579,10 +1635,14 @@ main > .section:nth-of-type(even) {
 }
 
 .ritual-media {
-  background: #090910;
-  border: 1px solid var(--border);
+  background:
+    radial-gradient(circle at 50% 45%, rgba(139, 92, 246, 0.32), rgba(235, 193, 108, 0.12) 55%, rgba(20, 17, 38, 0.94) 90%),
+    url('assets/bg/sacred-grid.svg');
+  background-size: auto, 180px 180px;
+  border: 1px solid var(--border-strong);
   border-radius: 18px;
   padding: 14px;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12);
 }
 
 .card-flip-scene {
@@ -1614,7 +1674,7 @@ main > .section:nth-of-type(even) {
   justify-content: center;
   border-radius: 12px;
   overflow: hidden;
-  background: #090910;
+  background: radial-gradient(circle at 50% 45%, rgba(139, 92, 246, 0.22), rgba(19, 16, 36, 0.92) 88%);
 }
 
 .card-face img {
@@ -1739,19 +1799,31 @@ main > .section:nth-of-type(even) {
 }
 
 .price-card {
-  background: var(--bg-surface);
+  background:
+    linear-gradient(165deg, rgba(33, 29, 60, 0.88), rgba(19, 17, 35, 0.95)),
+    url('assets/bg/sacred-grid.svg');
+  background-size: auto, 200px 200px;
+  backdrop-filter: blur(12px);
   border: 1px solid var(--border);
   border-radius: var(--radius);
   padding: 28px;
   display: flex;
   flex-direction: column;
   gap: 22px;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.1), 0 18px 42px rgba(0, 0, 0, 0.42);
+  transition: transform 0.2s ease, border-color 0.2s ease;
+}
+
+.price-card:hover {
+  transform: translateY(-4px);
 }
 
 .price-card.featured {
   border-color: var(--border-strong);
-  background: linear-gradient(180deg, rgba(235, 193, 108, 0.1), var(--bg-surface));
-  box-shadow: 0 22px 54px rgba(0, 0, 0, 0.5);
+  background:
+    radial-gradient(circle at 50% 0%, rgba(235, 193, 108, 0.2), transparent 60%),
+    linear-gradient(180deg, rgba(44, 34, 68, 0.92), rgba(20, 17, 36, 0.96));
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.18), 0 24px 58px rgba(235, 193, 108, 0.16);
 }
 
 .price-title-row {
@@ -1829,14 +1901,18 @@ main > .section:nth-of-type(even) {
 }
 
 .faq-item {
-  background: var(--bg-surface);
+  background: linear-gradient(135deg, rgba(31, 27, 56, 0.85), rgba(19, 17, 36, 0.92));
+  backdrop-filter: blur(10px);
   border: 1px solid var(--border);
   border-radius: var(--radius-sm);
   padding: 20px 24px;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08);
+  transition: border-color 0.2s ease, background 0.2s ease;
 }
 
 .faq-item[open] {
   border-color: var(--border-strong);
+  background: linear-gradient(135deg, rgba(40, 34, 72, 0.9), rgba(22, 19, 42, 0.95));
 }
 
 .faq-item summary {
@@ -2110,11 +2186,14 @@ main > .section:nth-of-type(even) {
   .pdf-preview-box {
     width: 100%;
   }
-  .tech-mascot-wrap {
-    position: static;
+  .ritual-action-row {
+    flex-direction: column;
+    align-items: center;
+    gap: 18px;
   }
-  .tech-mascot {
-    width: 220px;
+  .ritual-mascot {
+    width: 190px;
+    max-width: 100%;
   }
   .examples-mobile-tabs {
     display: flex;

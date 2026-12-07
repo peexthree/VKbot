@@ -513,16 +513,6 @@
               <div class="pdf-preview-label" data-i18n="pdf_label">Пример PDF-отчёта · VIP 20 Арканов</div>
               <img src="assets/ui/pdf-preview-mockup.webp" alt="Пример PDF-отчёта АНТИ-ТАР" data-lightbox />
             </div>
-            <div class="tech-mascot-wrap">
-              <img
-                src="assets/mascots/mascot-fluffy-tarot.png"
-                alt="Маскот АНТИ-ТАР с золотой картой Таро"
-                class="tech-mascot"
-                width="340"
-                height="458"
-                loading="lazy"
-              />
-            </div>
           </div>
         </div>
       </div>
@@ -550,7 +540,17 @@
             <p class="ritual-desc" data-i18n="ritual_desc">
               Нажмите на кнопку - вытянем карту из полной колоды АНТИ-ТАР. Персональный разбор по вашей дате рождения ждёт в боте.
             </p>
-            <button id="drawCardBtn" type="button" class="btn btn-accent btn-lg" data-i18n="ritual_btn">Вытянуть карту</button>
+            <div class="ritual-action-row">
+              <button id="drawCardBtn" type="button" class="btn btn-accent btn-lg" data-i18n="ritual_btn">Вытянуть карту</button>
+              <img
+                src="assets/mascots/mascot-fluffy-tarot.png"
+                alt="Маскот АНТИ-ТАР с золотой картой Таро"
+                class="ritual-mascot"
+                width="220"
+                height="296"
+                loading="lazy"
+              />
+            </div>
             <div id="ritualResult" class="ritual-result">
               <div id="ritualCardSub" class="ritual-sub"></div>
               <h4 id="ritualCardName"></h4>
