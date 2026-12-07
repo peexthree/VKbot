@@ -1441,13 +1441,15 @@ main > .section:nth-of-type(even) {
   border-radius: 28px;
   padding: 16px;
   color: var(--text);
-  min-height: 560px;
+  min-height: 600px;
   display: flex;
   flex-direction: column;
   gap: 12px;
   border: 1px solid rgba(255, 255, 255, 0.08);
   position: relative;
   overflow: hidden;
+  width: 100%;
+  box-sizing: border-box;
 }
 
 .phone-video-stage {
@@ -1463,8 +1465,16 @@ main > .section:nth-of-type(even) {
 .phone-demo-video {
   width: 100%;
   height: 100%;
+  max-width: 100%;
+  max-height: 100%;
   object-fit: contain;
+  object-position: center top;
   display: block;
+}
+
+.phone-screen.is-video-mode {
+  padding: 12px;
+  justify-content: flex-end;
 }
 
 .phone-screen.is-video-mode .phone-video-stage {
@@ -1474,14 +1484,14 @@ main > .section:nth-of-type(even) {
 .phone-screen.is-video-mode .vk-topbar,
 .phone-screen.is-video-mode .ghost-morph-bar,
 .phone-screen.is-video-mode .vk-msg {
-  display: none;
+  display: none !important;
 }
 
 .phone-screen.is-video-mode .vk-kbd {
   position: relative;
   z-index: 3;
   margin-top: auto;
-  background: rgba(11, 10, 22, 0.76);
+  background: rgba(11, 10, 22, 0.8);
   backdrop-filter: blur(10px);
   border-radius: 14px;
   padding: 8px;
