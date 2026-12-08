@@ -545,7 +545,7 @@
         preload="metadata"
         class="section-bg-video"
         aria-hidden="true"
-        style="position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0.26; pointer-events: none; z-index: 0;"
+        style="position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0.42; pointer-events: none; z-index: 0;"
       ></video>
       <div class="container">
         <div class="section-header">
@@ -924,6 +924,19 @@
     </section>
 
     <!-- Final CTA + Second Mascot -->
+    <style>
+      .section-video-bg > .container { position: relative; z-index: 1; }
+      .section-video-bg .cta-box,
+      .section-video-bg .tech-card,
+      .section-video-bg .feature-card,
+      .section-video-bg .bento-card,
+      .section-video-bg .stat-card {
+        background: rgba(15, 13, 29, 0.38) !important;
+        backdrop-filter: none !important;
+        -webkit-backdrop-filter: none !important;
+        border-color: rgba(255, 255, 255, 0.18) !important;
+      }
+    </style>
     <section class="section section-borderless section-video-bg" style="position: relative; overflow: hidden;">
       <video
         src="assets/video/altar_loop.mp4"
@@ -934,7 +947,7 @@
         preload="metadata"
         class="section-bg-video"
         aria-hidden="true"
-        style="position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0.28; pointer-events: none; z-index: 0;"
+        style="position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0.44; pointer-events: none; z-index: 0;"
       ></video>
       <div class="container">
         <div class="cta-box cta-box-with-mascot">
