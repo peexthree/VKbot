@@ -38,67 +38,75 @@ def synthesize_chat_text(res_data: dict, target_section: str) -> str:
         return chat_text
 
     elif "iris_or_line_decoding" in res_data:
-        title_b = (
-            "👁 ОКУЛОМАНТИЯ"
-            if target_section == "oculomancy"
-            else "✋ ХИРОМАНТИЯ"
-            if target_section == "palmistry"
-            else "🌙 СОННИК"
-        )
+        headers_b = {
+            "oculomancy": ("👁 ОКУЛОМАНТИЯ", "ЗЕРКАЛО ДУШИ И ПОРТРЕТ", "СКРЫТЫЕ УЯЗВИМОСТИ", "РАСКРЫТИЕ ДАРА", "ПРАКТИКА СОНАСТРОЙКИ"),
+            "palmistry": ("✋ ХИРОМАНТИЯ", "РАЗБОР ЛИНИЙ ЛАДОНИ", "ЗОНЫ НАПРЯЖЕНИЯ И РАЗВИЛКИ", "ВЕКТОР РОСТА", "МУДРА ГАРМОНИЗАЦИИ"),
+            "dream": ("🌙 СОННИК", "РАСШИФРОВКА СИМВОЛОВ СНА", "ЧТО СКРЫВАЕТ ПОДСОЗНАНИЕ", "ГЛАВНЫЙ СМЫСЛ И СОВЕТ", "ПРАКТИКА РАБОТЫ СО СНОМ"),
+        }
+        title_b, h1, h2, h3, h4 = headers_b.get(target_section, headers_b["dream"])
         chat_text = (
             f"{title_b}\n\n"
-            f"✦ ДЕШИФРОВКА ВНЕШНИХ МАРКЕРОВ:\n{res_data.get('iris_or_line_decoding', '')}\n\n"
-            f"✦ САКРАЛЬНАЯ УЯЗВИМОСТЬ И БЛОКИ:\n{res_data.get('spiritual_vulnerability', '')}\n\n"
-            f"✦ ВЕКТОР РАСКРЫТИЯ ИНТУИЦИИ:\n{res_data.get('intuition_unlk', '')}\n\n"
-            f"✦ ПРАКТИКИ СОНАС ТРОЙКИ (МУДРЫ/РИТУАЛЫ):\n{res_data.get('daily_mudras', '')}"
+            f"✦ {h1}:\n{res_data.get('iris_or_line_decoding', '')}\n\n"
+            f"✦ {h2}:\n{res_data.get('spiritual_vulnerability', '')}\n\n"
+            f"✦ {h3}:\n{res_data.get('intuition_unlk', '')}\n\n"
+            f"✦ {h4}:\n{res_data.get('daily_mudras', '')}"
         )
         return chat_text
 
     elif "message_from_abyss" in res_data:
-        title_c = (
-            "🏺 ЕГИПЕТСКИЙ ОРАКУЛ"
-            if target_section == "egyptian_oracle"
-            else "👤 ТЕНЕВОЙ ОРАКУЛ ЛИЛИТ"
-            if target_section == "shadow_oracle"
-            else "🐾 ТОТЕМНЫЙ ПРОВОДНИК"
-            if target_section == "totem"
-            else "🧬 КАРМИЧЕСКИЙ НАВИГАТОР"
-        )
+        headers_c = {
+            "egyptian_oracle": ("🏺 ЕГИПЕТСКИЙ ОРАКУЛ", "ПОСЛАНИЕ БОГОВ ГЕЛИОПОЛЯ", "СКРЫТЫЕ РЕСУРСЫ", "ПРЕДУПРЕЖДЕНИЕ СВИТКОВ", "ЖРЕЧЕСКАЯ ПРАКТИКА"),
+            "shadow_oracle": ("👤 ТЕНЕВОЙ ОРАКУЛ ЛИЛИТ", "ВЕЩАНИЕ ТЕНЕВЫХ РУН", "СИЛА ВНУТРЕННЕЙ ТЕНИ", "САКРАЛЬНОЕ ТАБУ", "ПРАКТИКА ИНТЕГРАЦИИ ТЕНИ"),
+            "totem": ("🐾 ТОТЕМНЫЙ ПРОВОДНИК", "ТВОЙ ТОТЕМНЫЙ ЗВЕРЬ", "ПЛЮСЫ И МИНУСЫ ТОТЕМА", "ЧТО ОСЛАБЛЯЕТ ТОТЕМ", "ПОСЛАНИЕ И ПРАКТИКА СОНАСТРОЙКИ"),
+            "karma": ("🧬 КАРМИЧЕСКИЙ НАВИГАТОР", "ПРОШЛОЕ ВОПЛОЩЕНИЕ", "КАРМИЧЕСКИЙ ДОЛГ И УРОК", "КАРМИЧЕСКИЕ ЛОВУШКИ", "КЛЮЧ ОСВОБОЖДЕНИЯ"),
+        }
+        title_c, h1, h2, h3, h4 = headers_c.get(target_section, headers_c["egyptian_oracle"])
         chat_text = (
             f"{title_c}\n\n"
-            f"✦ ПОСЛАНИЕ ДРЕВНИХ СИЛ:\n{res_data.get('message_from_abyss', '')}\n\n"
-            f"✦ ИНТЕГРАЦИЯ СКРЫТЫХ ЖЕЛАНИЙ:\n{res_data.get('shadow_integration', '')}\n\n"
-            f"✦ САКРАЛЬНОЕ ТАБУ (ЗАПРЕТЫ):\n{res_data.get('sacred_taboo', '')}\n\n"
-            f"✦ ПРАКТИКА ПРИЗЫВА СИЛЫ:\n{res_data.get('astral_totem_ritual', '')}"
+            f"✦ {h1}:\n{res_data.get('message_from_abyss', '')}\n\n"
+            f"✦ {h2}:\n{res_data.get('shadow_integration', '')}\n\n"
+            f"✦ {h3}:\n{res_data.get('sacred_taboo', '')}\n\n"
+            f"✦ {h4}:\n{res_data.get('astral_totem_ritual', '')}"
         )
         return chat_text
 
     elif "macrocosm_resonance" in res_data:
-        title_d = (
-            "🧪 ЦИФРОВОЙ АЛХИМИК"
-            if target_section == "alchemist"
-            else "🌾 СЛАВЯНСКИЙ СЛОВО-ОБЕРЕГ"
-            if target_section == "charoslov"
-            else "⏱ ХРОНО-ПРОГНОЗ"
-            if target_section == "chrono"
-            else "🗺 АСТРО-КАРТОГРАФИЯ"
-        )
+        headers_d = {
+            "alchemist": ("🧪 ЦИФРОВОЙ АЛХИМИК", "ТВОЙ ПЕРВОЭЛЕМЕНТ", "ФОРМУЛА БАЛАНСА", "ПРАКТИКА ГАРМОНИЗАЦИИ", "СТАТУС БАЛАНСА"),
+            "charoslov": ("🌾 СЛАВЯНСКИЙ ЧАРОСЛОВ", "ЭНЕРГИЯ ДНЯ", "ЗАГОВОР-ОБЕРЕГ", "ОБРЯД НА СЕГОДНЯ", "ОБЕРЕЖНЫЙ СТАТУС"),
+            "chrono": ("⏱ ХРОНО-ПРОГНОЗ", "ПИКИ СИЛЫ И ВЕДЬМИНСКИЕ ЧАСЫ", "ЭЗОТЕРИЧЕСКИЙ ТАЙМ-МЕНЕДЖМЕНТ", "РИТУАЛ ПИКОВОГО ЧАСА", "СТАТУС РИТМА"),
+            "astro_geo": ("🗺 АСТРО-КАРТОГРАФИЯ", "ЭНЕРГЕТИКА МЕСТА ПО СФЕРАМ", "ВЕРДИКТ ДЛЯ ТЕБЯ", "СОНАСТРОЙКА С МЕСТОМ", "РЕЗОНАНС МЕСТА"),
+        }
+        title_d, h1, h2, h3, h4 = headers_d.get(target_section, headers_d["astro_geo"])
         chat_text = (
             f"{title_d}\n\n"
-            f"✦ РЕЗОНАНС МАКРОКОСМА:\n{res_data.get('macrocosm_resonance', '')}\n\n"
-            f"✦ ФОРМУЛА БАЛАНСА ИЛИ ЗАЩИТЫ:\n{res_data.get('balance_formula', '')}\n\n"
-            f"✦ РИТУАЛ СОНАС ТРОЙКИ:\n{res_data.get('space_alignment', '')}"
+            f"✦ {h1}:\n{res_data.get('macrocosm_resonance', '')}\n\n"
+            f"✦ {h2}:\n{res_data.get('balance_formula', '')}\n\n"
+            f"✦ {h3}:\n{res_data.get('space_alignment', '')}"
         )
         status = res_data.get("cosmic_frequency_status")
         if status:
-            chat_text += f"\n\n⚡ СТАТУС СОНАС ТРОЙКИ: {status}"
+            chat_text += f"\n\n⚡ {h4}: {status}"
         return chat_text
 
     elif "tarot_arcana_analysis" in res_data:
+        headers_e = {
+            "antitaro": ("🃏 ЧЕСТНЫЙ ВЗГЛЯД (АНТИ-ТАРО)", "КОРЕНЬ ПРОБЛЕМЫ", "ПЛАН ДЕЙСТВИЙ ПРЯМО СЕЙЧАС", "ОПОРНЫЕ ТЕЗИСЫ"),
+            "synastry": ("❤️ ПОРТРЕТ ВАШЕГО СОЮЗА", "КАРМИЧЕСКАЯ ЗАДАЧА И ЗОНЫ ТРЕНИЯ", "КАК УКРЕПИТЬ ОТНОШЕНИЯ", "НАСТРОЙКИ ДЛЯ ПАРЫ"),
+            "sex": ("🔥 ПРИРОДА ТВОЕЙ СТРАСТИ", "СКРЫТЫЕ БАРЬЕРЫ В БЛИЗОСТИ", "КАК РАСКРЫТЬ МАГНЕТИЗМ", "АФФИРМАЦИИ ПРИТЯЖЕНИЯ"),
+            "money": ("💰 ТВОЙ ДЕНЕЖНЫЙ АРХЕТИП", "ГЛАВНЫЙ ФИНАНСОВЫЙ БЛОК", "ШАГИ К РОСТУ ДОХОДА", "ФИНАНСОВЫЕ УСТАНОВКИ"),
+            "shadow": ("👹 ТВОЯ СКРЫТАЯ ТЕНЬ", "ТОЧКА ИСЦЕЛЕНИЯ", "КАК ПРЕВРАТИТЬ ТЕНЬ В СИЛУ", "АФФИРМАЦИИ ЦЕЛОСТНОСТИ"),
+            "destiny_card": ("⭐ АРХЕТИП ТВОЕЙ СУДЬБЫ", "КАРМИЧЕСКИЕ ЗАДАЧИ ЖИЗНИ", "ГЛАВНЫЕ ОРИЕНТИРЫ ПУТИ", "АФФИРМАЦИИ ПРЕДНАЗНАЧЕНИЯ"),
+            "final": ("🧭 ГЛАВНЫЙ ВЕКТОР ПУТИ", "ЧТО ОСТАВИТЬ ПОЗАДИ", "ОРИЕНТИРЫ ДВИЖЕНИЯ ВПЕРЁД", "НАПУТСТВИЯ ПУТИ"),
+        }
+        h1, h2, h3, h4 = headers_e.get(
+            target_section,
+            ("🔮 РАЗБОР АРКАНОВ", "КАРМИЧЕСКИЙ УРОК СИТУАЦИИ", "СОВЕТЫ ПО ВЫРАВНИВАНИЮ ЭНЕРГИИ", "САКРАЛЬНЫЕ АФФИРМАЦИИ"),
+        )
         chat_text = (
-            f"🔮 РАЗБОР АРКАНОВ:\n{res_data.get('tarot_arcana_analysis', '')}\n\n"
-            f"✦ КАРМИЧЕСКИЙ УРОК СИТУАЦИИ:\n{res_data.get('karmic_lesson', '')}\n\n"
-            f"✦ СОВЕТЫ ПО ВЫРАВНИВАНИЮ ЭНЕРГИИ:\n{res_data.get('energy_alignment_tips', '')}"
+            f"{h1}:\n{res_data.get('tarot_arcana_analysis', '')}\n\n"
+            f"✦ {h2}:\n{res_data.get('karmic_lesson', '')}\n\n"
+            f"✦ {h3}:\n{res_data.get('energy_alignment_tips', '')}"
         )
         da_val = res_data.get("daily_affirmations")
         if da_val:
@@ -106,7 +114,7 @@ def synthesize_chat_text(res_data: dict, target_section: str) -> str:
                 da_text = "\n".join([f"- {a}" for a in da_val])
             else:
                 da_text = str(da_val)
-            chat_text += f"\n\n✦ САКРАЛЬНЫЕ АФФИРМАЦИИ:\n{da_text}"
+            chat_text += f"\n\n✦ {h4}:\n{da_text}"
         return chat_text
 
     return res_data.get("text", "")

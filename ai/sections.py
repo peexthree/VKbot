@@ -203,7 +203,15 @@ async def generate_section(section: str, date: str, time: str, city: str, core_p
             context_info += f" Теневой Оракул Лилит выявил 3 руны теней по Юнгу: {drawn_str}."
         elif section == "totem":
             # Ответы квиза - пользовательский ввод: санитизируем и оборачиваем
-            context_info += f" Тотемный шаманский квиз. Выборы пользователя в квизе: <user_input>{sanitize_user_input(partner_date)}</user_input>."
+            quiz_answers = sanitize_user_input(partner_date)
+            totem = _get_secret_arts_logic().get_totem_animal(quiz_answers, date)
+            context_info += (
+                f" Тотемный шаманский квиз. Выборы пользователя в квизе: <user_input>{quiz_answers}</user_input>. "
+                f"ОПРЕДЕЛЁННЫЙ ТОТЕМНЫЙ ЗВЕРЬ ПОЛЬЗОВАТЕЛЯ: {totem['name']}. "
+                f"Архетип зверя: {totem['archetype']}. "
+                f"Плюсы (сильные стороны): {totem['strengths']}. "
+                f"Минусы (теневая сторона): {totem['shadows']}."
+            )
         elif section == "karma":
             context_info += f" Кармический навигатор. Выборы пользователя в кармическом квизе: <user_input>{sanitize_user_input(partner_date)}</user_input>."
         elif section == "astro_geo":
