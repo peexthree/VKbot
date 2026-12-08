@@ -1835,12 +1835,12 @@ if (savedLang !== 'ru') {
 } else {
   renderMarquee();
   renderSim('menu');
-  initPdfPreview();
   renderPersonas();
   renderServices();
   renderSpreads();
   renderLegalModals();
 }
+initPdfPreview();
 
 window.addEventListener('resize', () => {
   updateCarouselCounter('personasTrack', 'personasCounter');
