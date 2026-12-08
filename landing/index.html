@@ -27,7 +27,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="styles.css?v=20261208-3" />
+  <link rel="stylesheet" href="styles.css?v=20261208-4" />
 
   <script type="application/ld+json">
   {
@@ -615,33 +615,25 @@
             <p class="ritual-desc" data-i18n="ritual_desc">
               Нажмите на кнопку - вытянем карту из полной колоды АНТИ-ТАР. Персональный разбор по вашей дате рождения ждёт в боте.
             </p>
-            <div class="ritual-action-row">
-              <button id="drawCardBtn" type="button" class="btn btn-accent btn-lg" data-i18n="ritual_btn">Вытянуть карту</button>
-              <img
-                src="assets/mascots/mascot-fluffy-tarot.webp"
-                alt="Маскот АНТИ-ТАР с золотой картой Таро"
-                class="ritual-mascot"
-                width="220"
-                height="296"
-                loading="lazy"
-              />
-            </div>
-            <div id="ritualResult" class="ritual-result">
-              <div id="ritualCardSub" class="ritual-sub"></div>
-              <h3 id="ritualCardName"></h3>
-              <p id="ritualCardText"></p>
-              <div class="ritual-cta-wrap">
-                <a href="https://vk.ru/im/convo/-219181948" target="_blank" rel="noopener" class="btn btn-vk btn-sm">
-                  <img src="assets/icons/vk-portal.svg" alt="" aria-hidden="true" width="32" height="32" class="btn-icon" />
-                  <span data-i18n="ritual_continue_vk">Полный разбор в VK</span>
-                </a>
-                <a href="https://t.me/ANTITAR_BOT" target="_blank" rel="noopener" class="btn btn-tg btn-sm">
-                  <img src="assets/icons/tg-portal.svg" alt="" aria-hidden="true" width="32" height="32" class="btn-icon" />
-                  <span data-i18n="ritual_continue_tg">Полный разбор в Telegram</span>
-                </a>
+            <div class="ritual-action-frame" id="ritualActionFrame">
+              <div class="ritual-action-row">
+                <button id="drawCardBtn" type="button" class="btn btn-accent btn-lg" data-i18n="ritual_btn">Вытянуть карту</button>
+              </div>
+              <div id="ritualResult" class="ritual-result">
+                <div id="ritualCardSub" class="ritual-sub"></div>
+                <h3 id="ritualCardName"></h3>
+                <p id="ritualCardText"></p>
               </div>
             </div>
           </div>
+          <img
+            src="assets/mascots/mascot-fluffy-tarot.webp"
+            alt="Маскот АНТИ-ТАР с золотой картой Таро"
+            class="ritual-mascot"
+            width="220"
+            height="296"
+            loading="lazy"
+          />
         </div>
       </div>
     </section>
