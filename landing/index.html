@@ -27,7 +27,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="styles.css?v=20261208-6" />
+  <link rel="stylesheet" href="styles.css?v=20261208-7" />
 
   <script type="application/ld+json">
   {
@@ -125,14 +125,19 @@
           <button type="button" class="lang-btn active" data-lang="ru">RU</button>
           <button type="button" class="lang-btn" data-lang="en">EN</button>
         </div>
-        <a href="https://t.me/ANTITAR_BOT" target="_blank" rel="noopener" class="btn btn-tg btn-sm">
-          <img src="assets/icons/tg-portal.svg" alt="" aria-hidden="true" width="28" height="28" class="btn-icon" />
-          <span data-i18n="btn_start_tg">Telegram</span>
-        </a>
-        <a href="https://vk.ru/im/convo/-219181948" target="_blank" rel="noopener" class="btn btn-vk btn-sm">
-          <img src="assets/icons/vk-portal.svg" alt="" aria-hidden="true" width="28" height="28" class="btn-icon" />
-          <span data-i18n="btn_start_vk">VK</span>
-        </a>
+        <div class="portal-cta portal-cta--sm" role="group" aria-label="Открыть АНТИ-ТАР">
+          <div class="portal-cta__inner">
+            <a href="https://vk.ru/im/convo/-219181948" target="_blank" rel="noopener" class="portal-cta__half portal-cta__half--vk">
+              <img src="assets/icons/vk-portal.svg" alt="" aria-hidden="true" width="20" height="20" class="portal-cta__icon" />
+              <span data-i18n="btn_start_vk">VK</span>
+            </a>
+            <span class="portal-cta__sep" aria-hidden="true"><span class="portal-cta__star">✦</span></span>
+            <a href="https://t.me/ANTITAR_BOT" target="_blank" rel="noopener" class="portal-cta__half portal-cta__half--tg">
+              <img src="assets/icons/tg-portal.svg" alt="" aria-hidden="true" width="20" height="20" class="portal-cta__icon" />
+              <span data-i18n="btn_start_tg">Telegram</span>
+            </a>
+          </div>
+        </div>
         <button type="button" id="mobileMenuBtn" class="mobile-menu-btn" aria-label="Открыть меню" aria-expanded="false" aria-controls="mobileNav">☰</button>
       </div>
     </div>
@@ -146,14 +151,19 @@
     <a href="#pricing" data-i18n="nav_pricing">Тарифы</a>
     <a href="#faq" data-i18n="nav_faq">FAQ</a>
     <div class="mobile-nav-ctas">
-      <a href="https://vk.ru/im/convo/-219181948" target="_blank" rel="noopener" class="btn btn-vk">
-        <img src="assets/icons/vk-portal.svg" alt="" aria-hidden="true" width="34" height="34" class="btn-icon" />
-        <span data-i18n="cta_vk_bot">Попробовать в VK</span>
-      </a>
-      <a href="https://t.me/ANTITAR_BOT" target="_blank" rel="noopener" class="btn btn-tg">
-        <img src="assets/icons/tg-portal.svg" alt="" aria-hidden="true" width="34" height="34" class="btn-icon" />
-        <span data-i18n="cta_tg_bot">Попробовать в Telegram</span>
-      </a>
+      <div class="portal-cta portal-cta--lg" role="group" aria-label="Открыть АНТИ-ТАР">
+        <div class="portal-cta__inner">
+          <a href="https://vk.ru/im/convo/-219181948" target="_blank" rel="noopener" class="portal-cta__half portal-cta__half--vk">
+            <img src="assets/icons/vk-portal.svg" alt="" aria-hidden="true" width="24" height="24" class="portal-cta__icon" />
+            <span data-i18n="btn_start_vk">VK</span>
+          </a>
+          <span class="portal-cta__sep" aria-hidden="true"><span class="portal-cta__star">✦</span></span>
+          <a href="https://t.me/ANTITAR_BOT" target="_blank" rel="noopener" class="portal-cta__half portal-cta__half--tg">
+            <img src="assets/icons/tg-portal.svg" alt="" aria-hidden="true" width="24" height="24" class="portal-cta__icon" />
+            <span data-i18n="btn_start_tg">Telegram</span>
+          </a>
+        </div>
+      </div>
     </div>
   </nav>
 
@@ -173,14 +183,19 @@
             Персональные расклады Таро, сканер ладони и глаз по фото и PDF-отчёты за 15 секунд - в одном чате без спама.
           </p>
           <div class="hero-cta">
-            <a href="https://vk.ru/im/convo/-219181948" target="_blank" rel="noopener" class="btn btn-vk hero-btn-main">
-              <img src="assets/icons/vk-portal.svg" alt="" aria-hidden="true" width="36" height="36" class="btn-icon" />
-              <span data-i18n="cta_vk_bot">Попробовать в VK</span>
-            </a>
-            <a href="https://t.me/ANTITAR_BOT" target="_blank" rel="noopener" class="btn btn-tg hero-btn-sec">
-              <img src="assets/icons/tg-portal.svg" alt="" aria-hidden="true" width="36" height="36" class="btn-icon" />
-              <span data-i18n="cta_tg_bot">Попробовать в Telegram</span>
-            </a>
+            <div class="portal-cta portal-cta--lg" role="group" aria-label="Открыть АНТИ-ТАР в VK или Telegram">
+              <div class="portal-cta__inner">
+                <a href="https://vk.ru/im/convo/-219181948" target="_blank" rel="noopener" class="portal-cta__half portal-cta__half--vk">
+                  <img src="assets/icons/vk-portal.svg" alt="" aria-hidden="true" width="26" height="26" class="portal-cta__icon" />
+                  <span data-i18n="cta_vk_bot">Открыть в VK</span>
+                </a>
+                <span class="portal-cta__sep" aria-hidden="true"><span class="portal-cta__star">✦</span></span>
+                <a href="https://t.me/ANTITAR_BOT" target="_blank" rel="noopener" class="portal-cta__half portal-cta__half--tg">
+                  <img src="assets/icons/tg-portal.svg" alt="" aria-hidden="true" width="26" height="26" class="portal-cta__icon" />
+                  <span data-i18n="cta_tg_bot">Открыть в Telegram</span>
+                </a>
+              </div>
+            </div>
           </div>
 
           <div class="hero-trust-bar">
@@ -691,14 +706,19 @@
               <li data-i18n="t1_f3">Разовый платёж без подписок и автосписаний</li>
             </ul>
             <div class="price-actions">
-              <a href="https://t.me/ANTITAR_BOT" target="_blank" rel="noopener" class="btn btn-tg price-cta-main">
-                <img src="assets/icons/tg-portal.svg" alt="" aria-hidden="true" width="24" height="24" class="btn-icon" />
-                <span data-i18n="t_btn_tg">Купить в Telegram</span>
-              </a>
-              <a href="https://vk.ru/im/convo/-219181948" target="_blank" rel="noopener" class="btn btn-vk price-cta-sec">
-                <img src="assets/icons/vk-portal.svg" alt="" aria-hidden="true" width="24" height="24" class="btn-icon" />
-                <span data-i18n="t_btn_vk">В VK</span>
-              </a>
+              <div class="portal-cta portal-cta--card" role="group" aria-label="Купить в VK или Telegram">
+                <div class="portal-cta__inner">
+                  <a href="https://vk.ru/im/convo/-219181948" target="_blank" rel="noopener" class="portal-cta__half portal-cta__half--vk">
+                    <img src="assets/icons/vk-portal.svg" alt="" aria-hidden="true" width="22" height="22" class="portal-cta__icon" />
+                    <span data-i18n="t_btn_vk">В VK</span>
+                  </a>
+                  <span class="portal-cta__sep" aria-hidden="true"><span class="portal-cta__star">✦</span></span>
+                  <a href="https://t.me/ANTITAR_BOT" target="_blank" rel="noopener" class="portal-cta__half portal-cta__half--tg">
+                    <img src="assets/icons/tg-portal.svg" alt="" aria-hidden="true" width="22" height="22" class="portal-cta__icon" />
+                    <span data-i18n="t_btn_tg">В Telegram</span>
+                  </a>
+                </div>
+              </div>
             </div>
           </article>
 
@@ -730,14 +750,19 @@
               <li data-i18n="t2_f3">Глубокая память по тегам в VK и Telegram</li>
             </ul>
             <div class="price-actions">
-              <a href="https://t.me/ANTITAR_BOT" target="_blank" rel="noopener" class="btn btn-tg price-cta-main">
-                <img src="assets/icons/tg-portal.svg" alt="" aria-hidden="true" width="24" height="24" class="btn-icon" />
-                <span data-i18n="t_btn_tg">Открыть в Telegram</span>
-              </a>
-              <a href="https://vk.ru/im/convo/-219181948" target="_blank" rel="noopener" class="btn btn-vk price-cta-sec">
-                <img src="assets/icons/vk-portal.svg" alt="" aria-hidden="true" width="24" height="24" class="btn-icon" />
-                <span data-i18n="t_btn_vk">В VK</span>
-              </a>
+              <div class="portal-cta portal-cta--card" role="group" aria-label="Открыть в VK или Telegram">
+                <div class="portal-cta__inner">
+                  <a href="https://vk.ru/im/convo/-219181948" target="_blank" rel="noopener" class="portal-cta__half portal-cta__half--vk">
+                    <img src="assets/icons/vk-portal.svg" alt="" aria-hidden="true" width="22" height="22" class="portal-cta__icon" />
+                    <span data-i18n="t_btn_vk">В VK</span>
+                  </a>
+                  <span class="portal-cta__sep" aria-hidden="true"><span class="portal-cta__star">✦</span></span>
+                  <a href="https://t.me/ANTITAR_BOT" target="_blank" rel="noopener" class="portal-cta__half portal-cta__half--tg">
+                    <img src="assets/icons/tg-portal.svg" alt="" aria-hidden="true" width="22" height="22" class="portal-cta__icon" />
+                    <span data-i18n="t_btn_tg">В Telegram</span>
+                  </a>
+                </div>
+              </div>
             </div>
           </article>
 
@@ -770,14 +795,19 @@
               <li data-i18n="t3_f3">Вечный доступ к Полной Натальной Карте</li>
             </ul>
             <div class="price-actions">
-              <a href="https://t.me/ANTITAR_BOT" target="_blank" rel="noopener" class="btn btn-accent price-cta-main price-cta-vip">
-                <img src="assets/icons/tg-portal.svg" alt="" aria-hidden="true" width="24" height="24" class="btn-icon" />
-                <span data-i18n="t_btn_tg_vip">Активировать VIP в TG</span>
-              </a>
-              <a href="https://vk.ru/im/convo/-219181948" target="_blank" rel="noopener" class="btn btn-vk price-cta-sec">
-                <img src="assets/icons/vk-portal.svg" alt="" aria-hidden="true" width="24" height="24" class="btn-icon" />
-                <span data-i18n="t_btn_vk">В VK</span>
-              </a>
+              <div class="portal-cta portal-cta--card portal-cta--vip" role="group" aria-label="Активировать VIP в VK или Telegram">
+                <div class="portal-cta__inner">
+                  <a href="https://vk.ru/im/convo/-219181948" target="_blank" rel="noopener" class="portal-cta__half portal-cta__half--vk">
+                    <img src="assets/icons/vk-portal.svg" alt="" aria-hidden="true" width="22" height="22" class="portal-cta__icon" />
+                    <span data-i18n="t_btn_vk">VIP в VK</span>
+                  </a>
+                  <span class="portal-cta__sep" aria-hidden="true"><span class="portal-cta__star">✦</span></span>
+                  <a href="https://t.me/ANTITAR_BOT" target="_blank" rel="noopener" class="portal-cta__half portal-cta__half--tg">
+                    <img src="assets/icons/tg-portal.svg" alt="" aria-hidden="true" width="22" height="22" class="portal-cta__icon" />
+                    <span data-i18n="t_btn_tg_vip">VIP в Telegram</span>
+                  </a>
+                </div>
+              </div>
             </div>
           </article>
         </div>
@@ -791,14 +821,19 @@
             </div>
           </div>
           <div class="free-entry-actions">
-            <a href="https://vk.ru/im/convo/-219181948" target="_blank" rel="noopener" class="btn btn-vk btn-sm">
-              <img src="assets/icons/vk-portal.svg" alt="" aria-hidden="true" width="24" height="24" class="btn-icon" />
-              <span data-i18n="free_banner_vk">Забрать в VK</span>
-            </a>
-            <a href="https://t.me/ANTITAR_BOT" target="_blank" rel="noopener" class="btn btn-tg btn-sm">
-              <img src="assets/icons/tg-portal.svg" alt="" aria-hidden="true" width="24" height="24" class="btn-icon" />
-              <span data-i18n="free_banner_tg">Забрать в TG</span>
-            </a>
+            <div class="portal-cta portal-cta--sm" role="group" aria-label="Забрать 50 энергии в VK или Telegram">
+              <div class="portal-cta__inner">
+                <a href="https://vk.ru/im/convo/-219181948" target="_blank" rel="noopener" class="portal-cta__half portal-cta__half--vk">
+                  <img src="assets/icons/vk-portal.svg" alt="" aria-hidden="true" width="20" height="20" class="portal-cta__icon" />
+                  <span data-i18n="free_banner_vk">Забрать в VK</span>
+                </a>
+                <span class="portal-cta__sep" aria-hidden="true"><span class="portal-cta__star">✦</span></span>
+                <a href="https://t.me/ANTITAR_BOT" target="_blank" rel="noopener" class="portal-cta__half portal-cta__half--tg">
+                  <img src="assets/icons/tg-portal.svg" alt="" aria-hidden="true" width="20" height="20" class="portal-cta__icon" />
+                  <span data-i18n="free_banner_tg">Забрать в TG</span>
+                </a>
+              </div>
+            </div>
           </div>
         </div>
       </div>
@@ -863,8 +898,13 @@
                 data-i18n-placeholder="promo_placeholder"
                 aria-label="Шифр или промокод"
               />
-              <button type="submit" id="landingPromoTgBtn" class="btn btn-tg btn-sm" data-i18n="promo_btn_tg">Активировать в TG</button>
-              <button type="button" id="landingPromoVkBtn" class="btn btn-vk btn-sm" data-i18n="promo_btn_vk">Для VK</button>
+              <div class="portal-cta portal-cta--sm" role="group" aria-label="Активировать промокод">
+                <div class="portal-cta__inner">
+                  <button type="button" id="landingPromoVkBtn" class="portal-cta__half portal-cta__half--vk" data-i18n="promo_btn_vk">Для VK</button>
+                  <span class="portal-cta__sep" aria-hidden="true"><span class="portal-cta__star">✦</span></span>
+                  <button type="submit" id="landingPromoTgBtn" class="portal-cta__half portal-cta__half--tg" data-i18n="promo_btn_tg">Активировать в TG</button>
+                </div>
+              </div>
             </form>
             <div id="landingPromoStatus" class="promo-entry-status" role="status" aria-live="polite"></div>
           </div>
@@ -880,14 +920,19 @@
             <h2 data-i18n="cta_title">Готовы заглянуть за занавес?</h2>
             <p data-i18n="cta_desc">Запустите АНТИ-ТАР в VK или Telegram — 50 ✨, 3 наставника и Карта Дня уже ждут внутри.</p>
             <div class="cta-actions">
-              <a href="https://vk.ru/im/convo/-219181948" target="_blank" rel="noopener" class="btn btn-vk btn-lg">
-                <img src="assets/icons/vk-portal.svg" alt="" aria-hidden="true" width="36" height="36" class="btn-icon" />
-                <span data-i18n="cta_final_vk">Забрать 50 ✨ в VK</span>
-              </a>
-              <a href="https://t.me/ANTITAR_BOT" target="_blank" rel="noopener" class="btn btn-tg btn-lg">
-                <img src="assets/icons/tg-portal.svg" alt="" aria-hidden="true" width="36" height="36" class="btn-icon" />
-                <span data-i18n="cta_final_tg">Забрать 50 ✨ в Telegram</span>
-              </a>
+              <div class="portal-cta portal-cta--lg portal-cta--vip" role="group" aria-label="Забрать 50 энергии в VK или Telegram">
+                <div class="portal-cta__inner">
+                  <a href="https://vk.ru/im/convo/-219181948" target="_blank" rel="noopener" class="portal-cta__half portal-cta__half--vk">
+                    <img src="assets/icons/vk-portal.svg" alt="" aria-hidden="true" width="26" height="26" class="portal-cta__icon" />
+                    <span data-i18n="cta_final_vk">50 ✨ в VK</span>
+                  </a>
+                  <span class="portal-cta__sep" aria-hidden="true"><span class="portal-cta__star">✦</span></span>
+                  <a href="https://t.me/ANTITAR_BOT" target="_blank" rel="noopener" class="portal-cta__half portal-cta__half--tg">
+                    <img src="assets/icons/tg-portal.svg" alt="" aria-hidden="true" width="26" height="26" class="portal-cta__icon" />
+                    <span data-i18n="cta_final_tg">50 ✨ в Telegram</span>
+                  </a>
+                </div>
+              </div>
             </div>
           </div>
           <div class="cta-mascot-wrap">
