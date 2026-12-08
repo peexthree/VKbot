@@ -22,6 +22,10 @@ STORY_PACK = [
     ("07_story_palm_reading.jpg", "Хиромантия по фото"),
     ("08_story_money_code.jpg", "Финансовый код Калиостро"),
     ("09_story_moon_ritual.jpg", "Ритуал: Карта Дня"),
+    ("10_story_missing_dog.jpg", "Мандела: Куда пропала собака?"),
+    ("11_story_eye_reading.jpg", "Окуломантия по фото глаз"),
+    ("12_story_natal_chart.jpg", "Натальная карта: Код судьбы"),
+    ("13_story_matrix_destiny.jpg", "Матрица Судьбы"),
 ]
 STORY_CDN_BASE = "https://antitar.ru/assets/ig-stories/pack2"
 
