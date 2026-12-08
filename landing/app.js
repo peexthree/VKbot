@@ -671,7 +671,8 @@ const I18N = {
     tech_c3_d: 'Курс 10 ✨ = 1 ₽. Энергия списывается строго после того, как ИИ успешно выдал ответ.',
     tech_c4_t: 'PDF-отчёты и Гримуар',
     tech_c4_d: 'Глубокие разборы (до 20 Арканов) сохраняются в оформленный PDF-документ прямо в чат.',
-    pdf_label: 'Пример PDF-отчёта · VIP 20 Арканов',
+    pdf_label: 'Пример PDF-отчёта · «Наше Будущее»',
+    pdf_watch_video: 'Смотреть видео расклада в телефоне',
     examples_kicker: 'Один вопрос — 3 стиля ответа',
     examples_title: 'Один вопрос - три разных характера',
     examples_sub: 'Выбирайте наставника под настроение: от тёплой поддержки до жёсткого разбора.',
@@ -831,7 +832,8 @@ const I18N = {
     tech_c3_d: 'Rate 10 ✨ = 1 ₽. Energy is deducted strictly after the AI delivers a reply.',
     tech_c4_t: 'PDF Reports & Grimoire',
     tech_c4_d: 'Deep spreads (up to 20 Arcana) export directly to chat as polished PDF files.',
-    pdf_label: 'Sample PDF Report · VIP 20 Arcana',
+    pdf_label: 'Sample PDF Report · «Our Future»',
+    pdf_watch_video: 'Watch spread video in phone',
     examples_kicker: 'One question — 3 styles',
     examples_title: 'One question - three distinct personalities',
     examples_sub: 'Pick a mentor for your mood: from warm support to unfiltered reality checks.',
@@ -1038,6 +1040,8 @@ const CAT_LABELS = {
 const SIM_STATES = {
   menu: {
     img: 'assets/ui/ghost-menu-screen.jpg',
+    video: 'assets/ui/grimoire-demo.webm',
+    poster: 'assets/ui/ghost-menu-screen.jpg',
     title_ru: 'Главное меню · Баланс: 50 ✨',
     title_en: 'Main Menu · Balance: 50 ✨',
     text_ru: 'Активный наставник: Олеся Ивонченко. Нажми любую кнопку ниже - это же сообщение мгновенно перерисуется без спама в ленте.',
@@ -1073,16 +1077,18 @@ const SIM_STATES = {
     tags_en: ['Privacy: Photo deleted', 'Engine: Vision AI'],
   },
   pdf: {
-    img: 'assets/ui/pdf-preview-mockup.webp',
-    title_ru: 'PDF-отчёт «20 Арканов» сформирован',
-    title_en: 'PDF Report «20 Arcana» Generated',
-    text_ru: 'Готовый 8-страничный разбор с картами, позициями и советами наставника отправлен в чат одним файлом.',
-    text_en: 'Polished 8-page spread report with card artwork and mentor guidance delivered directly as a PDF file.',
+    img: 'assets/ui/pdf-sample-1.jpg',
+    video: 'assets/ui/pdf-spread-demo.webm',
+    poster: 'assets/ui/pdf-sample-1.jpg',
+    title_ru: 'PDF-отчёт «Наше Будущее» сформирован',
+    title_en: 'PDF Report «Our Future» Generated',
+    text_ru: 'Готовый 5-страничный разбор с картами, позициями и советами Дельфийской Пифии отправлен в чат одним файлом.',
+    text_en: 'Polished 5-page spread report with card artwork and Pythia guidance delivered directly as a PDF file.',
     status: 'GHOST UI · PDF',
     log_ru: 'PDF прикреплён в это же окно без спама',
     log_en: 'PDF attached inside the same window',
-    tags_ru: ['Формат: PDF A4', 'Гримуар: +3 карты'],
-    tags_en: ['Format: PDF A4', 'Grimoire: +3 cards'],
+    tags_ru: ['Формат: PDF A4', 'Страниц: 5'],
+    tags_en: ['Format: PDF A4', 'Pages: 5'],
   },
   easter: {
     img: 'assets/cards/0.webp',
@@ -1125,12 +1131,23 @@ function renderSim(key) {
   const msgCard = document.getElementById('simMsgCard');
   const morphBar = document.getElementById('ghostMorphBar');
 
-  const isVideoMode = key === 'menu' && Boolean(simVideo);
+  const isVideoMode = Boolean(state.video && simVideo);
   if (phoneScreen) {
     phoneScreen.classList.toggle('is-video-mode', isVideoMode);
   }
   if (simVideo) {
     if (isVideoMode) {
+      if (simVideo.dataset.src !== state.video) {
+        simVideo.dataset.src = state.video;
+        simVideo.poster = state.poster || state.img;
+        const srcEl = simVideo.querySelector('source');
+        if (srcEl) {
+          srcEl.src = state.video;
+        } else {
+          simVideo.src = state.video;
+        }
+        simVideo.load();
+      }
       simVideo.play().catch(() => {});
     } else {
       simVideo.pause();
@@ -1785,7 +1802,7 @@ document.querySelectorAll('[data-sim]').forEach((btn) => {
       simMenuTapCount = 0;
     }
     renderSim(target);
-    if (target === 'menu') {
+    if (target === 'menu' || target === 'pdf') {
       setPhoneDockOpen(false);
     }
   });
@@ -1818,6 +1835,7 @@ if (savedLang !== 'ru') {
 } else {
   renderMarquee();
   renderSim('menu');
+  initPdfPreview();
   renderPersonas();
   renderServices();
   renderSpreads();
@@ -2049,5 +2067,64 @@ if (heroCanvas && !window.matchMedia('(prefers-reduced-motion: reduce)').matches
       heroIo.observe(heroSection);
     }
     rafId = requestAnimationFrame(drawParticles);
+  }
+}
+
+function initPdfPreview() {
+  const mainImg = document.getElementById('pdfPreviewMain');
+  const counterEl = document.getElementById('pdfPreviewCounter');
+  const thumbsWrap = document.getElementById('pdfPreviewThumbs');
+  const prevBtn = document.getElementById('pdfPrevBtn');
+  const nextBtn = document.getElementById('pdfNextBtn');
+  const watchBtn = document.getElementById('pdfWatchVideoBtn');
+  if (!mainImg || !thumbsWrap) return;
+
+  const pages = [
+    { src: 'assets/ui/pdf-sample-1.jpg', alt_ru: 'Пример PDF-отчёта «Наше Будущее» — страница 1 из 5 (Обложка)', alt_en: 'Sample PDF Report «Our Future» — page 1 of 5 (Cover)' },
+    { src: 'assets/ui/pdf-sample-2.jpg', alt_ru: 'Пример PDF-отчёта «Наше Будущее» — страница 2 из 5 (Карта расклада)', alt_en: 'Sample PDF Report «Our Future» — page 2 of 5 (Spread Map)' },
+    { src: 'assets/ui/pdf-sample-3.jpg', alt_ru: 'Пример PDF-отчёта «Наше Будущее» — страница 3 из 5 (Толкование 1–3)', alt_en: 'Sample PDF Report «Our Future» — page 3 of 5 (Interpretation 1–3)' },
+    { src: 'assets/ui/pdf-sample-4.jpg', alt_ru: 'Пример PDF-отчёта «Наше Будущее» — страница 4 из 5 (Толкование 4–8)', alt_en: 'Sample PDF Report «Our Future» — page 4 of 5 (Interpretation 4–8)' },
+    { src: 'assets/ui/pdf-sample-5.jpg', alt_ru: 'Пример PDF-отчёта «Наше Будущее» — страница 5 из 5 (Завершение ритуала)', alt_en: 'Sample PDF Report «Our Future» — page 5 of 5 (Ritual Finale)' },
+  ];
+
+  let currentPage = 0;
+  const thumbBtns = Array.from(thumbsWrap.querySelectorAll('[data-pdf-page]'));
+
+  const setPage = (idx) => {
+    currentPage = (idx + pages.length) % pages.length;
+    const item = pages[currentPage];
+    mainImg.src = item.src;
+    mainImg.alt = currentLang === 'ru' ? item.alt_ru : item.alt_en;
+    if (counterEl) {
+      counterEl.textContent = `${currentPage + 1} / ${pages.length}`;
+    }
+    thumbBtns.forEach((btn, i) => {
+      const active = i === currentPage;
+      btn.classList.toggle('is-active', active);
+      btn.setAttribute('aria-selected', String(active));
+    });
+  };
+
+  thumbBtns.forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const idx = Number(btn.dataset.pdfPage || 0);
+      setPage(idx);
+    });
+  });
+
+  if (prevBtn) prevBtn.addEventListener('click', () => setPage(currentPage - 1));
+  if (nextBtn) nextBtn.addEventListener('click', () => setPage(currentPage + 1));
+
+  if (watchBtn) {
+    watchBtn.addEventListener('click', () => {
+      const demoEl = document.getElementById('demo');
+      if (demoEl) {
+        demoEl.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      }
+      renderSim('pdf');
+      if (typeof setPhoneDockOpen === 'function') {
+        setPhoneDockOpen(false);
+      }
+    });
   }
 }
