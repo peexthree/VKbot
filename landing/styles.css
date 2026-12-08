@@ -2580,13 +2580,43 @@ main > .section:nth-of-type(even) {
   align-items: center;
 }
 
-.cta-mascot {
-  width: 310px;
+.cta-mascot-frame {
+  position: relative;
+  width: 380px;
   max-width: 100%;
-  height: auto;
+  aspect-ratio: 1 / 1;
+  border-radius: 24px;
+  overflow: hidden;
+  padding: 12px 0 0;
+  background:
+    radial-gradient(circle at 50% 42%, rgba(139, 92, 246, 0.34), rgba(30, 24, 58, 0.88) 62%, rgba(14, 11, 28, 0.98) 100%),
+    radial-gradient(circle at 50% 85%, rgba(235, 193, 108, 0.18), transparent 60%);
+  border: 1.5px solid rgba(235, 193, 108, 0.42);
+  box-shadow:
+    0 24px 54px rgba(0, 0, 0, 0.65),
+    0 0 36px rgba(139, 92, 246, 0.24),
+    inset 0 1px 0 rgba(255, 236, 179, 0.35);
+}
+
+.cta-mascot-frame::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  box-shadow:
+    inset 0 0 0 6px rgba(18, 15, 34, 0.45),
+    inset 0 0 0 7px rgba(235, 193, 108, 0.22),
+    inset 0 0 28px rgba(11, 9, 22, 0.78);
+}
+
+.cta-mascot {
+  display: block;
+  width: 100%;
+  height: 100%;
   object-fit: contain;
-  filter: drop-shadow(0 26px 48px rgba(0, 0, 0, 0.72)) drop-shadow(0 0 32px rgba(56, 189, 248, 0.28));
-  animation: mascotFloat 6s ease-in-out infinite reverse;
+  object-position: center bottom;
+  filter: drop-shadow(0 14px 28px rgba(0, 0, 0, 0.55));
 }
 
 .footer {
@@ -2959,8 +2989,8 @@ main > .section:nth-of-type(even) {
     padding: 28px 22px;
     text-align: center;
   }
-  .cta-mascot {
-    width: 230px;
+  .cta-mascot-frame {
+    width: 280px;
   }
   .cta-actions {
     width: 100%;
@@ -3008,8 +3038,8 @@ main > .section:nth-of-type(even) {
     padding: 26px 18px;
     gap: 24px;
   }
-  .cta-mascot {
-    width: 200px;
+  .cta-mascot-frame {
+    width: 250px;
   }
 }
 
