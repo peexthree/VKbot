@@ -36,7 +36,7 @@ def _is_admin(tg_id: int) -> bool:
 def _ig_kb(cfg: dict) -> InlineKeyboardMarkup:
     auto_label = "🟢 Автоответы: ВКЛ" if cfg["enabled"] else "🔴 Автоответы: ВЫКЛ"
     dm_label = "🟢 Авто-Директ: ВКЛ" if cfg["dm_enabled"] else "🔴 Авто-Директ: ВЫКЛ"
-    stories_label = "🟢 Авто-сторис (18:00): ВКЛ" if cfg["stories_auto"] else "🔴 Авто-сторис: ВЫКЛ"
+    stories_label = "🟢 Авто-сторис (10:00): ВКЛ" if cfg["stories_auto"] else "🔴 Авто-сторис: ВЫКЛ"
     persona_label = f"🎭 Стиль: {_PERSONA_LABELS.get(cfg['persona'], cfg['persona'])}"
     return InlineKeyboardMarkup(
         inline_keyboard=[
@@ -98,7 +98,7 @@ async def _render_ig_dashboard(call: CallbackQuery) -> None:
         f"\n⚙️ <b>Настройки (без расхода Gemini):</b>\n"
         f"• Автоответчик (раз в 5 мин): <b>{'ВКЛ' if cfg['enabled'] else 'ВЫКЛ'}</b>\n"
         f"• Авто-Директ по триггерам: <b>{'ВКЛ' if cfg['dm_enabled'] else 'ВЫКЛ'}</b>\n"
-        f"• Авто-сторис (18:00 МСК): <b>{'ВКЛ' if cfg['stories_auto'] else 'ВЫКЛ'}</b>\n"
+        f"• Авто-сторис (10:00 МСК): <b>{'ВКЛ' if cfg['stories_auto'] else 'ВЫКЛ'}</b>\n"
         f"• Очередь сторис: <b>{idx}/{len(STORY_PACK)}</b> (след.: <i>{html.escape(next_story)}</i>)\n"
         f"• Персонаж ответов: <b>{_PERSONA_LABELS.get(cfg['persona'], cfg['persona'])}</b>"
     )

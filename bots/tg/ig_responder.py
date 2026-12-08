@@ -358,13 +358,13 @@ async def publish_next_scheduled_story(force: bool = False) -> dict[str, Any]:
 
 
 def register_ig_responder_job(scheduler: AsyncIOScheduler) -> Optional[object]:
-    """Регистрирует 5-минутный крон автоответчика и ежедневный крон сторис (18:00 MSK / 15:00 UTC)."""
+    """Регистрирует 5-минутный крон автоответчика и ежедневный утренний крон сторис (10:00 MSK / 07:00 UTC)."""
     if not os.getenv("IG_ACCESS_TOKEN") or not os.getenv("IG_USER_ID"):
         logger.info("IG responder skipped: IG_ACCESS_TOKEN or IG_USER_ID not set")
         return None
     scheduler.add_job(
         publish_next_scheduled_story,
-        trigger=CronTrigger(hour=15, minute=0, timezone=datetime.timezone.utc),
+        trigger=CronTrigger(hour=7, minute=0, timezone=datetime.timezone.utc),
         id="tg_ig_daily_story",
         replace_existing=True,
         max_instances=1,
