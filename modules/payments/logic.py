@@ -1558,6 +1558,7 @@ async def execute_generation(
                                 user_name=u_n,
                                 birth_info=b_i,
                                 section_name="СОННИК",
+                                section_key="dream",
                                 text_content=txt,
                                 output_filename=pdf_name,
                                 card_id="uslugi/dream",
