@@ -8,9 +8,11 @@ from aiogram.types import CallbackQuery, InlineKeyboardButton, InlineKeyboardMar
 
 from bots.tg.ig_responder import (
     PERSONA_MODES,
+    STORY_PACK,
     fetch_ig_dashboard,
     get_ig_settings,
     poll_instagram_comments,
+    publish_next_scheduled_story,
     set_ig_setting,
 )
 from bots.tg.ui import ghost_edit
@@ -34,6 +36,7 @@ def _is_admin(tg_id: int) -> bool:
 def _ig_kb(cfg: dict) -> InlineKeyboardMarkup:
     auto_label = "🟢 Автоответы: ВКЛ" if cfg["enabled"] else "🔴 Автоответы: ВЫКЛ"
     dm_label = "🟢 Авто-Директ: ВКЛ" if cfg["dm_enabled"] else "🔴 Авто-Директ: ВЫКЛ"
+    stories_label = "🟢 Авто-сторис (18:00): ВКЛ" if cfg["stories_auto"] else "🔴 Авто-сторис: ВЫКЛ"
     persona_label = f"🎭 Стиль: {_PERSONA_LABELS.get(cfg['persona'], cfg['persona'])}"
     return InlineKeyboardMarkup(
         inline_keyboard=[
@@ -41,12 +44,18 @@ def _ig_kb(cfg: dict) -> InlineKeyboardMarkup:
                 InlineKeyboardButton(text=auto_label, callback_data="tg_adm:ig_toggle_auto"),
                 InlineKeyboardButton(text=dm_label, callback_data="tg_adm:ig_toggle_dm"),
             ],
-            [InlineKeyboardButton(text=persona_label, callback_data="tg_adm:ig_cycle_persona")],
             [
-                InlineKeyboardButton(text="⚡ Проверить сейчас", callback_data="tg_adm:ig_run_now"),
-                InlineKeyboardButton(text="🔄 Обновить", callback_data="tg_adm:ig"),
+                InlineKeyboardButton(text=stories_label, callback_data="tg_adm:ig_toggle_stories"),
+                InlineKeyboardButton(text=persona_label, callback_data="tg_adm:ig_cycle_persona"),
             ],
-            [InlineKeyboardButton(text="⬅️ В админ-панель", callback_data="tg_adm:home")],
+            [
+                InlineKeyboardButton(text="📤 Выложить сторис", callback_data="tg_adm:ig_post_story"),
+                InlineKeyboardButton(text="⚡ Проверить комменты", callback_data="tg_adm:ig_run_now"),
+            ],
+            [
+                InlineKeyboardButton(text="🔄 Обновить", callback_data="tg_adm:ig"),
+                InlineKeyboardButton(text="⬅️ В админ-панель", callback_data="tg_adm:home"),
+            ],
         ]
     )
 
@@ -83,10 +92,14 @@ async def _render_ig_dashboard(call: CallbackQuery) -> None:
     else:
         lines.append(f"⚠️ <i>{html.escape(data.get('error', 'Ошибка подключения'))}</i>")
 
+    idx = cfg["story_idx"]
+    next_story = STORY_PACK[idx][1] if idx < len(STORY_PACK) else "Очередь завершена"
     lines.append(
         f"\n⚙️ <b>Настройки (без расхода Gemini):</b>\n"
         f"• Автоответчик (раз в 5 мин): <b>{'ВКЛ' if cfg['enabled'] else 'ВЫКЛ'}</b>\n"
         f"• Авто-Директ по триггерам: <b>{'ВКЛ' if cfg['dm_enabled'] else 'ВЫКЛ'}</b>\n"
+        f"• Авто-сторис (18:00 МСК): <b>{'ВКЛ' if cfg['stories_auto'] else 'ВЫКЛ'}</b>\n"
+        f"• Очередь сторис: <b>{idx}/{len(STORY_PACK)}</b> (след.: <i>{html.escape(next_story)}</i>)\n"
         f"• Персонаж ответов: <b>{_PERSONA_LABELS.get(cfg['persona'], cfg['persona'])}</b>"
     )
 
@@ -152,4 +165,29 @@ async def cb_ig_run_now(call: CallbackQuery) -> None:
         return
     count = await poll_instagram_comments(force=True)
     await call.answer(f"Проверено! Новых ответов: {count}", show_alert=True)
+    await _render_ig_dashboard(call)
+
+
+@router.callback_query(F.data == "tg_adm:ig_toggle_stories")
+async def cb_ig_toggle_stories(call: CallbackQuery) -> None:
+    if not call.from_user or not _is_admin(call.from_user.id):
+        await call.answer("Нет доступа.", show_alert=True)
+        return
+    cfg = await get_ig_settings()
+    new_val = "0" if cfg["stories_auto"] else "1"
+    await set_ig_setting("stories_auto", new_val)
+    await call.answer("Авто-сторис включены" if new_val == "1" else "Авто-сторис выключены")
+    await _render_ig_dashboard(call)
+
+
+@router.callback_query(F.data == "tg_adm:ig_post_story")
+async def cb_ig_post_story(call: CallbackQuery) -> None:
+    if not call.from_user or not _is_admin(call.from_user.id):
+        await call.answer("Нет доступа.", show_alert=True)
+        return
+    res = await publish_next_scheduled_story(force=True)
+    if res.get("ok"):
+        await call.answer(f"Опубликовано [{res['index']}/{res['total']}]: {res['title']}", show_alert=True)
+    else:
+        await call.answer(f"Не вышло: {res.get('error', 'ошибка')[:120]}", show_alert=True)
     await _render_ig_dashboard(call)

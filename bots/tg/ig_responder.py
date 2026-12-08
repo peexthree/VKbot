@@ -1,17 +1,29 @@
 """Фоновый автоответчик и дашборд Instagram (@antitar.ru) без расхода лимитов Gemini."""
 
+import asyncio
+import datetime
 import os
 import random
 from typing import Any, Optional
 
 import aiohttp
 from apscheduler.schedulers.asyncio import AsyncIOScheduler
+from apscheduler.triggers.cron import CronTrigger
 from apscheduler.triggers.interval import IntervalTrigger
 from loguru import logger
 
 from cache import redis_client
 
 GRAPH_BASE = "https://graph.facebook.com/v22.0"
+
+STORY_PACK = [
+    ("05_story_devil_mandela.jpg", "Аркан XV: Что с рукой Дьявола?"),
+    ("06_story_love_spread.jpg", "Отношения: Что он скрывает?"),
+    ("07_story_palm_reading.jpg", "Хиромантия по фото"),
+    ("08_story_money_code.jpg", "Финансовый код Калиостро"),
+    ("09_story_moon_ritual.jpg", "Ритуал: Карта Дня"),
+]
+STORY_CDN_BASE = "https://antitar.ru/assets/ig-stories/pack2"
 
 TRIGGER_WORDS = (
     "сумк", "котом", "узел", "рога", "ладон",
@@ -79,16 +91,23 @@ async def get_ig_settings() -> dict[str, Any]:
         persona_raw = await redis_client.get("ig:cfg:persona")
         replies_raw = await redis_client.get("ig:stats:replies")
         dms_raw = await redis_client.get("ig:stats:dms")
+        story_idx_raw = await redis_client.get("ig:stories:idx")
+        stories_auto_raw = await redis_client.get("ig:cfg:stories_auto")
         return {
             "enabled": _decode_redis(enabled_raw, "1") != "0",
             "dm_enabled": _decode_redis(dm_raw, "1") != "0",
+            "stories_auto": _decode_redis(stories_auto_raw, "1") != "0",
+            "story_idx": int(_decode_redis(story_idx_raw, "0") or 0),
             "persona": _decode_redis(persona_raw, "auto") if _decode_redis(persona_raw, "auto") in PERSONA_MODES else "auto",
             "replies_total": int(_decode_redis(replies_raw, "0") or 0),
             "dms_total": int(_decode_redis(dms_raw, "0") or 0),
         }
     except Exception as e:
         logger.debug(f"IG settings redis read error: {e}")
-        return {"enabled": True, "dm_enabled": True, "persona": "auto", "replies_total": 0, "dms_total": 0}
+        return {
+            "enabled": True, "dm_enabled": True, "stories_auto": True,
+            "story_idx": 0, "persona": "auto", "replies_total": 0, "dms_total": 0,
+        }
 
 
 async def set_ig_setting(key: str, value: str) -> None:
@@ -274,11 +293,83 @@ async def poll_instagram_comments(force: bool = False) -> int:
     return replied_now
 
 
+async def publish_next_scheduled_story(force: bool = False) -> dict[str, Any]:
+    """Публикует следующую сторис из очереди STORY_PACK в Instagram."""
+    token = os.getenv("IG_ACCESS_TOKEN", "").strip()
+    ig_user_id = os.getenv("IG_USER_ID", "").strip()
+    if not token or not ig_user_id:
+        return {"ok": False, "error": "Нет IG_ACCESS_TOKEN / IG_USER_ID"}
+
+    cfg = await get_ig_settings()
+    if not force and not cfg["stories_auto"]:
+        return {"ok": False, "error": "Авто-сторис выключены"}
+
+    idx = cfg["story_idx"]
+    if idx >= len(STORY_PACK):
+        return {"ok": False, "error": "Очередь сторис (5/5) уже опубликована"}
+
+    if not force:
+        today_str = datetime.datetime.now(datetime.timezone.utc).date().isoformat()
+        lock_key = f"ig:stories:daily:{today_str}"
+        try:
+            if not await redis_client.set(lock_key, "1", ex=86400, nx=True):
+                return {"ok": False, "error": "Сегодня сторис уже выходила"}
+        except Exception:
+            pass
+
+    fname, title = STORY_PACK[idx]
+    img_url = f"{STORY_CDN_BASE}/{fname}"
+    timeout = aiohttp.ClientTimeout(total=45)
+    async with aiohttp.ClientSession(timeout=timeout) as session:
+        try:
+            async with session.post(
+                f"{GRAPH_BASE}/{ig_user_id}/media",
+                data={"media_type": "STORIES", "image_url": img_url, "access_token": token},
+            ) as r:
+                body = await r.json()
+                if r.status >= 400 or "id" not in body:
+                    return {"ok": False, "error": f"Create failed: {body}"}
+                cid = body["id"]
+
+            for _ in range(12):
+                async with session.get(
+                    f"{GRAPH_BASE}/{cid}",
+                    params={"fields": "status_code", "access_token": token},
+                ) as sr:
+                    sdata = await sr.json()
+                    if sdata.get("status_code") == "FINISHED":
+                        break
+                await asyncio.sleep(2)
+
+            async with session.post(
+                f"{GRAPH_BASE}/{ig_user_id}/media_publish",
+                data={"creation_id": cid, "access_token": token},
+            ) as pr:
+                pdata = await pr.json()
+                if pr.status >= 400 or "id" not in pdata:
+                    return {"ok": False, "error": f"Publish failed: {pdata}"}
+
+            await redis_client.set("ig:stories:idx", str(idx + 1))
+            logger.info(f"IG scheduled story published [{idx + 1}/{len(STORY_PACK)}]: {title} -> {pdata['id']}")
+            return {"ok": True, "id": pdata["id"], "title": title, "index": idx + 1, "total": len(STORY_PACK)}
+        except Exception as e:
+            logger.warning(f"IG story publish error: {e}")
+            return {"ok": False, "error": str(e)}
+
+
 def register_ig_responder_job(scheduler: AsyncIOScheduler) -> Optional[object]:
-    """Регистрирует 5-минутный крон автоответчика Instagram в планировщике бота."""
+    """Регистрирует 5-минутный крон автоответчика и ежедневный крон сторис (18:00 MSK / 15:00 UTC)."""
     if not os.getenv("IG_ACCESS_TOKEN") or not os.getenv("IG_USER_ID"):
         logger.info("IG responder skipped: IG_ACCESS_TOKEN or IG_USER_ID not set")
         return None
+    scheduler.add_job(
+        publish_next_scheduled_story,
+        trigger=CronTrigger(hour=15, minute=0, timezone=datetime.timezone.utc),
+        id="tg_ig_daily_story",
+        replace_existing=True,
+        max_instances=1,
+        coalesce=True,
+    )
     return scheduler.add_job(
         poll_instagram_comments,
         trigger=IntervalTrigger(minutes=5),
