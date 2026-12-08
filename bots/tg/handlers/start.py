@@ -240,6 +240,73 @@ async def cb_menu(callback: CallbackQuery) -> None:
     )
 
 
+@router.callback_query(F.data == "tg:catalog")
+async def cb_catalog(callback: CallbackQuery) -> None:
+    await callback.answer()
+    if not callback.from_user or not callback.message or not callback.bot:
+        return
+    await set_fsm_state(platform_key("tg", callback.from_user.id), "")
+    text = (
+        "🔮 <b>КАТАЛОГ И УСЛУГИ</b>\n\n"
+        "Выбери направление:\n"
+        "• <b>Расклады Таро</b> — ответы на вопросы о любви, будущем и выборе\n"
+        "• <b>Натальные разборы и PDF</b> — глубокий анализ судьбы, кармы и совместимости\n"
+        "• <b>Тайные знания</b> — Хиромантия по фото ладони, Сонник и Оракул"
+    )
+    await ghost_edit(
+        callback.bot,
+        callback.message.chat.id,
+        text,
+        reply_markup=catalog_hub_kb(),
+        photo_path=resolve_asset_path("uslugi/services.jpeg") or resolve_asset_path("uslugi/main_menu.jpeg"),
+        message_id=callback.message.message_id,
+    )
+
+
+@router.callback_query(F.data == "tg:wallet")
+async def cb_wallet(callback: CallbackQuery) -> None:
+    await callback.answer()
+    if not callback.from_user or not callback.message or not callback.bot:
+        return
+    await set_fsm_state(platform_key("tg", callback.from_user.id), "")
+    user = await get_user_by_tg(callback.from_user.id)
+    balance = int((user or {}).get("balance") or 0)
+    text = (
+        "💎 <b>ЭНЕРГИЯ И VIP</b>\n\n"
+        f"⚡ Твой баланс: <b>{balance} ✨</b>\n\n"
+        "Пополняй энергию звёзд, открывай VIP-статус, забирай ежедневный бонус или активируй промокод."
+    )
+    await ghost_edit(
+        callback.bot,
+        callback.message.chat.id,
+        text,
+        reply_markup=wallet_hub_kb(),
+        photo_path=resolve_asset_path("uslugi/tariffs.jpeg") or resolve_asset_path("uslugi/main_menu.jpeg"),
+        message_id=callback.message.message_id,
+    )
+
+
+@router.callback_query(F.data == "tg:community")
+async def cb_community(callback: CallbackQuery) -> None:
+    await callback.answer()
+    if not callback.from_user or not callback.message or not callback.bot:
+        return
+    await set_fsm_state(platform_key("tg", callback.from_user.id), "")
+    text = (
+        "🤝 <b>КРУГ И ПОМОЩЬ</b>\n\n"
+        "Присоединяйся к нашему каналу с тайными шифрами, приглашай друзей в свой круг за бонусную энергию "
+        "или загляни в Гид и Поддержку."
+    )
+    await ghost_edit(
+        callback.bot,
+        callback.message.chat.id,
+        text,
+        reply_markup=community_hub_kb(),
+        photo_path=resolve_asset_path("uslugi/syndicate.jpeg") or resolve_asset_path("uslugi/main_menu.jpeg"),
+        message_id=callback.message.message_id,
+    )
+
+
 @router.callback_query(F.data == "tg:profile")
 async def cb_profile(callback: CallbackQuery) -> None:
     await callback.answer()
