@@ -14,12 +14,6 @@ def _build_common_css(
     muted_color: str,
 ) -> str:
     """Единая редакционная CSS-система для всех PDF-отчётов (full-bleed A4 без белых полей)."""
-    bg_layer = (
-        f"linear-gradient({page_tint}, {page_tint}), "
-        "url('cards/uslugi/pdf_background_final.png') no-repeat center center"
-        if page_tint
-        else "url('cards/uslugi/pdf_background_final.png') no-repeat center center"
-    )
     return f"""
         @font-face {{
             font-family: 'Lora';
@@ -37,14 +31,17 @@ def _build_common_css(
         @page {{
             size: A4;
             margin: 18mm 16mm 21mm 16mm;
-            background: #100b1a {bg_layer};
+            background-color: #100b1a;
+            background-image: url('cards/uslugi/pdf_background_final.png');
+            background-repeat: no-repeat;
+            background-position: center center;
             background-size: 210mm 297mm;
             @bottom-left {{
                 content: "АНТИ-ТАР • САКРАЛЬНАЯ АНАЛИТИКА";
                 font-family: 'Lora', serif;
                 font-size: 7.5pt;
                 letter-spacing: 1.6px;
-                color: rgba({accent_rgb}, 0.50);
+                color: rgba({accent_rgb}, 0.62);
                 vertical-align: top;
                 padding-top: 3mm;
             }}
@@ -53,7 +50,7 @@ def _build_common_css(
                 font-family: 'Lora', serif;
                 font-size: 8.5pt;
                 font-weight: 700;
-                color: rgba({accent_rgb}, 0.72);
+                color: rgba({accent_rgb}, 0.80);
                 vertical-align: top;
                 padding-top: 3mm;
             }}
@@ -290,8 +287,8 @@ def _build_common_css(
 
         /* Акцентная карточка для аффирмаций и мантр */
         .panel-accent {{
-            background: linear-gradient(135deg, rgba({accent_rgb}, 0.14), rgba(18, 12, 32, 0.90));
-            border: 1.5px solid rgba({accent_rgb}, 0.55);
+            background: rgba(20, 14, 34, 0.92);
+            border: 1.5px solid rgba({accent_rgb}, 0.65);
             border-radius: 14px;
             padding: 20px 24px;
             margin: 16px 0;
@@ -454,10 +451,10 @@ def _build_common_css(
             margin: 0;
         }}
         .final-cta {{
-            background: rgba({accent_rgb}, 0.10);
-            border: 1px solid rgba({accent_rgb}, 0.42);
+            background: rgba(20, 14, 34, 0.92);
+            border: 1.5px solid rgba({accent_rgb}, 0.55);
             border-radius: 12px;
-            padding: 14px 22px;
+            padding: 15px 22px;
             max-width: 138mm;
             margin: 0 auto;
         }}
