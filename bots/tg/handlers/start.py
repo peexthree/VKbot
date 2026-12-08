@@ -179,12 +179,17 @@ async def cmd_start(message: Message, command: CommandObject) -> None:
         await start_onboarding(message.bot, message.chat.id, tg_id, first_name=first_name, notice=notice)
         return
 
+    menu_media = (
+        resolve_asset_path("uslugi/video/fluffy_loop.mp4")
+        if (user.get("active_skin") == "fluffy" and resolve_asset_path("uslugi/video/fluffy_loop.mp4"))
+        else resolve_asset_path("uslugi/main_menu.jpeg")
+    )
     await ghost_edit(
         message.bot,
         message.chat.id,
         _format_menu_text(user, notice=notice),
         reply_markup=main_menu_kb(is_vk_linked=bool(user.get("vk_id"))),
-        photo_path=resolve_asset_path("uslugi/main_menu.jpeg"),
+        photo_path=menu_media,
     )
 
 

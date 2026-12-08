@@ -9,7 +9,7 @@ from typing import Optional
 from aiogram import Bot
 from aiogram.enums import ChatAction, ParseMode
 from aiogram.exceptions import TelegramBadRequest, TelegramRetryAfter
-from aiogram.types import FSInputFile, InlineKeyboardMarkup, InputMediaPhoto, Message
+from aiogram.types import FSInputFile, InlineKeyboardMarkup, InputMediaAnimation, InputMediaPhoto, Message
 from loguru import logger
 
 from cache import get_tg_file_id, platform_key, redis_client, set_tg_file_id
@@ -278,11 +278,17 @@ async def ghost_edit(
             if target_msg_id:
                 try:
                     if photo_path:
+                        is_anim = photo_path.lower().endswith(".mp4")
                         media_input = FSInputFile(photo_path) if force_fs_photo else await _resolve_photo_input(photo_path)
+                        media_obj = (
+                            InputMediaAnimation(media=media_input, caption=text, parse_mode=parse_mode)
+                            if is_anim
+                            else InputMediaPhoto(media=media_input, caption=text, parse_mode=parse_mode)
+                        )
                         edited = await bot.edit_message_media(
                             chat_id=chat_id,
                             message_id=target_msg_id,
-                            media=InputMediaPhoto(media=media_input, caption=text, parse_mode=parse_mode),
+                            media=media_obj,
                             reply_markup=reply_markup,
                         )
                         if isinstance(edited, Message):
@@ -326,14 +332,24 @@ async def ghost_edit(
                     target_msg_id = None
 
             if photo_path:
+                is_anim = photo_path.lower().endswith(".mp4")
                 photo_input = FSInputFile(photo_path) if force_fs_photo else await _resolve_photo_input(photo_path)
-                sent = await bot.send_photo(
-                    chat_id=chat_id,
-                    photo=photo_input,
-                    caption=text,
-                    reply_markup=reply_markup,
-                    parse_mode=parse_mode,
-                )
+                if is_anim:
+                    sent = await bot.send_animation(
+                        chat_id=chat_id,
+                        animation=photo_input,
+                        caption=text,
+                        reply_markup=reply_markup,
+                        parse_mode=parse_mode,
+                    )
+                else:
+                    sent = await bot.send_photo(
+                        chat_id=chat_id,
+                        photo=photo_input,
+                        caption=text,
+                        reply_markup=reply_markup,
+                        parse_mode=parse_mode,
+                    )
                 await _cache_sent_photo_if_needed(photo_path, sent)
             else:
                 sent = await bot.send_message(
