@@ -2,6 +2,7 @@ from aiogram import Router
 
 from bots.tg.reading_delivery import router as reading_delivery_router
 from .admin import router as admin_router
+from .admin_extra import router as admin_extra_router
 from .card_of_day import router as card_of_day_router
 from .mystic import router as mystic_router
 from .onboarding import router as onboarding_router
@@ -16,8 +17,17 @@ from .tarot_spreads import router as tarot_spreads_router
 
 
 def get_root_router() -> Router:
+    from bots.tg.monitoring import ActivityMonitorMiddleware, BanGuardMiddleware
+
     root = Router()
+    # Заморозка аккаунтов админом и журнал действий на outer_middleware:
+    # BanGuard отрабатывает до ActivityMonitor и до фильтров роутеров.
+    root.message.outer_middleware(BanGuardMiddleware())
+    root.callback_query.outer_middleware(BanGuardMiddleware())
+    root.message.outer_middleware(ActivityMonitorMiddleware())
+    root.callback_query.outer_middleware(ActivityMonitorMiddleware())
     root.include_router(admin_router)
+    root.include_router(admin_extra_router)
     root.include_router(start_router)
     root.include_router(onboarding_router)
     root.include_router(card_of_day_router)

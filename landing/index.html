@@ -11,6 +11,7 @@
   <meta property="og:description" content="Единый аккаунт в VK и Telegram (+ Mini App), Призрачный интерфейс без спама, память по тегам и 20 ИИ-персонажей." />
   <meta property="og:type" content="website" />
   <meta property="og:url" content="https://antitar.ru/" />
+  <meta property="og:locale" content="ru_RU" />
   <meta property="og:image" content="https://antitar.ru/assets/ui/og-cover.jpg" />
   <meta property="og:image:width" content="1200" />
   <meta property="og:image:height" content="630" />
@@ -26,7 +27,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="styles.css?v=20261207-4" />
+  <link rel="stylesheet" href="styles.css?v=20261208-1" />
 
   <script type="application/ld+json">
   {
@@ -54,7 +55,7 @@
             "name": "Можно ли пользоваться ботом АНТИ-ТАР бесплатно?",
             "acceptedAnswer": {
               "@type": "Answer",
-              "text": "Да. Ежедневная «Карта Дня», 50 ✨ на старте и 3 базовых ИИ-наставника (Олеся Ивонченко, Александр Шеппс, Вольф Мессинг) доступны бесплатно сразу после запуска. Ещё 10 наставников можно открыть бесплатно за активность и квесты."
+              "text": "Да. Ежедневная «Карта Дня», 50 ✨ на старте и 3 базовых ИИ-наставника (Олеся Ивонченко, Александр Шеппс, Вольф Мессинг) доступны бесплатно сразу после запуска. Ещё 9 наставников можно открыть бесплатно за активность и квесты, а Граф Сен-Жермен доступен со статусом VIP."
             }
           },
           {
@@ -70,7 +71,7 @@
             "name": "Что будет, если энергии ✨ не хватает?",
             "acceptedAnswer": {
               "@type": "Answer",
-              "text": "Баланс никогда не уходит в минус. Бот заранее предупредит до запуска платного расклада и предложит получить энергию бесплатно через ежедневные бонусы, квесты и рефералов либо пополнить баланс от 10 ₽."
+              "text": "Баланс никогда не уходит в минус. Бот заранее предупредит до запуска платного расклада и предложит получить энергию бесплатно через ежедневные бонусы, квесты и рефералов либо пополнить баланс от 99 ₽ (1 200 ✨ или 75 ⭐)."
             }
           },
           {
@@ -108,7 +109,7 @@
     <div id="scrollProgress" class="scroll-progress" aria-hidden="true"></div>
     <div class="container header-inner">
       <a href="#" class="brand">
-        <img src="assets/ic_app_logo.png" alt="АНТИ-ТАР логотип" width="56" height="56" />
+        <img src="assets/logo.webp" alt="АНТИ-ТАР логотип" width="56" height="56" />
         <span>АНТИ-ТАР</span>
       </a>
       <nav class="nav">
@@ -188,7 +189,7 @@
                 <img src="assets/icons/sparkles-energy.svg" alt="" width="22" height="22" />
               </div>
               <div class="trust-copy">
-                <strong data-i18n="trust_1_t">Старт за 0&nbsp;₽<br><span class="trust-accent">+50&nbsp;искр</span></strong>
+                <strong data-i18n="trust_1_t">Старт за 0&nbsp;₽<br><span class="trust-accent">+50&nbsp;✨</span></strong>
                 <span class="trust-desc" data-i18n="trust_1_d">3&nbsp;наставника бесплатно, без привязки карты</span>
               </div>
             </div>
@@ -218,11 +219,11 @@
           <div class="hero-deck-3d" id="heroDeck3d">
             <div class="hero-card-main" id="heroCardMain">
               <div class="hero-frame-bar">
-                <span id="heroStageLabel">Таро · 78 Арканов</span>
-                <span class="hero-live-pill"><i aria-hidden="true"></i>Онлайн</span>
+                <span id="heroStageLabel" data-i18n="hero_stage_label">Таро · 78 Арканов</span>
+                <span class="hero-live-pill"><i aria-hidden="true"></i><span data-i18n="hero_online">Онлайн</span></span>
               </div>
               <div class="hero-card-media">
-                <img id="heroMainImg" src="assets/ui/hero-tarot-stage.webp" alt="АНТИ-ТАР — ИИ Таро и Оракул" data-lightbox />
+                <img id="heroMainImg" src="assets/ui/hero-tarot-stage.webp" alt="АНТИ-ТАР — ИИ Таро и Оракул" width="420" height="540" data-lightbox />
               </div>
             </div>
           </div>
@@ -407,10 +408,10 @@
               </div>
               <div class="vk-topbar">
                 <div class="vk-bot-id">
-                  <img src="assets/ic_app_logo.png" alt="АНТИ-ТАР" />
+                  <img src="assets/logo.webp" alt="АНТИ-ТАР" width="34" height="34" />
                   <div>
                     <span data-i18n="sim_brand">АНТИ-ТАР</span>
-                    <small class="vk-msg-counter" id="simMsgCounter">Сообщений в чате: 1</small>
+                    <small class="vk-msg-counter" id="simMsgCounter" data-i18n="sim_msg_counter">Сообщений в чате: 1</small>
                   </div>
                 </div>
                 <span id="simStatus" class="vk-status">GHOST UI · LIVE</span>
@@ -423,7 +424,7 @@
 
               <div class="vk-msg" id="simMsgCard">
                 <div class="vk-msg-img">
-                  <img id="simImg" src="assets/ui/ghost-menu-screen.jpg" alt="Скриншот главного меню АНТИ-ТАР" data-lightbox />
+                  <img id="simImg" src="assets/ui/ghost-menu-screen.jpg" alt="Скриншот главного меню АНТИ-ТАР" width="340" height="180" data-lightbox />
                 </div>
                 <div id="simTitle" class="vk-msg-title">Главное меню · Баланс: 50 ✨</div>
                 <div id="simText" class="vk-msg-text">
@@ -544,7 +545,7 @@
           <div class="tech-visual-panel">
             <div class="pdf-preview-box">
               <div class="pdf-preview-label" data-i18n="pdf_label">Пример PDF-отчёта · VIP 20 Арканов</div>
-              <img src="assets/ui/pdf-preview-mockup.webp" alt="Пример PDF-отчёта АНТИ-ТАР" data-lightbox />
+              <img src="assets/ui/pdf-preview-mockup.webp" alt="Пример PDF-отчёта АНТИ-ТАР" width="440" height="560" loading="lazy" data-lightbox />
             </div>
           </div>
         </div>
@@ -559,10 +560,10 @@
             <div class="card-flip-scene">
               <div id="ritualCardFlip" class="card-flip-inner">
                 <div class="card-face card-front">
-                  <img src="assets/bg/card-back-custom.webp" alt="Карта дня АНТИ-ТАР - рубашка" />
+                  <img src="assets/bg/card-back-custom.webp" alt="Карта дня АНТИ-ТАР - рубашка" width="300" height="440" loading="lazy" />
                 </div>
                 <div class="card-face card-back">
-                  <img id="ritualCardImg" src="" alt="Вытянутая карта Таро" data-lightbox />
+                  <img id="ritualCardImg" src="assets/cards/0.webp" alt="Вытянутая карта Таро" width="300" height="440" loading="lazy" data-lightbox />
                 </div>
               </div>
             </div>
@@ -576,7 +577,7 @@
             <div class="ritual-action-row">
               <button id="drawCardBtn" type="button" class="btn btn-accent btn-lg" data-i18n="ritual_btn">Вытянуть карту</button>
               <img
-                src="assets/mascots/mascot-fluffy-tarot.png"
+                src="assets/mascots/mascot-fluffy-tarot.webp"
                 alt="Маскот АНТИ-ТАР с золотой картой Таро"
                 class="ritual-mascot"
                 width="220"
@@ -586,7 +587,7 @@
             </div>
             <div id="ritualResult" class="ritual-result">
               <div id="ritualCardSub" class="ritual-sub"></div>
-              <h4 id="ritualCardName"></h4>
+              <h3 id="ritualCardName"></h3>
               <p id="ritualCardText"></p>
               <div class="ritual-cta-wrap">
                 <a href="https://vk.ru/im/convo/-219181948" target="_blank" rel="noopener" class="btn btn-vk btn-sm">
@@ -666,16 +667,16 @@
               <div class="price-title-row">
                 <img src="assets/icons/tier-satellite.svg" alt="" aria-hidden="true" width="80" height="80" />
                 <div>
-                  <span class="mono-index">7 ДНЕЙ</span>
-                  <h3 data-i18n="t1_name">Спутник</h3>
+                  <span class="mono-index" data-i18n="t1_dur">ПАКЕТ ЭНЕРГИИ</span>
+                  <h3 data-i18n="t1_name">Старт · Энергия</h3>
                 </div>
               </div>
-              <div class="price-val">990 ✨ <span>≈ 99 ₽</span></div>
+              <div class="price-val">1 200 ✨ <span>99 ₽ / 75 ⭐</span></div>
             </div>
             <ul class="price-list">
-              <li data-i18n="t1_f1">Ежедневный «Шёпот звёзд» на 7 дней</li>
-              <li data-i18n="t1_f2">Личный прогноз матрицы каждое утро</li>
-              <li data-i18n="t1_f3">Наставник «Граф Сен-Жермен» в подарок</li>
+              <li data-i18n="t1_f1">Хватает на 2–3 расклада Таро, Сонник или Синастрию</li>
+              <li data-i18n="t1_f2">Единый баланс для VK, Telegram и Mini App</li>
+              <li data-i18n="t1_f3">Разовый платёж без подписок и автосписаний</li>
             </ul>
             <div class="price-actions">
               <a href="https://vk.ru/im/convo/-219181948" target="_blank" rel="noopener" class="btn btn-outline btn-sm">
@@ -694,16 +695,16 @@
               <div class="price-title-row">
                 <img src="assets/icons/tier-oracle.svg" alt="" aria-hidden="true" width="80" height="80" />
                 <div>
-                  <span class="mono-index">30 ДНЕЙ</span>
-                  <h3 data-i18n="t2_name">Оракул</h3>
+                  <span class="mono-index" data-i18n="t2_dur">ВЕЧНЫЙ ДОСТУП</span>
+                  <h3 data-i18n="t2_name">Натальная Карта</h3>
                 </div>
               </div>
-              <div class="price-val">2 900 ✨ <span>≈ 290 ₽</span></div>
+              <div class="price-val">3 000 ✨ <span>≈ 299 ₽ / 220 ⭐</span></div>
             </div>
             <ul class="price-list">
-              <li data-i18n="t2_f1">Ежедневный «Шёпот звёзд» на 30 дней</li>
-              <li data-i18n="t2_f2">Персональные транзиты и советы дня</li>
-              <li data-i18n="t2_f3">Наставник «Граф Сен-Жермен» в подарок</li>
+              <li data-i18n="t2_f1">Полный разбор всех сфер личности, кармы, денег и любви</li>
+              <li data-i18n="t2_f2">Вечный доступ к натальным разделам + PDF-отчёт</li>
+              <li data-i18n="t2_f3">Глубокая память по тегам в VK и Telegram</li>
             </ul>
             <div class="price-actions">
               <a href="https://vk.ru/im/convo/-219181948" target="_blank" rel="noopener" class="btn btn-outline btn-sm">
@@ -723,16 +724,16 @@
               <div class="price-title-row">
                 <img src="assets/icons/tier-vip.svg" alt="" aria-hidden="true" width="80" height="80" />
                 <div>
-                  <span class="mono-index">30 ДНЕЙ · VIP</span>
+                  <span class="mono-index" data-i18n="t3_dur">30 ДНЕЙ · VIP</span>
                   <h3 data-i18n="t3_name">VIP-Адепт</h3>
                 </div>
               </div>
               <div class="price-val">5 900 ✨ <span>≈ 590 ₽</span></div>
             </div>
             <ul class="price-list">
-              <li data-i18n="t3_f1">«Шёпот звёзд» на 30 дней + наставник</li>
-              <li data-i18n="t3_f2">Безлимит на ИИ-Сонник и Хиромантию</li>
-              <li data-i18n="t3_f3">Вечный доступ к Натальной карте</li>
+              <li data-i18n="t3_f1">Утренний «Шёпот звёзд» + наставник «Граф Сен-Жермен»</li>
+              <li data-i18n="t3_f2">Безлимит на ИИ-Сонник и Хиромантию на 30 дней</li>
+              <li data-i18n="t3_f3">Вечный доступ к Полной Натальной Карте</li>
             </ul>
             <div class="price-actions">
               <a href="https://vk.ru/im/convo/-219181948" target="_blank" rel="noopener" class="btn btn-vk btn-sm">
@@ -762,7 +763,7 @@
         <div class="faq-list">
           <details class="faq-item" open>
             <summary data-i18n="faq1_q">Можно ли пользоваться бесплатно?</summary>
-            <p data-i18n="faq1_a">Да. При старте вы получаете 50 ✨, ежедневную «Карту Дня» и 3 базовых ИИ-наставников бесплатно. Ещё 10 наставников открываются бесплатно за активность и квесты.</p>
+            <p data-i18n="faq1_a">Да. При старте вы получаете 50 ✨, ежедневную «Карту Дня» и 3 базовых ИИ-наставников бесплатно. Ещё 9 наставников открываются бесплатно за активность и квесты, а Граф Сен-Жермен — со статусом VIP.</p>
           </details>
           <details class="faq-item">
             <summary data-i18n="faq5_q">Что такое Энергия звёзд (✨) и сколько списывается за расклад?</summary>
@@ -770,7 +771,7 @@
           </details>
           <details class="faq-item">
             <summary data-i18n="faq6_q">Что будет, если энергии ✨ не хватает?</summary>
-            <p data-i18n="faq6_a">Баланс никогда не уходит в минус. Бот заранее предупредит перед запуском платного модуля и предложит бесплатные способы пополнения (ежедневный стрик, квесты, рефералы) или пополнение от 10 ₽.</p>
+            <p data-i18n="faq6_a">Баланс никогда не уходит в минус. Бот заранее предупредит перед запуском платного модуля и предложит бесплатные способы пополнения (ежедневный стрик, квесты, рефералы) или пополнение от 99 ₽ (1 200 ✨ или 75 ⭐).</p>
           </details>
           <details class="faq-item">
             <summary data-i18n="faq2_q">Есть ли скрытые подписки или автосписания?</summary>
@@ -837,8 +838,8 @@
         <div class="footer-links">
           <a href="terms.html" data-modal="offerModal" data-i18n="legal_offer">Публичная оферта</a>
           <a href="privacy.html" data-modal="privacyModal" data-i18n="legal_privacy">Политика конфиденциальности</a>
-          <a href="https://vk.ru/taroanti" target="_blank" rel="noopener">Сообщество VK</a>
-          <a href="https://t.me/antitar_channel" target="_blank" rel="noopener">Канал TG</a>
+          <a href="https://vk.ru/taroanti" target="_blank" rel="noopener" data-i18n="footer_vk">Сообщество VK</a>
+          <a href="https://t.me/antitar_channel" target="_blank" rel="noopener" data-i18n="footer_tg">Канал TG</a>
           <a href="tma/" target="_blank" rel="noopener">Mini App</a>
         </div>
       </div>
@@ -868,10 +869,10 @@
   </footer>
 
   <!-- Offer Modal -->
-  <div id="offerModal" class="modal-backdrop" role="dialog" aria-modal="true">
+  <div id="offerModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="offerModalTitle">
     <div class="modal">
       <div class="modal-header">
-        <h3 data-i18n="legal_offer">Публичная оферта</h3>
+        <h3 id="offerModalTitle" data-i18n="legal_offer">Публичная оферта</h3>
         <button type="button" class="modal-close" data-close aria-label="Закрыть окно">&times;</button>
       </div>
       <div id="offerBody" class="modal-body"></div>
@@ -879,10 +880,10 @@
   </div>
 
   <!-- Privacy Modal -->
-  <div id="privacyModal" class="modal-backdrop" role="dialog" aria-modal="true">
+  <div id="privacyModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="privacyModalTitle">
     <div class="modal">
       <div class="modal-header">
-        <h3 data-i18n="legal_privacy">Политика конфиденциальности</h3>
+        <h3 id="privacyModalTitle" data-i18n="legal_privacy">Политика конфиденциальности</h3>
         <button type="button" class="modal-close" data-close aria-label="Закрыть окно">&times;</button>
       </div>
       <div id="privacyBody" class="modal-body"></div>
@@ -890,13 +891,14 @@
   </div>
 
   <!-- Full-Image Lightbox -->
-  <div id="lightboxModal" class="modal-backdrop" role="dialog" aria-modal="true">
-    <img id="lightboxImg" class="lightbox-img" src="" alt="" />
+  <div id="lightboxModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-label="Просмотр изображения">
+    <button type="button" class="modal-close lightbox-close" data-close aria-label="Закрыть изображение">&times;</button>
+    <img id="lightboxImg" class="lightbox-img" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" alt="" />
   </div>
 
-  <script src="vendor/gsap.min.js"></script>
-  <script src="vendor/ScrollTrigger.min.js"></script>
-  <script src="tarot_deck.js"></script>
-  <script src="app.js?v=20261207-3"></script>
+  <script src="vendor/gsap.min.js" defer></script>
+  <script src="vendor/ScrollTrigger.min.js" defer></script>
+  <script src="tarot_deck.js?v=20261208-1" defer></script>
+  <script src="app.js?v=20261208-1" defer></script>
 </body>
 </html>

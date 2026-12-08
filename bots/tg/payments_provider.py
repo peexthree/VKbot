@@ -1,6 +1,7 @@
 """Платёжные провайдеры для Telegram-бота: ЮKassa и Lava.top."""
 
 import hmac
+import html
 import ipaddress
 import os
 import uuid
@@ -23,6 +24,8 @@ _YOOKASSA_TRUSTED_NETWORKS = (
     ipaddress.ip_network("185.71.76.0/27"),
     ipaddress.ip_network("185.71.77.0/27"),
     ipaddress.ip_network("77.75.153.0/25"),
+    ipaddress.ip_network("77.75.154.128/25"),
+    ipaddress.ip_network("2a02:5180::/32"),
 )
 _YOOKASSA_TRUSTED_IPS = (
     ipaddress.ip_address("77.75.156.11"),
@@ -64,10 +67,10 @@ async def verify_yookassa_payment(payment_id: str) -> Optional[dict]:
     return None
 
 ENERGY_TARIFFS: dict[str, dict] = {
-    "topup_tripwire": {"label": "⚡ 1 200 энергии — 99 ₽", "rub": 99, "energy": 1200},
-    "all": {"label": "✨ 3 000 энергии — 299 ₽", "rub": 299, "energy": 3000},
-    "topup_5000": {"label": "💎 5 000 энергии — 490 ₽", "rub": 490, "energy": 5000},
-    "topup_10000": {"label": "👑 10 000 энергии — 990 ₽", "rub": 990, "energy": 10000},
+    "topup_tripwire": {"label": "⚡ 1 200 энергии — 99 ₽", "rub": 99, "energy": 1200, "stars": 75},
+    "all": {"label": "✨ 3 000 энергии — 299 ₽", "rub": 299, "energy": 3000, "stars": 220},
+    "topup_5000": {"label": "💎 5 000 энергии — 490 ₽", "rub": 490, "energy": 5000, "stars": 350},
+    "topup_10000": {"label": "👑 10 000 энергии — 990 ₽", "rub": 990, "energy": 10000, "stars": 700},
 }
 
 
@@ -164,6 +167,7 @@ async def create_tg_lavatop_invoice(
             "utm_medium": str(account_id),
             "utm_campaign": str(tg_id),
             "utm_content": str(int(energy_amount)),
+            "utm_term": str(tariff_key),
         },
     }
     headers = {
@@ -193,6 +197,7 @@ async def _credit_tg_payment(
     energy_amount: int,
     provider: str,
     amount_label: str,
+    notify_user: bool = True,
 ) -> bool:
     """Идемпотентно начисляет энергию на единый account_id и уведомляет пользователя в TG."""
     if await is_payment_processed(payment_id):
@@ -204,13 +209,19 @@ async def _credit_tg_payment(
         logger.warning(f"Payment {payment_id} is already being processed (Redis)")
         return True
 
-    user = await get_user_by_account_id(account_id, strict=True)
-    if not user:
-        logger.warning(f"Payment {payment_id} for unknown account_id={account_id}")
-        return False
+    credited = False
+    try:
+        user = await get_user_by_account_id(account_id, strict=True)
+        if not user:
+            logger.warning(f"Payment {payment_id} for unknown account_id={account_id}")
+            return False
 
-    if await add_energy_by_account(account_id, energy_amount):
+        if not await add_energy_by_account(account_id, energy_amount):
+            return False
+
         await mark_payment_as_processed(payment_id)
+        credited = True
+
         # Начисление 20% реферальной комиссии пригласившему
         purchased_sec = user.get("purchased_sections") or {}
         ref_id = purchased_sec.get("referrer_id")
@@ -238,19 +249,25 @@ async def _credit_tg_payment(
             )
         except Exception:
             pass
-        try:
-            await bot.send_message(
-                chat_id=tg_id,
-                text=(
-                    f"💎 <b>Оплата прошла успешно!</b>\n\n"
-                    f"Начислено: <b>+{energy_amount} ✨</b>\n"
-                    f"Платёж: {amount_label} ({provider})"
-                ),
-            )
-        except Exception as e:
-            logger.warning(f"Failed to notify tg_id={tg_id} about payment {payment_id}: {e}")
+        if notify_user:
+            try:
+                await bot.send_message(
+                    chat_id=tg_id,
+                    text=(
+                        f"💎 <b>Оплата прошла успешно!</b>\n\n"
+                        f"Начислено: <b>+{energy_amount} ✨</b>\n"
+                        f"Платёж: {html.escape(str(amount_label))} ({html.escape(str(provider))})"
+                    ),
+                )
+            except Exception as e:
+                logger.warning(f"Failed to notify tg_id={tg_id} about payment {payment_id}: {e}")
         return True
-    return False
+    finally:
+        if not credited:
+            try:
+                await redis_client.delete(lock_key)
+            except Exception:
+                pass
 
 
 async def tg_yookassa_webhook(request: web.Request) -> web.Response:
@@ -282,18 +299,29 @@ async def tg_yookassa_webhook(request: web.Request) -> web.Response:
         if not account_id or not tg_id_str:
             return web.Response(status=200, text="Ignored non-TG payment")
 
-        amount_rub = int(float((verified.get("amount") or {}).get("value", "0")))
-        energy = int(metadata.get("energy_amount") or amount_rub * 10)
+        try:
+            tg_id = int(tg_id_str)
+            amount_rub = int(float((verified.get("amount") or {}).get("value", "0")))
+            energy = int(metadata.get("energy_amount") or amount_rub * 10)
+        except (ValueError, TypeError):
+            logger.warning(f"Invalid YooKassa metadata numbers for {payment_id}")
+            return web.Response(status=400, text="Invalid metadata")
+
+        if energy <= 0:
+            return web.Response(status=400, text="Invalid energy")
+
         bot: Bot = request.app["tg_bot"]
-        await _credit_tg_payment(
+        ok = await _credit_tg_payment(
             bot,
             payment_id=f"yk_{payment_id}",
             account_id=str(account_id),
-            tg_id=int(tg_id_str),
+            tg_id=tg_id,
             energy_amount=energy,
             provider="ЮKassa",
             amount_label=f"{amount_rub} ₽",
         )
+        if not ok:
+            return web.Response(status=500, text="Credit failed")
 
     return web.Response(status=200, text="OK")
 
@@ -301,15 +329,18 @@ async def tg_yookassa_webhook(request: web.Request) -> web.Response:
 async def tg_lavatop_webhook(request: web.Request) -> web.Response:
     """Webhook Lava.top для Telegram-сервиса."""
     expected_secret = os.getenv("LAVATOP_WEBHOOK_SECRET", "").strip()
-    if expected_secret:
-        provided = (
-            request.headers.get("X-Api-Key")
-            or request.headers.get("X-Webhook-Secret")
-            or ""
-        ).strip()
-        if not hmac.compare_digest(provided, expected_secret):
-            logger.warning("Unauthorized Lava.top webhook attempt")
-            return web.Response(status=403, text="Access Denied")
+    if not expected_secret:
+        logger.error("LAVATOP_WEBHOOK_SECRET is not configured")
+        return web.Response(status=503, text="Webhook not configured")
+
+    provided = (
+        request.headers.get("X-Api-Key")
+        or request.headers.get("X-Webhook-Secret")
+        or ""
+    ).strip()
+    if not hmac.compare_digest(provided, expected_secret):
+        logger.warning("Unauthorized Lava.top webhook attempt")
+        return web.Response(status=403, text="Access Denied")
 
     try:
         data = await request.json()
@@ -325,21 +356,41 @@ async def tg_lavatop_webhook(request: web.Request) -> web.Response:
     account_id = utm.get("utm_medium")
     tg_id_str = utm.get("utm_campaign")
     energy_str = utm.get("utm_content")
+    tariff_key = str(utm.get("utm_term") or "").strip()
 
     if not contract_id or not account_id or not tg_id_str:
         logger.warning(f"Lava.top webhook missing required UTM/id fields: {contract_id}")
         return web.Response(status=200, text="Missing metadata")
 
+    try:
+        tg_id = int(tg_id_str)
+        energy = int(energy_str or 0)
+    except (ValueError, TypeError):
+        logger.warning(f"Invalid Lava.top UTM numeric fields for {contract_id}")
+        return web.Response(status=400, text="Invalid UTM numbers")
+
+    allowed_energies = {int(t["energy"]) for t in ENERGY_TARIFFS.values()}
+    if tariff_key:
+        tariff = ENERGY_TARIFFS.get(tariff_key)
+        if not tariff or energy != int(tariff["energy"]):
+            logger.warning(f"Lava.top tariff mismatch for {contract_id}: tariff={tariff_key}, energy={energy}")
+            return web.Response(status=400, text="Invalid tariff or energy")
+    elif energy not in allowed_energies:
+        logger.warning(f"Lava.top disallowed energy amount for {contract_id}: {energy}")
+        return web.Response(status=400, text="Invalid energy")
+
     amount = data.get("amount") or ""
     currency = data.get("currency") or ""
     bot: Bot = request.app["tg_bot"]
-    await _credit_tg_payment(
+    ok = await _credit_tg_payment(
         bot,
         payment_id=f"lava_{contract_id}",
         account_id=str(account_id),
-        tg_id=int(tg_id_str),
-        energy_amount=int(energy_str or 1200),
+        tg_id=tg_id,
+        energy_amount=energy,
         provider="Lava.top",
         amount_label=f"{amount} {currency}".strip(),
     )
+    if not ok:
+        return web.Response(status=500, text="Credit failed")
     return web.Response(status=200, text="OK")

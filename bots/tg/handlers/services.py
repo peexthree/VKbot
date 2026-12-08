@@ -15,7 +15,7 @@ from loguru import logger
 from ai.sections import generate_section
 from bots.tg.keyboards import back_to_menu_kb
 from bots.tg.reading_delivery import deliver_reading
-from bots.tg.ui import ghost_edit, start_dynamic_typing
+from bots.tg.ui import TheatricalLoader, ghost_edit
 from cache import (
     acquire_distributed_lock,
     get_fsm_state,
@@ -24,6 +24,7 @@ from cache import (
     set_fsm_state,
 )
 from database import (
+    UserStorageError,
     add_energy_by_account,
     get_user_by_tg,
     spend_user_balance_by_account,
@@ -242,8 +243,6 @@ async def _execute_service_generation(
         else:
             new_balance = int(user.get("balance") or 0)
 
-        await start_dynamic_typing(bot, chat_id)
-
         birth_date = user.get("birth_date") or "01.01.1995"
         birth_time = user.get("birth_time") or "12:00"
         birth_city = user.get("birth_city") or ""
@@ -252,20 +251,21 @@ async def _execute_service_generation(
         tags = user.get("tags") or []
         first_name = user.get("first_name") or ""
 
-        result = await generate_section(
-            section=key,
-            date=birth_date,
-            time=birth_time,
-            city=birth_city,
-            core_profile=user.get("core_profile") or "",
-            first_name=first_name,
-            partner_name=partner_name,
-            partner_date=partner_date,
-            skin=skin,
-            tags=tags,
-            return_json=True,
-            purchased_skins=purchased_skins,
-        )
+        async with TheatricalLoader(bot, chat_id, f"🔮 Настраиваюсь на разбор «{svc['title']}»..."):
+            result = await generate_section(
+                section=key,
+                date=birth_date,
+                time=birth_time,
+                city=birth_city,
+                core_profile=user.get("core_profile") or "",
+                first_name=first_name,
+                partner_name=partner_name,
+                partner_date=partner_date,
+                skin=skin,
+                tags=tags,
+                return_json=True,
+                purchased_skins=purchased_skins,
+            )
 
         if isinstance(result, dict):
             err_marker = result.get("text")
@@ -293,15 +293,15 @@ async def _execute_service_generation(
             raise RuntimeError(f"AI generation failed for section={key}: {reading or type(result).__name__}")
 
         purchased = dict(user.get("purchased_sections") or {})
-        if key != "synastry":
+        user_updates: dict = {
+            "purchased_sections": purchased,
+            "rituals_count": int(user.get("rituals_count") or 0) + 1,
+        }
+        if key == "synastry":
+            user_updates["compatibility_partners_count"] = int(user.get("compatibility_partners_count") or 0) + 1
+        else:
             purchased[key] = True
-        await update_tg_user(
-            tg_id,
-            {
-                "purchased_sections": purchased,
-                "rituals_count": int(user.get("rituals_count") or 0) + 1,
-            },
-        )
+        await update_tg_user(tg_id, user_updates)
 
         birth_info = f"{birth_date} {birth_time} {birth_city}".strip()
         basis = [f"Натальная карта: {birth_info}"]
@@ -450,7 +450,11 @@ async def cb_service_go(callback: CallbackQuery) -> None:
         return
 
     tg_id = callback.from_user.id
-    user = await get_user_by_tg(tg_id, strict=True)
+    try:
+        user = await get_user_by_tg(tg_id, strict=True)
+    except UserStorageError:
+        await callback.answer("Звёзды сегодня туманны, попробуй через минуту.", show_alert=True)
+        return
     if not user or not user.get("account_id"):
         await callback.answer("Профиль не найден, нажми /start", show_alert=True)
         return

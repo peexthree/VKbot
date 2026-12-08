@@ -7,12 +7,15 @@ from typing import Optional
 
 from aiogram import Bot
 from aiogram.enums import ParseMode
+from aiogram.exceptions import TelegramForbiddenError, TelegramRetryAfter
 from apscheduler.schedulers.asyncio import AsyncIOScheduler
 from apscheduler.triggers.cron import CronTrigger
 from loguru import logger
 
 from ai.logic import filter_forbidden_content, generate_text
-from database import get_all_users
+from bots.tg.autoposter import register_autoposter_job
+from cache import redis_client
+from database import get_all_users, update_tg_user
 
 _scheduler: Optional[AsyncIOScheduler] = None
 
@@ -31,6 +34,16 @@ async def _generate_daily_whisper(skin: str = "olesya") -> Optional[str]:
 
 async def send_daily_whispers(bot: Bot) -> None:
     """Рассылает утренний шёпот дня подписанным Telegram-пользователям."""
+    today_str = datetime.datetime.now(datetime.timezone.utc).date().isoformat()
+    lock_key = f"tg_cron:daily_whisper:{today_str}"
+    try:
+        acquired = await redis_client.set(lock_key, "1", ex=3600, nx=True)
+        if not acquired:
+            logger.info(f"TG scheduler: daily whisper already ran today ({today_str})")
+            return
+    except Exception as e:
+        logger.warning(f"TG scheduler: redis lock error: {e}")
+
     try:
         users = await get_all_users()
     except Exception as e:
@@ -39,7 +52,7 @@ async def send_daily_whispers(bot: Bot) -> None:
 
     targets = [
         u for u in (users or [])
-        if u.get("tg_id") and u.get("is_registered") and u.get("is_subscribed", True)
+        if u.get("tg_id") and u.get("is_registered") and u.get("is_subscribed", True) is not False
     ]
     if not targets:
         logger.info("TG scheduler: no eligible TG users for daily whisper")
@@ -70,6 +83,18 @@ async def send_daily_whispers(bot: Bot) -> None:
                 parse_mode=ParseMode.HTML,
             )
             sent_count += 1
+        except TelegramRetryAfter as e:
+            await asyncio.sleep(min(float(e.retry_after) + 0.5, 10.0))
+            try:
+                await bot.send_message(chat_id=int(tg_id), text=msg_text, parse_mode=ParseMode.HTML)
+                sent_count += 1
+            except Exception as retry_err:
+                logger.debug(f"TG scheduler: retry failed for tg_id={tg_id}: {retry_err}")
+        except TelegramForbiddenError:
+            try:
+                await update_tg_user(int(tg_id), {"is_subscribed": False})
+            except Exception:
+                pass
         except Exception as e:
             logger.debug(f"TG scheduler: failed to send whisper to tg_id={tg_id}: {e}")
 
@@ -79,7 +104,7 @@ async def send_daily_whispers(bot: Bot) -> None:
 
 
 def start_tg_scheduler(bot: Bot) -> AsyncIOScheduler:
-    """Запускает AsyncIOScheduler с ежедневным кроном на 09:00 MSK (06:00 UTC)."""
+    """Запускает AsyncIOScheduler с ежедневным кроном на 09:00 MSK (06:00 UTC) и автопостером."""
     global _scheduler
     if _scheduler is not None and _scheduler.running:
         return _scheduler
@@ -94,8 +119,9 @@ def start_tg_scheduler(bot: Bot) -> AsyncIOScheduler:
         max_instances=1,
         coalesce=True,
     )
+    register_autoposter_job(_scheduler, bot)
     _scheduler.start()
-    logger.info("TG scheduler started (daily whisper at 06:00 UTC / 09:00 MSK)")
+    logger.info("TG scheduler started (daily whisper at 06:00 UTC / 09:00 MSK + autoposter)")
     return _scheduler
 
 

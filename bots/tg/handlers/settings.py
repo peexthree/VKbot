@@ -12,16 +12,15 @@ from aiogram.types import CallbackQuery, InlineKeyboardButton, InlineKeyboardMar
 from loguru import logger
 
 from bots.tg.keyboards import back_to_menu_kb
-from bots.tg.ui import ghost_edit, resolve_asset_path
+from bots.tg.ui import clear_last_bot_msg_id, ghost_edit, resolve_asset_path
 from cache import (
     delete_temp_birth_data,
     get_fsm_state,
     platform_key,
-    redis_client,
     set_fsm_state,
     set_temp_birth_data,
 )
-from database import get_user_by_tg, update_tg_user
+from database import UserStorageError, get_user_by_tg, update_tg_user
 
 router = Router(name="settings")
 
@@ -89,7 +88,7 @@ def _format_settings_text(user: dict, notice: str = "") -> str:
     birth_time = html.escape(str(user.get("birth_time") or "не указано"))
     birth_city = html.escape(str(user.get("birth_city") or "не указан"))
     email = html.escape(str(user.get("email") or "не привязан"))
-    is_subscribed = bool(user.get("is_subscribed"))
+    is_subscribed = user.get("is_subscribed") is not False
     whisper_status = "🔔 Включён" if is_subscribed else "🔕 Отключён"
 
     prefix = f"{notice}\n\n" if notice else ""
@@ -113,7 +112,7 @@ async def _show_settings(
     message_id: Optional[int] = None,
     notice: str = "",
 ) -> None:
-    is_subscribed = bool(user.get("is_subscribed"))
+    is_subscribed = user.get("is_subscribed") is not False
     await ghost_edit(
         bot,
         chat_id,
@@ -174,12 +173,16 @@ async def cb_toggle_whisper(callback: CallbackQuery) -> None:
         return
 
     tg_id = callback.from_user.id
-    user = await get_user_by_tg(tg_id, strict=True)
+    try:
+        user = await get_user_by_tg(tg_id, strict=True)
+    except UserStorageError:
+        await callback.answer("Звёзды сегодня туманны, попробуй через минуту.", show_alert=True)
+        return
     if not user:
         await callback.answer("Профиль не найден, нажми /start", show_alert=True)
         return
 
-    new_state = not bool(user.get("is_subscribed"))
+    new_state = not (user.get("is_subscribed") is not False)
     updated = await update_tg_user(tg_id, {"is_subscribed": new_state})
     user = updated or {**user, "is_subscribed": new_state}
 
@@ -331,10 +334,7 @@ async def cb_reset_confirm(callback: CallbackQuery) -> None:
         await update_tg_user(tg_id, updates)
         await set_fsm_state(platform_key("tg", tg_id), "")
         await delete_temp_birth_data(platform_key("tg", tg_id))
-        try:
-            await redis_client.delete(f"tg:last_msg:{tg_id}")
-        except Exception as e:
-            logger.debug(f"Redis delete tg:last_msg error ({tg_id}): {e}")
+        await clear_last_bot_msg_id(tg_id)
     except Exception as e:
         logger.error(f"Ошибка сброса аккаунта для tg_id={tg_id}: {e}")
         await callback.answer("Звёзды сегодня туманны, попробуй через минуту.", show_alert=True)
@@ -437,15 +437,16 @@ def _format_history_entry(idx: int, entry: object) -> str:
         header = f"<b>{idx}. {html.escape(str(title))}</b>"
         if date:
             header += f" <i>({html.escape(str(date))})</i>"
-        snippet = html.escape(str(body).strip())
-        if len(snippet) > 150:
-            snippet = snippet[:147].rstrip() + "..."
+        raw_body = str(body or "").strip()
+        if len(raw_body) > 150:
+            raw_body = raw_body[:147].rstrip() + "..."
+        snippet = html.escape(raw_body)
         return f"{header}\n{snippet}" if snippet else header
 
-    snippet = html.escape(str(entry).strip())
-    if len(snippet) > 160:
-        snippet = snippet[:157].rstrip() + "..."
-    return f"<b>{idx}.</b> {snippet}"
+    raw_entry = str(entry).strip()
+    if len(raw_entry) > 160:
+        raw_entry = raw_entry[:157].rstrip() + "..."
+    return f"<b>{idx}.</b> {html.escape(raw_entry)}"
 
 
 @router.callback_query(F.data == "tg:history")
@@ -473,9 +474,9 @@ async def cb_history(callback: CallbackQuery) -> None:
     else:
         latest = (user.get("latest_reading_text") or "").strip()
         if latest:
+            if len(latest) > 800:
+                latest = latest[:797].rstrip() + "..."
             safe_latest = html.escape(latest)
-            if len(safe_latest) > 850:
-                safe_latest = safe_latest[:847].rstrip() + "..."
             text = f"📜 <b>Последний разбор</b>\n\n{safe_latest}"
         else:
             text = (

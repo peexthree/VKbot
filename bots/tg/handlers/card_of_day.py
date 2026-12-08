@@ -15,9 +15,9 @@ from loguru import logger
 
 from ai.sections import generate_section
 from bots.tg.keyboards import back_to_menu_kb
-from bots.tg.profile_utils import get_lunar_phase_info, get_seasonal_line
+from bots.tg.profile_utils import compute_daily_streak_update, get_lunar_phase_info, get_seasonal_line
 from bots.tg.reading_delivery import deliver_reading, format_ai_reading
-from bots.tg.ui import ghost_edit, start_dynamic_typing
+from bots.tg.ui import TheatricalLoader, ghost_edit
 from cache import (
     acquire_distributed_lock,
     get_birth_data_or_fallback,
@@ -28,7 +28,7 @@ from cache import (
     set_temp_birth_data,
 )
 from cards_data import get_card_data, get_tarot_db
-from database import add_energy_by_account, get_user_by_tg, update_tg_user
+from database import UserStorageError, add_energy_by_account, get_user_by_tg, update_tg_user
 
 router = Router(name="card_of_day")
 
@@ -208,19 +208,24 @@ async def cb_card_of_day_draw(callback: CallbackQuery) -> None:
         return
 
     tg_id = callback.from_user.id
-    user = await get_user_by_tg(tg_id, strict=True)
+    try:
+        user = await get_user_by_tg(tg_id, strict=True)
+    except UserStorageError:
+        await callback.answer("Звёзды сегодня туманны, попробуй через минуту.", show_alert=True)
+        return
     if not user:
         await callback.answer("Профиль не найден, нажми /start", show_alert=True)
         return
 
     lock_key = f"card_of_day:{user.get('account_id') or tg_id}"
-    if not await acquire_distributed_lock(lock_key, ttl=30):
+    if not await acquire_distributed_lock(lock_key, ttl=60):
         await callback.answer("Карта уже открывается, подожди пару секунд ✨")
         return
 
     await callback.answer("Тяну карту из колоды ✨")
     try:
-        cooldown_msg = _check_cooldown_hours(user)
+        fresh_user = await get_user_by_tg(tg_id, strict=True) or user
+        cooldown_msg = _check_cooldown_hours(fresh_user)
         if cooldown_msg:
             await ghost_edit(
                 callback.bot,
@@ -230,8 +235,6 @@ async def cb_card_of_day_draw(callback: CallbackQuery) -> None:
                 message_id=callback.message.message_id,
             )
             return
-
-        await start_dynamic_typing(callback.bot, callback.message.chat.id)
 
         db = get_tarot_db()
         if not db:
@@ -246,30 +249,31 @@ async def cb_card_of_day_draw(callback: CallbackQuery) -> None:
 
         card_id = random.choice(list(db.keys()))
         card_data = get_card_data(card_id)
-        card_name = html.escape(card_data.get("name") or f"Аркан #{card_id}")
+        card_raw_name = str(card_data.get("name") or f"Аркан #{card_id}")
 
-        birth_date = user.get("birth_date") or "01.01.1995"
-        birth_time = user.get("birth_time") or "12:00"
-        birth_city = user.get("birth_city") or ""
-        skin = user.get("active_skin") or "olesya"
-        purchased_skins = user.get("purchased_skins") or ["olesya"]
-        tags = user.get("tags") or []
+        birth_date = fresh_user.get("birth_date") or "01.01.1995"
+        birth_time = fresh_user.get("birth_time") or "12:00"
+        birth_city = fresh_user.get("birth_city") or ""
+        skin = fresh_user.get("active_skin") or "olesya"
+        purchased_skins = fresh_user.get("purchased_skins") or ["olesya"]
+        tags = fresh_user.get("tags") or []
 
-        raw_reading = await generate_section(
-            section="card_of_day",
-            date=birth_date,
-            time=birth_time,
-            city=birth_city,
-            core_profile=user.get("core_profile") or "",
-            first_name=user.get("first_name") or "",
-            skin=skin,
-            card_id=card_id,
-            card_data=card_data,
-            tags=tags,
-            return_json=True,
-            purchased_skins=purchased_skins,
-        )
-        reading = format_ai_reading(raw_reading)
+        async with TheatricalLoader(callback.bot, callback.message.chat.id, "🃏 Тасую колоду дня..."):
+            raw_reading = await generate_section(
+                section="card_of_day",
+                date=birth_date,
+                time=birth_time,
+                city=birth_city,
+                core_profile=fresh_user.get("core_profile") or "",
+                first_name=fresh_user.get("first_name") or "",
+                skin=skin,
+                card_id=card_id,
+                card_data=card_data,
+                tags=tags,
+                return_json=True,
+                purchased_skins=purchased_skins,
+            )
+            reading = format_ai_reading(raw_reading)
 
         if not reading:
             await ghost_edit(
@@ -281,30 +285,47 @@ async def cb_card_of_day_draw(callback: CallbackQuery) -> None:
             )
             return
 
-        # Фиксируем награду и кулдаун
-        account_id = user.get("account_id")
+        # Фиксируем кулдаун и кэш Карты Дня ДО начисления энергии
+        purchased = dict(fresh_user.get("purchased_sections") or {})
+        purchased["card_of_day_last_used"] = datetime.datetime.now(datetime.timezone.utc).isoformat()
+        purchased["daily_card_cache"] = {
+            "id": str(card_id),
+            "card_id": str(card_id),
+            "name": card_raw_name,
+            "reading": reading[:2000],
+        }
+        unlocked = dict(fresh_user.get("unlocked_cards") or {})
+        unlocked[str(card_id)] = card_raw_name
+
+        new_streak, today_str, streak_changed = compute_daily_streak_update(fresh_user)
+        user_updates: dict = {
+            "purchased_sections": purchased,
+            "unlocked_cards": unlocked,
+            "rituals_count": int(fresh_user.get("rituals_count") or 0) + 1,
+            "total_cards_received": int(fresh_user.get("total_cards_received") or 0) + 1,
+        }
+        if streak_changed:
+            user_updates["last_active_date"] = today_str
+            user_updates["visit_streak"] = new_streak
+
+        saved = await update_tg_user(tg_id, user_updates)
+        if not saved:
+            await ghost_edit(
+                callback.bot,
+                callback.message.chat.id,
+                "Звезды сегодня туманны, попробуй через минуту ✨",
+                reply_markup=back_to_menu_kb(),
+                message_id=callback.message.message_id,
+            )
+            return
+
+        account_id = fresh_user.get("account_id")
         if account_id:
             await add_energy_by_account(str(account_id), 100)
 
-        purchased = dict(user.get("purchased_sections") or {})
-        purchased["card_of_day_last_used"] = datetime.datetime.now(datetime.timezone.utc).isoformat()
-        unlocked = dict(user.get("unlocked_cards") or {})
-        unlocked[str(card_id)] = card_data.get("name") or f"Аркан #{card_id}"
-
-        await update_tg_user(
-            tg_id,
-            {
-                "purchased_sections": purchased,
-                "unlocked_cards": unlocked,
-                "visit_streak": int(user.get("visit_streak") or 0) + 1,
-                "rituals_count": int(user.get("rituals_count") or 0) + 1,
-                "total_cards_received": int(user.get("total_cards_received") or 0) + 1,
-            },
-        )
-
         lunar_name, _ = get_lunar_phase_info()
         basis = [
-            f"Выпавшая карта: {card_data.get('name') or f'Аркан #{card_id}'}",
+            f"Выпавшая карта: {card_raw_name}",
             f"Натальные данные: {birth_date}",
             f"Астрофон: {lunar_name}",
         ]
@@ -313,10 +334,10 @@ async def cb_card_of_day_draw(callback: CallbackQuery) -> None:
             callback.message.chat.id,
             tg_id,
             section="card_of_day",
-            title=f"Карта дня: {card_data.get('name') or f'Аркан #{card_id}'}",
+            title=f"Карта дня: {card_raw_name}",
             reading_text=reading,
             skin_key=skin,
-            user_name=user.get("first_name") or "Путник",
+            user_name=fresh_user.get("first_name") or "Путник",
             birth_info=f"{birth_date} {birth_time} {birth_city}".strip(),
             basis_lines=basis,
             card_ids=[str(card_id)],

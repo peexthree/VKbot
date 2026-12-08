@@ -4,10 +4,28 @@ import asyncio
 import base64
 import datetime
 import html
+import importlib.util
 import json
 import os
+import tempfile
 from io import BytesIO
-from typing import Optional
+from typing import Any, Optional
+
+_secret_arts_mod: Any = None
+
+
+def _get_secret_arts_module() -> Any:
+    global _secret_arts_mod
+    if _secret_arts_mod is None:
+        spec = importlib.util.spec_from_file_location(
+            "secret_arts_logic_standalone",
+            os.path.join(os.path.dirname(__file__), "..", "..", "..", "modules", "tarot", "secret_arts_logic.py"),
+        )
+        if spec and spec.loader:
+            mod = importlib.util.module_from_spec(spec)
+            spec.loader.exec_module(mod)
+            _secret_arts_mod = mod
+    return _secret_arts_mod
 
 import aiohttp
 from aiogram import Bot, F, Router
@@ -977,6 +995,10 @@ async def _run_palmistry_analysis(
         if not reading or reading in ("ERROR_RPM_LIMIT", "ERROR_AI_UNAVAILABLE"):
             raise RuntimeError(f"Vision generation failed: {reading}")
 
+        await update_tg_user(
+            tg_id,
+            {"rituals_count": int(user.get("rituals_count") or 0) + 1},
+        )
         await deliver_reading(
             bot,
             chat_id,
@@ -1010,22 +1032,10 @@ async def msg_palmistry_photo(message: Message) -> None:
         return
 
     tg_id = message.from_user.id
-    buf = BytesIO()
-    await message.bot.download(message.photo[-1], destination=buf)
-    image_bytes = buf.getvalue()
-    if not image_bytes:
-        await ghost_edit(
-            message.bot,
-            message.chat.id,
-            "⚠️ Не удалось загрузить фото. Попробуй отправить его ещё раз.",
-            reply_markup=_cancel_to_mystic_kb(),
-        )
-        return
-
-    b64_1 = base64.b64encode(image_bytes).decode("utf-8")
+    file_id_1 = message.photo[-1].file_id
     await set_fsm_state(
         platform_key("tg", tg_id),
-        json.dumps({"step": _STEP_PALM_2, "photos": [b64_1]}),
+        json.dumps({"step": _STEP_PALM_2, "file_ids": [file_id_1]}),
         ttl=1800,
     )
     await ghost_edit(
@@ -1036,6 +1046,31 @@ async def msg_palmistry_photo(message: Message) -> None:
     )
 
 
+async def _load_palm_photos_from_fsm(bot: Bot, raw: Optional[str]) -> list[bytes]:
+    if not raw:
+        return []
+    try:
+        state = json.loads(raw)
+    except Exception:
+        return []
+    if not isinstance(state, dict):
+        return []
+    file_ids = state.get("file_ids")
+    if isinstance(file_ids, list) and file_ids:
+        result: list[bytes] = []
+        for fid in file_ids:
+            try:
+                buf = BytesIO()
+                await bot.download(str(fid), destination=buf)
+                data = buf.getvalue()
+                if data:
+                    result.append(data)
+            except Exception as e:
+                logger.warning(f"Failed to download palm file_id={fid}: {e}")
+        return result
+    return _decode_palm_photos_from_fsm(raw)
+
+
 @router.message(_MysticStepFilter(_STEP_PALM_2), F.photo)
 async def msg_palmistry_photo_2(message: Message) -> None:
     if not message.from_user or not message.bot or not message.photo:
@@ -1043,7 +1078,7 @@ async def msg_palmistry_photo_2(message: Message) -> None:
 
     tg_id = message.from_user.id
     raw = await get_fsm_state(platform_key("tg", tg_id))
-    images_bytes_list = _decode_palm_photos_from_fsm(raw)
+    images_bytes_list = await _load_palm_photos_from_fsm(message.bot, raw)
     await set_fsm_state(platform_key("tg", tg_id), "")
 
     buf = BytesIO()
@@ -1072,7 +1107,7 @@ async def cb_palmistry_analyze_one(callback: CallbackQuery) -> None:
 
     tg_id = callback.from_user.id
     raw = await get_fsm_state(platform_key("tg", tg_id))
-    images_bytes_list = _decode_palm_photos_from_fsm(raw)
+    images_bytes_list = await _load_palm_photos_from_fsm(callback.bot, raw)
     await set_fsm_state(platform_key("tg", tg_id), "")
 
     if not images_bytes_list:
@@ -1205,6 +1240,13 @@ async def msg_dream_text(message: Message) -> None:
         if not reading or reading in ("ERROR_RPM_LIMIT", "ERROR_AI_UNAVAILABLE"):
             raise RuntimeError(f"Dream generation failed: {reading}")
 
+        await update_tg_user(
+            tg_id,
+            {
+                "dreams_analyzed_count": int(user.get("dreams_analyzed_count") or 0) + 1,
+                "rituals_count": int(user.get("rituals_count") or 0) + 1,
+            },
+        )
         await deliver_reading(
             message.bot,
             message.chat.id,
@@ -1466,6 +1508,10 @@ async def _run_secret_art_section(
             if not reading:
                 raise RuntimeError(f"Secret art generation failed for {section}: {raw_result}")
 
+        await update_tg_user(
+            tg_id,
+            {"rituals_count": int(user.get("rituals_count") or 0) + 1},
+        )
         await deliver_reading(
             bot,
             chat_id,
@@ -1537,9 +1583,14 @@ async def msg_sigil_wish(message: Message) -> None:
         return
 
     tg_id = message.from_user.id
-    await set_fsm_state(platform_key("tg", tg_id), "")
     user = await get_user_by_tg(tg_id, strict=True)
     if not user or not user.get("account_id"):
+        await ghost_edit(
+            message.bot,
+            message.chat.id,
+            "⚠️ Профиль не найден. Нажми /start.",
+            reply_markup=_cancel_to_mystic_kb(),
+        )
         return
 
     account_id = str(user["account_id"])
@@ -1548,8 +1599,12 @@ async def msg_sigil_wish(message: Message) -> None:
         await ghost_edit(message.bot, message.chat.id, "⏳ Сигил уже создаётся...", reply_markup=_cancel_to_mystic_kb())
         return
 
+    await set_fsm_state(platform_key("tg", tg_id), "")
     charged = False
-    sigil_path = f"temp_sigil_tg_{tg_id}.png"
+    tmp_file = tempfile.NamedTemporaryFile(prefix=f"sigil_tg_{tg_id}_", suffix=".png", delete=False)
+    sigil_path = tmp_file.name
+    tmp_file.close()
+    clean_wish = sanitize_user_input(wish_text)
     try:
         new_balance = await spend_user_balance_by_account(account_id, 1000)
         if new_balance is None:
@@ -1564,17 +1619,10 @@ async def msg_sigil_wish(message: Message) -> None:
 
         await start_dynamic_typing(message.bot, message.chat.id)
         async with TheatricalLoader(message.bot, message.chat.id):
-            import importlib.util
+            secret_arts_mod = _get_secret_arts_module()
+            generate_sigil_image = secret_arts_mod.generate_sigil_image
 
-            _spec = importlib.util.spec_from_file_location(
-                "secret_arts_logic_standalone",
-                os.path.join(os.path.dirname(__file__), "..", "..", "..", "modules", "tarot", "secret_arts_logic.py"),
-            )
-            _mod = importlib.util.module_from_spec(_spec)
-            _spec.loader.exec_module(_mod)
-            generate_sigil_image = _mod.generate_sigil_image
-
-            await asyncio.to_thread(generate_sigil_image, wish_text, sigil_path)
+            await asyncio.to_thread(generate_sigil_image, clean_wish, sigil_path)
             skin = user.get("active_skin") or "olesya"
             raw_result = await generate_section(
                 section="sigil",
@@ -1582,7 +1630,7 @@ async def msg_sigil_wish(message: Message) -> None:
                 date=user.get("birth_date") or "",
                 time=user.get("birth_time") or "",
                 city=user.get("birth_city") or "",
-                partner_date=wish_text,
+                partner_date=clean_wish,
                 skin=skin,
                 purchased_skins=user.get("purchased_skins"),
                 return_json=True,
@@ -1590,6 +1638,8 @@ async def msg_sigil_wish(message: Message) -> None:
             reading = format_ai_reading(raw_result)
             if not reading:
                 raise RuntimeError(f"Sigil generation failed: {raw_result}")
+
+        await update_tg_user(tg_id, {"rituals_count": int(user.get("rituals_count") or 0) + 1})
 
         if os.path.exists(sigil_path):
             from aiogram.types import FSInputFile
@@ -1664,7 +1714,7 @@ async def cb_astro_geo_start(callback: CallbackQuery) -> None:
 async def msg_astro_geo(message: Message) -> None:
     if not message.from_user or not message.bot or not message.text:
         return
-    location = message.text.strip()[:120]
+    location = sanitize_user_input(message.text.strip()[:120])
     if len(location) < 2:
         await ghost_edit(message.bot, message.chat.id, "Введи корректное название города или страны.", reply_markup=_cancel_to_mystic_kb())
         return
@@ -1712,7 +1762,10 @@ async def cb_totem_pick(callback: CallbackQuery) -> None:
     await callback.answer()
     if not callback.from_user or not callback.message or not callback.bot:
         return
-    choice = (callback.data or "").split(":", 2)[-1]
+    choice = sanitize_user_input((callback.data or "").split(":", 2)[-1])[:60]
+    allowed_totem = {"Лес и Земля", "Небо и Ветер", "Вода и Глубина", "Огонь и Тень"}
+    if choice not in allowed_totem:
+        choice = "Лес и Земля"
     await _run_secret_art_section(
         callback.bot,
         callback.message.chat.id,
@@ -1756,7 +1809,10 @@ async def cb_karma_pick(callback: CallbackQuery) -> None:
     await callback.answer()
     if not callback.from_user or not callback.message or not callback.bot:
         return
-    choice = (callback.data or "").split(":", 2)[-1]
+    choice = sanitize_user_input((callback.data or "").split(":", 2)[-1])[:60]
+    allowed_karma = {"Любовь и союзы", "Деньги и долги", "Призвание души", "Род и корни"}
+    if choice not in allowed_karma:
+        choice = "Призвание души"
     await _run_secret_art_section(
         callback.bot,
         callback.message.chat.id,

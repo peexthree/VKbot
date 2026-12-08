@@ -11,7 +11,7 @@ def get_tg_channel_url() -> str:
 
 def build_tma_url(view: str = "", tab: str = "") -> str:
     """Возвращает URL Mini App с опциональным сфокусированным разделом."""
-    base = os.getenv("TG_TMA_URL", "https://antitar.vercel.app/tma/").strip()
+    base = os.getenv("TG_TMA_URL", "https://antitar.ru/tma/").strip()
     params = []
     if view:
         params.append(f"view={view}")

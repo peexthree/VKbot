@@ -14,27 +14,13 @@ from loguru import logger
 from bots.tg.keyboards import back_to_menu_kb
 from bots.tg.payments_provider import (
     ENERGY_TARIFFS,
+    _credit_tg_payment,
     create_tg_lavatop_invoice,
     create_tg_yookassa_payment,
     is_lavatop_configured,
 )
 from bots.tg.ui import ghost_edit, resolve_asset_path
-from database import (
-    add_energy_by_account,
-    get_user_by_tg,
-    is_payment_processed,
-    mark_payment_as_processed,
-)
-
-_STARS_PRICES: dict[str, int] = {
-    "topup_tripwire": 75,
-    "all": 220,
-    "topup_5000": 350,
-    "topup_10000": 700,
-}
-for _tariff_key, _stars_price in _STARS_PRICES.items():
-    if _tariff_key in ENERGY_TARIFFS:
-        ENERGY_TARIFFS[_tariff_key]["stars"] = _stars_price
+from database import UserStorageError, get_user_by_tg
 
 router = Router(name="payments")
 
@@ -127,7 +113,11 @@ async def cb_pay_yookassa(callback: CallbackQuery) -> None:
         await callback.answer("Тариф не найден", show_alert=True)
         return
 
-    user = await get_user_by_tg(callback.from_user.id, strict=True)
+    try:
+        user = await get_user_by_tg(callback.from_user.id, strict=True)
+    except UserStorageError:
+        await callback.answer("Звёзды сегодня туманны, попробуй через минуту.", show_alert=True)
+        return
     if not user or not user.get("account_id"):
         await callback.answer("Профиль не найден, нажми /start", show_alert=True)
         return
@@ -179,7 +169,11 @@ async def cb_pay_lavatop(callback: CallbackQuery) -> None:
         await callback.answer("Тариф не найден", show_alert=True)
         return
 
-    user = await get_user_by_tg(callback.from_user.id, strict=True)
+    try:
+        user = await get_user_by_tg(callback.from_user.id, strict=True)
+    except UserStorageError:
+        await callback.answer("Звёзды сегодня туманны, попробуй через минуту.", show_alert=True)
+        return
     if not user or not user.get("account_id"):
         await callback.answer("Профиль не найден, нажми /start", show_alert=True)
         return
@@ -232,7 +226,11 @@ async def cb_pay_stars(callback: CallbackQuery) -> None:
         await callback.answer("Тариф не найден", show_alert=True)
         return
 
-    user = await get_user_by_tg(callback.from_user.id, strict=True)
+    try:
+        user = await get_user_by_tg(callback.from_user.id, strict=True)
+    except UserStorageError:
+        await callback.answer("Звёзды сегодня туманны, попробуй через минуту.", show_alert=True)
+        return
     if not user or not user.get("account_id"):
         await callback.answer("Профиль не найден, нажми /start", show_alert=True)
         return
@@ -267,36 +265,62 @@ async def cb_pay_stars(callback: CallbackQuery) -> None:
 
 @router.pre_checkout_query()
 async def on_pre_checkout_query(pre_checkout_query: PreCheckoutQuery) -> None:
+    parts = (pre_checkout_query.invoice_payload or "").split(":")
+    tariff = ENERGY_TARIFFS.get(parts[1]) if len(parts) == 4 and parts[0] == "stars" else None
+    stars_price = int((tariff or {}).get("stars") or 0)
+    if (
+        not tariff
+        or stars_price <= 0
+        or pre_checkout_query.currency != "XTR"
+        or int(pre_checkout_query.total_amount) != stars_price
+        or parts[3] != str(pre_checkout_query.from_user.id)
+    ):
+        logger.warning(
+            f"Rejected Stars pre_checkout_query: payload={pre_checkout_query.invoice_payload}, "
+            f"currency={pre_checkout_query.currency}, amount={pre_checkout_query.total_amount}"
+        )
+        await pre_checkout_query.answer(ok=False, error_message="Некорректные параметры платежа. Попробуй снова.")
+        return
     await pre_checkout_query.answer(ok=True)
 
 
 @router.message(F.successful_payment)
 async def on_successful_payment(message: Message) -> None:
     sp = message.successful_payment
-    if not sp or not message.from_user:
+    if not sp or not message.from_user or not message.bot:
         return
 
     parts = (sp.invoice_payload or "").split(":")
-    if len(parts) < 4 or parts[0] != "stars":
-        logger.warning(f"Unexpected successful_payment payload: {sp.invoice_payload}")
+    tariff = ENERGY_TARIFFS.get(parts[1]) if len(parts) == 4 and parts[0] == "stars" else None
+    stars_price = int((tariff or {}).get("stars") or 0)
+    if (
+        not tariff
+        or stars_price <= 0
+        or sp.currency != "XTR"
+        or int(sp.total_amount) != stars_price
+        or parts[3] != str(message.from_user.id)
+    ):
+        logger.warning(
+            f"Invalid Stars successful_payment: payload={sp.invoice_payload}, "
+            f"currency={sp.currency}, amount={sp.total_amount}, from={message.from_user.id}"
+        )
         return
 
-    tariff_key = parts[1]
     account_id = parts[2]
-    tariff = ENERGY_TARIFFS.get(tariff_key)
-    if not tariff:
-        logger.error(f"Unknown tariff_key in Stars payment payload: {tariff_key}")
-        return
-
     energy_amount = int(tariff["energy"])
     payment_id = f"stars_{sp.telegram_payment_charge_id}"
 
-    if await is_payment_processed(payment_id):
-        logger.warning(f"Stars payment {payment_id} already processed")
-        return
-
-    if await add_energy_by_account(account_id, energy_amount):
-        await mark_payment_as_processed(payment_id)
+    ok = await _credit_tg_payment(
+        message.bot,
+        payment_id=payment_id,
+        account_id=account_id,
+        tg_id=message.from_user.id,
+        energy_amount=energy_amount,
+        provider="Telegram Stars",
+        amount_label=f"{sp.total_amount} ⭐",
+        notify_user=False,
+    )
+    if ok:
         await message.answer(
             f"⭐ <b>Оплата через Telegram Stars прошла успешно!</b>\n\n"
             f"Начислено: <b>+{energy_amount} ✨</b>\n"

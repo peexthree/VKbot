@@ -4,41 +4,16 @@
   const API_BASE = "https://anti-taro-tg.onrender.com";
 
   const DEFAULT_SPREADS = [
-    {
-      id: "three_arcana",
-      title: "Три Аркана",
-      description: "Прошлое, настоящее и вектор ближайшего будущего",
-      cards_count: 3,
-      cost: 50
-    },
-    {
-      id: "union_mirror",
-      title: "Зеркало Союза",
-      description: "Истинные мотивы партнёра, чувства и точка притяжения",
-      cards_count: 3,
-      cost: 75
-    },
-    {
-      id: "abundance_path",
-      title: "Путь Изобилия",
-      description: "Финансовые блоки, скрытый ресурс и шаг к росту",
-      cards_count: 3,
-      cost: 75
-    },
-    {
-      id: "shadow_core",
-      title: "Разбор Тени",
-      description: "Что ты вытесняешь и где скрыта твоя главная сила",
-      cards_count: 2,
-      cost: 60
-    },
-    {
-      id: "quick_advice",
-      title: "Совет Оракула",
-      description: "Быстрый фокус-ответ на один конкретный вопрос",
-      cards_count: 1,
-      cost: 30
-    }
+    { id: "tarot_pause_end", title: "⚡ Пауза или Конец", description: "Пауза в отношениях или окончательный финал? Есть ли шанс на возобновление и что мешает.", cards_count: 3, cost: 400 },
+    { id: "tarot_fiance", title: "💍 Судьбоносная встреча", description: "Характер будущего партнёра, обстоятельства встречи и что важно осознать уже сейчас.", cards_count: 3, cost: 400 },
+    { id: "tarot_attitude", title: "👁 Отношение партнера к Вам", description: "Классическая триада: мысли, истинные чувства и намерения партнёра.", cards_count: 3, cost: 500 },
+    { id: "tarot_misses", title: "💔 Скучает ли партнер", description: "Скучает ли человек, что стоит преградой между вами, чувства, перспектива и совет карт.", cards_count: 5, cost: 700 },
+    { id: "tarot_future", title: "🔮 Наше Будущее", description: "Подробный срез отношений из 7 арканов: видение, чувства, планы, плюсы/минусы и итог.", cards_count: 7, cost: 800 },
+    { id: "tarot_winter", title: "❄️ Расклад ЗИМА", description: "Сезонный прогноз из 8 арканов + PDF: состояние, любовь, финансы, сюрприз и итог.", cards_count: 8, cost: 800 },
+    { id: "tarot_future_love", title: "❤️ Моя Будущая Любовь", description: "Путеводитель к любви из 10 арканов + PDF: блоки, где и когда встреча, первое впечатление.", cards_count: 10, cost: 1000 },
+    { id: "tarot_kaleidoscope", title: "🎨 Калейдоскоп", description: "Панорама всех сфер жизни из 10 карт + PDF: фон, деньги, любовь, точки силы и итог.", cards_count: 10, cost: 1200 },
+    { id: "tarot_relationship", title: "💖 Наши Отношения (VIP)", description: "Премиальный парный разбор из 20 арканов + PDF: чувства, роли, барьеры и будущее пары.", cards_count: 20, cost: 1900 },
+    { id: "tarot_new_me", title: "🦋 Новая Я (VIP)", description: "Фундаментальная трансформация из 20 арканов + PDF: таланты, предназначение и новый этап.", cards_count: 20, cost: 2900 }
   ];
 
   const DEFAULT_GUIDES = [
@@ -161,11 +136,25 @@
       },
       opts.headers || {}
     );
-    const res = await fetch(`${API_BASE}${path}`, {
-      method: opts.method || "GET",
-      headers,
-      body: opts.body ? JSON.stringify(opts.body) : undefined
-    });
+    const timeoutMs = opts.timeoutMs || (path.includes("/spread") || path.includes("/card_of_day") ? 60000 : 20000);
+    const controller = typeof AbortController !== "undefined" ? new AbortController() : null;
+    const timer = controller ? setTimeout(() => controller.abort(), timeoutMs) : null;
+    let res;
+    try {
+      res = await fetch(`${API_BASE}${path}`, {
+        method: opts.method || "GET",
+        headers,
+        body: opts.body ? JSON.stringify(opts.body) : undefined,
+        signal: controller ? controller.signal : undefined
+      });
+    } catch (err) {
+      if (err && err.name === "AbortError") {
+        throw new Error("Сервер долго отвечает. Попробуй ещё раз через пару секунд.");
+      }
+      throw err;
+    } finally {
+      if (timer) clearTimeout(timer);
+    }
     const text = await res.text();
     let data = {};
     try {
@@ -282,7 +271,15 @@
     if (u.daily_bonus_claimed !== undefined) {
       state.user.daily_bonus_claimed = Boolean(u.daily_bonus_claimed);
     }
-    if (u.daily_card) state.user.daily_card = u.daily_card;
+    if (u.daily_card) {
+      state.user.daily_card = u.daily_card;
+    } else if (u.card_of_day_remaining_hours) {
+      state.user.daily_card = {
+        id: 0,
+        name: "Карта дня уже открыта",
+        reading: `Сегодняшняя карта уже открыта. Следующая будет доступна через ${u.card_of_day_remaining_hours} ч.`
+      };
+    }
 
     if (Array.isArray(data.spreads) && data.spreads.length > 0) {
       state.spreads = data.spreads;
@@ -520,8 +517,8 @@
       info.appendChild(el("div", "spread-item-desc", sp.description || ""));
 
       const meta = el("div", "spread-item-meta");
-      meta.appendChild(el("span", "badge badge-gold", `⚡ ${sp.cost || 0}`));
-      const count = Math.min(sp.cards_count || 3, 3);
+      meta.appendChild(el("span", "badge badge-gold", `✨ ${sp.cost || 0}`));
+      const count = Math.max(1, Math.min(Number(sp.cards_count) || 3, 20));
       meta.appendChild(el("span", "spread-cards-count", `${count} карт.`));
 
       btn.appendChild(info);
@@ -548,13 +545,15 @@
     state.pickedCards = [];
 
     const deck = getDeck();
-    state.deckPool = shuffleArray(deck).slice(0, 20);
+    const requiredCount = Math.max(1, Math.min(Number(spread.cards_count) || 3, 20));
+    const poolSize = Math.max(20, requiredCount);
+    state.deckPool = shuffleArray(deck).slice(0, Math.min(poolSize, deck.length));
 
     document.getElementById("spreads-list").classList.add("hidden");
     document.getElementById("spread-result").classList.add("hidden");
     document.getElementById("spread-stage").classList.remove("hidden");
 
-    document.getElementById("selected-spread-cost").textContent = `⚡ ${spread.cost || 0}`;
+    document.getElementById("selected-spread-cost").textContent = `✨ ${spread.cost || 0}`;
     document.getElementById("selected-spread-title").textContent = spread.title;
     document.getElementById("spread-question").value = "";
 
@@ -596,7 +595,7 @@
 
   function handlePickCard(btnEl, cardObj) {
     if (!state.selectedSpread || state.isSubmittingSpread) return;
-    const maxPick = Math.min(state.selectedSpread.cards_count || 3, 3);
+    const maxPick = Math.max(1, Math.min(Number(state.selectedSpread.cards_count) || 3, 20));
     const already = state.pickedCards.some((c) => c.id === cardObj.id);
     if (already) return;
     if (state.pickedCards.length >= maxPick) {
@@ -611,7 +610,7 @@
   }
 
   function updateSpreadPickProgress() {
-    const maxPick = state.selectedSpread ? Math.min(state.selectedSpread.cards_count || 3, 3) : 3;
+    const maxPick = state.selectedSpread ? Math.max(1, Math.min(Number(state.selectedSpread.cards_count) || 3, 20)) : 3;
     const current = state.pickedCards.length;
     document.getElementById("pick-progress-text").textContent = `Выбери карты: ${current} из ${maxPick}`;
     document.getElementById("btn-reset-picks").classList.toggle("hidden", current === 0);
@@ -620,7 +619,7 @@
 
   async function handleSubmitSpread() {
     if (!state.selectedSpread || state.isSubmittingSpread) return;
-    const maxPick = Math.min(state.selectedSpread.cards_count || 3, 3);
+    const maxPick = Math.max(1, Math.min(Number(state.selectedSpread.cards_count) || 3, 20));
     if (state.pickedCards.length < maxPick) return;
 
     state.isSubmittingSpread = true;
@@ -631,6 +630,7 @@
 
     const question = document.getElementById("spread-question").value.trim();
     const cardIds = state.pickedCards.map((c) => Number(c.id));
+    let renderedCards = state.pickedCards.slice();
     let readingText = "";
 
     if (!state.offline) {
@@ -646,10 +646,15 @@
         readingText = res.reading || res.interpretation || res.text || "Расклад завершён.";
         if (res.balance !== undefined) state.user.energy = Number(res.balance);
         else if (res.energy !== undefined) state.user.energy = Number(res.energy);
-        if (Array.isArray(res.cards)) {
-          res.cards.forEach((c) => {
+        if (Array.isArray(res.cards) && res.cards.length > 0) {
+          const deck = getDeck();
+          renderedCards = res.cards.map((c) => {
             const cid = Number(c.id);
             if (!Number.isNaN(cid) && !cardIds.includes(cid)) cardIds.push(cid);
+            const found = deck.find((d) => Number(d.id) === cid);
+            return Object.assign({}, found || { id: cid, name_ru: c.name || `Аркан #${cid}` }, {
+              position: c.position || ""
+            });
           });
         }
         if (Array.isArray(res.unlocked_cards)) state.user.unlocked_cards = res.unlocked_cards.map(Number);
@@ -679,7 +684,7 @@
       reading: readingText
     });
 
-    renderSpreadResult(state.selectedSpread.title, state.pickedCards, readingText);
+    renderSpreadResult(state.selectedSpread.title, renderedCards, readingText);
     renderHeaderAndOracle();
     renderGrimoire();
     haptic("notify", "success");
@@ -875,8 +880,11 @@
     });
   }
 
+  let lastFocusedBeforeModal = null;
+
   /* Modals */
   function openModal(title, contentNodes) {
+    lastFocusedBeforeModal = document.activeElement;
     document.getElementById("modal-title").textContent = title;
     const body = document.getElementById("modal-body");
     body.innerHTML = "";
@@ -886,12 +894,27 @@
     const sheet = backdrop.querySelector(".modal-sheet");
     if (sheet) sheet.scrollTop = 0;
     document.body.classList.add("modal-open");
+    const closeBtn = document.getElementById("modal-close");
+    if (closeBtn) closeBtn.focus();
   }
 
   function closeModal() {
     document.getElementById("modal-backdrop").classList.add("hidden");
     document.body.classList.remove("modal-open");
+    if (lastFocusedBeforeModal && typeof lastFocusedBeforeModal.focus === "function") {
+      lastFocusedBeforeModal.focus();
+      lastFocusedBeforeModal = null;
+    }
   }
+
+  document.addEventListener("keydown", (e) => {
+    if (e.key === "Escape") {
+      const backdrop = document.getElementById("modal-backdrop");
+      if (backdrop && !backdrop.classList.contains("hidden")) {
+        closeModal();
+      }
+    }
+  });
 
   function openCardModal(cardObj) {
     const artWrap = el("div", "modal-art-wrap");
@@ -1174,7 +1197,7 @@
         feedback.className = "promo-feedback is-ok";
         feedback.classList.remove("hidden");
         showToast(feedback.textContent);
-        haptic("notification", "success");
+        haptic("notify", "success");
       } catch (err) {
         feedback.textContent = (err && err.message) || "Не удалось активировать шифр.";
         feedback.className = "promo-feedback is-err";
@@ -1261,7 +1284,10 @@
         state.offline = true;
         const banner = document.getElementById("offline-banner");
         if (banner) {
-          banner.textContent = `⚠️ Ошибка синхронизации с сервером: ${err && err.message ? err.message : "нет ответа"}`;
+          const textSpan = banner.querySelector("span:not(.offline-dot)");
+          const msg = `⚠️ Ошибка синхронизации с сервером: ${err && err.message ? err.message : "нет ответа"}`;
+          if (textSpan) textSpan.textContent = msg;
+          else banner.textContent = msg;
           banner.classList.remove("hidden");
         }
       }

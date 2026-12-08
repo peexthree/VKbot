@@ -9,6 +9,7 @@ from typing import Any, Optional
 from loguru import logger
 
 from bots.tg.pdf_helper import get_consts_module
+from cache import acquire_distributed_lock, release_distributed_lock
 from database import add_energy_by_account, call_rpc, get_user_by_tg, update_tg_user
 
 _seasonal_mod: Any = None
@@ -100,17 +101,28 @@ def get_seasonal_line() -> str:
     return ""
 
 
+def compute_daily_streak_update(
+    user: dict,
+    today: Optional[datetime.date] = None,
+) -> tuple[int, str, bool]:
+    """Вычисляет (new_streak, today_str, changed) для суточного стрика (макс. +1 в день UTC)."""
+    if today is None:
+        today = datetime.datetime.now(datetime.timezone.utc).date()
+    today_str = today.isoformat()
+    last_str = str(user.get("last_active_date") or "").strip()[:10]
+    current_streak = int(user.get("visit_streak") or 0)
+    if last_str == today_str:
+        return max(1, current_streak), today_str, False
+    yesterday_str = (today - datetime.timedelta(days=1)).isoformat()
+    new_streak = (current_streak + 1) if last_str == yesterday_str else 1
+    return new_streak, today_str, True
+
+
 async def touch_daily_streak(tg_id: int, user: dict) -> dict:
     """Обновляет visit_streak и last_active_date при первом визите за день."""
-    today = datetime.datetime.now(datetime.timezone.utc).date()
-    today_str = today.isoformat()
-    last_str = (user.get("last_active_date") or "").strip()
-    if last_str == today_str:
+    new_streak, today_str, changed = compute_daily_streak_update(user)
+    if not changed:
         return user
-
-    current_streak = int(user.get("visit_streak") or 0)
-    yesterday_str = (today - datetime.timedelta(days=1)).isoformat()
-    new_streak = (current_streak + 1) if last_str == yesterday_str else max(1, 1)
 
     updated = await update_tg_user(
         tg_id,
@@ -149,75 +161,102 @@ async def redeem_promo_for_tg_user(tg_id: int, user: dict, raw_code: str) -> dic
             "message": "Введи шифр или промокод.",
         }
 
-    rpc_user_id = user.get("vk_id") or tg_id
-    try:
-        res = await call_rpc(
-            "activate_hidden_promo",
-            {"p_user_id": int(rpc_user_id), "p_code": code},
-        )
-    except Exception as e:
-        logger.error(f"Ошибка call_rpc activate_hidden_promo для tg_id={tg_id}: {e}")
+    lock_key = f"promo:{user.get('account_id') or tg_id}"
+    if not await acquire_distributed_lock(lock_key, ttl=15):
         return {
             "ok": False,
-            "code": "RPC_ERROR",
-            "status_http": 500,
-            "message": "Звёзды сегодня туманны, попробуй через минуту.",
+            "code": "BUSY",
+            "status_http": 429,
+            "message": "Шифр уже проверяется, подожди секунду.",
         }
 
-    if isinstance(res, dict) and res.get("status") == "success":
-        reward = int(res.get("reward") or 0)
-        # Если у TG-пользователя нет привязанного vk_id, SQL UPDATE WHERE vk_id = p_user_id
-        # не затронет строку, поэтому начисляем энергию по account_id.
-        if not user.get("vk_id") and user.get("account_id") and reward > 0:
-            await add_energy_by_account(str(user["account_id"]), reward)
-
-        fresh = await get_user_by_tg(tg_id, strict=True)
-        new_balance = int((fresh or user).get("balance") or 0)
-        if not fresh:
-            new_balance = int(user.get("balance") or 0) + reward
-
-        return {
-            "ok": True,
-            "code": "SUCCESS",
-            "promo_code": code,
-            "reward": reward,
-            "balance": new_balance,
-            "message": f"Матрица приняла ключ и начислила +{reward} ✨!",
-        }
-
-    if isinstance(res, dict) and res.get("status") == "error":
-        err_code = str(res.get("code") or "UNKNOWN")
-        if err_code == "NOT_FOUND":
+    try:
+        fresh_user = await get_user_by_tg(tg_id, strict=True) or user
+        sections = dict(fresh_user.get("purchased_sections") or {})
+        redeemed_promos = list(sections.get("redeemed_promos") or [])
+        if code in redeemed_promos:
             return {
                 "ok": False,
-                "code": err_code,
-                "status_http": 404,
-                "message": "Шифр не найден. Проверь символы или поищи свежий ключ в канале.",
-            }
-        if err_code == "ALREADY_ACTIVATED":
-            return {
-                "ok": False,
-                "code": err_code,
+                "code": "ALREADY_ACTIVATED",
                 "status_http": 409,
                 "message": "Ты уже активировал этот шифр ранее.",
             }
-        if err_code == "LIMIT_REACHED":
+
+        # Изолируем TG-only ID в отрицательном пространстве BIGINT, чтобы избежать коллизий с vk_id.
+        rpc_user_id = int(fresh_user["vk_id"]) if fresh_user.get("vk_id") else -int(tg_id)
+        try:
+            res = await call_rpc(
+                "activate_hidden_promo",
+                {"p_user_id": rpc_user_id, "p_code": code},
+            )
+        except Exception as e:
+            logger.error(f"Ошибка call_rpc activate_hidden_promo для tg_id={tg_id}: {e}")
+            return {
+                "ok": False,
+                "code": "RPC_ERROR",
+                "status_http": 500,
+                "message": "Звёзды сегодня туманны, попробуй через минуту.",
+            }
+
+        if isinstance(res, dict) and res.get("status") == "success":
+            reward = int(res.get("reward") or 0)
+            if not fresh_user.get("vk_id") and fresh_user.get("account_id") and reward > 0:
+                await add_energy_by_account(str(fresh_user["account_id"]), reward)
+
+            if code not in redeemed_promos:
+                redeemed_promos.append(code)
+            sections["redeemed_promos"] = redeemed_promos
+            await update_tg_user(tg_id, {"purchased_sections": sections})
+
+            fresh = await get_user_by_tg(tg_id, strict=True)
+            new_balance = int((fresh or fresh_user).get("balance") or 0)
+            if not fresh:
+                new_balance = int(fresh_user.get("balance") or 0) + reward
+
+            return {
+                "ok": True,
+                "code": "SUCCESS",
+                "promo_code": code,
+                "reward": reward,
+                "balance": new_balance,
+                "message": f"Матрица приняла ключ и начислила +{reward} ✨!",
+            }
+
+        if isinstance(res, dict) and res.get("status") == "error":
+            err_code = str(res.get("code") or "UNKNOWN")
+            if err_code == "NOT_FOUND":
+                return {
+                    "ok": False,
+                    "code": err_code,
+                    "status_http": 404,
+                    "message": "Шифр не найден. Проверь символы или поищи свежий ключ в канале.",
+                }
+            if err_code == "ALREADY_ACTIVATED":
+                return {
+                    "ok": False,
+                    "code": err_code,
+                    "status_http": 409,
+                    "message": "Ты уже активировал этот шифр ранее.",
+                }
+            if err_code == "LIMIT_REACHED":
+                return {
+                    "ok": False,
+                    "code": err_code,
+                    "status_http": 410,
+                    "message": "Лимит активаций этого шифра уже исчерпан.",
+                }
             return {
                 "ok": False,
                 "code": err_code,
-                "status_http": 410,
-                "message": "Лимит активаций этого шифра уже исчерпан.",
+                "status_http": 400,
+                "message": str(res.get("message") or "Не удалось активировать шифр."),
             }
+
         return {
             "ok": False,
-            "code": err_code,
-            "status_http": 400,
-            "message": str(res.get("message") or "Не удалось активировать шифр."),
+            "code": "UNKNOWN",
+            "status_http": 500,
+            "message": "Звёзды сегодня туманны, попробуй через минуту.",
         }
-
-    return {
-        "ok": False,
-        "code": "UNKNOWN",
-        "status_http": 500,
-        "message": "Звёзды сегодня туманны, попробуй через минуту.",
-    }
+    finally:
+        await release_distributed_lock(lock_key)

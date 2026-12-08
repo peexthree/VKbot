@@ -2,14 +2,15 @@
 <html lang="ru">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="robots" content="noindex, nofollow">
   <meta name="theme-color" content="#07080f">
   <title>АНТИ-ТАР · Святилище Оракула</title>
-  <link rel="stylesheet" href="tma.css">
+  <link rel="stylesheet" href="tma.css?v=20261208-1">
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
   <script src="../vendor/gsap.min.js" defer></script>
-  <script src="../tarot_deck.js" defer></script>
-  <script src="tma.js" defer></script>
+  <script src="../tarot_deck.js?v=20261208-1" defer></script>
+  <script src="tma.js?v=20261208-1" defer></script>
 </head>
 <body>
   <div class="ambient-glow" aria-hidden="true"></div>
@@ -25,7 +26,7 @@
     <!-- Top Compact Header -->
     <header class="top-bar">
       <div class="brand-lockup">
-        <img src="../assets/ic_app_logo.png" alt="АНТИ-ТАР" class="brand-logo">
+        <img src="../assets/logo.webp" alt="АНТИ-ТАР" width="36" height="36" class="brand-logo">
         <div class="brand-text">
           <span class="brand-title">АНТИ-ТАР</span>
           <span class="brand-subtitle" id="header-subtitle">Святилище Оракула</span>
@@ -52,7 +53,7 @@
           <div class="hero-top-row">
             <div class="hero-identity">
               <div class="hero-avatar-ring">
-                <img id="hero-guide-mini" src="../assets/personas/o.webp" alt="Проводник" class="hero-avatar-img">
+                <img id="hero-guide-mini" src="../assets/personas/o.webp" alt="Проводник" width="44" height="44" class="hero-avatar-img">
               </div>
               <div>
                 <h1 class="hero-name" id="user-name">Искатель</h1>
@@ -94,13 +95,13 @@
             <button type="button" id="daily-flip-btn" class="card-3d-wrap" aria-label="Открыть карту дня">
               <div class="card-3d-inner" id="daily-card-inner">
                 <div class="card-face card-back">
-                  <img src="../assets/bg/card-back-custom.webp" alt="Рубашка карты Таро" class="card-art-img">
+                  <img src="../assets/bg/card-back-custom.webp" alt="Рубашка карты Таро" width="180" height="300" class="card-art-img">
                   <div class="card-back-overlay">
                     <span class="card-tap-prompt">Нажми, чтобы открыть</span>
                   </div>
                 </div>
                 <div class="card-face card-front">
-                  <img id="daily-front-img" src="../assets/cards/0.webp" alt="Карта дня" class="card-art-img">
+                  <img id="daily-front-img" src="../assets/cards/0.webp" alt="Карта дня" width="180" height="300" class="card-art-img">
                 </div>
               </div>
             </button>
@@ -123,7 +124,7 @@
           </div>
           <div class="active-guide-body">
             <div class="guide-thumb-box">
-              <img id="active-guide-img" src="../assets/personas/o.webp" alt="Активный проводник" class="guide-thumb-img">
+              <img id="active-guide-img" src="../assets/personas/o.webp" alt="Активный проводник" width="64" height="80" class="guide-thumb-img">
             </div>
             <div class="active-guide-info">
               <div class="active-guide-name-row">
@@ -139,7 +140,7 @@
         <article id="promo-card" class="glass-card promo-card anim-in">
           <div class="section-head">
             <h2 class="section-title">Тайный шифр</h2>
-            <span class="badge badge-gold">+⚡ Энергия</span>
+            <span class="badge badge-gold">+✨ Энергия</span>
           </div>
           <p class="section-desc">Введи шифр из поста канала или промокод, чтобы активировать награду на аккаунт.</p>
           <form id="promo-form" class="promo-form" autocomplete="off">
@@ -171,7 +172,7 @@
         <article id="spread-stage" class="glass-card spread-stage hidden">
           <div class="spread-stage-head">
             <div>
-              <span class="badge badge-gold" id="selected-spread-cost">⚡ 0</span>
+              <span class="badge badge-gold" id="selected-spread-cost">✨ 0</span>
               <h3 id="selected-spread-title" class="stage-title">Расклад</h3>
             </div>
             <button type="button" id="btn-spread-back" class="btn-ghost-sm">Назад</button>
@@ -242,7 +243,7 @@
 
     <!-- Bottom Navigation -->
     <nav class="bottom-nav" aria-label="Основная навигация">
-      <button type="button" id="nav-oracle" class="nav-item active" data-tab="oracle">
+      <button type="button" id="nav-oracle" class="nav-item active" data-tab="oracle" aria-current="page">
         <img src="../assets/icons/ghost-window.svg" alt="" width="22" height="22" class="nav-svg">
         <span class="nav-label">Оракул</span>
       </button>

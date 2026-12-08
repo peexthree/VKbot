@@ -26,6 +26,7 @@ from cache import (
 from cards_data import get_card_data, get_tarot_db
 from configs.tarot_spreads import TAROT_SPREADS
 from database import (
+    UserStorageError,
     add_energy_by_account,
     get_user_by_tg,
     spend_user_balance_by_account,
@@ -177,7 +178,11 @@ async def cb_spread_execute(callback: CallbackQuery) -> None:
         return
 
     tg_id = callback.from_user.id
-    user = await get_user_by_tg(tg_id, strict=True)
+    try:
+        user = await get_user_by_tg(tg_id, strict=True)
+    except UserStorageError:
+        await callback.answer("Звёзды сегодня туманны, попробуй через минуту.", show_alert=True)
+        return
     if not user or not user.get("account_id"):
         await callback.answer("Профиль не найден, нажми /start", show_alert=True)
         return
@@ -507,27 +512,35 @@ async def cb_spread_cancel(callback: CallbackQuery) -> None:
         return
 
     tg_id = callback.from_user.id
-    raw = await get_fsm_state(platform_key("tg", tg_id))
+    lock_key = f"spread_cancel:{tg_id}"
+    if not await acquire_distributed_lock(lock_key, ttl=15):
+        await callback.answer("Отмена уже выполняется…")
+        return
+
     try:
-        state = json.loads(raw) if raw else {}
-    except Exception:
-        state = {}
+        raw = await get_fsm_state(platform_key("tg", tg_id))
+        await set_fsm_state(platform_key("tg", tg_id), "")
+        try:
+            state = json.loads(raw) if raw else {}
+        except Exception:
+            state = {}
 
-    refunded = False
-    if isinstance(state, dict) and state.get("step") in ("tg_spread_cut", "tg_spread_pick"):
-        drawn_cards = state.get("drawn_cards") or []
-        cost = int(state.get("cost") or 0)
-        if not drawn_cards and cost > 0:
-            account_id = state.get("account_id")
-            if not account_id:
-                user = await get_user_by_tg(tg_id, strict=True)
-                account_id = (user or {}).get("account_id")
-            if account_id:
-                await add_energy_by_account(str(account_id), cost)
-                refunded = True
-                await callback.answer(f"Расклад отменён, возвращено {cost} ✨")
+        refunded = False
+        if isinstance(state, dict) and state.get("step") in ("tg_spread_cut", "tg_spread_pick"):
+            drawn_cards = state.get("drawn_cards") or []
+            cost = int(state.get("cost") or 0)
+            if not drawn_cards and cost > 0:
+                account_id = state.get("account_id")
+                if not account_id:
+                    user = await get_user_by_tg(tg_id, strict=True)
+                    account_id = (user or {}).get("account_id")
+                if account_id:
+                    await add_energy_by_account(str(account_id), cost)
+                    refunded = True
+                    await callback.answer(f"Расклад отменён, возвращено {cost} ✨")
 
-    await set_fsm_state(platform_key("tg", tg_id), "")
-    if not refunded:
-        await callback.answer("Расклад отменён")
-    await _show_tarot_menu(callback)
+        if not refunded:
+            await callback.answer("Расклад отменён")
+        await _show_tarot_menu(callback)
+    finally:
+        await release_distributed_lock(lock_key)

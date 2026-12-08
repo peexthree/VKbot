@@ -15,6 +15,7 @@ import sentry_sdk
 
 from ai_service import close_session
 from bots.tg.handlers import get_root_router
+from bots.tg.monitoring import register_error_handler, start_monitoring, stop_monitoring
 from bots.tg.payments_provider import tg_lavatop_webhook, tg_yookassa_webhook
 from bots.tg.scheduler import start_tg_scheduler, stop_tg_scheduler
 from bots.tg.tma_api import register_tma_routes
@@ -36,10 +37,13 @@ async def _on_startup(bot: Bot) -> None:
         webhook_path = os.getenv("TG_WEBHOOK_PATH", "/tg/webhook")
         secret = os.getenv("TG_WEBHOOK_SECRET") or None
         if base_url:
-            await bot.set_webhook(f"{base_url}{webhook_path}", secret_token=secret, drop_pending_updates=True)
+            if not secret:
+                logger.warning("TG_WEBHOOK_SECRET не задан — рекомендуется задать секрет вебхука!")
+            await bot.set_webhook(f"{base_url}{webhook_path}", secret_token=secret, drop_pending_updates=False)
             logger.success(f"TG webhook set: {base_url}{webhook_path}")
         else:
             logger.warning("USE_WEBHOOKS=true, но WEBHOOK_BASE_URL / RENDER_EXTERNAL_URL не заданы")
+    await start_monitoring(bot)
     start_tg_scheduler(bot)
     try:
         await bot.set_my_commands(
@@ -55,6 +59,7 @@ async def _on_startup(bot: Bot) -> None:
 
 async def _on_shutdown(bot: Bot) -> None:
     stop_tg_scheduler()
+    stop_monitoring()
     await close_session()
     await close_db()
     await bot.session.close()
@@ -70,6 +75,7 @@ def main() -> None:
     bot = Bot(token=token, default=DefaultBotProperties(parse_mode=ParseMode.HTML))
     dp = Dispatcher()
     dp.include_router(get_root_router())
+    register_error_handler(dp)
     dp.startup.register(_on_startup)
     dp.shutdown.register(_on_shutdown)
 

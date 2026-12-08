@@ -337,11 +337,11 @@ const SERVICES = [
   },
   {
     img: 'assets/services/tarot_future_love.webp',
-    tag: 'TAROT',
+    tag: 'TAROT • 400–2900 ✨',
     title_ru: 'Расклады Таро и Анти-Таро',
     title_en: 'Tarot & Anti-Tarot Spreads',
-    desc_ru: '10+ авторских раскладов: будущее любви, отношение партнёра, пауза или конец.',
-    desc_en: '10+ signature spreads: future of love, partner attitude, pause or end.',
+    desc_ru: '10+ авторских раскладов: будущее любви, отношение партнёра, пауза или конец и трезвый Анти-Таро.',
+    desc_en: '10+ signature spreads: future of love, partner attitude, pause or end, and unfiltered Anti-Tarot.',
   },
   {
     img: 'assets/services/grimoire.webp',
@@ -361,7 +361,7 @@ const SERVICES = [
   },
   {
     img: 'assets/services/Fluffy_pointing_at_constellation_202607122311.webp',
-    tag: 'ORACLE • 500 ✨',
+    tag: 'ORACLE • от 200 ✨',
     title_ru: 'Спроси у звёзд',
     title_en: 'Ask the Stars',
     desc_ru: 'Прямой и точный ответ от звёздного Оракула на ваш самый важный, волнующий вопрос.',
@@ -369,23 +369,23 @@ const SERVICES = [
   },
   {
     img: 'assets/services/ANTITARO.webp',
-    tag: 'ANTI-TAROT • 500 ✨',
-    title_ru: 'Анти-Таро',
-    title_en: 'Anti-Tarot',
-    desc_ru: 'Трезвый и честный разбор ситуации без приукрашиваний и розовых очков с планом действий.',
-    desc_en: 'Sober, unfiltered reality check with zero sugarcoating and a clear action plan.',
+    tag: 'FREE • +100 ✨',
+    title_ru: 'Карта Дня',
+    title_en: 'Card of the Day',
+    desc_ru: 'Ежедневный бесплатный аркан дня с персональным напутствием и наградой +100 ✨ на баланс.',
+    desc_en: 'Free daily Arcana pull with personal guidance and a +100 ✨ energy reward.',
   },
   {
     img: 'assets/services/Fluffy_holding_sacred_seal_202607122311.webp',
     tag: 'FAST • 100 ✨',
     title_ru: 'Микро-инсайт',
     title_en: 'Micro-Insight',
-    desc_ru: 'Сверхбыстрый точечный совет от вашего ИИ-проводника на ближайший час всего за 10 ₽.',
-    desc_en: 'Ultra-fast precision advice from your AI mentor for the next hour for just 10 ₽.',
+    desc_ru: 'Сверхбыстрый точечный совет от вашего ИИ-проводника на ближайший час всего за 100 ✨.',
+    desc_en: 'Ultra-fast precision advice from your AI mentor for the next hour for just 100 ✨.',
   },
   {
     img: 'assets/services/DEMONS.webp',
-    tag: 'SHADOW • 700 ✨',
+    tag: 'SHADOW • от 400 ✨',
     title_ru: 'Ваши демоны / Тень',
     title_en: 'Your Demons / Shadow',
     desc_ru: 'Встреча с тем, что скрыто в глубине вас: осознание и принятие теневой стороны для обретения силы.',
@@ -393,7 +393,7 @@ const SERVICES = [
   },
   {
     img: 'assets/services/WAYLIFE.webp',
-    tag: 'PATH • 1200 ✨',
+    tag: 'PATH • от 500 ✨',
     title_ru: 'Ваш путь в жизни',
     title_en: 'Your Life Path',
     desc_ru: 'Главный вектор жизни, долгосрочные цели и предназначение души в этом воплощении.',
@@ -723,29 +723,38 @@ const I18N = {
     promo_banner_d: 'Введи секретный шифр из поста канала или промокод, чтобы забрать энергию в Telegram или скопировать для VK-бота.',
     promo_btn_tg: 'Активировать в TG',
     promo_btn_vk: 'Для VK',
-    t1_name: 'Спутник',
-    t1_f1: 'Ежедневный «Шёпот звёзд» на 7 дней',
-    t1_f2: 'Личный прогноз матрицы каждое утро',
-    t1_f3: 'Наставник «Граф Сен-Жермен» в подарок',
-    t2_name: 'Оракул',
-    t2_f1: 'Ежедневный «Шёпот звёзд» на 30 дней',
-    t2_f2: 'Персональные транзиты и советы дня',
-    t2_f3: 'Наставник «Граф Сен-Жермен» в подарок',
+    promo_placeholder: 'ЗВЕЗДА-777',
+    hero_stage_label: 'Таро · 78 Арканов',
+    hero_online: 'Онлайн',
+    sim_msg_counter: 'Сообщений в чате: 1',
+    footer_vk: 'Сообщество VK',
+    footer_tg: 'Канал TG',
+    t1_dur: 'ПАКЕТ ЭНЕРГИИ',
+    t1_name: 'Старт · Энергия',
+    t1_f1: 'Хватает на 2–3 расклада Таро, Сонник или Синастрию',
+    t1_f2: 'Единый баланс для VK, Telegram и Mini App',
+    t1_f3: 'Разовый платёж без подписок и автосписаний',
+    t2_dur: 'ВЕЧНЫЙ ДОСТУП',
+    t2_name: 'Натальная Карта',
+    t2_f1: 'Полный разбор всех сфер личности, кармы, денег и любви',
+    t2_f2: 'Вечный доступ к натальным разделам + PDF-отчёт',
+    t2_f3: 'Глубокая память по тегам в VK и Telegram',
     t3_badge: '★ Максимум выгоды',
+    t3_dur: '30 ДНЕЙ · VIP',
     t3_name: 'VIP-Адепт',
-    t3_f1: '«Шёпот звёзд» на 30 дней + наставник',
-    t3_f2: 'Безлимит на ИИ-Сонник и Хиромантию',
-    t3_f3: 'Вечный доступ к Натальной карте',
+    t3_f1: 'Утренний «Шёпот звёзд» + наставник «Граф Сен-Жермен»',
+    t3_f2: 'Безлимит на ИИ-Сонник и Хиромантию на 30 дней',
+    t3_f3: 'Вечный доступ к Полной Натальной Карте',
     t_btn_vk: 'В VK',
     t_btn_tg: 'В Telegram',
     faq_kicker: 'Частые вопросы',
     faq_title: 'Главное за 30 секунд',
     faq1_q: 'Можно ли пользоваться бесплатно?',
-    faq1_a: 'Да. При старте вы получаете 50 ✨, ежедневную «Карту Дня» и 3 базовых ИИ-наставников бесплатно. Ещё 10 наставников открываются бесплатно за активность и квесты.',
+    faq1_a: 'Да. При старте вы получаете 50 ✨, ежедневную «Карту Дня» и 3 базовых ИИ-наставников бесплатно. Ещё 9 наставников открываются бесплатно за активность и квесты, а Граф Сен-Жермен — со статусом VIP.',
     faq5_q: 'Что такое Энергия звёзд (✨) и сколько списывается за расклад?',
     faq5_a: 'Это внутренняя валюта по курсу 10 ✨ = 1 ₽. Микро-инсайт стоит 100 ✨ (10 ₽), триады Таро — 400–500 ✨ (40–50 ₽), глубокие разборы — 700–1200 ✨, VIP на 20 Арканов с PDF-книгой — 1900–2900 ✨.',
     faq6_q: 'Что будет, если энергии ✨ не хватает?',
-    faq6_a: 'Баланс никогда не уходит в минус. Бот заранее предупредит перед запуском платного модуля и предложит бесплатные способы пополнения (ежедневный стрик, квесты, рефералы) или пополнение от 10 ₽.',
+    faq6_a: 'Баланс никогда не уходит в минус. Бот заранее предупредит перед запуском платного модуля и предложит бесплатные способы пополнения (ежедневный стрик, квесты, рефералы) или пополнение от 99 ₽ (1 200 ✨ или 75 ⭐).',
     faq2_q: 'Есть ли скрытые подписки или автосписания?',
     faq2_a: 'Нет. Регулярных автосписаний нет: энергия (10 ✨ = 1 ₽) списывается только по вашему подтверждению и строго после готового ответа ИИ.',
     faq7_q: 'Правда ли расклад готовится за 15 секунд?',
@@ -778,12 +787,17 @@ const I18N = {
     cta_tg_bot: 'Try in Telegram',
     cta_final_vk: 'Claim 50 ✨ in VK',
     cta_final_tg: 'Claim 50 ✨ in Telegram',
-    trust_1_t: '0&nbsp;₽ Start<br><span class="trust-accent">+50&nbsp;sparks</span>',
+    trust_1_t: '0&nbsp;₽ Start<br><span class="trust-accent">+50&nbsp;✨</span>',
     trust_1_d: '3&nbsp;free mentors, no card required',
     trust_2_t: 'No auto-<br>charges',
     trust_2_d: 'No hidden plans — pay only after reply',
     trust_3_t: '78&nbsp;Arcana <br>&amp;&nbsp;20&nbsp;AI',
     trust_3_d: 'Single profile & balance for VK and&nbsp;Telegram',
+    hero_stage_label: 'Tarot · 78 Arcana',
+    hero_online: 'Online',
+    sim_msg_counter: 'Messages in chat: 1',
+    footer_vk: 'VK Community',
+    footer_tg: 'TG Channel',
     hero_tab_tarot: '78 Tarot',
     hero_tab_persona: 'Mentor AI',
     hero_tab_photo: 'Photo Scan',
@@ -869,29 +883,33 @@ const I18N = {
     promo_banner_d: 'Enter a secret cipher from our channel or a promo code to activate energy in Telegram or copy it for VK.',
     promo_btn_tg: 'Redeem in TG',
     promo_btn_vk: 'For VK',
-    t1_name: 'Satellite',
-    t1_f1: 'Daily «Whisper of Stars» for 7 days',
-    t1_f2: 'Personal matrix forecast every morning',
-    t1_f3: 'Bonus «Count Saint-Germain» mentor',
-    t2_name: 'Oracle',
-    t2_f1: 'Daily «Whisper of Stars» for 30 days',
-    t2_f2: 'Personal transits & daily guidance',
-    t2_f3: 'Bonus «Count Saint-Germain» mentor',
+    promo_placeholder: 'STAR-777',
+    t1_dur: 'ENERGY PACK',
+    t1_name: 'Start · Energy',
+    t1_f1: 'Enough for 2–3 Tarot spreads, Dream Book, or Synastry',
+    t1_f2: 'Unified balance across VK, Telegram, and Mini App',
+    t1_f3: 'One-time purchase with zero auto-charges',
+    t2_dur: 'LIFETIME ACCESS',
+    t2_name: 'Full Natal Chart',
+    t2_f1: 'Full breakdown of personality, karma, money, and love',
+    t2_f2: 'Lifetime access to natal modules + PDF report',
+    t2_f3: 'Deep tag memory synced across VK and Telegram',
     t3_badge: '★ Best Value',
+    t3_dur: '30 DAYS · VIP',
     t3_name: 'VIP Adept',
-    t3_f1: '30-day «Whisper of Stars» + mentor',
-    t3_f2: 'Unlimited AI Dream Book & Palmistry',
-    t3_f3: 'Lifetime access to Natal Chart',
+    t3_f1: 'Morning «Whisper of Stars» + «Count Saint-Germain» mentor',
+    t3_f2: 'Unlimited AI Dream Book & Palmistry for 30 days',
+    t3_f3: 'Lifetime access to Full Natal Chart',
     t_btn_vk: 'In VK',
     t_btn_tg: 'In Telegram',
     faq_kicker: 'FAQ',
     faq_title: 'Key answers in 30 seconds',
     faq1_q: 'Can I use ANTI-TAR for free?',
-    faq1_a: 'Yes. You get 50 ✨ on start, a free daily Card of the Day, and 3 base AI mentors. 10 more mentors unlock for free through activity and quests.',
+    faq1_a: 'Yes. You get 50 ✨ on start, a free daily Card of the Day, and 3 base AI mentors. 9 more mentors unlock for free via quests, and Count Saint-Germain unlocks with VIP.',
     faq5_q: 'What is Star Energy (✨) and how much does a reading cost?',
     faq5_a: 'Star Energy is our in-bot currency at 10 ✨ = 1 ₽. Micro-Insight costs 100 ✨ (10 ₽), Tarot triads are 400–500 ✨, deep spreads are 700–1200 ✨, and VIP 20-card PDF books are 1900–2900 ✨.',
     faq6_q: 'What happens if I run out of ✨ energy?',
-    faq6_a: 'Your balance never goes negative. The bot warns you before running a paid module and offers free ways to earn energy (daily streaks, quests, referrals) or top-ups from 10 ₽.',
+    faq6_a: 'Your balance never goes negative. The bot warns you before running a paid module and offers free ways to earn energy (daily streaks, quests, referrals) or top-ups from 99 ₽ (1 200 ✨ or 75 ⭐).',
     faq2_q: 'Are there hidden subscriptions or auto-charges?',
     faq2_a: 'No. There are zero auto-charges: Star Energy (10 ✨ = 1 ₽) is deducted only after your confirmation and a completed AI reply.',
     faq7_q: 'Does a reading really take 15 seconds?',
@@ -917,9 +935,9 @@ const LEGAL_HTML = {
       <p><strong>Важный дисклеймер:</strong> Все материалы, прогнозы, расклады и ответы Системы носят исключительно развлекательно-информационный, художественный и сатирический характер. Исполнитель не несёт ответственности за жизненные решения, принятые Пользователем на основе сгенерированных текстов.</p>
       <p>Факт использования бота, нажатие кнопки запуска («Начать» / «/Start»), любых кнопок интерфейса или совершение оплаты означает полное, информированное и безоговорочное согласие Пользователя с условиями настоящей Оферты (акцепт Оферты) и <a href="privacy.html" class="legal-link-gold">Политикой конфиденциальности</a>.</p>
       <h4>1. Предмет оферты</h4>
-      <p>1.1. Исполнитель предоставляет Пользователю доступ к бесплатному и дополнительному платному цифровому функционалу интерактивного чат-бота (далее - «Система») в интерфейсе социальной сети ВКонтакте.</p>
-      <p>1.2. Система генерирует информационно-развлекательные тексты на основе алгоритмов и моделей искусственного интеллекта (Gemini) без участия человека-эксперта.</p>
-      <p>1.3. Все услуги оказываются исключительно в цифровой форме непосредственно в диалоге мессенджера ВКонтакте.</p>
+      <p>1.1. Исполнитель предоставляет Пользователю доступ к бесплатному и дополнительному платному цифровому функционалу интерактивного чат-бота и мини-приложения (далее - «Система») в интерфейсах социальной сети ВКонтакте, мессенджера Telegram (<code>@ANTITAR_BOT</code>) и Telegram Mini App.</p>
+      <p>1.2. Система генерирует информационно-развлекательные тексты и PDF-отчёты на основе алгоритмов и моделей искусственного интеллекта (Gemini) без участия человека-эксперта.</p>
+      <p>1.3. Все услуги оказываются исключительно в цифровой форме непосредственно в диалоге мессенджера или интерфейсе Mini App.</p>
       <h4>2. Отказ от гарантий и ограничение ответственности</h4>
       <p>2.1. Все расклады, прогнозы, карты дня, синастрии, толкования снов, текстовые описания по изображениям и иные материалы Системы являются художественно-развлекательной симуляцией и не претендуют на достоверность, научность или прогностическую точность.</p>
       <p>2.2. Материалы Системы не являются и не могут заменять медицинскую, психологическую, психиатрическую, юридическую, финансовую или любую иную профессиональную консультацию.</p>
@@ -928,7 +946,7 @@ const LEGAL_HTML = {
       <p>2.5. Все ИИ-персонажи (скины, имена, манера речи и визуальные стили) являются вымышленными собирательными художественно-сатирическими образами и добросовестными пародиями (ст. 1274 ГК РФ). Система не использует реальные персональные данные, оригинальный голос или биометрию каких-либо живых лиц; любые совпадения случайны. Оплата премиум-скинов компенсирует расходы на серверные мощности, API нейросетей и разработку промптов.</p>
       <p>2.6. Сервис предназначен исключительно для совершеннолетних лиц (18+). Используя бота, Пользователь подтверждает достижение 18-летнего возраста.</p>
       <h4>3. Порядок оплаты и возврат средств</h4>
-      <p>3.1. Оплата дополнительных функций (внутренней цифровой единицы «Энергия звёзд» по курсу 10 ✨ = 1 ₽ или тарифов доступа) осуществляется добровольно через платёжные сервисы ЮKassa (ООО НКО «ЮМани») или VK Donut. Исполнитель не имеет доступа к реквизитам банковских карт Пользователя.</p>
+      <p>3.1. Оплата дополнительных функций (внутренней цифровой единицы «Энергия звёзд» по курсу 10 ✨ = 1 ₽ или тарифов доступа) осуществляется добровольно через платёжные сервисы ЮKassa (ООО НКО «ЮМани»), VK Pay / VK Donut, Lava.top или Telegram Stars. Исполнитель не имеет доступа к реквизитам банковских карт Пользователя.</p>
       <p>3.2. Внутренняя валюта списывается только после успешной генерации ответа Системой. При техническом сбое без выдачи результата списание не производится либо энергия возвращается на баланс.</p>
       <p>3.3. Услуга заключается в мгновенном предоставлении цифрового контента, поэтому после фактического оказания услуги (получения сгенерированного ответа) возврат средств за потреблённую услугу не производится в соответствии с законодательством РФ о цифровом контенте.</p>
       <p>3.4. В Системе полностью отсутствуют скрытые автоматические подписки и рекуррентные списания - любые покупки совершаются только по явному разовому подтверждению Пользователя.</p>
@@ -939,7 +957,7 @@ const LEGAL_HTML = {
       <p>5.1. Исполнитель вправе вносить изменения в настоящую Оферту в одностороннем порядке путём публикации новой редакции.</p>
       <p>5.2. Исполнитель вправе ограничить доступ Пользователя при спаме, попытках взлома, обхода системных промптов (Prompt Injection / Jailbreak) или нарушения правил платформы ВКонтакте.</p>
       <p>5.3. К отношениям сторон применяется законодательство Российской Федерации. Досудебные обращения направляются на <a href="mailto:security@appseal.online">security@appseal.online</a> (срок рассмотрения - до 30 календарных дней).</p>
-      <p><em>Дата последней редакции: 6 декабря 2026 г.</em></p>
+      <p><em>Дата последней редакции: 8 декабря 2026 г. · <a href="terms.html" class="legal-link-gold">Открыть на отдельной странице</a></em></p>
       <div class="legal-requisites">
         <strong>Оператор сервиса:</strong><br/>
         Сычёв Игорь Матвеевич - самозанятый, применяющий специальный налоговый режим «Налог на профессиональный доход» (Федеральный закон № 422-ФЗ).<br/>
@@ -970,11 +988,12 @@ const LEGAL_HTML = {
   },
   privacy: {
     ru: `
-      <p>Сервис «АНТИ-ТАР» придерживается принципа минимизации данных: для базового использования мы <strong>не запрашиваем ФИО, паспорт, телефон и платёжные реквизиты</strong>.</p>
+      <p>Сервис «АНТИ-ТАР» (VK-бот, Telegram-бот <code>@ANTITAR_BOT</code>, Telegram Mini App и лендинг) придерживается принципа минимизации данных: для базового использования мы <strong>не запрашиваем ФИО, паспорт, телефон и платёжные реквизиты</strong>.</p>
       <h4>1. Какие данные не запрашиваются и что является опциональным</h4>
-      <p>Сервис не запрашивает ваши ФИО, паспортные данные, номер телефона, адрес проживания, реквизиты банковских карт и биометрические данные. Приём платежей и выдача чеков полностью выполняются на стороне платёжного оператора ООО НКО «ЮМани» (ЮKassa) или VK Donut. Адрес электронной почты не требуется для работы бота и может быть указан только добровольно через опциональную функцию «Привязать Email» (с подтверждением по одноразовому коду) для переноса прогресса в мобильное приложение.</p>
+      <p>Сервис не запрашивает ваши ФИО, паспортные данные, номер телефона, адрес проживания, реквизиты банковских карт и биометрические данные. Приём платежей и выдача чеков полностью выполняются на стороне платёжных операторов ООО НКО «ЮМани» (ЮKassa), VK Pay / VK Donut, Lava.top или Telegram Stars. Адрес электронной почты не требуется для работы бота и может быть указан только добровольно через опциональную функцию «Привязать Email» (с подтверждением по одноразовому коду) для переноса прогресса между платформами.</p>
       <h4>2. Какие технические данные и данные профиля используются</h4>
-      <p>Для отображения интерфейса в диалоге ВКонтакте используется обезличенный числовой идентификатор диалога платформы VK. Активное состояние диалога временно кэшируется в оперативной памяти (Redis), а история разборов, контекстные теги, текстовый профиль, данные «Карты Судьбы» и добровольно привязанный email хранятся в базе данных (Supabase) для сохранения памяти ИИ и прогресса между сессиями.</p>
+      <p>Используются технические идентификаторы <code>vk_id</code> / <code>tg_id</code>, добровольно указанная дата рождения (для натальных модулей), история разборов и контекстные теги. Активное состояние кэшируется в Redis, а профиль и баланс хранятся в Supabase. По запросу на <a href="mailto:security@appseal.online">security@appseal.online</a> все данные удаляются в срок до 10 рабочих дней (ФЗ № 152-ФЗ).</p>
+      <p><em>Дата последней редакции: 8 декабря 2026 г. · <a href="privacy.html" class="legal-link-gold">Открыть полную версию</a></em></p>
       <h4>3. Фотографии в модулях сканирования</h4>
       <p>Изображения, отправленные для развлекательных модулей («Окуломантия», «Хиромантия»), обрабатываются через временные файлы, которые удаляются сразу после генерации ответа, не сохраняются в базе данных и не используются для биометрической идентификации личности (ст. 11 ФЗ № 152-ФЗ).</p>
       <h4>4. Управление данными и команда «Сброс аккаунта»</h4>
@@ -1317,6 +1336,11 @@ function applyLanguage(lang) {
     if (dict[key]) el.innerHTML = dict[key];
   });
 
+  document.querySelectorAll('[data-i18n-placeholder]').forEach((el) => {
+    const key = el.getAttribute('data-i18n-placeholder');
+    if (dict[key]) el.setAttribute('placeholder', dict[key]);
+  });
+
   if (cardDrawn) {
     const drawBtn = document.getElementById('drawCardBtn');
     if (drawBtn && dict.ritual_btn_again) drawBtn.textContent = dict.ritual_btn_again;
@@ -1531,6 +1555,7 @@ function openModalEl(modal, trigger = null) {
 
 function closeAllModals() {
   document.querySelectorAll('.modal-backdrop.open').forEach((m) => m.classList.remove('open'));
+  document.body.style.overflow = '';
   if (lastModalTrigger && typeof lastModalTrigger.focus === 'function') {
     lastModalTrigger.focus();
     lastModalTrigger = null;

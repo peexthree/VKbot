@@ -56,6 +56,14 @@ def _local_cache_put(cache_key: Any, user: dict):
 
 def _invalidate_user_caches(user: dict | None = None, *, vk_id: int | None = None, tg_id: int | None = None, account_id: str | None = None):
     """Инвалидирует все локальные ключи кеша для объединённого профиля."""
+    target_vk = vk_id if vk_id is not None else (user.get("vk_id") if user else None)
+    target_tg = tg_id if tg_id is not None else (user.get("tg_id") if user else None)
+    target_acc = (
+        str(account_id)
+        if account_id is not None
+        else (str(user["account_id"]) if user and user.get("account_id") is not None else None)
+    )
+
     if user:
         if user.get("vk_id") is not None:
             _user_cache.pop(user["vk_id"], None)
@@ -69,6 +77,16 @@ def _invalidate_user_caches(user: dict | None = None, *, vk_id: int | None = Non
         _user_cache.pop(("tg", tg_id), None)
     if account_id is not None:
         _user_cache.pop(("acc", str(account_id)), None)
+
+    for key, (_ts, cached_user) in list(_user_cache.items()):
+        if not isinstance(cached_user, dict):
+            continue
+        if (
+            (target_acc is not None and cached_user.get("account_id") is not None and str(cached_user.get("account_id")) == target_acc)
+            or (target_vk is not None and cached_user.get("vk_id") == target_vk)
+            or (target_tg is not None and cached_user.get("tg_id") == target_tg)
+        ):
+            _user_cache.pop(key, None)
 
 
 class UserStorageError(RuntimeError):

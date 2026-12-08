@@ -19,6 +19,7 @@
   --container: 1320px;
   --sans: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
   --display: 'Space Grotesk', 'Inter', system-ui, sans-serif;
+  --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
 }
 
 *,
@@ -1352,7 +1353,8 @@ main > .section:nth-of-type(even) {
   width: 26px;
   height: 26px;
   border-radius: 50%;
-  object-fit: cover;
+  object-fit: contain;
+  background: rgba(15, 13, 29, 0.9);
   border: 1px solid rgba(235, 193, 108, 0.35);
   flex-shrink: 0;
 }
@@ -2890,5 +2892,35 @@ main > .section:nth-of-type(even) {
   .footer-links a {
     line-height: 1.35;
     font-size: 0.9rem;
+  }
+}
+
+.legal-page-container {
+  padding-top: 96px;
+}
+
+.lightbox-close {
+  position: fixed;
+  top: 20px;
+  right: 20px;
+  z-index: 1001;
+  background: rgba(15, 13, 29, 0.88);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  border-radius: 50%;
+  width: 44px;
+  height: 44px;
+}
+
+:focus-visible {
+  outline: 2px solid var(--gold);
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
   }
 }

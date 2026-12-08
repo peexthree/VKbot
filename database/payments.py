@@ -7,7 +7,11 @@ async def is_payment_processed(payment_id: str) -> bool:
     """Проверяет, был ли платеж уже обработан (защита от дублей)"""
     if not URL or not KEY or core.session is None: return False
     try:
-        async with core.session.get(f"{URL}/rest/v1/processed_payments?payment_id=eq.{payment_id}", headers=HEADERS) as r:
+        async with core.session.get(
+            f"{URL}/rest/v1/processed_payments",
+            headers=HEADERS,
+            params={"payment_id": f"eq.{payment_id}"},
+        ) as r:
             if r.status == 200:
                 data = await r.json()
                 return len(data) > 0

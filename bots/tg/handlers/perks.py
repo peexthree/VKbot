@@ -10,6 +10,7 @@ from aiogram.types import CallbackQuery, InlineKeyboardButton, InlineKeyboardMar
 from loguru import logger
 
 from bots.tg.keyboards import back_to_menu_kb, get_tg_channel_url
+from bots.tg.profile_utils import compute_daily_streak_update
 from bots.tg.ui import ghost_edit, resolve_asset_path
 from cache import (
     acquire_distributed_lock,
@@ -178,6 +179,7 @@ async def cb_buy_vip(callback: CallbackQuery) -> None:
         return
 
     try:
+        fresh_user = await get_user_by_tg(tg_id, strict=True) or user
         new_balance = await spend_user_balance_by_account(account_id, VIP_COST)
         if new_balance is None:
             await ghost_edit(
@@ -192,11 +194,30 @@ async def cb_buy_vip(callback: CallbackQuery) -> None:
             )
             return
 
-        expires_at = datetime.datetime.now(datetime.timezone.utc) + datetime.timedelta(days=30)
+        now_utc = datetime.datetime.now(datetime.timezone.utc)
+        current_exp = _parse_vip_expiry(fresh_user)
+        base_dt = max(now_utc, current_exp) if current_exp else now_utc
+        expires_at = base_dt + datetime.timedelta(days=30)
+
+        raw_purchased = fresh_user.get("purchased_sections")
+        purchased = dict(raw_purchased) if isinstance(raw_purchased, dict) else {}
+        purchased["all"] = True
+
+        skins = list(fresh_user.get("purchased_skins") or ["olesya"])
+        if "saint_germain" not in skins:
+            skins.append("saint_germain")
+
         try:
             updated = await update_tg_user(
                 tg_id,
-                {"vip_unlimited_expires_at": expires_at.isoformat()},
+                {
+                    "vip_unlimited_expires_at": expires_at.isoformat(),
+                    "has_full_chart": True,
+                    "purchased_sections": purchased,
+                    "purchased_skins": skins,
+                    "used_skins_count": len(skins),
+                    "is_subscribed": True,
+                },
             )
         except Exception as e:
             logger.error(f"Ошибка активации VIP для tg_id={tg_id}: {e}")
@@ -219,7 +240,10 @@ async def cb_buy_vip(callback: CallbackQuery) -> None:
             callback.message.chat.id,
             (
                 f"👑 <b>VIP-Доступ активирован!</b>\n\n"
-                f"Срок действия: до <b>{expires_at.strftime('%d.%m.%Y %H:%M UTC')}</b>\n"
+                f"• Срок действия: до <b>{expires_at.strftime('%d.%m.%Y %H:%M UTC')}</b>\n"
+                f"• Безлимит на ИИ-Сонник и Хиромантию\n"
+                f"• Вечный доступ к Полной Натальной Карте\n"
+                f"• Проводник <b>Граф Сен-Жермен</b> и «Шёпот звёзд» открыты\n\n"
                 f"Списано: <b>{VIP_COST} ✨</b>\n"
                 f"Остаток баланса: <b>{new_balance} ✨</b>"
             ),
@@ -372,7 +396,7 @@ async def cb_daily_bonus(callback: CallbackQuery) -> None:
         return
 
     try:
-        fresh_user = await get_user_by_tg(tg_id) or user
+        fresh_user = await get_user_by_tg(tg_id, strict=True) or user
         if fresh_user.get("last_daily_bonus_date") == today_utc:
             await ghost_edit(
                 callback.bot,
@@ -383,10 +407,17 @@ async def cb_daily_bonus(callback: CallbackQuery) -> None:
             )
             return
 
-        streak = int(fresh_user.get("visit_streak") or 0)
-        bonus = 50 + min(streak, 7) * 10
-        added = await add_energy_by_account(account_id, bonus)
-        if not added:
+        new_streak, today_str, streak_changed = compute_daily_streak_update(fresh_user)
+        streak_for_bonus = max(int(fresh_user.get("visit_streak") or 0), new_streak - 1 if streak_changed else new_streak)
+        bonus = 50 + min(streak_for_bonus, 7) * 10
+
+        user_updates: dict = {"last_daily_bonus_date": today_utc}
+        if streak_changed:
+            user_updates["last_active_date"] = today_str
+            user_updates["visit_streak"] = new_streak
+
+        saved = await update_tg_user(tg_id, user_updates)
+        if not saved:
             await ghost_edit(
                 callback.bot,
                 callback.message.chat.id,
@@ -396,14 +427,18 @@ async def cb_daily_bonus(callback: CallbackQuery) -> None:
             )
             return
 
-        new_streak = streak + 1
-        await update_tg_user(
-            tg_id,
-            {
-                "last_daily_bonus_date": today_utc,
-                "visit_streak": new_streak,
-            },
-        )
+        added = await add_energy_by_account(account_id, bonus)
+        if not added:
+            await update_tg_user(tg_id, {"last_daily_bonus_date": fresh_user.get("last_daily_bonus_date") or ""})
+            await ghost_edit(
+                callback.bot,
+                callback.message.chat.id,
+                _SOFT_ERROR,
+                reply_markup=_store_back_kb(),
+                message_id=callback.message.message_id,
+            )
+            return
+
         logger.info(f"Ежедневный бонус +{bonus} ✨ выдан tg_id={tg_id}, streak={new_streak}")
         await ghost_edit(
             callback.bot,

@@ -67,3 +67,52 @@ services:
         sync: false
       - key: SENTRY_DSN
         sync: false
+
+  - type: web
+    name: anti-taro-tg
+    runtime: docker
+    dockerfilePath: ./Dockerfile.tg
+    plan: starter
+    healthCheckPath: /
+    autoDeploy: true
+    envVars:
+      - key: USE_WEBHOOKS
+        value: "true"
+      - key: PORT
+        value: "10000"
+      - key: TG_TMA_ORIGIN
+        value: "https://antitar.ru"
+      - key: TG_TMA_URL
+        value: "https://antitar.ru/tma/"
+      - key: TG_BOT_TOKEN
+        sync: false
+      - key: TG_WEBHOOK_SECRET
+        sync: false
+      - key: TG_ADMIN_ID
+        sync: false
+      - key: TG_CHANNEL_ID
+        sync: false
+      - key: TG_BOT_USERNAME
+        sync: false
+      - key: WEBHOOK_BASE_URL
+        sync: false
+      - key: GEMINI_API_KEYS
+        sync: false
+      - key: SUPABASE_URL
+        sync: false
+      - key: SUPABASE_SERVICE_KEY
+        sync: false
+      - key: UPSTASH_REDIS_REST_URL
+        sync: false
+      - key: UPSTASH_REDIS_REST_TOKEN
+        sync: false
+      - key: YOOKASSA_SHOP_ID
+        sync: false
+      - key: YOOKASSA_SECRET_KEY
+        sync: false
+      - key: LAVATOP_API_KEY
+        sync: false
+      - key: LAVATOP_WEBHOOK_SECRET
+        sync: false
+      - key: SENTRY_DSN
+        sync: false

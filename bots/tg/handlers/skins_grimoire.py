@@ -174,9 +174,7 @@ def _skin_photo(skin_key: str) -> str | None:
         return None
 
 
-@router.callback_query(F.data == "tg:skins")
-async def cb_skins_menu(callback: CallbackQuery) -> None:
-    await callback.answer()
+async def _render_skins_menu(callback: CallbackQuery) -> None:
     if not callback.from_user or not callback.message or not callback.bot:
         return
 
@@ -217,6 +215,12 @@ async def cb_skins_menu(callback: CallbackQuery) -> None:
         photo_path=resolve_asset_path("uslugi/VIPTOP.jpeg"),
         message_id=callback.message.message_id,
     )
+
+
+@router.callback_query(F.data == "tg:skins")
+async def cb_skins_menu(callback: CallbackQuery) -> None:
+    await callback.answer()
+    await _render_skins_menu(callback)
 
 
 @router.callback_query(F.data.startswith("tg:skin_view:"))
@@ -295,7 +299,7 @@ async def cb_skin_use(callback: CallbackQuery) -> None:
 
     await update_tg_user(callback.from_user.id, {"active_skin": skin_key})
     await callback.answer(f"Проводник {_skin_label(skin_key)} активирован ✨")
-    await cb_skins_menu(callback)
+    await _render_skins_menu(callback)
 
 
 @router.callback_query(F.data.startswith("tg:skin_claim:"))
@@ -325,7 +329,7 @@ async def cb_skin_claim(callback: CallbackQuery) -> None:
     if skin_key in _owned_skins(user):
         await update_tg_user(tg_id, {"active_skin": skin_key})
         await callback.answer("Уже открыт, активирован ✨")
-        await cb_skins_menu(callback)
+        await _render_skins_menu(callback)
         return
 
     is_unlocked_by_quest, _ = _get_skin_quest_progress(user, skin_key)
@@ -356,7 +360,7 @@ async def cb_skin_claim(callback: CallbackQuery) -> None:
             return
 
         await callback.answer(f"Проводник {_skin_label(skin_key)} получен бесплатно! 🎁✨")
-        await cb_skins_menu(callback)
+        await _render_skins_menu(callback)
     finally:
         await release_distributed_lock(lock_key)
 
@@ -386,11 +390,10 @@ async def cb_skin_buy(callback: CallbackQuery) -> None:
         return
 
     account_id = str(user["account_id"])
-    purchased = list(user.get("purchased_skins") or ["olesya"])
-    if skin_key in purchased:
+    if skin_key in _owned_skins(user):
         await update_tg_user(tg_id, {"active_skin": skin_key})
         await callback.answer("Уже открыт, активирован ✨")
-        await cb_skins_menu(callback)
+        await _render_skins_menu(callback)
         return
 
     lock_key = f"skin_buy:{account_id}"
@@ -399,12 +402,21 @@ async def cb_skin_buy(callback: CallbackQuery) -> None:
         return
 
     try:
+        fresh_user = await get_user_by_tg(tg_id, strict=True) or user
+        if skin_key in _owned_skins(fresh_user):
+            await update_tg_user(tg_id, {"active_skin": skin_key})
+            await callback.answer("Уже открыт, активирован ✨")
+            await _render_skins_menu(callback)
+            return
+
+        purchased = list(fresh_user.get("purchased_skins") or ["olesya"])
         new_balance = await spend_user_balance_by_account(account_id, SKIN_UNLOCK_COST)
         if new_balance is None:
             await callback.answer("Недостаточно энергии!", show_alert=True)
             return
 
-        purchased.append(skin_key)
+        if skin_key not in purchased:
+            purchased.append(skin_key)
         updated = await update_tg_user(
             tg_id,
             {
@@ -419,7 +431,7 @@ async def cb_skin_buy(callback: CallbackQuery) -> None:
             return
 
         await callback.answer(f"Открыт и активирован: {_skin_label(skin_key)} ✨")
-        await cb_skins_menu(callback)
+        await _render_skins_menu(callback)
     finally:
         await release_distributed_lock(lock_key)
 
@@ -534,19 +546,22 @@ async def cb_grimoire_card(callback: CallbackQuery) -> None:
         return
 
     cid = (callback.data or "").split(":", 2)[-1]
+    db = get_tarot_db() or {}
+    if str(cid) not in {str(k) for k in db.keys()}:
+        return
+
     cdata = get_card_data(cid)
     cname = html.escape(cdata.get("name") or f"Аркан #{cid}")
-    meaning = html.escape(
+    raw_meaning = str(
         cdata.get("meaning")
         or cdata.get("description")
         or "Сакральный аркан колоды АНТИ-ТАР."
     )
-    if len(meaning) > 850:
-        meaning = meaning[:850] + "…"
+    if len(raw_meaning) > 800:
+        raw_meaning = raw_meaning[:799].rstrip() + "…"
+    meaning = html.escape(raw_meaning)
 
-    photo = f"cards/{cid}.jpeg"
-    if not os.path.exists(photo):
-        photo = None
+    photo = resolve_asset_path(f"{cid}.jpeg")
 
     kb = InlineKeyboardMarkup(
         inline_keyboard=[[InlineKeyboardButton(text="⬅️ К собранным картам", callback_data="tg:grimoire_cards")]]

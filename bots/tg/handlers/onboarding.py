@@ -52,14 +52,28 @@ def _choose_skin_kb() -> InlineKeyboardMarkup:
     )
 
 
-async def start_onboarding(bot, chat_id: int, tg_id: int, first_name: str = "") -> None:
+_FREE_SKINS = {"olesya", "sheps_alex", "messing"}
+
+
+def _safe_load_fsm_dict(raw: Optional[str]) -> dict:
+    if not raw:
+        return {}
+    try:
+        parsed = json.loads(raw)
+        return parsed if isinstance(parsed, dict) else {}
+    except Exception:
+        return {}
+
+
+async def start_onboarding(bot, chat_id: int, tg_id: int, first_name: str = "", notice: str = "") -> None:
     """Запускает шаг 1 онбординга: выбор проводника."""
     await set_fsm_state(platform_key("tg", tg_id), json.dumps({"step": "tg_ob_skin"}))
     name = html.escape(first_name or "Путник")
+    prefix = f"{notice}\n\n" if notice else ""
     await ghost_edit(
         bot,
         chat_id,
-        f"🌙 <b>Добро пожаловать в АНТИ-ТАР, {name}!</b>\n\n"
+        f"{prefix}🌙 <b>Добро пожаловать в АНТИ-ТАР, {name}!</b>\n\n"
         f"Шаг 1 из 4: выбери своего первого ИИ-проводника.\n"
         f"Ты сможешь сменить его в любой момент в «Зале пророков»:",
         reply_markup=_choose_skin_kb(),
@@ -105,6 +119,8 @@ async def cb_ob_skin(callback: CallbackQuery) -> None:
     if not callback.from_user or not callback.message or not callback.bot:
         return
     skin = (callback.data or "").split(":")[-1]
+    if skin not in _FREE_SKINS:
+        skin = "olesya"
     tg_id = callback.from_user.id
     await update_tg_user(tg_id, {"active_skin": skin})
     await set_fsm_state(
@@ -152,7 +168,7 @@ async def msg_ob_date(message: Message) -> None:
         return
 
     raw = await get_fsm_state(platform_key("tg", tg_id))
-    state = json.loads(raw) if raw else {}
+    state = _safe_load_fsm_dict(raw)
     state["step"] = "tg_ob_time"
     state["date"] = date_str
     await set_fsm_state(platform_key("tg", tg_id), json.dumps(state))
@@ -175,7 +191,7 @@ async def cb_ob_time_default(callback: CallbackQuery) -> None:
         return
     tg_id = callback.from_user.id
     raw = await get_fsm_state(platform_key("tg", tg_id))
-    state = json.loads(raw) if raw else {}
+    state = _safe_load_fsm_dict(raw)
     state["step"] = "tg_ob_city"
     state["time"] = "12:00"
     await set_fsm_state(platform_key("tg", tg_id), json.dumps(state))
@@ -215,7 +231,7 @@ async def msg_ob_time(message: Message) -> None:
         return
 
     raw = await get_fsm_state(platform_key("tg", tg_id))
-    state = json.loads(raw) if raw else {}
+    state = _safe_load_fsm_dict(raw)
     state["step"] = "tg_ob_city"
     state["time"] = f"{hh:02d}:{mm:02d}"
     await set_fsm_state(platform_key("tg", tg_id), json.dumps(state))
@@ -297,7 +313,7 @@ async def cb_ob_city_skip(callback: CallbackQuery) -> None:
         return
     tg_id = callback.from_user.id
     raw = await get_fsm_state(platform_key("tg", tg_id))
-    state = json.loads(raw) if raw else {}
+    state = _safe_load_fsm_dict(raw)
     await _finish_onboarding(
         callback.bot,
         callback.message.chat.id,
@@ -314,6 +330,6 @@ async def msg_ob_city(message: Message) -> None:
         return
     tg_id = message.from_user.id
     raw = await get_fsm_state(platform_key("tg", tg_id))
-    state = json.loads(raw) if raw else {}
+    state = _safe_load_fsm_dict(raw)
     city = message.text.strip()[:80]
     await _finish_onboarding(message.bot, message.chat.id, tg_id, state, city=city)

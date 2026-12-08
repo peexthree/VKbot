@@ -30,7 +30,9 @@ from bots.tg.ui import ghost_edit, resolve_asset_path
 from cache import (
     acquire_distributed_lock,
     consume_link_token,
+    platform_key,
     release_distributed_lock,
+    set_fsm_state,
 )
 from database import add_energy_by_account, create_tg_user, get_user_by_tg, link_tg_to_vk_account, update_tg_user
 
@@ -110,21 +112,28 @@ async def cmd_start(message: Message, command: CommandObject) -> None:
     if args.startswith("ref_") and existing_before is None:
         ref_raw = args.removeprefix("ref_").strip()
         if ref_raw.isdigit() and int(ref_raw) != tg_id:
-            ref_tg_id = int(ref_raw)
-            ref_user = await get_user_by_tg(ref_tg_id)
-            if ref_user and ref_user.get("account_id"):
-                await add_energy_by_account(str(ref_user["account_id"]), 150)
-                await update_tg_user(
-                    ref_tg_id,
-                    {"active_referrals_count": int(ref_user.get("active_referrals_count") or 0) + 1},
-                )
-                purchased = dict(user.get("purchased_sections") or {})
-                purchased["referrer_id"] = ref_tg_id
-                await update_tg_user(tg_id, {"purchased_sections": purchased})
-                if user.get("account_id"):
-                    await add_energy_by_account(str(user["account_id"]), 50)
-                    user = await get_user_by_tg(tg_id) or user
-                notice = "🎁 <b>Ты пришёл по приглашению!</b> Тебе начислено +50 ✨ энергии."
+            ref_lock = f"ref_init:{tg_id}"
+            if await acquire_distributed_lock(ref_lock, ttl=15):
+                try:
+                    fresh_self = await get_user_by_tg(tg_id, strict=True) or user
+                    purchased = dict(fresh_self.get("purchased_sections") or {})
+                    if not purchased.get("referrer_id"):
+                        ref_tg_id = int(ref_raw)
+                        ref_user = await get_user_by_tg(ref_tg_id)
+                        if ref_user and ref_user.get("account_id"):
+                            await add_energy_by_account(str(ref_user["account_id"]), 150)
+                            await update_tg_user(
+                                ref_tg_id,
+                                {"active_referrals_count": int(ref_user.get("active_referrals_count") or 0) + 1},
+                            )
+                            purchased["referrer_id"] = ref_tg_id
+                            await update_tg_user(tg_id, {"purchased_sections": purchased})
+                            if fresh_self.get("account_id"):
+                                await add_energy_by_account(str(fresh_self["account_id"]), 50)
+                                user = await get_user_by_tg(tg_id, strict=True) or fresh_self
+                            notice = "🎁 <b>Ты пришёл по приглашению!</b> Тебе начислено +50 ✨ энергии."
+                finally:
+                    await release_distributed_lock(ref_lock)
         elif ref_raw:
             source_tag = re.sub(r"[^a-zA-Z0-9_-]", "", ref_raw)[:64]
             if source_tag:
@@ -143,10 +152,31 @@ async def cmd_start(message: Message, command: CommandObject) -> None:
             notice = f"⚠️ {promo_res['message']}"
 
     user = await touch_daily_streak(tg_id, user)
+
+    # Мониторинг: алерт админу о новом пользователе (дедуп внутри notify_new_user)
+    if existing_before is None:
+        if args.startswith("ref_"):
+            source = "ref"
+        elif args.startswith("link_"):
+            source = "link_vk"
+        elif args.startswith("promo_"):
+            source = "promo"
+        else:
+            source = "direct"
+        from bots.tg.monitoring import notify_new_user
+
+        await notify_new_user(
+            message.bot,
+            tg_id,
+            first_name=first_name,
+            tg_username=tg_username,
+            source=source,
+        )
+
     if not user.get("is_registered") and not args.startswith("link_"):
         from bots.tg.handlers.onboarding import start_onboarding
 
-        await start_onboarding(message.bot, message.chat.id, tg_id, first_name=first_name)
+        await start_onboarding(message.bot, message.chat.id, tg_id, first_name=first_name, notice=notice)
         return
 
     await ghost_edit(
@@ -162,6 +192,7 @@ async def cmd_start(message: Message, command: CommandObject) -> None:
 async def cmd_menu(message: Message) -> None:
     if not message.from_user or not message.bot:
         return
+    await set_fsm_state(platform_key("tg", message.from_user.id), "")
     user = await _ensure_tg_user(
         message.from_user.id,
         first_name=message.from_user.first_name or "",
@@ -190,6 +221,7 @@ async def cb_menu(callback: CallbackQuery) -> None:
     await callback.answer()
     if not callback.from_user or not callback.message or not callback.bot:
         return
+    await set_fsm_state(platform_key("tg", callback.from_user.id), "")
     user = await _ensure_tg_user(
         callback.from_user.id,
         first_name=callback.from_user.first_name or "",
@@ -274,59 +306,7 @@ async def cb_profile(callback: CallbackQuery) -> None:
         callback.message.chat.id,
         text,
         reply_markup=profile_kb,
-        photo_path=profile_photo,
-        message_id=callback.message.message_id,
-    )
-
-
-@router.callback_query(F.data == "tg:catalog")
-async def cb_catalog_hub(callback: CallbackQuery) -> None:
-    await callback.answer()
-    if not callback.message or not callback.bot:
-        return
-    await ghost_edit(
-        callback.bot,
-        callback.message.chat.id,
-        "🔮 <b>Каталог практик и услуг</b>\n\n"
-        "Выбери направление:",
-        reply_markup=catalog_hub_kb(),
-        photo_path=resolve_asset_path("uslugi/services.jpeg"),
-        message_id=callback.message.message_id,
-    )
-
-
-@router.callback_query(F.data == "tg:wallet")
-async def cb_wallet_hub(callback: CallbackQuery) -> None:
-    await callback.answer()
-    if not callback.from_user or not callback.message or not callback.bot:
-        return
-    user = await get_user_by_tg(callback.from_user.id)
-    balance = int((user or {}).get("balance") or 0)
-    await ghost_edit(
-        callback.bot,
-        callback.message.chat.id,
-        f"💎 <b>Энергия и VIP</b>\n\n"
-        f"⚡ Твой баланс: <b>{balance} ✨</b>\n"
-        f"Выбери действие:",
-        reply_markup=wallet_hub_kb(),
-        photo_path=resolve_asset_path("uslugi/tariffs.jpeg"),
-        message_id=callback.message.message_id,
-    )
-
-
-@router.callback_query(F.data == "tg:community")
-async def cb_community_hub(callback: CallbackQuery) -> None:
-    await callback.answer()
-    if not callback.message or not callback.bot:
-        return
-    await ghost_edit(
-        callback.bot,
-        callback.message.chat.id,
-        "🤝 <b>Круг и Помощь</b>\n\n"
-        "📢 Подписывайся на наш Telegram-канал с ежедневными прогнозами и тайными промокодами.\n"
-        "👥 Приглашай друзей за +150 ✨ и 20% от их покупок, читай гид или пиши в поддержку:",
-        reply_markup=community_hub_kb(),
-        photo_path=resolve_asset_path("uslugi/syndicate.jpeg"),
+        photo_path=resolve_asset_path("uslugi/main_menu.jpeg"),
         message_id=callback.message.message_id,
     )
 
@@ -361,58 +341,6 @@ async def cb_link_info(callback: CallbackQuery) -> None:
         callback.message.chat.id,
         text,
         reply_markup=profile_kb,
-        photo_path=profile_photo,
-        message_id=callback.message.message_id,
-    )
-
-
-@router.callback_query(F.data == "tg:catalog")
-async def cb_catalog_hub(callback: CallbackQuery) -> None:
-    await callback.answer()
-    if not callback.message or not callback.bot:
-        return
-    await ghost_edit(
-        callback.bot,
-        callback.message.chat.id,
-        "🔮 <b>Каталог практик и услуг</b>\n\n"
-        "Выбери направление:",
-        reply_markup=catalog_hub_kb(),
-        photo_path=resolve_asset_path("uslugi/services.jpeg"),
-        message_id=callback.message.message_id,
-    )
-
-
-@router.callback_query(F.data == "tg:wallet")
-async def cb_wallet_hub(callback: CallbackQuery) -> None:
-    await callback.answer()
-    if not callback.from_user or not callback.message or not callback.bot:
-        return
-    user = await get_user_by_tg(callback.from_user.id)
-    balance = int((user or {}).get("balance") or 0)
-    await ghost_edit(
-        callback.bot,
-        callback.message.chat.id,
-        f"💎 <b>Энергия и VIP</b>\n\n"
-        f"⚡ Твой баланс: <b>{balance} ✨</b>\n"
-        f"Выбери действие:",
-        reply_markup=wallet_hub_kb(),
-        photo_path=resolve_asset_path("uslugi/tariffs.jpeg"),
-        message_id=callback.message.message_id,
-    )
-
-
-@router.callback_query(F.data == "tg:community")
-async def cb_community_hub(callback: CallbackQuery) -> None:
-    await callback.answer()
-    if not callback.message or not callback.bot:
-        return
-    await ghost_edit(
-        callback.bot,
-        callback.message.chat.id,
-        "🤝 <b>Круг и Помощь</b>\n\n"
-        "📢 Подписывайся на наш Telegram-канал с ежедневными прогнозами и тайными промокодами.\n"
-        "👥 Приглашай друзей за +150 ✨ и 20% от их покупок, читай гид или пиши в поддержку:",
-        reply_markup=community_hub_kb(),
-        photo_path=resolve_asset_path("uslugi/syndicate.jpeg"),
+        photo_path=resolve_asset_path("uslugi/main_menu.jpeg"),
         message_id=callback.message.message_id,
     )

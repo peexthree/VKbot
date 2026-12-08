@@ -1,3 +1,4 @@
+import datetime
 from typing import Any, Dict
 from loguru import logger
 from database.config import URL, KEY, HEADERS, TABLE_NAME
@@ -256,8 +257,43 @@ async def delete_tg_user(tg_id: int) -> bool:
     return False
 
 
+def _parse_iso_dt_utc(raw: Any) -> datetime.datetime | None:
+    if not raw:
+        return None
+    try:
+        if isinstance(raw, datetime.datetime):
+            dt = raw
+        else:
+            dt = datetime.datetime.fromisoformat(str(raw).replace("Z", "+00:00"))
+        if dt.tzinfo is None:
+            dt = dt.replace(tzinfo=datetime.timezone.utc)
+        return dt
+    except Exception:
+        return None
+
+
+def _merge_purchased_sections(vk_sec: Any, tg_sec: Any) -> dict[str, Any]:
+    merged: dict[str, Any] = dict(vk_sec) if isinstance(vk_sec, dict) else {}
+    if not isinstance(tg_sec, dict):
+        return merged
+    for k, v in tg_sec.items():
+        if k not in merged or merged[k] in (None, "", False, [], {}):
+            merged[k] = v
+        elif isinstance(merged[k], bool) or isinstance(v, bool):
+            merged[k] = bool(merged[k] or v)
+        elif isinstance(merged[k], list) and isinstance(v, list):
+            combined = list(merged[k])
+            for item in v:
+                if item not in combined:
+                    combined.append(item)
+            merged[k] = combined
+        elif isinstance(merged[k], dict) and isinstance(v, dict):
+            merged[k] = {**v, **merged[k]}
+    return merged
+
+
 async def link_tg_to_vk_account(vk_id: int, tg_id: int, tg_username: str = "") -> dict[str, Any]:
-    """Привязывает Telegram-аккаунт к существующему VK-профилю с безопасным слиянием."""
+    """Привязывает Telegram-аккаунт к существующему VK-профилю с безопасным неразрушающим слиянием."""
     try:
         vk_user = await core.get_user(vk_id, strict=True)
         tg_user = await core.get_user_by_tg(tg_id, strict=True)
@@ -276,42 +312,128 @@ async def link_tg_to_vk_account(vk_id: int, tg_id: int, tg_username: str = "") -
     if tg_user and tg_user.get("vk_id") not in (None, vk_id):
         return {"status": "tg_already_linked_other"}
 
-    updates: Dict[str, Any] = {
-        "tg_id": tg_id,
-        "tg_username": tg_username or "",
-    }
-
     if tg_user and tg_user.get("vk_id") is None:
-        # Слияние баланса и прогресса из отдельного TG-профиля
-        tg_balance = int(tg_user.get("balance") or 0)
         vk_balance = int(vk_user.get("balance") or 0)
-        updates["balance"] = vk_balance + tg_balance
+        tg_balance = int(tg_user.get("balance") or 0)
 
         vk_skins = list(vk_user.get("purchased_skins") or ["olesya"])
         for skin in (tg_user.get("purchased_skins") or []):
             if skin not in vk_skins:
                 vk_skins.append(skin)
-        updates["purchased_skins"] = vk_skins
 
-        vk_cards = dict(vk_user.get("unlocked_cards") or {})
-        for k, v in (tg_user.get("unlocked_cards") or {}).items():
-            if k not in vk_cards:
-                vk_cards[k] = v
-        updates["unlocked_cards"] = vk_cards
+        vk_cards = dict(tg_user.get("unlocked_cards") or {})
+        vk_cards.update(vk_user.get("unlocked_cards") or {})
+
+        merged_sections = _merge_purchased_sections(
+            vk_user.get("purchased_sections"),
+            tg_user.get("purchased_sections"),
+        )
+
+        vk_vip = _parse_iso_dt_utc(vk_user.get("vip_unlimited_expires_at"))
+        tg_vip = _parse_iso_dt_utc(tg_user.get("vip_unlimited_expires_at"))
+        best_vip = max([d for d in (vk_vip, tg_vip) if d is not None], default=None)
+
+        vk_hist = list(vk_user.get("readings_history") or [])
+        tg_hist = list(tg_user.get("readings_history") or [])
+        seen_hist: set[str] = set()
+        merged_hist: list[Any] = []
+        for item in vk_hist + tg_hist:
+            sig = repr(item)
+            if sig not in seen_hist:
+                seen_hist.add(sig)
+                merged_hist.append(item)
+            if len(merged_hist) >= 50:
+                break
+
+        destiny_data = vk_user.get("destiny_card_data")
+        if not isinstance(destiny_data, dict) or not destiny_data:
+            tg_destiny = tg_user.get("destiny_card_data")
+            destiny_data = tg_destiny if isinstance(tg_destiny, dict) else {}
+
+        merged_updates: Dict[str, Any] = {
+            "balance": vk_balance + tg_balance,
+            "purchased_skins": vk_skins,
+            "used_skins_count": len(vk_skins),
+            "unlocked_cards": vk_cards,
+            "purchased_sections": merged_sections,
+            "has_full_chart": bool(vk_user.get("has_full_chart") or tg_user.get("has_full_chart") or merged_sections.get("all")),
+            "readings_history": merged_hist,
+            "destiny_card_data": destiny_data,
+            "visit_streak": max(int(vk_user.get("visit_streak") or 0), int(tg_user.get("visit_streak") or 0)),
+            "active_referrals_count": max(
+                int(vk_user.get("active_referrals_count") or 0),
+                int(tg_user.get("active_referrals_count") or 0),
+            ),
+            "rituals_count": int(vk_user.get("rituals_count") or 0) + int(tg_user.get("rituals_count") or 0),
+            "total_cards_received": int(vk_user.get("total_cards_received") or 0) + int(tg_user.get("total_cards_received") or 0),
+            "dreams_analyzed_count": int(vk_user.get("dreams_analyzed_count") or 0) + int(tg_user.get("dreams_analyzed_count") or 0),
+            "compatibility_partners_count": int(vk_user.get("compatibility_partners_count") or 0) + int(tg_user.get("compatibility_partners_count") or 0),
+        }
+        if best_vip is not None:
+            merged_updates["vip_unlimited_expires_at"] = best_vip.isoformat()
 
         for field in ("birth_date", "birth_time", "birth_city", "core_profile", "email"):
             if not vk_user.get(field) and tg_user.get(field):
-                updates[field] = tg_user[field]
+                merged_updates[field] = tg_user[field]
 
         if tg_user.get("is_registered") and not vk_user.get("is_registered"):
-            updates["is_registered"] = True
+            merged_updates["is_registered"] = True
 
+        # Шаг 1: сначала сохраняем слитые данные на VK-строку (без tg_id из-за UNIQUE constraint).
+        staged = await update_user(vk_id, merged_updates)
+        if not staged:
+            return {"status": "update_failed"}
+
+        # Шаг 2: удаляем отдельную TG-строку только после успешной записи на VK.
         deleted = await delete_tg_user(tg_id)
         if not deleted:
+            await update_user(vk_id, {"balance": vk_balance})
             return {"status": "merge_delete_failed"}
 
-    updated = await update_user(vk_id, updates)
+    # Шаг 3: привязываем tg_id и tg_username к VK-строке.
+    updated = await update_user(vk_id, {"tg_id": tg_id, "tg_username": tg_username or ""})
     if not updated:
         return {"status": "update_failed"}
-    core._invalidate_user_caches(updated, vk_id=vk_id, tg_id=tg_id)
+    core._invalidate_user_caches(
+        updated,
+        vk_id=vk_id,
+        tg_id=tg_id,
+        account_id=str(updated.get("account_id") or vk_user.get("account_id") or "") or None,
+    )
     return {"status": "linked", "user": updated}
+
+
+async def get_new_tg_users_since(hours: float = 24.0, limit: int = 20) -> tuple:
+    """Новые Telegram-пользователи за последние N часов: (строки, общее число)."""
+    if not URL or not KEY or not TABLE_NAME or core.session is None:
+        return [], 0
+    since = (
+        datetime.datetime.now(datetime.timezone.utc) - datetime.timedelta(hours=hours)
+    ).isoformat()
+    params = {
+        "tg_id": "not.is.null",
+        "created_at": f"gte.{since}",
+        "order": "created_at.desc",
+        "limit": str(limit),
+    }
+    headers = HEADERS.copy()
+    headers["Prefer"] = "count=exact"
+    try:
+        async with core.session.get(
+            f"{URL}/rest/v1/{TABLE_NAME}", headers=headers, params=params
+        ) as r:
+            if r.status not in (200, 206):
+                logger.error(f"get_new_tg_users_since: Supabase вернул {r.status}")
+                return [], 0
+            data = await r.json()
+            total = 0
+            cr = r.headers.get("Content-Range", "")
+            if cr and "/" in cr:
+                try:
+                    total = int(cr.rsplit("/", 1)[-1])
+                except ValueError:
+                    total = len(data)
+            return (data if isinstance(data, list) else []), total
+    except Exception as e:
+        logger.error(f"Ошибка get_new_tg_users_since: {e}")
+        return [], 0

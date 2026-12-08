@@ -45,6 +45,60 @@ async def set_last_bot_msg_id(tg_id: int, msg_id: int) -> None:
         logger.debug(f"Redis set_last_bot_msg_id error ({tg_id}): {e}")
 
 
+async def clear_last_bot_msg_id(tg_id: int) -> None:
+    """Удаляет ID последнего интерфейсного сообщения бота из L1 и Redis."""
+    _last_msg_l1.pop(tg_id, None)
+    try:
+        await redis_client.delete(f"tg:last_msg:{tg_id}")
+    except Exception as e:
+        logger.debug(f"Redis clear_last_bot_msg_id error ({tg_id}): {e}")
+
+
+_HTML_TAG_RE = re.compile(r"<(/?)([a-zA-Z0-9]+)(?:\s[^>]*)?>")
+_SUPPORTED_CLOSING_TAGS = {"b", "strong", "i", "em", "u", "ins", "s", "strike", "del", "code", "pre", "a", "blockquote"}
+
+
+def _safe_truncate_html(text: str, limit: int) -> str:
+    """Обрезает HTML-текст до limit символов, не ломая сущности/теги и закрывая открытые теги."""
+    if len(text) <= limit:
+        return text
+
+    max_cut = max(0, limit - 40)
+    cut = text[:max_cut]
+    # Не режем внутри незакрытого <...> тега
+    last_lt = cut.rfind("<")
+    last_gt = cut.rfind(">")
+    if last_lt > last_gt:
+        cut = cut[:last_lt]
+    # Не режем внутри &...; HTML-сущности
+    last_amp = cut.rfind("&")
+    last_semi = cut.rfind(";")
+    if last_amp > last_semi and (len(cut) - last_amp) <= 10:
+        cut = cut[:last_amp]
+
+    stack: list[str] = []
+    for m in _HTML_TAG_RE.finditer(cut):
+        is_close = bool(m.group(1))
+        tag = m.group(2).lower()
+        if tag not in _SUPPORTED_CLOSING_TAGS:
+            continue
+        if not is_close:
+            stack.append(tag)
+        else:
+            for idx in range(len(stack) - 1, -1, -1):
+                if stack[idx] == tag:
+                    stack.pop(idx)
+                    break
+
+    closing = "".join(f"</{t}>" for t in reversed(stack))
+    result = cut.rstrip() + "…" + closing
+    if len(result) > limit:
+        # Крайний случай: слишком много открытых тегов — безопасно отдаём plain text
+        plain = re.sub(r"<[^>]+>", "", text)
+        return plain[: max(1, limit - 1)].rstrip() + "…"
+    return result
+
+
 async def start_dynamic_typing(bot: Bot, chat_id: int) -> None:
     """Показывает индикатор «печатает...» перед ответом ИИ."""
     try:
@@ -214,12 +268,17 @@ async def ghost_edit(
             except Exception:
                 pass
 
+    max_len = 1020 if photo_path else 4090
+    if len(text) > max_len:
+        text = _safe_truncate_html(text, max_len) if parse_mode == ParseMode.HTML else (text[: max_len - 1].rstrip() + "…")
+
+    force_fs_photo = False
     for attempt in range(2):
         try:
             if target_msg_id:
                 try:
                     if photo_path:
-                        media_input = await _resolve_photo_input(photo_path)
+                        media_input = FSInputFile(photo_path) if force_fs_photo else await _resolve_photo_input(photo_path)
                         edited = await bot.edit_message_media(
                             chat_id=chat_id,
                             message_id=target_msg_id,
@@ -252,6 +311,11 @@ async def ghost_edit(
                         parse_mode = None
                         text = re.sub(r"<[^>]+>", "", text)
                         continue
+                    if photo_path and not force_fs_photo and ("wrong file identifier" in err_text or "file reference" in err_text):
+                        asset_key = os.path.normpath(photo_path).replace("\\", "/")
+                        await set_tg_file_id(asset_key, "")
+                        force_fs_photo = True
+                        continue
                     # Смена типа сообщения (текст <-> фото) или удалённое сообщение:
                     # удаляем старое и отправляем новое
                     logger.debug(f"ghost_edit fallback to new message ({platform_key('tg', chat_id)}): {e}")
@@ -262,7 +326,7 @@ async def ghost_edit(
                     target_msg_id = None
 
             if photo_path:
-                photo_input = await _resolve_photo_input(photo_path)
+                photo_input = FSInputFile(photo_path) if force_fs_photo else await _resolve_photo_input(photo_path)
                 sent = await bot.send_photo(
                     chat_id=chat_id,
                     photo=photo_input,
@@ -289,7 +353,13 @@ async def ghost_edit(
             logger.warning(f"TelegramRetryAfter exceeded for chat_id={chat_id}")
             return None
         except TelegramBadRequest as e:
-            if "can't parse entities" in str(e).lower() and parse_mode is not None and attempt == 0:
+            err_text = str(e).lower()
+            if photo_path and not force_fs_photo and ("wrong file identifier" in err_text or "file reference" in err_text) and attempt == 0:
+                asset_key = os.path.normpath(photo_path).replace("\\", "/")
+                await set_tg_file_id(asset_key, "")
+                force_fs_photo = True
+                continue
+            if "can't parse entities" in err_text and parse_mode is not None and attempt == 0:
                 logger.warning(f"ghost_edit send HTML parse failed, falling back to plain text ({platform_key('tg', chat_id)}): {e}")
                 parse_mode = None
                 text = re.sub(r"<[^>]+>", "", text)

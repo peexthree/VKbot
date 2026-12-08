@@ -25,8 +25,8 @@
   --border-violet: rgba(155, 123, 255, 0.36);
 
   --text-primary: #f5f2eb;
-  --text-secondary: #a6a2bc;
-  --text-muted: #6e6a85;
+  --text-secondary: #b4b0ca;
+  --text-muted: #9a95b5;
 
   --gold: #d4af37;
   --gold-soft: rgba(212, 175, 55, 0.14);
@@ -1444,9 +1444,33 @@ body.focused-view .app-shell {
   filter: drop-shadow(0 0 8px rgba(235, 193, 108, 0.45));
 }
 
+.btn-secondary {
+  width: 100%;
+  padding: 12px 16px;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--border-crisp);
+  background: rgba(255, 255, 255, 0.06);
+  color: var(--text-secondary);
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.18s ease, border-color 0.18s ease;
+}
+
+.btn-secondary:disabled {
+  opacity: 0.72;
+  cursor: not-allowed;
+}
+
+:focus-visible {
+  outline: 2px solid var(--gold);
+  outline-offset: 2px;
+}
+
 @media (prefers-reduced-motion: reduce) {
-  .card-3d-inner,
-  .pick-card-inner {
-    transition: none;
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
   }
 }

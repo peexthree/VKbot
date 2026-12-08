@@ -5,6 +5,7 @@
 4) Кнопки: Сделать PDF-отчёт, Оставить отзыв, Поделиться, Главное меню.
 """
 
+import asyncio
 import html
 import json
 import os
@@ -12,12 +13,13 @@ from typing import Optional
 from urllib.parse import quote
 
 from aiogram import Bot, F, Router
+from aiogram.exceptions import TelegramRetryAfter
 from aiogram.types import CallbackQuery, FSInputFile, InlineKeyboardButton, InlineKeyboardMarkup, InputMediaPhoto
 from loguru import logger
 
 from bots.tg.pdf_helper import get_consts_module, send_reading_pdf
-from bots.tg.ui import resolve_asset_path
-from cache import get_tg_file_id, redis_client, set_tg_file_id
+from bots.tg.ui import resolve_asset_path, set_last_bot_msg_id
+from cache import acquire_distributed_lock, get_tg_file_id, redis_client, release_distributed_lock, set_tg_file_id
 from cards_data import get_card_data
 from database import get_user_by_tg
 
@@ -110,6 +112,34 @@ async def _save_last_reading_for_pdf(tg_id: int, payload: dict) -> None:
         logger.debug(f"Redis save last_reading error ({tg_id}): {e}")
 
 
+def _split_plain_chunks(text: str, max_chars: int = 3300) -> list[str]:
+    """Разбивает raw-текст на куски до max_chars по границам абзацев/пробелов до html.escape."""
+    cleaned = text.strip()
+    if not cleaned:
+        return [""]
+    chunks: list[str] = []
+    remaining = cleaned
+    while len(remaining) > max_chars:
+        split_at = remaining.rfind("\n", 0, max_chars)
+        if split_at < max_chars // 2:
+            split_at = remaining.rfind(" ", 0, max_chars)
+        if split_at < max_chars // 2:
+            split_at = max_chars
+        chunks.append(remaining[:split_at].rstrip())
+        remaining = remaining[split_at:].lstrip()
+    if remaining:
+        chunks.append(remaining)
+    return chunks
+
+
+async def _send_message_safe(bot: Bot, chat_id: int, text: str, **kwargs):
+    try:
+        return await bot.send_message(chat_id=chat_id, text=text, **kwargs)
+    except TelegramRetryAfter as e:
+        await asyncio.sleep(min(float(e.retry_after) + 0.2, 5.0))
+        return await bot.send_message(chat_id=chat_id, text=text, **kwargs)
+
+
 async def deliver_reading(
     bot: Bot,
     chat_id: int,
@@ -149,13 +179,13 @@ async def deliver_reading(
         except Exception as e:
             logger.warning(f"Не удалось отправить портрет персонажа {skin_key}: {e}")
 
-    # 2. Текст разбора (разбиваем, если длиннее лимита Telegram 4096)
-    clean_reading = html.escape(reading_text.strip())
+    # 2. Текст разбора (разбиваем ДО html.escape, чтобы не резать HTML-сущности)
     header = f"<b>{safe_title}</b>\n\n" if not skin_photo else ""
-    full_body = f"{header}{clean_reading}"
-    for i in range(0, len(full_body), 3900):
-        chunk = full_body[i : i + 3900]
-        await bot.send_message(chat_id=chat_id, text=chunk)
+    raw_chunks = _split_plain_chunks(reading_text, max_chars=3300)
+    for idx, raw_chunk in enumerate(raw_chunks):
+        escaped_chunk = html.escape(raw_chunk)
+        msg_text = f"{header}{escaped_chunk}" if idx == 0 else escaped_chunk
+        await _send_message_safe(bot, chat_id, msg_text)
 
     # 3. Картинки выпавших карт (если есть)
     if card_ids:
@@ -168,7 +198,7 @@ async def deliver_reading(
             asset_key = card_img_path.replace("\\", "/")
             cached_fid = await get_tg_file_id(asset_key)
             media_obj = cached_fid if cached_fid else FSInputFile(card_img_path)
-            cname = card_names[idx] if card_names and idx < len(card_names) else f"Аркан #{cid}"
+            cname = html.escape(str(card_names[idx] if card_names and idx < len(card_names) else f"Аркан #{cid}"))
             cap = f"🃏 {idx + 1}. {cname}"
             media_items.append(InputMediaPhoto(media=media_obj, caption=cap[:1000]))
             media_keys.append((asset_key, cached_fid))
@@ -210,15 +240,18 @@ async def deliver_reading(
     if footer_note:
         summary_parts.append(footer_note)
 
-    await bot.send_message(
-        chat_id=chat_id,
-        text="\n\n".join(summary_parts),
+    last_sent = await _send_message_safe(
+        bot,
+        chat_id,
+        "\n\n".join(summary_parts),
         reply_markup=reading_actions_kb(
             section=section,
             tg_id=tg_id,
             include_pdf=include_pdf_button,
         ),
     )
+    if last_sent:
+        await set_last_bot_msg_id(chat_id, last_sent.message_id)
 
 
 @router.callback_query(F.data == "tg:make_pdf")
@@ -228,44 +261,52 @@ async def cb_make_pdf(callback: CallbackQuery) -> None:
         return
 
     tg_id = callback.from_user.id
-    try:
-        raw = await redis_client.get(f"tg:last_reading:{tg_id}")
-        if isinstance(raw, bytes):
-            raw = raw.decode("utf-8")
-        data = json.loads(raw) if raw else None
-    except Exception:
-        data = None
-
-    if not data:
-        await callback.answer("Данные последнего разбора устарели. Запусти новый разбор ✨", show_alert=True)
+    lock_key = f"pdf:{tg_id}"
+    if not await acquire_distributed_lock(lock_key, ttl=30):
+        await callback.answer("⏳ PDF уже собирается, подожди несколько секунд.")
         return
 
-    await callback.answer("Собираю твой премиум PDF-отчёт 📜")
+    try:
+        try:
+            raw = await redis_client.get(f"tg:last_reading:{tg_id}")
+            if isinstance(raw, bytes):
+                raw = raw.decode("utf-8")
+            data = json.loads(raw) if raw else None
+        except Exception:
+            data = None
 
-    # Если card_id нет, подтягиваем Карту Судьбы пользователя
-    if not data.get("card_id"):
-        user = await get_user_by_tg(tg_id)
-        d_data = (user or {}).get("destiny_card_data") or {}
-        if isinstance(d_data, dict) and d_data.get("card_id") is not None:
-            data["card_id"] = str(d_data["card_id"])
-            cdata = get_card_data(data["card_id"])
-            data["card_name"] = d_data.get("card_name") or cdata.get("name")
-            data["card_description"] = cdata.get("meaning") or cdata.get("description") or ""
+        if not data:
+            await callback.answer("Данные последнего разбора устарели. Запусти новый разбор ✨", show_alert=True)
+            return
 
-    ok = await send_reading_pdf(
-        callback.bot,
-        callback.message.chat.id,
-        user_name=data.get("user_name") or "Путник",
-        birth_info=data.get("birth_info") or "—",
-        section_name=data.get("section_name") or "Разбор",
-        text_content=data.get("text_content") or "",
-        character_name=data.get("character_name") or "Проводник",
-        card_id=data.get("card_id"),
-        card_name=data.get("card_name"),
-        card_description=data.get("card_description"),
-    )
-    if not ok:
-        await callback.bot.send_message(
-            chat_id=callback.message.chat.id,
-            text="⚠️ Не удалось сформировать PDF прямо сейчас. Попробуй чуть позже.",
+        await callback.answer("Собираю твой премиум PDF-отчёт 📜")
+
+        # Если card_id нет, подтягиваем Карту Судьбы пользователя
+        if not data.get("card_id"):
+            user = await get_user_by_tg(tg_id)
+            d_data = (user or {}).get("destiny_card_data") or {}
+            if isinstance(d_data, dict) and d_data.get("card_id") is not None:
+                data["card_id"] = str(d_data["card_id"])
+                cdata = get_card_data(data["card_id"])
+                data["card_name"] = d_data.get("card_name") or cdata.get("name")
+                data["card_description"] = cdata.get("meaning") or cdata.get("description") or ""
+
+        ok = await send_reading_pdf(
+            callback.bot,
+            callback.message.chat.id,
+            user_name=data.get("user_name") or "Путник",
+            birth_info=data.get("birth_info") or "—",
+            section_name=data.get("section_name") or "Разбор",
+            text_content=data.get("text_content") or "",
+            character_name=data.get("character_name") or "Проводник",
+            card_id=data.get("card_id"),
+            card_name=data.get("card_name"),
+            card_description=data.get("card_description"),
         )
+        if not ok:
+            await callback.bot.send_message(
+                chat_id=callback.message.chat.id,
+                text="⚠️ Не удалось сформировать PDF прямо сейчас. Попробуй чуть позже.",
+            )
+    finally:
+        await release_distributed_lock(lock_key)
