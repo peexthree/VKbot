@@ -14,6 +14,7 @@ from loguru import logger
 
 from ai.logic import filter_forbidden_content, generate_text
 from bots.tg.autoposter import register_autoposter_job
+from bots.tg.ig_responder import register_ig_responder_job
 from cache import redis_client
 from database import get_all_users, update_tg_user
 
@@ -120,6 +121,7 @@ def start_tg_scheduler(bot: Bot) -> AsyncIOScheduler:
         coalesce=True,
     )
     register_autoposter_job(_scheduler, bot)
+    register_ig_responder_job(_scheduler)
     _scheduler.start()
     logger.info("TG scheduler started (daily whisper at 06:00 UTC / 09:00 MSK + autoposter)")
     return _scheduler
