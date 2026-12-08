@@ -108,7 +108,6 @@ const PERSONAS = [
     id: 'fluffy',
     cat: 'ach',
     img: 'assets/personas/magistr.webp',
-    video: 'assets/video/fluffy_loop.mp4',
     name_ru: 'Демон Флаффи',
     name_en: 'Demon Fluffy',
     desc_ru: 'Игривая, но опасная экспертиза. Подначивает на риск и видит искажения удачи.',
@@ -1236,13 +1235,10 @@ function renderPersonas() {
       const desc = currentLang === 'ru' ? p.desc_ru : p.desc_en;
       const quote = currentLang === 'ru' ? p.quote : (PERSONA_QUOTES_EN[p.id] || p.quote);
       const catLabel = CAT_LABELS[currentLang][p.cat];
-      const mediaHtml = p.video
-        ? `<video src="${p.video}" poster="${p.img}" autoplay muted loop playsinline preload="metadata" class="slide-video"></video>`
-        : `<img src="${p.img}" alt="${name}" loading="lazy" />`;
       return `
         <article class="slide-card">
           <div class="slide-media">
-            ${mediaHtml}
+            <img src="${p.img}" alt="${name}" loading="lazy" />
             <img src="assets/icons/zoom-expand.svg" alt="" aria-hidden="true" width="34" height="34" class="zoom-hint" />
           </div>
           <div class="slide-body">
