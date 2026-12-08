@@ -60,21 +60,25 @@ async def get_recent_events(
     """Журнал событий: (строки, общее число). Фильтры: user_id, префикс action, окно в часах."""
     if not URL or not KEY or core.session is None:
         return [], 0
-    params = [f"limit={limit}", f"offset={offset}", "order=created_at.desc"]
+    params: Dict[str, str] = {
+        "limit": str(limit),
+        "offset": str(offset),
+        "order": "created_at.desc",
+    }
     if hours is not None:
         since = (
             datetime.datetime.now(datetime.timezone.utc) - datetime.timedelta(hours=hours)
         ).isoformat()
-        params.append(f"created_at=gte.{since}")
+        params["created_at"] = f"gte.{since}"
     if user_id is not None:
-        params.append(f"user_id=eq.{int(user_id)}")
+        params["user_id"] = f"eq.{int(user_id)}"
     if action_prefix:
-        params.append(f"action=like.{action_prefix}*")
+        params["action"] = f"like.{action_prefix}*"
     headers = HEADERS.copy()
     headers["Prefer"] = "count=exact"
     try:
         async with core.session.get(
-            f"{URL}/rest/v1/events?{'&'.join(params)}", headers=headers
+            f"{URL}/rest/v1/events", headers=headers, params=params
         ) as r:
             if r.status not in (200, 206):
                 logger.error(f"get_recent_events: Supabase вернул {r.status}")
@@ -96,9 +100,16 @@ async def count_events_since(action_prefix: str, hours: float = 24.0) -> int:
     ).isoformat()
     headers = HEADERS.copy()
     headers["Prefer"] = "count=exact"
-    query = f"select=created_at&created_at=gte.{since}&action=like.{action_prefix}*"
+    params = {
+        "select": "created_at",
+        "created_at": f"gte.{since}",
+        "action": f"like.{action_prefix}*",
+        "limit": "1",
+    }
     try:
-        async with core.session.get(f"{URL}/rest/v1/events?{query}", headers=headers) as r:
+        async with core.session.get(
+            f"{URL}/rest/v1/events", headers=headers, params=params
+        ) as r:
             if r.status not in (200, 206):
                 return 0
             return _total_from_content_range(r.headers.get("Content-Range"))

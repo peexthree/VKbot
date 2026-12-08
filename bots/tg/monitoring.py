@@ -265,7 +265,7 @@ async def notify_new_user(
             total = await get_user_count()
         except Exception:  # noqa: BLE001
             pass
-        uname = f"@{tg_username}" if tg_username else "без username"
+        uname = f"@{html.escape(str(tg_username))}" if tg_username else "без username"
         name = html.escape(first_name or "Без имени")[:64]
         source_safe = html.escape(str(source))[:32]
         queue_alert(

@@ -317,16 +317,16 @@ def _fmt_msk(iso: Optional[str]) -> str:
 
 def _event_detail(action: str, meta: dict) -> str:
     if action == "tg_message":
-        return f"💬 {meta.get('text', '')}"
+        return str(meta.get("text", ""))
     if action == "tg_callback":
-        return f"🔘 {meta.get('cb', '')}"
+        return str(meta.get("cb", ""))
     if action == "tg_error":
-        return f"🚨 {meta.get('err', '')}"
+        return str(meta.get("err", ""))
     if action == "tg_new_user":
-        return f"🆕 источник: {meta.get('source', 'direct')}"
+        return f"источник: {meta.get('source', 'direct')}"
     if action == "payment_success":
         return (
-            f"💎 {meta.get('provider', '')} · {meta.get('amount', '')} → "
+            f"{meta.get('provider', '')} · {meta.get('amount', '')} → "
             f"+{meta.get('energy', '')} ✨"
         )
     return f"· {action}"
@@ -381,7 +381,7 @@ async def cb_admin_monitor(callback: CallbackQuery) -> None:
         for u in new_users
     ) or "<i>Пока нет</i>"
 
-    err_label = "❌" if n_err_24h == 0 else ("⚠️" if n_err_24h <= 3 else "🔥")
+    err_label = "✅" if n_err_24h == 0 else ("⚠️" if n_err_24h <= 3 else "🔥")
     text = (
         f"🧭 <b>Монитор активности</b> <i>(МСК)</i>\n\n"
         f"🆕 Новые за 24ч: <b>{n_new_24h}</b>\n"
@@ -480,7 +480,7 @@ async def cb_admin_new_users(callback: CallbackQuery) -> None:
     lines = "\n".join(
         f"• {_fmt_msk(u.get('created_at'))} <code>{u.get('tg_id')}</code> "
         f"{html.escape(str(u.get('first_name') or 'Без имени'))[:32]} "
-        f"({('@' + str(u['tg_username'])) if u.get('tg_username') else 'без @'})"
+        f"({('@' + html.escape(str(u['tg_username']))) if u.get('tg_username') else 'без @'})"
         for u in users
     ) or "<i>За 24ч новых нет</i>"
     text = f"🆕 <b>Новые пользователи за 24ч</b> <i>(всего: {total})</i>\n\n{lines}"

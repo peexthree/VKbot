@@ -227,3 +227,60 @@ async def test_ban_guard_fails_open_on_storage_error():
     with patch.object(monitoring, "get_user_by_tg", AsyncMock(side_effect=RuntimeError("db down"))):
         await monitoring.BanGuardMiddleware()(handler, event, {})
     handler.assert_awaited_once()
+
+
+async def test_events_queries_use_encoded_params(monkeypatch):
+    import database.core as core
+    import database.events as db_events
+
+    captured = []
+
+    class _FakeResp:
+        status = 200
+        headers = {"Content-Range": "0-0/17"}
+
+        async def json(self):
+            return [{"id": 1, "action": "tg_message"}]
+
+        async def __aenter__(self):
+            return self
+
+        async def __aexit__(self, *args):
+            return False
+
+    class _FakeSession:
+        def get(self, url, headers=None, params=None):
+            captured.append((url, params))
+            return _FakeResp()
+
+    monkeypatch.setattr(db_events, "URL", "https://example.supabase.co")
+    monkeypatch.setattr(db_events, "KEY", "test-key")
+    monkeypatch.setattr(core, "session", _FakeSession())
+
+    rows, total = await db_events.get_recent_events(limit=10, offset=5, user_id=42, action_prefix="tg_", hours=24)
+    assert total == 17 and len(rows) == 1
+    assert captured[0][0] == "https://example.supabase.co/rest/v1/events"
+    assert captured[0][1]["user_id"] == "eq.42"
+    assert captured[0][1]["action"] == "like.tg_*"
+    assert captured[0][1]["created_at"].startswith("gte.")
+
+    cnt = await db_events.count_events_since("tg_error", hours=24)
+    assert cnt == 17
+    assert captured[1][0] == "https://example.supabase.co/rest/v1/events"
+    assert captured[1][1]["limit"] == "1"
+    assert captured[1][1]["action"] == "like.tg_error*"
+
+
+def test_event_row_has_no_duplicate_emoji():
+    from bots.tg.handlers.admin import _event_row
+
+    row = _event_row(
+        {
+            "created_at": "2026-12-08T10:00:00+00:00",
+            "user_id": 12345,
+            "action": "tg_message",
+            "metadata": {"text": "привет"},
+        }
+    )
+    assert row.count("💬") == 1
+    assert "привет" in row
