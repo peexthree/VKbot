@@ -168,8 +168,62 @@ def test_classic_group_e_fallback():
     assert "<h3>2. Кармический Урок Ситуации</h3>" not in html_out
     print("test_classic_group_e_fallback passed!")
 
+
+def test_group_e_money_flow_polish():
+    """Проверяет исправление всех визуальных и логических багов на примере 'Денежного потока'."""
+    from prompts.pdf_templates import GROUP_E_TEMPLATE
+    import types
+    if "loguru" not in sys.modules:
+        m = types.ModuleType("loguru")
+        m.logger = types.SimpleNamespace(
+            info=lambda *a, **k: None,
+            success=lambda *a, **k: None,
+            error=lambda *a, **k: None,
+            warning=lambda *a, **k: None,
+            debug=lambda *a, **k: None,
+        )
+        sys.modules["loguru"] = m
+
+    pdf_path = os.path.join(os.path.dirname(__file__), "..", "modules", "utils", "pdf.py")
+    spec = importlib.util.spec_from_file_location("pdf_module_polish", pdf_path)
+    pdf_module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(pdf_module)
+
+    # 1. clean_slang не оставляет одиночный КАПС 'ПОТОК' посреди предложения
+    cleaned = pdf_module.clean_slang("Деньги приходят через точное попадание в свой истинный КОД.")
+    assert "истинный поток." in cleaned, f"Unexpected clean_slang output: {cleaned}"
+
+    # 2. Full-bleed @page без белых полей и без перекрывающей рамки bac.png
+    assert "background-size: 210mm 297mm;" in GROUP_E_TEMPLATE
+    assert "bac.png" not in GROUP_E_TEMPLATE
+    assert "text-align: justify" not in GROUP_E_TEMPLATE
+
+    # 3. Рендер без висячей точки и с динамическим заголовком услуги
+    tmpl = jinja2.Template(GROUP_E_TEMPLATE)
+    html_out = tmpl.render(
+        user_name="Игорь",
+        birth_info="15.06.1991 15:00 Туймазы",
+        section_name="ДЕНЕЖНЫЙ ПОТОК",
+        character_name="Дельфийская Пифия",
+        current_date="",
+        tarot_arcana_analysis="<p>Разбор аркана Колесо Фортуны.</p>",
+        karmic_lesson="<p>Кармический урок доверия.</p>",
+        energy_alignment_tips="<p>Утренний ритуал благодарности.</p>",
+        daily_affirmations="<li>Я нахожусь в идеальном потоке судьбы.</li>",
+        card_image_path="cards/10.jpeg",
+        card_name="Колесо Фортуны",
+        card_description="Цикличность, удача, поворот судьбы.",
+    )
+    assert "ДЕНЕЖНЫЙ ПОТОК" in html_out
+    assert "Дельфийская Пифия •" not in html_out
+    assert "Колесо Фортуны" in html_out
+    assert "<h3>2. Кармический Урок Ситуации</h3>" in html_out
+    assert "<h3>4. Сакральные Аффирмации</h3>" in html_out
+    print("test_group_e_money_flow_polish passed!")
+
 if __name__ == "__main__":
     test_template_syntax()
     test_spread_rendering()
     test_classic_group_e_fallback()
+    test_group_e_money_flow_polish()
     print("ALL TESTS PASSED SUCCESSFULLY!")

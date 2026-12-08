@@ -1,6 +1,7 @@
 """Безопасный загрузчик генератора PDF и констант без импорта vkbottle."""
 
 import asyncio
+import datetime
 import importlib.util
 import os
 import tempfile
@@ -49,9 +50,12 @@ async def send_reading_pdf(
     section_name: str,
     text_content: str,
     character_name: str = "Проводник",
+    section_key: Optional[str] = None,
+    current_date: Optional[str] = None,
     card_id: Optional[str] = None,
     card_name: Optional[str] = None,
     card_description: Optional[str] = None,
+    extra_fields: Optional[dict] = None,
     caption: str = "📜 Твой персональный PDF-отчёт готов.",
 ) -> bool:
     """Генерирует PDF-отчёт через WeasyPrint (под семафором) и отправляет в Telegram."""
@@ -60,6 +64,26 @@ async def send_reading_pdf(
         pdf_mod = get_pdf_module()
         with tempfile.NamedTemporaryFile(suffix=".pdf", delete=False) as tmp:
             tmp_path = tmp.name
+
+        date_str = (current_date or "").strip() or datetime.datetime.now().strftime("%d.%m.%Y")
+        extra_kwargs: dict[str, Any] = {}
+        if section_key:
+            extra_kwargs["section_key"] = section_key
+        if isinstance(extra_fields, dict):
+            for k, v in extra_fields.items():
+                if k not in (
+                    "user_name",
+                    "birth_info",
+                    "section_name",
+                    "text_content",
+                    "output_filename",
+                    "card_id",
+                    "card_name",
+                    "card_description",
+                    "character_name",
+                    "current_date",
+                ):
+                    extra_kwargs[k] = v
 
         async with _pdf_semaphore:
             await asyncio.to_thread(
@@ -73,6 +97,8 @@ async def send_reading_pdf(
                 card_name=card_name,
                 card_description=card_description,
                 character_name=character_name,
+                current_date=date_str,
+                **extra_kwargs,
             )
 
         if not tmp_path or not os.path.exists(tmp_path) or os.path.getsize(tmp_path) == 0:

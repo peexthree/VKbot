@@ -6,6 +6,7 @@
 """
 
 import asyncio
+import datetime
 import html
 import json
 import os
@@ -154,6 +155,7 @@ async def deliver_reading(
     basis_lines: list[str],
     card_ids: Optional[list[str]] = None,
     card_names: Optional[list[str]] = None,
+    raw_data: Optional[dict] = None,
     footer_note: str = "",
     include_pdf_button: bool = True,
 ) -> None:
@@ -218,19 +220,59 @@ async def deliver_reading(
     first_cdesc = ""
     if first_cid:
         cdata = get_card_data(first_cid)
+        first_cname = first_cname or cdata.get("name") or ""
         first_cdesc = cdata.get("meaning") or cdata.get("description") or ""
+
+    extra_fields: dict = {}
+    if isinstance(raw_data, dict):
+        for rk, rv in raw_data.items():
+            if rk in (
+                "tarot_arcana_analysis",
+                "karmic_lesson",
+                "energy_alignment_tips",
+                "daily_affirmations",
+                "geom_analysis",
+                "activation_ritual",
+                "energy_vector",
+                "focus_mantras",
+                "iris_or_line_decoding",
+                "spiritual_vulnerability",
+                "intuition_unlk",
+                "daily_mudras",
+                "message_from_abyss",
+                "shadow_integration",
+                "sacred_taboo",
+                "astral_totem_ritual",
+                "macrocosm_resonance",
+                "balance_formula",
+                "space_alignment",
+                "cosmic_frequency_status",
+                "shadow_side",
+                "affirmations",
+                "thirty_day_forecast",
+                "activation_recommendations",
+                "interesting_facts",
+                "activation_level",
+                "activation_comment",
+            ) and rv:
+                extra_fields[rk] = rv
+    if card_ids and len(card_ids) > 1:
+        extra_fields["cards"] = [str(c) for c in card_ids]
 
     await _save_last_reading_for_pdf(
         tg_id,
         {
             "user_name": user_name,
             "birth_info": birth_info,
+            "section_key": section,
             "section_name": title,
             "text_content": reading_text.strip(),
             "character_name": skin_name,
+            "current_date": datetime.datetime.now().strftime("%d.%m.%Y"),
             "card_id": first_cid,
             "card_name": first_cname,
             "card_description": first_cdesc,
+            "extra_fields": extra_fields,
         },
     )
 
@@ -281,14 +323,13 @@ async def cb_make_pdf(callback: CallbackQuery) -> None:
 
         await callback.answer("Собираю твой премиум PDF-отчёт 📜")
 
-        # Если card_id нет, подтягиваем Карту Судьбы пользователя
-        if not data.get("card_id"):
-            user = await get_user_by_tg(tg_id)
-            d_data = (user or {}).get("destiny_card_data") or {}
-            if isinstance(d_data, dict) and d_data.get("card_id") is not None:
-                data["card_id"] = str(d_data["card_id"])
-                cdata = get_card_data(data["card_id"])
-                data["card_name"] = d_data.get("card_name") or cdata.get("name")
+        # Дополняем метаданные карты, только если карта реально участвовала в разборе
+        # (не подставляем чужую Карту Судьбы, чтобы картинка не противоречила тексту ИИ)
+        if data.get("card_id"):
+            cdata = get_card_data(str(data["card_id"]))
+            if not data.get("card_name"):
+                data["card_name"] = cdata.get("name") or ""
+            if not data.get("card_description"):
                 data["card_description"] = cdata.get("meaning") or cdata.get("description") or ""
 
         ok = await send_reading_pdf(
@@ -297,11 +338,14 @@ async def cb_make_pdf(callback: CallbackQuery) -> None:
             user_name=data.get("user_name") or "Путник",
             birth_info=data.get("birth_info") or "—",
             section_name=data.get("section_name") or "Разбор",
+            section_key=data.get("section_key"),
             text_content=data.get("text_content") or "",
             character_name=data.get("character_name") or "Проводник",
+            current_date=data.get("current_date") or datetime.datetime.now().strftime("%d.%m.%Y"),
             card_id=data.get("card_id"),
             card_name=data.get("card_name"),
             card_description=data.get("card_description"),
+            extra_fields=data.get("extra_fields") if isinstance(data.get("extra_fields"), dict) else None,
         )
         if not ok:
             await callback.bot.send_message(

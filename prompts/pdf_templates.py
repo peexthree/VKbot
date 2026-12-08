@@ -1,1566 +1,1027 @@
 # -*- coding: utf-8 -*-
+"""Премиальные HTML/CSS-шаблоны WeasyPrint для PDF-отчётов АНТИ-ТАР."""
 
-# Кастомные HTML-шаблоны WeasyPrint для каждой из 5 групп услуг
 
-GROUP_A_TEMPLATE = """<!DOCTYPE html>
-<html lang="ru">
-<head>
-    <meta charset="UTF-8">
-    <style>
-        @font-face {
+def _build_common_css(
+    *,
+    accent: str,
+    accent_rgb: str,
+    accent_light: str,
+    page_tint: str,
+    wrapper_bg: str,
+    panel_bg: str,
+    text_color: str,
+    muted_color: str,
+) -> str:
+    """Единая редакционная CSS-система для всех PDF-отчётов (full-bleed A4 без белых полей)."""
+    bg_layer = (
+        f"linear-gradient({page_tint}, {page_tint}), "
+        "url('cards/uslugi/pdf_background_final.png') no-repeat center center"
+        if page_tint
+        else "url('cards/uslugi/pdf_background_final.png') no-repeat center center"
+    )
+    return f"""
+        @font-face {{
             font-family: 'Lora';
             src: url('Lora-Regular.ttf') format('truetype');
             font-weight: 400;
-        }
-        @font-face {
+            font-style: normal;
+        }}
+        @font-face {{
             font-family: 'Lora';
             src: url('Lora-Bold.ttf') format('truetype');
             font-weight: 700;
-        }
-        @page {
+            font-style: normal;
+        }}
+
+        @page {{
             size: A4;
-            margin: 14mm 14mm 16mm 14mm;
-            @bottom-right {
+            margin: 18mm 16mm 21mm 16mm;
+            background: #100b1a {bg_layer};
+            background-size: 210mm 297mm;
+            @bottom-left {{
+                content: "АНТИ-ТАР • САКРАЛЬНАЯ АНАЛИТИКА";
+                font-family: 'Lora', serif;
+                font-size: 7.5pt;
+                letter-spacing: 1.6px;
+                color: rgba({accent_rgb}, 0.50);
+                vertical-align: top;
+                padding-top: 3mm;
+            }}
+            @bottom-right {{
                 content: counter(page) " / " counter(pages);
                 font-family: 'Lora', serif;
                 font-size: 8.5pt;
-                color: rgba(212, 175, 55, 0.55);
-            }
-        }
-        @page :first {
+                font-weight: 700;
+                color: rgba({accent_rgb}, 0.72);
+                vertical-align: top;
+                padding-top: 3mm;
+            }}
+        }}
+        @page :first {{
             margin: 0;
-            @bottom-right {
+            @bottom-left {{
                 content: none;
-            }
-        }
-        body {
+            }}
+            @bottom-right {{
+                content: none;
+            }}
+        }}
+
+        * {{
+            box-sizing: border-box;
+        }}
+        body {{
             margin: 0;
             padding: 0;
             font-family: 'Lora', serif;
-            background: linear-gradient(rgba(15, 11, 20, 0.85), rgba(15, 11, 20, 0.85)), url('cards/uslugi/pdf_background_final.png') no-repeat center center; /* Тинт угля + общий мистический фон */
-            background-size: cover;
-            color: #f7e9cc;
-        }
-        .container {
-            min-height: 100vh;
-            position: relative;
-            box-sizing: border-box;
-        }
-        .cover {
+            background: transparent;
+            color: {text_color};
+            -webkit-print-color-adjust: exact;
+        }}
+
+        /* ---------------- ОБЛОЖКА (СТР. 1) ---------------- */
+        .cover {{
             height: 297mm;
-            width: 100%;
+            width: 210mm;
             position: relative;
             display: flex;
             flex-direction: column;
             align-items: center;
             justify-content: center;
-            padding: 22mm 18mm;
+            padding: 24mm 20mm 26mm 20mm;
             text-align: center;
-            box-sizing: border-box;
             overflow: hidden;
-        }
-        .cover-frame {
-            position: absolute;
-            top: 10mm;
-            right: 10mm;
-            bottom: 10mm;
-            left: 10mm;
-            border: 1px solid rgba(212, 175, 55, 0.35);
-            border-radius: 14px;
-            box-shadow: inset 0 0 28px rgba(212, 175, 55, 0.12);
-            pointer-events: none;
-        }
-        .logo-top {
+            page-break-after: always;
+        }}
+        .logo-top {{
             display: block;
-            width: 120px;
-            max-width: 24%;
+            width: 136px;
+            max-width: 28%;
             margin: 0 auto 18px auto;
-        }
-        .sigil-header-img {
+        }}
+        .cover-media {{
             display: block;
-            max-width: 92mm;
-            max-height: 92mm;
-            margin: 0 auto 22px auto;
-            border-radius: 50%;
-            border: 3px solid #d4af37;
-            box-shadow: 0 0 35px rgba(212, 175, 55, 0.55);
-        }
-        .user-info-wrapper {
-            position: relative;
-            background: rgba(15, 10, 20, 0.9);
-            padding: 22px 36px;
-            border-radius: 14px;
-            border: 1.5px solid #d4af37;
-            box-shadow: 0 0 30px rgba(212, 175, 55, 0.35);
-            width: 84%;
-            max-width: 480px;
-            margin: 0 auto;
-            box-sizing: border-box;
-        }
-        .cover-kicker {
-            font-size: 8.5pt;
-            letter-spacing: 3px;
-            color: #d4af37;
-            text-transform: uppercase;
-            margin-bottom: 6px;
-            font-weight: 700;
-        }
-        .cover-ritual-title {
-            font-size: 16pt;
-            font-weight: 700;
-            color: #ffffff;
-            letter-spacing: 1px;
-            text-transform: uppercase;
-            margin-bottom: 10px;
-        }
-        .cover-divider {
-            color: #d4af37;
-            letter-spacing: 6px;
-            font-size: 11pt;
-            margin-bottom: 12px;
-        }
-        .user-info {
-            font-size: 11.5pt;
-            font-weight: 400;
-            color: #e6d5b8;
-            line-height: 1.7;
-        }
-        .highlight { color: #ffe8a3; font-weight: 700; }
-        .cover-footer {
-            position: absolute;
-            bottom: 15mm;
-            left: 0;
-            right: 0;
-            font-size: 8pt;
-            letter-spacing: 2.5px;
-            color: rgba(212, 175, 55, 0.55);
-            text-transform: uppercase;
-        }
-
-        .content-wrapper {
-            background: rgba(25, 20, 35, 0.85);
-            border: 1px solid rgba(212, 175, 55, 0.3);
-            border-radius: 16px;
-            padding: 28px 34px;
-            margin: 12px 8px;
-        }
-        .content-title {
-            font-size: 19pt;
-            font-weight: 700;
-            color: #d4af37;
-            text-align: center;
-            margin-bottom: 24px;
-            padding-bottom: 14px;
-            border-bottom: 1px solid rgba(212, 175, 55, 0.3);
-            letter-spacing: 1px;
-            text-transform: uppercase;
-        }
-        .panel {
-            background: rgba(35, 28, 48, 0.72);
-            border-left: 4px solid #d4af37;
-            border-radius: 8px;
-            padding: 20px 24px;
-            margin: 22px 0;
-            orphans: 3;
-            widows: 3;
-        }
-        .panel h3 {
-            font-size: 14pt;
-            font-weight: 700;
-            color: #ffe8a3;
-            margin-top: 0;
-            margin-bottom: 12px;
-            text-transform: uppercase;
-            letter-spacing: 0.5px;
-        }
-        .panel p {
-            font-size: 12pt;
-            line-height: 1.65;
-            margin: 0;
-            text-align: justify;
-        }
-        .mantras-list {
-            margin: 15px 0 0 0;
-            padding-left: 20px;
-        }
-        .mantras-list li {
-            font-style: italic;
-            font-size: 12.5pt;
-            color: #ffe8a3;
-            margin-bottom: 10px;
-        }
-    </style>
-</head>
-<body>
-    <div class="container cover">
-        <div class="cover-frame"></div>
-        <img src="cards/uslugi/logo.png" class="logo-top" alt="Logo">
-        {% if sigil_photo %}
-        <img src="{{ sigil_photo }}" class="sigil-header-img" alt="Сигил">
-        {% else %}
-        <img src="cards/uslugi/head2.png" class="sigil-header-img" style="border-radius: 14px;" alt="Печать">
-        {% endif %}
-        <div class="user-info-wrapper">
-            <div class="cover-kicker">ПЕРСОНАЛЬНЫЙ АРТЕФАКТ</div>
-            <div class="cover-ritual-title">{{ section_name }}</div>
-            <div class="cover-divider">✦ ✦ ✦</div>
-            <div class="user-info">
-                <div>ИМЯ: <span class="highlight">{{ user_name }}</span></div>
-                <div>ТОЧКА ВХОДА: <span class="highlight">{{ birth_info }}</span></div>
-                {% if character_name or current_date %}
-                <div>ПРОВОДНИК: <span class="highlight">{{ character_name }}</span>{% if current_date %} • {{ current_date }}{% endif %}</div>
-                {% endif %}
-            </div>
-        </div>
-        <div class="cover-footer">АНТИ-ТАР • САКРАЛЬНАЯ АНАЛИТИКА</div>
-    </div>
-    <div style="page-break-before: always;"></div>
-
-    <div class="container">
-        <div class="content-wrapper">
-            <div class="content-title">Печать Изобилия и Удачи</div>
-
-            <div class="panel">
-                <h3>1. Сакральная Геометрия Знака</h3>
-                <p>{{ geom_analysis | safe }}</p>
-            </div>
-
-            <div class="panel">
-                <h3>2. Ритуал Ментальной Активации</h3>
-                <p>{{ activation_ritual | safe }}</p>
-            </div>
-
-            <div class="panel">
-                <h3>3. Энергетический Вектор Действия</h3>
-                <p>{{ energy_vector | safe }}</p>
-            </div>
-
-            <div class="panel">
-                <h3>4. Мантры Фиксации Сознания</h3>
-                <ul class="mantras-list">
-                    {{ focus_mantras | safe }}
-                </ul>
-            </div>
-        </div>
-    </div>
-
-    <div style="page-break-before: always;"></div>
-    <div class="container" style="text-align: center; padding-top: 50mm; height: 260mm; position: relative;">
-        <div style="margin-bottom: 40px;">
-            <img src="cards/uslugi/logo.png" style="width: 200px; display: block; margin: 0 auto;">
-        </div>
-        <div style="color: #ffe8a3;">
-            <p style="font-weight: 700; font-size: 18pt; letter-spacing: 2px;">РИТУАЛ СИГИЛА ЗАВЕРШЕН</p>
-            <p style="font-size: 12pt; color: #f7e9cc; margin-top: 15px;">Проводник: {{ character_name }} • {{ current_date }}</p>
-        </div>
-        <div style="position: absolute; bottom: 25mm; left: 0; right: 0; text-align: center;">
-            <p style="font-size: 8pt; color: rgba(247, 233, 204, 0.4);">
-                Диагностика судьбы исключительно в информационных целях
-            </p>
-        </div>
-    </div>
-</body>
-</html>"""
-
-GROUP_B_TEMPLATE = """<!DOCTYPE html>
-<html lang="ru">
-<head>
-    <meta charset="UTF-8">
-    <style>
-        @font-face {
-            font-family: 'Lora';
-            src: url('Lora-Regular.ttf') format('truetype');
-            font-weight: 400;
-        }
-        @font-face {
-            font-family: 'Lora';
-            src: url('Lora-Bold.ttf') format('truetype');
-            font-weight: 700;
-        }
-        @page {
-            size: A4;
-            margin: 14mm 14mm 16mm 14mm;
-            @bottom-right {
-                content: counter(page) " / " counter(pages);
-                font-family: 'Lora', serif;
-                font-size: 8.5pt;
-                color: rgba(212, 175, 55, 0.55);
-            }
-        }
-        @page :first {
-            margin: 0;
-            @bottom-right {
-                content: none;
-            }
-        }
-        body {
-            margin: 0;
-            padding: 0;
-            font-family: 'Lora', serif;
-            background: linear-gradient(rgba(8, 12, 20, 0.85), rgba(8, 12, 20, 0.85)), url('cards/uslugi/pdf_background_final.png') no-repeat center center; /* Тинт глубокого синего + общий мистический фон */
-            background-size: cover;
-            color: #e2ebf5;
-        }
-        .container {
-            min-height: 100vh;
-            position: relative;
-            box-sizing: border-box;
-        }
-        .cover {
-            height: 297mm;
-            width: 100%;
-            position: relative;
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            justify-content: center;
-            padding: 22mm 18mm;
-            text-align: center;
-            box-sizing: border-box;
-            overflow: hidden;
-        }
-        .cover-frame {
-            position: absolute;
-            top: 10mm;
-            right: 10mm;
-            bottom: 10mm;
-            left: 10mm;
-            border: 1px solid rgba(163, 193, 173, 0.35);
-            border-radius: 14px;
-            box-shadow: inset 0 0 28px rgba(163, 193, 173, 0.12);
-            pointer-events: none;
-        }
-        .logo-top {
-            display: block;
-            width: 120px;
-            max-width: 24%;
-            margin: 0 auto 18px auto;
-        }
-        .biometry-img {
-            display: block;
-            max-width: 92mm;
-            max-height: 92mm;
-            margin: 0 auto 22px auto;
-            border-radius: 50%;
-            border: 3px solid #a3c1ad;
-            box-shadow: 0 0 35px rgba(163, 193, 173, 0.55);
-        }
-        .user-info-wrapper {
-            position: relative;
-            background: rgba(8, 12, 20, 0.9);
-            padding: 22px 36px;
-            border-radius: 14px;
-            border: 1.5px solid #a3c1ad;
-            box-shadow: 0 0 30px rgba(163, 193, 173, 0.35);
-            width: 84%;
-            max-width: 480px;
-            margin: 0 auto;
-            box-sizing: border-box;
-        }
-        .cover-kicker {
-            font-size: 8.5pt;
-            letter-spacing: 3px;
-            color: #a3c1ad;
-            text-transform: uppercase;
-            margin-bottom: 6px;
-            font-weight: 700;
-        }
-        .cover-ritual-title {
-            font-size: 16pt;
-            font-weight: 700;
-            color: #ffffff;
-            letter-spacing: 1px;
-            text-transform: uppercase;
-            margin-bottom: 10px;
-        }
-        .cover-divider {
-            color: #a3c1ad;
-            letter-spacing: 6px;
-            font-size: 11pt;
-            margin-bottom: 12px;
-        }
-        .user-info {
-            font-size: 11.5pt;
-            font-weight: 400;
-            color: #c9daf8;
-            line-height: 1.7;
-        }
-        .highlight { color: #ffffff; font-weight: 700; }
-        .cover-footer {
-            position: absolute;
-            bottom: 15mm;
-            left: 0;
-            right: 0;
-            font-size: 8pt;
-            letter-spacing: 2.5px;
-            color: rgba(163, 193, 173, 0.55);
-            text-transform: uppercase;
-        }
-
-        .content-wrapper {
-            background: rgba(15, 23, 42, 0.85);
-            border: 1px solid rgba(163, 193, 173, 0.3);
-            border-radius: 16px;
-            padding: 28px 34px;
-            margin: 12px 8px;
-        }
-        .content-title {
-            font-size: 19pt;
-            font-weight: 700;
-            color: #a3c1ad;
-            text-align: center;
-            margin-bottom: 24px;
-            padding-bottom: 14px;
-            border-bottom: 1px solid rgba(163, 193, 173, 0.3);
-            letter-spacing: 1px;
-            text-transform: uppercase;
-        }
-        .panel {
-            background: rgba(22, 34, 57, 0.7);
-            border-left: 4px solid #a3c1ad;
-            border-radius: 8px;
-            padding: 22px 26px;
-            margin: 30px 0;
-        }
-        .panel h3 {
-            font-size: 14pt;
-            font-weight: 700;
-            color: #c9daf8;
-            margin-top: 0;
-            margin-bottom: 12px;
-            text-transform: uppercase;
-            letter-spacing: 0.5px;
-        }
-        .panel p {
-            font-size: 12pt;
-            line-height: 1.65;
-            margin: 0;
-            text-align: justify;
-        }
-    </style>
-</head>
-<body>
-    <div class="container cover">
-        <div class="cover-frame"></div>
-        <img src="cards/uslugi/logo.png" class="logo-top" alt="Logo">
-        {% if eye_photo %}
-        <img src="{{ eye_photo }}" class="biometry-img" alt="Радужка">
-        {% elif palm_photos and palm_photos[0] %}
-        <img src="{{ palm_photos[0] }}" class="biometry-img" alt="Линии ладони">
-        {% else %}
-        <img src="cards/uslugi/head2.png" class="biometry-img" style="border-radius: 14px;" alt="Биометрия">
-        {% endif %}
-        <div class="user-info-wrapper">
-            <div class="cover-kicker">САКРАЛЬНАЯ БИОМЕТРИЯ</div>
-            <div class="cover-ritual-title">{{ section_name }}</div>
-            <div class="cover-divider">✦ ✦ ✦</div>
-            <div class="user-info">
-                <div>ИМЯ: <span class="highlight">{{ user_name }}</span></div>
-                <div>ТОЧКА ВХОДА: <span class="highlight">{{ birth_info }}</span></div>
-                {% if character_name or current_date %}
-                <div>ПРОВОДНИК: <span class="highlight">{{ character_name }}</span>{% if current_date %} • {{ current_date }}{% endif %}</div>
-                {% endif %}
-            </div>
-        </div>
-        <div class="cover-footer">АНТИ-ТАР • САКРАЛЬНАЯ АНАЛИТИКА</div>
-    </div>
-    <div style="page-break-before: always;"></div>
-
-    <div class="container">
-        <div class="content-wrapper">
-            <div class="content-title">Сакральный Читатель Проекций</div>
-
-            {% if palm_photos and palm_photos[1] %}
-            <div style="text-align: center; margin-bottom: 35px;">
-                <img src="{{ palm_photos[1] }}" style="max-height: 80mm; border-radius: 8px; border: 2px solid #a3c1ad; box-shadow: 0 0 15px rgba(163,193,173,0.3);">
-                <p style="font-size: 10pt; color: #a3c1ad; margin-top: 5px;">ПРАВАЯ ЛАДОНЬ (РЕАЛИЗАЦИЯ ПОТОКА)</p>
-            </div>
-            {% endif %}
-
-            <div class="panel">
-                <h3>1. Дешифровка Внешних Маркеров</h3>
-                <p>{{ iris_or_line_decoding | safe }}</p>
-            </div>
-
-            <div class="panel">
-                <h3>2. Сакральная Уязвимость и Блоки</h3>
-                <p>{{ spiritual_vulnerability | safe }}</p>
-            </div>
-
-            <div class="panel">
-                <h3>3. Вектор Раскрытия Интуиции</h3>
-                <p>{{ intuition_unlk | safe }}</p>
-            </div>
-
-            <div class="panel">
-                <h3>4. Практики Сонастройки</h3>
-                <p>{{ daily_mudras | safe }}</p>
-            </div>
-        </div>
-    </div>
-
-    <div style="page-break-before: always;"></div>
-    <div class="container" style="text-align: center; padding-top: 50mm; height: 260mm; position: relative;">
-        <div style="margin-bottom: 40px;">
-            <img src="cards/uslugi/logo.png" style="width: 200px; display: block; margin: 0 auto;">
-        </div>
-        <div style="color: #c9daf8;">
-            <p style="font-weight: 700; font-size: 18pt; letter-spacing: 2px;">ЧТЕНИЕ ПРОЕКЦИЙ ЗАВЕРШЕНО</p>
-            <p style="font-size: 12pt; color: #e2ebf5; margin-top: 15px;">Проводник: {{ character_name }} • {{ current_date }}</p>
-        </div>
-        <div style="position: absolute; bottom: 25mm; left: 0; right: 0; text-align: center;">
-            <p style="font-size: 8pt; color: rgba(226, 235, 245, 0.4);">
-                Диагностика судьбы исключительно в информационных целях
-            </p>
-        </div>
-    </div>
-</body>
-</html>"""
-
-GROUP_C_TEMPLATE = """<!DOCTYPE html>
-<html lang="ru">
-<head>
-    <meta charset="UTF-8">
-    <style>
-        @font-face {
-            font-family: 'Lora';
-            src: url('Lora-Regular.ttf') format('truetype');
-            font-weight: 400;
-        }
-        @font-face {
-            font-family: 'Lora';
-            src: url('Lora-Bold.ttf') format('truetype');
-            font-weight: 700;
-        }
-        @page {
-            size: A4;
-            margin: 14mm 14mm 16mm 14mm;
-            @bottom-right {
-                content: counter(page) " / " counter(pages);
-                font-family: 'Lora', serif;
-                font-size: 8.5pt;
-                color: rgba(212, 175, 55, 0.55);
-            }
-        }
-        @page :first {
-            margin: 0;
-            @bottom-right {
-                content: none;
-            }
-        }
-        body {
-            margin: 0;
-            padding: 0;
-            font-family: 'Lora', serif;
-            background: linear-gradient(rgba(20, 13, 13, 0.85), rgba(20, 13, 13, 0.85)), url('cards/uslugi/pdf_background_final.png') no-repeat center center; /* Тинт древней бордо + общий мистический фон */
-            background-size: cover;
-            color: #fcece2;
-        }
-        .container {
-            min-height: 100vh;
-            position: relative;
-            box-sizing: border-box;
-        }
-        .cover {
-            height: 297mm;
-            width: 100%;
-            position: relative;
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            justify-content: center;
-            padding: 22mm 18mm;
-            text-align: center;
-            box-sizing: border-box;
-            overflow: hidden;
-        }
-        .cover-frame {
-            position: absolute;
-            top: 10mm;
-            right: 10mm;
-            bottom: 10mm;
-            left: 10mm;
-            border: 1px solid rgba(223, 154, 87, 0.35);
-            border-radius: 14px;
-            box-shadow: inset 0 0 28px rgba(223, 154, 87, 0.12);
-            pointer-events: none;
-        }
-        .logo-top {
-            display: block;
-            width: 120px;
-            max-width: 24%;
-            margin: 0 auto 20px auto;
-        }
-        .cover-emblem {
-            width: 68px;
-            height: 68px;
-            border-radius: 50%;
-            border: 1.5px solid #df9a57;
-            background: rgba(20, 13, 13, 0.85);
-            box-shadow: 0 0 26px rgba(223, 154, 87, 0.4);
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            font-size: 24pt;
-            color: #df9a57;
-            margin: 0 auto 22px auto;
-        }
-        .oracle-img {
-            display: block;
-            max-width: 92mm;
-            max-height: 92mm;
-            margin: 0 auto 22px auto;
-            border-radius: 12px;
-            border: 3px solid #df9a57;
-            box-shadow: 0 0 35px rgba(223, 154, 87, 0.55);
-        }
-        .user-info-wrapper {
-            position: relative;
-            background: rgba(20, 13, 13, 0.9);
-            padding: 22px 36px;
-            border-radius: 14px;
-            border: 1.5px solid #df9a57;
-            box-shadow: 0 0 30px rgba(223, 154, 87, 0.35);
-            width: 84%;
-            max-width: 480px;
-            margin: 0 auto;
-            box-sizing: border-box;
-        }
-        .cover-kicker {
-            font-size: 8.5pt;
-            letter-spacing: 3px;
-            color: #df9a57;
-            text-transform: uppercase;
-            margin-bottom: 6px;
-            font-weight: 700;
-        }
-        .cover-ritual-title {
-            font-size: 16pt;
-            font-weight: 700;
-            color: #ffffff;
-            letter-spacing: 1px;
-            text-transform: uppercase;
-            margin-bottom: 10px;
-        }
-        .cover-divider {
-            color: #df9a57;
-            letter-spacing: 6px;
-            font-size: 11pt;
-            margin-bottom: 12px;
-        }
-        .user-info {
-            font-size: 11.5pt;
-            font-weight: 400;
-            color: #f7c59f;
-            line-height: 1.7;
-        }
-        .highlight { color: #ffffff; font-weight: 700; }
-        .cover-footer {
-            position: absolute;
-            bottom: 15mm;
-            left: 0;
-            right: 0;
-            font-size: 8pt;
-            letter-spacing: 2.5px;
-            color: rgba(223, 154, 87, 0.55);
-            text-transform: uppercase;
-        }
-
-        .content-wrapper {
-            background: rgba(36, 21, 21, 0.85);
-            border: 1px solid rgba(223, 154, 87, 0.3);
-            border-radius: 16px;
-            padding: 28px 34px;
-            margin: 12px 8px;
-        }
-        .content-title {
-            font-size: 19pt;
-            font-weight: 700;
-            color: #df9a57;
-            text-align: center;
-            margin-bottom: 24px;
-            padding-bottom: 14px;
-            border-bottom: 1px solid rgba(223, 154, 87, 0.3);
-            letter-spacing: 1px;
-            text-transform: uppercase;
-        }
-        .panel {
-            background: rgba(48, 28, 28, 0.7);
-            border-left: 4px solid #df9a57;
-            border-radius: 8px;
-            padding: 22px 26px;
-            margin: 30px 0;
-        }
-        .panel h3 {
-            font-size: 14pt;
-            font-weight: 700;
-            color: #f7c59f;
-            margin-top: 0;
-            margin-bottom: 12px;
-            text-transform: uppercase;
-            letter-spacing: 0.5px;
-        }
-        .panel p {
-            font-size: 12pt;
-            line-height: 1.65;
-            margin: 0;
-            text-align: justify;
-        }
-    </style>
-</head>
-<body>
-    <div class="container cover">
-        <div class="cover-frame"></div>
-        <img src="cards/uslugi/logo.png" class="logo-top" alt="Logo">
-        <div class="cover-emblem">✦</div>
-        <div class="user-info-wrapper">
-            <div class="cover-kicker">ДРЕВНИЙ ОРАКУЛ</div>
-            <div class="cover-ritual-title">{{ section_name }}</div>
-            <div class="cover-divider">✦ ✦ ✦</div>
-            <div class="user-info">
-                <div>ИМЯ: <span class="highlight">{{ user_name }}</span></div>
-                <div>ТОЧКА ВХОДА: <span class="highlight">{{ birth_info }}</span></div>
-                {% if character_name or current_date %}
-                <div>ПРОВОДНИК: <span class="highlight">{{ character_name }}</span>{% if current_date %} • {{ current_date }}{% endif %}</div>
-                {% endif %}
-            </div>
-        </div>
-        <div class="cover-footer">АНТИ-ТАР • САКРАЛЬНАЯ АНАЛИТИКА</div>
-    </div>
-    <div style="page-break-before: always;"></div>
-
-    <div class="container">
-        <div class="content-wrapper">
-            <div class="content-title">Древние Оракулы и Силы Духов</div>
-
-            <div class="panel">
-                <h3>1. Послание Древних Сил</h3>
-                <p>{{ message_from_abyss | safe }}</p>
-            </div>
-
-            <div class="panel">
-                <h3>2. Интеграция Скрытых Сил</h3>
-                <p>{{ shadow_integration | safe }}</p>
-            </div>
-
-            <div class="panel">
-                <h3>3. Сакральные Табу</h3>
-                <p>{{ sacred_taboo | safe }}</p>
-            </div>
-
-            <div class="panel">
-                <h3>4. Ритуал Сонастройки</h3>
-                <p>{{ astral_totem_ritual | safe }}</p>
-            </div>
-        </div>
-    </div>
-
-    <div style="page-break-before: always;"></div>
-    <div class="container" style="text-align: center; padding-top: 50mm; height: 260mm; position: relative;">
-        <div style="margin-bottom: 40px;">
-            <img src="cards/uslugi/logo.png" style="width: 200px; display: block; margin: 0 auto;">
-        </div>
-        <div style="color: #f7c59f;">
-            <p style="font-weight: 700; font-size: 18pt; letter-spacing: 2px;">РИТУАЛ ОРАКУЛА ЗАВЕРШЕН</p>
-            <p style="font-size: 12pt; color: #fcece2; margin-top: 15px;">Проводник: {{ character_name }} • {{ current_date }}</p>
-        </div>
-        <div style="position: absolute; bottom: 25mm; left: 0; right: 0; text-align: center;">
-            <p style="font-size: 8pt; color: rgba(252, 236, 226, 0.4);">
-                Диагностика судьбы исключительно в информационных целях
-            </p>
-        </div>
-    </div>
-</body>
-</html>"""
-
-GROUP_D_TEMPLATE = """<!DOCTYPE html>
-<html lang="ru">
-<head>
-    <meta charset="UTF-8">
-    <style>
-        @font-face {
-            font-family: 'Lora';
-            src: url('Lora-Regular.ttf') format('truetype');
-            font-weight: 400;
-        }
-        @font-face {
-            font-family: 'Lora';
-            src: url('Lora-Bold.ttf') format('truetype');
-            font-weight: 700;
-        }
-        @page {
-            size: A4;
-            margin: 14mm 14mm 16mm 14mm;
-            @bottom-right {
-                content: counter(page) " / " counter(pages);
-                font-family: 'Lora', serif;
-                font-size: 8.5pt;
-                color: rgba(212, 175, 55, 0.55);
-            }
-        }
-        @page :first {
-            margin: 0;
-            @bottom-right {
-                content: none;
-            }
-        }
-        body {
-            margin: 0;
-            padding: 0;
-            font-family: 'Lora', serif;
-            background: linear-gradient(rgba(9, 9, 26, 0.85), rgba(9, 9, 26, 0.85)), url('cards/uslugi/pdf_background_final.png') no-repeat center center; /* Тинт космоса + общий мистический фон */
-            background-size: cover;
-            color: #e0f2f1;
-        }
-        .container {
-            min-height: 100vh;
-            position: relative;
-            box-sizing: border-box;
-        }
-        .cover {
-            height: 297mm;
-            width: 100%;
-            position: relative;
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            justify-content: center;
-            padding: 22mm 18mm;
-            text-align: center;
-            box-sizing: border-box;
-            overflow: hidden;
-        }
-        .cover-frame {
-            position: absolute;
-            top: 10mm;
-            right: 10mm;
-            bottom: 10mm;
-            left: 10mm;
-            border: 1px solid rgba(38, 166, 154, 0.35);
-            border-radius: 14px;
-            box-shadow: inset 0 0 28px rgba(38, 166, 154, 0.12);
-            pointer-events: none;
-        }
-        .logo-top {
-            display: block;
-            width: 120px;
-            max-width: 24%;
-            margin: 0 auto 20px auto;
-        }
-        .cover-emblem {
-            width: 68px;
-            height: 68px;
-            border-radius: 50%;
-            border: 1.5px solid #26a69a;
-            background: rgba(9, 9, 26, 0.85);
-            box-shadow: 0 0 26px rgba(38, 166, 154, 0.4);
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            font-size: 24pt;
-            color: #26a69a;
-            margin: 0 auto 22px auto;
-        }
-        .astro-map-img {
-            display: block;
-            max-width: 92mm;
-            max-height: 92mm;
-            margin: 0 auto 22px auto;
-            border-radius: 12px;
-            border: 2px solid #26a69a;
-            box-shadow: 0 0 35px rgba(38, 166, 154, 0.5);
-        }
-        .user-info-wrapper {
-            position: relative;
-            background: rgba(9, 9, 26, 0.9);
-            padding: 22px 36px;
-            border-radius: 14px;
-            border: 1.5px solid #26a69a;
-            box-shadow: 0 0 30px rgba(38, 166, 154, 0.35);
-            width: 84%;
-            max-width: 480px;
-            margin: 0 auto;
-            box-sizing: border-box;
-        }
-        .cover-kicker {
-            font-size: 8.5pt;
-            letter-spacing: 3px;
-            color: #26a69a;
-            text-transform: uppercase;
-            margin-bottom: 6px;
-            font-weight: 700;
-        }
-        .cover-ritual-title {
-            font-size: 16pt;
-            font-weight: 700;
-            color: #ffffff;
-            letter-spacing: 1px;
-            text-transform: uppercase;
-            margin-bottom: 10px;
-        }
-        .cover-divider {
-            color: #26a69a;
-            letter-spacing: 6px;
-            font-size: 11pt;
-            margin-bottom: 12px;
-        }
-        .user-info {
-            font-size: 11.5pt;
-            font-weight: 400;
-            color: #80cbc4;
-            line-height: 1.7;
-        }
-        .highlight { color: #ffffff; font-weight: 700; }
-        .cover-footer {
-            position: absolute;
-            bottom: 15mm;
-            left: 0;
-            right: 0;
-            font-size: 8pt;
-            letter-spacing: 2.5px;
-            color: rgba(38, 166, 154, 0.55);
-            text-transform: uppercase;
-        }
-
-        .content-wrapper {
-            background: rgba(18, 18, 38, 0.85);
-            border: 1px solid rgba(38, 166, 154, 0.3);
-            border-radius: 16px;
-            padding: 28px 34px;
-            margin: 12px 8px;
-        }
-        .content-title {
-            font-size: 19pt;
-            font-weight: 700;
-            color: #26a69a;
-            text-align: center;
-            margin-bottom: 24px;
-            padding-bottom: 14px;
-            border-bottom: 1px solid rgba(38, 166, 154, 0.3);
-            letter-spacing: 1px;
-            text-transform: uppercase;
-        }
-        .badge {
-            display: inline-block;
-            background: #26a69a;
-            color: #09091a;
-            font-weight: 700;
-            font-size: 11pt;
-            padding: 6px 16px;
-            border-radius: 20px;
-            margin-bottom: 25px;
-            text-transform: uppercase;
-            letter-spacing: 1px;
-            box-shadow: 0 0 15px rgba(38, 166, 154, 0.6);
-        }
-        .panel {
-            background: rgba(27, 27, 54, 0.7);
-            border-left: 4px solid #26a69a;
-            border-radius: 8px;
-            padding: 22px 26px;
-            margin: 30px 0;
-        }
-        .panel h3 {
-            font-size: 14pt;
-            font-weight: 700;
-            color: #80cbc4;
-            margin-top: 0;
-            margin-bottom: 12px;
-            text-transform: uppercase;
-            letter-spacing: 0.5px;
-        }
-        .panel p {
-            font-size: 12pt;
-            line-height: 1.65;
-            margin: 0;
-            text-align: justify;
-        }
-    </style>
-</head>
-<body>
-    <div class="container cover">
-        <div class="cover-frame"></div>
-        <img src="cards/uslugi/logo.png" class="logo-top" alt="Logo">
-        <div class="cover-emblem">✦</div>
-        <div class="user-info-wrapper">
-            <div class="cover-kicker">ЗВЕЗДНЫЙ РЕЗОНАНС</div>
-            <div class="cover-ritual-title">{{ section_name }}</div>
-            <div class="cover-divider">✦ ✦ ✦</div>
-            <div class="user-info">
-                <div>ИМЯ: <span class="highlight">{{ user_name }}</span></div>
-                <div>ТОЧКА ВХОДА: <span class="highlight">{{ birth_info }}</span></div>
-                {% if character_name or current_date %}
-                <div>ПРОВОДНИК: <span class="highlight">{{ character_name }}</span>{% if current_date %} • {{ current_date }}{% endif %}</div>
-                {% endif %}
-            </div>
-        </div>
-        <div class="cover-footer">АНТИ-ТАР • САКРАЛЬНАЯ АНАЛИТИКА</div>
-    </div>
-    <div style="page-break-before: always;"></div>
-
-    <div class="container">
-        <div class="content-wrapper">
-            <div class="content-title">Звездный Резонанс и Алхимия Сфер</div>
-
-            {% if cosmic_frequency_status %}
-            <div style="text-align: center;">
-                <div class="badge">{{ cosmic_frequency_status }}</div>
-            </div>
-            {% endif %}
-
-            <div class="panel">
-                <h3>1. Резонанс Макрокосма</h3>
-                <p>{{ macrocosm_resonance | safe }}</p>
-            </div>
-
-            <div class="panel">
-                <h3>2. Формула Баланса</h3>
-                <p>{{ balance_formula | safe }}</p>
-            </div>
-
-            <div class="panel">
-                <h3>3. Ритуал Сонастройки</h3>
-                <p>{{ space_alignment | safe }}</p>
-            </div>
-        </div>
-    </div>
-
-    <div style="page-break-before: always;"></div>
-    <div class="container" style="text-align: center; padding-top: 50mm; height: 260mm; position: relative;">
-        <div style="margin-bottom: 40px;">
-            <img src="cards/uslugi/logo.png" style="width: 200px; display: block; margin: 0 auto;">
-        </div>
-        <div style="color: #80cbc4;">
-            <p style="font-weight: 700; font-size: 18pt; letter-spacing: 2px;">РЕЗОНАНС СФЕР ЗАФИКСИРОВАН</p>
-            <p style="font-size: 12pt; color: #e0f2f1; margin-top: 15px;">Проводник: {{ character_name }} • {{ current_date }}</p>
-        </div>
-        <div style="position: absolute; bottom: 25mm; left: 0; right: 0; text-align: center;">
-            <p style="font-size: 8pt; color: rgba(224, 242, 241, 0.4);">
-                Диагностика судьбы исключительно в информационных целях
-            </p>
-        </div>
-    </div>
-</body>
-</html>"""
-
-GROUP_E_TEMPLATE = """<!DOCTYPE html>
-<html lang="ru">
-<head>
-    <meta charset="UTF-8">
-    <style>
-        @font-face {
-            font-family: 'Lora';
-            src: url('Lora-Regular.ttf') format('truetype');
-            font-weight: 400;
-        }
-        @font-face {
-            font-family: 'Lora';
-            src: url('Lora-Bold.ttf') format('truetype');
-            font-weight: 700;
-        }
-        @page {
-            size: A4;
-            margin: 14mm 14mm 16mm 14mm;
-            @bottom-right {
-                content: counter(page) " / " counter(pages);
-                font-family: 'Lora', serif;
-                font-size: 8.5pt;
-                color: rgba(212, 175, 55, 0.55);
-            }
-        }
-        @page :first {
-            margin: 0;
-            @bottom-right {
-                content: none;
-            }
-        }
-        body {
-            margin: 0;
-            padding: 0;
-            font-family: 'Lora', serif;
-            background: url('cards/uslugi/pdf_background_final.png') no-repeat center center;
-            background-size: cover;
-            color: #f0e6d2;
-        }
-        .container {
-            min-height: 100vh;
-            position: relative;
-            box-sizing: border-box;
-        }
-        .cover {
-            height: 297mm;
-            width: 100%;
-            position: relative;
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            justify-content: center;
-            padding: 22mm 18mm;
-            text-align: center;
-            box-sizing: border-box;
-            overflow: hidden;
-        }
-        .cover-frame {
-            position: absolute;
-            top: 10mm;
-            right: 10mm;
-            bottom: 10mm;
-            left: 10mm;
-            border: 1px solid rgba(244, 212, 140, 0.35);
-            border-radius: 14px;
-            box-shadow: inset 0 0 28px rgba(212, 175, 55, 0.12);
-            pointer-events: none;
-        }
-        .logo-top {
-            display: block;
-            width: 120px;
-            max-width: 24%;
-            margin: 0 auto 20px auto;
-        }
-        .cover-emblem {
-            width: 68px;
-            height: 68px;
-            border-radius: 50%;
-            border: 1.5px solid #f4d48c;
-            background: rgba(20, 15, 35, 0.85);
-            box-shadow: 0 0 28px rgba(212, 175, 55, 0.45);
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            font-size: 24pt;
-            color: #f4d48c;
-            margin: 0 auto 22px auto;
-        }
-        .head-img {
-            display: block;
-            width: 100%;
+            max-width: 82mm;
+            max-height: 82mm;
+            width: auto;
             height: auto;
-            max-height: 180mm;
             object-fit: contain;
-            margin: 0 auto;
-        }
-        .user-info-wrapper {
-            position: relative;
-            background: rgba(20, 15, 35, 0.9);
-            padding: 22px 36px;
+            margin: 0 auto 22px auto;
             border-radius: 14px;
-            border: 1.5px solid rgba(244, 212, 140, 0.75);
-            box-shadow: 0 0 36px rgba(212, 175, 55, 0.35);
-            width: 84%;
-            max-width: 480px;
+            border: 2px solid {accent};
+            box-shadow: 0 14px 36px rgba(0, 0, 0, 0.7), 0 0 28px rgba({accent_rgb}, 0.35);
+        }}
+        .cover-media-circle {{
+            border-radius: 50%;
+            width: 72mm;
+            height: 72mm;
+            object-fit: cover;
+        }}
+        .cover-card {{
+            position: relative;
+            background: rgba(15, 10, 26, 0.90);
+            border: 1.5px solid rgba({accent_rgb}, 0.78);
+            border-radius: 16px;
+            box-shadow: 0 18px 48px rgba(0, 0, 0, 0.72), 0 0 32px rgba({accent_rgb}, 0.22);
+            padding: 26px 34px 24px 34px;
+            width: 100%;
+            max-width: 152mm;
             margin: 0 auto;
-            box-sizing: border-box;
-        }
-        .cover-kicker {
-            font-size: 8.5pt;
-            letter-spacing: 3px;
-            color: #f4d48c;
+        }}
+        .cover-kicker {{
+            font-size: 9pt;
+            letter-spacing: 3.4px;
+            color: {accent};
             text-transform: uppercase;
-            margin-bottom: 6px;
             font-weight: 700;
-        }
-        .cover-ritual-title {
-            font-size: 16pt;
+            margin-bottom: 10px;
+        }}
+        .cover-ritual-title {{
+            font-size: 23pt;
             font-weight: 700;
             color: #ffffff;
-            letter-spacing: 1px;
+            letter-spacing: 1.4px;
+            line-height: 1.24;
             text-transform: uppercase;
-            margin-bottom: 10px;
-        }
-        .cover-divider {
-            color: #f4d48c;
-            letter-spacing: 6px;
-            font-size: 11pt;
-            margin-bottom: 12px;
-        }
-        .user-info {
-            font-size: 11.5pt;
-            font-weight: 400;
-            color: #e6d5b8;
-            line-height: 1.7;
-            letter-spacing: 0.3px;
-        }
-        .highlight { color: #ffe8a3; font-weight: 700; }
-        .cover-footer {
-            position: absolute;
-            bottom: 15mm;
-            left: 0;
-            right: 0;
-            font-size: 8pt;
-            letter-spacing: 2.5px;
-            color: rgba(244, 212, 140, 0.55);
-            text-transform: uppercase;
-        }
-
-        .content-wrapper {
-            background: rgba(20, 15, 35, 0.78);
-            border: 1px solid rgba(244, 212, 140, 0.25);
-            border-radius: 18px;
-            padding: 28px 34px;
-            margin: 12px 8px;
-            box-shadow: 0 12px 45px rgba(0,0,0,0.65);
-        }
-        .content-title {
-            font-size: 19pt;
-            font-weight: 700;
-            color: #f4d48c;
-            text-align: center;
-            margin-bottom: 24px;
-            padding-bottom: 14px;
-            border-bottom: 1px solid rgba(244, 212, 140, 0.3);
+            margin: 0 0 14px 0;
+        }}
+        .cover-divider {{
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 12px;
+            margin: 0 auto 18px auto;
+            color: {accent};
+            font-size: 10pt;
+            letter-spacing: 5px;
+        }}
+        .cover-divider::before,
+        .cover-divider::after {{
+            content: "";
+            display: inline-block;
+            width: 44px;
+            height: 1px;
+            background: rgba({accent_rgb}, 0.45);
+        }}
+        .meta-table {{
+            width: 100%;
+            border-collapse: collapse;
+            text-align: left;
+            font-size: 10.5pt;
+            line-height: 1.55;
+        }}
+        .meta-table td {{
+            padding: 6px 8px;
+            border-bottom: 1px solid rgba({accent_rgb}, 0.14);
+            vertical-align: top;
+        }}
+        .meta-table tr:last-child td {{
+            border-bottom: none;
+        }}
+        .meta-label {{
+            width: 34%;
+            color: {muted_color};
+            font-size: 9pt;
             letter-spacing: 1.2px;
             text-transform: uppercase;
-        }
-        .panel {
-            background: rgba(30, 20, 45, 0.68);
-            border-left: 4px solid #f4d48c;
-            border-radius: 10px;
-            padding: 20px 24px;
-            margin: 22px 0;
-            box-shadow: 0 8px 24px rgba(0,0,0,0.45);
-            orphans: 3;
-            widows: 3;
-        }
-        .panel h3 {
-            font-size: 13.5pt;
             font-weight: 700;
-            color: #ffe8a3;
-            margin-top: 0;
-            margin-bottom: 10px;
-            text-transform: uppercase;
-            letter-spacing: 0.8px;
-        }
-        .panel p {
-            font-size: 12.5pt;
-            line-height: 1.68;
-            margin: 0;
-            text-align: justify;
-        }
-        .card-container {
-            position: relative;
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            justify-content: center;
-            min-height: 59vh;
-            margin: 100px 0 75px 0;
-            text-align: center;
-            page-break-inside: avoid;
-        }
-        .card-background {
-            position: absolute;
-            top: 50%;
-            left: 50%;
-            transform: translate(-50%, -50%);
-            width: 435px;
-            z-index: 3;
-        }
-        .card-image {
-            position: relative;
-            max-width: 298px;
-            z-index: 2;
-        }
-        .card-info {
-            text-align: center;
-            margin-top: 40px;
-            margin-bottom: 40px;
-            color: #f4d48c;
-            font-size: 14.5pt;
-        }
-        .card-name {
+        }}
+        .meta-value {{
+            width: 66%;
+            color: {accent_light};
             font-weight: 700;
-            font-size: 22pt;
-            margin-bottom: 16px;
-            letter-spacing: 1.6px;
-        }
-        .affirmations-list {
-            margin: 15px 0 0 0;
-            padding-left: 20px;
-        }
-        .affirmations-list li {
-            font-size: 13pt;
-            color: #ffe8a3;
-            margin-bottom: 10px;
-        }
-    </style>
-</head>
-<body>
-    <div class="container cover">
-        <div class="cover-frame"></div>
-        <img src="cards/uslugi/logo.png" class="logo-top" alt="Logo">
-        <div class="cover-emblem">✦</div>
-        <div class="user-info-wrapper">
-            <div class="cover-kicker">САКРАЛЬНОЕ ОТКРОВЕНИЕ</div>
-            <div class="cover-ritual-title">{{ section_name }}</div>
-            <div class="cover-divider">✦ ✦ ✦</div>
-            <div class="user-info">
-                <div>ИМЯ: <span class="highlight">{{ user_name }}</span></div>
-                <div>ТОЧКА ВХОДА: <span class="highlight">{{ birth_info }}</span></div>
-                {% if character_name or current_date %}
-                <div>ПРОВОДНИК: <span class="highlight">{{ character_name }}</span>{% if current_date %} • {{ current_date }}{% endif %}</div>
-                {% endif %}
-            </div>
-        </div>
-        <div class="cover-footer">АНТИ-ТАР • САКРАЛЬНАЯ АНАЛИТИКА</div>
-    </div>
-    <div style="page-break-before: always;"></div>
-
-    <div class="container">
-        <div class="content-wrapper">
-            <div class="content-title">Разбор Арканов Таро</div>
-
-            {% if tarot_arcana_analysis %}
-            <div class="panel">
-                <h3>1. Глубокий Разбор Арканов</h3>
-                <p>{{ tarot_arcana_analysis | safe }}</p>
-            </div>
-            {% elif text_content %}
-            <div class="panel">
-                <h3>Сакральное Толкование</h3>
-                <p>{{ text_content | safe }}</p>
-            </div>
-            {% endif %}
-
-            {% if card_image_path %}
-            <div class="card-container">
-                <img src="cards/uslugi/bac.png" class="card-background">
-                <img src="{{ card_image_path }}" class="card-image">
-            </div>
-            <div class="card-info">
-                <div class="card-name">{{ card_name }}</div>
-                <p>{{ card_description | safe }}</p>
-            </div>
-            {% endif %}
-
-            {% if karmic_lesson %}
-            <div class="panel">
-                <h3>2. Кармический Урок Ситуации</h3>
-                <p>{{ karmic_lesson | safe }}</p>
-            </div>
-            {% endif %}
-
-            {% if energy_alignment_tips %}
-            <div class="panel">
-                <h3>3. Советы по Выравниванию Энергии</h3>
-                <p>{{ energy_alignment_tips | safe }}</p>
-            </div>
-            {% endif %}
-
-            {% if daily_affirmations %}
-            <div class="panel">
-                <h3>4. Сакральные Аффирмации</h3>
-                <ul class="affirmations-list">
-                    {{ daily_affirmations | safe }}
-                </ul>
-            </div>
-            {% endif %}
-        </div>
-    </div>
-
-    <div style="page-break-before: always;"></div>
-    <div class="container" style="text-align: center; padding-top: 50mm; height: 260mm; position: relative;">
-        <div style="margin-bottom: 40px;">
-            <img src="cards/uslugi/logo.png" style="width: 200px; display: block; margin: 0 auto;">
-        </div>
-        <div style="color: #f4d48c;">
-            <p style="font-weight: 700; font-size: 18pt; letter-spacing: 2px;">РИТУАЛ ТАРО ЗАВЕРШЕН</p>
-            <p style="font-size: 13pt; color: #ffe8a3; margin-top: 15px;">Проводник: {{ character_name }} • {{ current_date }}</p>
-        </div>
-        <div style="position: absolute; bottom: 25mm; left: 0; right: 0; text-align: center;">
-            <p style="font-size: 8pt; color: rgba(240, 230, 210, 0.4);">
-                Диагностика судьбы исключительно в информационных целях
-            </p>
-        </div>
-    </div>
-</body>
-</html>"""
-
-# Специализированный премиальный шаблон для сакральных многокарточных раскладов Таро
-TAROT_SPREAD_TEMPLATE = """<!DOCTYPE html>
-<html lang="ru">
-<head>
-    <meta charset="UTF-8">
-    <style>
-        @font-face {
-            font-family: 'Lora';
-            src: url('Lora-Regular.ttf') format('truetype');
-            font-weight: 400;
-        }
-        @font-face {
-            font-family: 'Lora';
-            src: url('Lora-Bold.ttf') format('truetype');
-            font-weight: 700;
-        }
-        @page {
-            size: A4;
-            margin: 15mm 15mm 18mm 15mm;
-            @bottom-right {
-                content: counter(page);
-                font-family: 'Lora', serif;
-                font-size: 8.5pt;
-                color: rgba(212, 175, 55, 0.5);
-            }
-        }
-        @page :first {
-            margin: 0;
-            @bottom-right {
-                content: none;
-            }
-        }
-        body {
-            margin: 0;
-            padding: 0;
-            font-family: 'Lora', serif;
-            background: #110b17 url('cards/uslugi/pdf_background_final.png') repeat-y center top;
-            background-size: 100% auto;
-            color: #f2e7d5;
-            -webkit-print-color-adjust: exact;
-        }
-        .container {
-            position: relative;
-            box-sizing: border-box;
-        }
-        
-        /* ---------------- COVER PAGE ---------------- */
-        .cover {
-            height: 297mm;
-            width: 100%;
-            position: relative;
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            justify-content: center;
-            text-align: center;
-            box-sizing: border-box;
-            padding: 20mm 18mm;
-            page-break-inside: avoid;
-            overflow: hidden;
-        }
-        .cover-frame {
+        }}
+        .cover-footer {{
             position: absolute;
-            top: 10mm;
-            right: 10mm;
-            bottom: 10mm;
-            left: 10mm;
-            border: 1px solid rgba(212, 175, 55, 0.35);
-            border-radius: 14px;
-            box-shadow: inset 0 0 28px rgba(212, 175, 55, 0.12);
-            pointer-events: none;
-        }
-        .cover-logo {
-            display: block;
-            width: 115px;
-            max-width: 22%;
-            margin: 0 auto 16px auto;
-        }
-        .cover-art-box {
-            margin: 0 auto 20px auto;
-            text-align: center;
-        }
-        .cover-art {
-            max-width: 90mm;
-            max-height: 90mm;
-            border-radius: 14px;
-            border: 3px solid #d4af37;
-            box-shadow: 0 0 35px rgba(212, 175, 55, 0.5);
-            object-fit: contain;
-            display: inline-block;
-        }
-        .cover-badge {
-            position: relative;
-            background: rgba(18, 12, 28, 0.92);
-            border: 1.5px solid #d4af37;
-            border-radius: 14px;
-            box-shadow: 0 0 35px rgba(212, 175, 55, 0.4);
-            padding: 20px 36px;
-            margin: 0 auto;
-            width: 84%;
-            max-width: 490px;
-            box-sizing: border-box;
-        }
-        .cover-footer {
-            position: absolute;
-            bottom: 15mm;
+            bottom: 14mm;
             left: 0;
             right: 0;
             font-size: 8pt;
-            letter-spacing: 2.5px;
-            color: rgba(212, 175, 55, 0.55);
+            letter-spacing: 2.8px;
+            color: rgba({accent_rgb}, 0.62);
             text-transform: uppercase;
-        }
-        .cover-ritual-type {
-            font-size: 11pt;
-            letter-spacing: 3px;
-            color: #d4af37;
+        }}
+
+        /* ---------------- КОНТЕНТНЫЕ СТРАНИЦЫ ---------------- */
+        .page-body {{
+            position: relative;
+        }}
+        .section-header {{
+            text-align: center;
+            background: {wrapper_bg};
+            border: 1px solid rgba({accent_rgb}, 0.30);
+            border-radius: 14px;
+            padding: 18px 24px 16px 24px;
+            margin-bottom: 16px;
+            page-break-after: avoid;
+            break-after: avoid;
+        }}
+        .section-header-kicker {{
+            font-size: 8pt;
+            letter-spacing: 2.8px;
             text-transform: uppercase;
-            margin-bottom: 6px;
+            color: {accent};
             font-weight: 700;
-        }
-        .cover-title {
+            margin-bottom: 6px;
+        }}
+        .content-title {{
             font-size: 18pt;
             font-weight: 700;
             color: #ffffff;
+            margin: 0;
             letter-spacing: 1.2px;
-            margin-bottom: 10px;
             text-transform: uppercase;
-            text-shadow: 0 0 15px rgba(212, 175, 55, 0.6);
-        }
-        .cover-divider {
-            color: #d4af37;
-            letter-spacing: 6px;
-            font-size: 12pt;
-            margin-bottom: 12px;
-        }
-        .cover-meta {
-            font-size: 11pt;
-            line-height: 1.7;
-            color: #e5d7c3;
-        }
-        .cover-meta strong {
-            color: #ffe8a3;
-        }
-
-        /* ---------------- SECTION HEADERS ---------------- */
-        .page-header {
-            text-align: center;
-            margin: 15px 0 25px 0;
-            padding-bottom: 15px;
-            border-bottom: 1px solid rgba(212, 175, 55, 0.35);
-        }
-        .page-header-title {
-            font-size: 19pt;
+            line-height: 1.25;
+        }}
+        .content-subtitle {{
+            font-size: 9.5pt;
+            color: {muted_color};
+            margin-top: 6px;
+            letter-spacing: 0.4px;
+        }}
+        .badge {{
+            display: inline-block;
+            background: {accent};
+            color: #0d0a16;
             font-weight: 700;
-            color: #d4af37;
+            font-size: 9.5pt;
+            padding: 5px 16px;
+            border-radius: 20px;
+            margin-top: 12px;
             text-transform: uppercase;
-            letter-spacing: 2px;
-            margin-bottom: 6px;
-            text-shadow: 0 0 12px rgba(212, 175, 55, 0.4);
-        }
-        .page-header-sub {
-            font-size: 10.5pt;
-            font-style: italic;
-            color: #c9bca9;
-            letter-spacing: 0.5px;
-        }
+            letter-spacing: 1px;
+        }}
 
-        /* ---------------- CARDS GALLERY / OVERVIEW ---------------- */
+        .panel {{
+            background: {panel_bg};
+            border: 1px solid rgba({accent_rgb}, 0.24);
+            border-left: 3.5px solid {accent};
+            border-radius: 12px;
+            padding: 18px 22px;
+            margin: 0 0 15px 0;
+            orphans: 3;
+            widows: 3;
+        }}
+        .panel h3 {{
+            font-size: 12pt;
+            font-weight: 700;
+            color: {accent_light};
+            margin: 0 0 11px 0;
+            padding-bottom: 8px;
+            border-bottom: 1px solid rgba({accent_rgb}, 0.18);
+            text-transform: uppercase;
+            letter-spacing: 0.9px;
+            page-break-after: avoid;
+            break-after: avoid;
+        }}
+        .panel-body {{
+            font-size: 11.2pt;
+            line-height: 1.66;
+            text-align: left;
+            color: {text_color};
+        }}
+        .panel-body p {{
+            margin: 0 0 10px 0;
+        }}
+        .panel-body p:last-child {{
+            margin-bottom: 0;
+        }}
+
+        /* Акцентная карточка для аффирмаций и мантр */
+        .panel-accent {{
+            background: linear-gradient(135deg, rgba({accent_rgb}, 0.14), rgba(18, 12, 32, 0.90));
+            border: 1.5px solid rgba({accent_rgb}, 0.55);
+            border-radius: 14px;
+            padding: 20px 24px;
+            margin: 16px 0;
+            page-break-inside: avoid;
+            break-inside: avoid;
+        }}
+        .panel-accent h3 {{
+            font-size: 12pt;
+            font-weight: 700;
+            color: {accent_light};
+            text-align: center;
+            margin: 0 0 14px 0;
+            padding-bottom: 10px;
+            border-bottom: 1px solid rgba({accent_rgb}, 0.28);
+            text-transform: uppercase;
+            letter-spacing: 1.2px;
+        }}
+        .ritual-list {{
+            list-style: none;
+            margin: 0;
+            padding: 0;
+        }}
+        .ritual-list li {{
+            position: relative;
+            padding: 8px 12px 8px 26px;
+            margin-bottom: 8px;
+            background: rgba(12, 8, 22, 0.55);
+            border-radius: 8px;
+            font-size: 11.2pt;
+            line-height: 1.55;
+            color: {accent_light};
+        }}
+        .ritual-list li:last-child {{
+            margin-bottom: 0;
+        }}
+        .ritual-list li::before {{
+            content: "✦";
+            position: absolute;
+            left: 10px;
+            top: 8px;
+            color: {accent};
+            font-size: 9.5pt;
+        }}
+
+        /* ---------------- ПРЕЗЕНТАЦИЯ КАРТЫ АРКАНА ---------------- */
+        .arcana-showcase {{
+            background: {wrapper_bg};
+            border: 1.5px solid rgba({accent_rgb}, 0.42);
+            border-radius: 16px;
+            padding: 22px 24px 20px 24px;
+            margin: 16px 0;
+            text-align: center;
+            page-break-inside: avoid;
+            break-inside: avoid;
+        }}
+        .arcana-kicker {{
+            font-size: 8.5pt;
+            letter-spacing: 2.8px;
+            text-transform: uppercase;
+            color: {accent};
+            font-weight: 700;
+            margin-bottom: 14px;
+        }}
+        .arcana-frame {{
+            display: inline-block;
+            padding: 6px;
+            border-radius: 14px;
+            background: linear-gradient(145deg, rgba({accent_rgb}, 0.45), rgba(20, 14, 34, 0.9));
+            box-shadow: 0 14px 36px rgba(0, 0, 0, 0.72), 0 0 24px rgba({accent_rgb}, 0.24);
+            margin-bottom: 16px;
+        }}
+        .arcana-image {{
+            display: block;
+            max-height: 108mm;
+            max-width: 72mm;
+            width: auto;
+            height: auto;
+            object-fit: contain;
+            border-radius: 10px;
+        }}
+        .arcana-name {{
+            font-size: 17pt;
+            font-weight: 700;
+            color: {accent_light};
+            letter-spacing: 1.2px;
+            text-transform: uppercase;
+            margin: 0 0 8px 0;
+        }}
+        .arcana-desc {{
+            font-size: 10.8pt;
+            line-height: 1.58;
+            color: {text_color};
+            max-width: 128mm;
+            margin: 0 auto;
+        }}
+
+        /* ---------------- ФИНАЛЬНАЯ СТРАНИЦА ---------------- */
+        .final-page {{
+            height: 256mm;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            position: relative;
+            padding: 10mm 8mm 18mm 8mm;
+            page-break-before: always;
+            break-before: page;
+            page-break-inside: avoid;
+            break-inside: avoid;
+        }}
+        .final-logo {{
+            width: 148px;
+            display: block;
+            margin: 0 auto 22px auto;
+        }}
+        .final-seal {{
+            width: 86px;
+            height: 86px;
+            border-radius: 50%;
+            border: 1.5px solid {accent};
+            background: rgba(16, 11, 28, 0.88);
+            box-shadow: 0 0 28px rgba({accent_rgb}, 0.30);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 20px auto;
+        }}
+        .final-seal-icon {{
+            font-size: 22pt;
+            color: {accent};
+            line-height: 1;
+        }}
+        .final-title {{
+            font-weight: 700;
+            font-size: 17pt;
+            letter-spacing: 2.2px;
+            text-transform: uppercase;
+            color: #ffffff;
+            margin: 0 0 10px 0;
+        }}
+        .final-guide {{
+            font-size: 11.5pt;
+            color: {accent_light};
+            margin: 0 0 24px 0;
+        }}
+        .final-quote-box {{
+            background: {wrapper_bg};
+            border: 1px solid rgba({accent_rgb}, 0.32);
+            border-radius: 14px;
+            padding: 18px 26px;
+            max-width: 138mm;
+            margin: 0 auto 22px auto;
+        }}
+        .final-quote {{
+            font-size: 11.5pt;
+            line-height: 1.65;
+            color: {text_color};
+            margin: 0;
+        }}
+        .final-cta {{
+            background: rgba({accent_rgb}, 0.10);
+            border: 1px solid rgba({accent_rgb}, 0.42);
+            border-radius: 12px;
+            padding: 14px 22px;
+            max-width: 138mm;
+            margin: 0 auto;
+        }}
+        .final-cta-title {{
+            font-size: 9.5pt;
+            font-weight: 700;
+            letter-spacing: 1.5px;
+            text-transform: uppercase;
+            color: {accent_light};
+            margin: 0 0 6px 0;
+        }}
+        .final-cta-text {{
+            font-size: 9.8pt;
+            line-height: 1.5;
+            color: {text_color};
+            margin: 0;
+        }}
+        .final-disclaimer {{
+            position: absolute;
+            bottom: 2mm;
+            left: 0;
+            right: 0;
+            font-size: 8pt;
+            color: rgba(240, 230, 210, 0.48);
+            letter-spacing: 0.4px;
+        }}
+    """
+
+
+def _build_cover_meta_block() -> str:
+    return """
+            <div class="cover-divider">✦</div>
+            <table class="meta-table">
+                <tr>
+                    <td class="meta-label">Имя</td>
+                    <td class="meta-value">{{ user_name }}</td>
+                </tr>
+                <tr>
+                    <td class="meta-label">Точка входа</td>
+                    <td class="meta-value">{{ birth_info }}</td>
+                </tr>
+                {% if character_name %}
+                <tr>
+                    <td class="meta-label">Проводник</td>
+                    <td class="meta-value">{{ character_name }}</td>
+                </tr>
+                {% endif %}
+                {% if current_date %}
+                <tr>
+                    <td class="meta-label">Дата ритуала</td>
+                    <td class="meta-value">{{ current_date }}</td>
+                </tr>
+                {% endif %}
+            </table>
+    """
+
+
+def _build_final_page(title: str, quote: str) -> str:
+    return f"""
+    <div class="final-page">
+        <img src="cards/uslugi/logo.png" class="final-logo" alt="Анти-Тар">
+        <div class="final-seal">
+            <div class="final-seal-icon">✦</div>
+        </div>
+        <div class="final-title">{title}</div>
+        <div class="final-guide">
+            Проводник: {{% if character_name %}}{{{{ character_name }}}}{{% else %}}Анти-Тар{{% endif %}}{{% if current_date %}} • {{{{ current_date }}}}{{% endif %}}
+        </div>
+        <div class="final-quote-box">
+            <p class="final-quote">«{quote}»</p>
+        </div>
+        <div class="final-cta">
+            <div class="final-cta-title">Понравился разбор?</div>
+            <p class="final-cta-text">Оставь оценку в боте после прочтения и получи <strong>+50 Энергии звёзд</strong> на следующий ритуал.</p>
+        </div>
+        <div class="final-disclaimer">
+            Диагностика судьбы носит информационно-рекомендательный характер • Храни это знание бережно
+        </div>
+    </div>
+    """
+
+
+# =====================================================================
+# GROUP A: Сигилы и персональные артефакты (Золото / Уголь)
+# =====================================================================
+GROUP_A_TEMPLATE = (
+    """<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <style>"""
+    + _build_common_css(
+        accent="#d4af37",
+        accent_rgb="212, 175, 55",
+        accent_light="#ffe8a3",
+        page_tint="rgba(14, 10, 22, 0.72)",
+        wrapper_bg="rgba(18, 13, 30, 0.88)",
+        panel_bg="rgba(24, 18, 38, 0.86)",
+        text_color="#f5ead4",
+        muted_color="#cbb999",
+    )
+    + """
+    </style>
+</head>
+<body>
+    <div class="cover">
+        <img src="cards/uslugi/logo.png" class="logo-top" alt="Анти-Тар">
+        {% if sigil_photo %}
+        <img src="{{ sigil_photo }}" class="cover-media cover-media-circle" alt="Сигил">
+        {% endif %}
+        <div class="cover-card">
+            <div class="cover-kicker">Персональный Артефакт</div>
+            <div class="cover-ritual-title">{{ section_name or 'Печать Изобилия' }}</div>
+"""
+    + _build_cover_meta_block()
+    + """
+        </div>
+        <div class="cover-footer">АНТИ-ТАР • САКРАЛЬНАЯ АНАЛИТИКА</div>
+    </div>
+
+    <div class="page-body">
+        <div class="section-header">
+            <div class="section-header-kicker">Сакральный Артефакт</div>
+            <div class="content-title">{{ section_name or 'Печать Изобилия и Удачи' }}</div>
+            <div class="content-subtitle">Геометрия знака, активация и вектор воплощения намерения</div>
+        </div>
+
+        {% if geom_analysis %}
+        <div class="panel">
+            <h3>1. Сакральная Геометрия Знака</h3>
+            <div class="panel-body">{{ geom_analysis | safe }}</div>
+        </div>
+        {% endif %}
+
+        {% if activation_ritual %}
+        <div class="panel">
+            <h3>2. Ритуал Ментальной Активации</h3>
+            <div class="panel-body">{{ activation_ritual | safe }}</div>
+        </div>
+        {% endif %}
+
+        {% if energy_vector %}
+        <div class="panel">
+            <h3>3. Энергетический Вектор Действия</h3>
+            <div class="panel-body">{{ energy_vector | safe }}</div>
+        </div>
+        {% endif %}
+
+        {% if focus_mantras %}
+        <div class="panel-accent">
+            <h3>4. Мантры Фиксации Сознания</h3>
+            <ul class="ritual-list">
+                {{ focus_mantras | safe }}
+            </ul>
+        </div>
+        {% endif %}
+    </div>
+"""
+    + _build_final_page(
+        "Ритуал Сигила Завершён",
+        "Символ закреплён в пространстве намерения. Возвращайся к нему в моменты тишины, и вектор событий выстроится сам.",
+    )
+    + """
+</body>
+</html>"""
+)
+
+
+# =====================================================================
+# GROUP B: Биометрия (Хиромантия / Окуломантия — Серебро / Глубокий синий)
+# =====================================================================
+GROUP_B_TEMPLATE = (
+    """<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <style>"""
+    + _build_common_css(
+        accent="#9ec4b0",
+        accent_rgb="158, 196, 176",
+        accent_light="#d9f0e3",
+        page_tint="rgba(8, 14, 24, 0.76)",
+        wrapper_bg="rgba(14, 22, 38, 0.88)",
+        panel_bg="rgba(18, 28, 48, 0.86)",
+        text_color="#e6eef7",
+        muted_color="#a5bacb",
+    )
+    + """
+    </style>
+</head>
+<body>
+    <div class="cover">
+        <img src="cards/uslugi/logo.png" class="logo-top" alt="Анти-Тар">
+        {% if eye_photo %}
+        <img src="{{ eye_photo }}" class="cover-media cover-media-circle" alt="Радужка">
+        {% elif palm_photos and palm_photos[0] %}
+        <img src="{{ palm_photos[0] }}" class="cover-media" alt="Линии ладони">
+        {% endif %}
+        <div class="cover-card">
+            <div class="cover-kicker">Сакральная Биометрия</div>
+            <div class="cover-ritual-title">{{ section_name or 'Чтение Проекций' }}</div>
+"""
+    + _build_cover_meta_block()
+    + """
+        </div>
+        <div class="cover-footer">АНТИ-ТАР • САКРАЛЬНАЯ АНАЛИТИКА</div>
+    </div>
+
+    <div class="page-body">
+        <div class="section-header">
+            <div class="section-header-kicker">Биометрический Разбор</div>
+            <div class="content-title">{{ section_name or 'Сакральный Читатель Проекций' }}</div>
+            <div class="content-subtitle">Расшифровка индивидуальных маркеров и скрытых линий судьбы</div>
+        </div>
+
+        {% if palm_photos and palm_photos[1] %}
+        <div class="arcana-showcase">
+            <div class="arcana-kicker">✦ Правая Ладонь • Реализация Потока ✦</div>
+            <div class="arcana-frame">
+                <img src="{{ palm_photos[1] }}" class="arcana-image" alt="Правая ладонь">
+            </div>
+        </div>
+        {% endif %}
+
+        {% if iris_or_line_decoding %}
+        <div class="panel">
+            <h3>1. Дешифровка Внешних Маркеров</h3>
+            <div class="panel-body">{{ iris_or_line_decoding | safe }}</div>
+        </div>
+        {% endif %}
+
+        {% if spiritual_vulnerability %}
+        <div class="panel">
+            <h3>2. Сакральная Уязвимость и Блоки</h3>
+            <div class="panel-body">{{ spiritual_vulnerability | safe }}</div>
+        </div>
+        {% endif %}
+
+        {% if intuition_unlk %}
+        <div class="panel">
+            <h3>3. Вектор Раскрытия Интуиции</h3>
+            <div class="panel-body">{{ intuition_unlk | safe }}</div>
+        </div>
+        {% endif %}
+
+        {% if daily_mudras %}
+        <div class="panel">
+            <h3>4. Практики Сонастройки</h3>
+            <div class="panel-body">{{ daily_mudras | safe }}</div>
+        </div>
+        {% endif %}
+    </div>
+"""
+    + _build_final_page(
+        "Чтение Проекций Завершено",
+        "Линии тела и зеркало взгляда никогда не лгут. Осознанный выбор сегодня меняет рисунок завтрашнего дня.",
+    )
+    + """
+</body>
+</html>"""
+)
+
+
+# =====================================================================
+# GROUP C: Древние Оракулы (Янтарь / Бордо)
+# =====================================================================
+GROUP_C_TEMPLATE = (
+    """<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <style>"""
+    + _build_common_css(
+        accent="#df9a57",
+        accent_rgb="223, 154, 87",
+        accent_light="#ffd7b0",
+        page_tint="rgba(22, 12, 16, 0.74)",
+        wrapper_bg="rgba(32, 18, 22, 0.88)",
+        panel_bg="rgba(40, 22, 26, 0.86)",
+        text_color="#faeae0",
+        muted_color="#d1b09c",
+    )
+    + """
+    </style>
+</head>
+<body>
+    <div class="cover">
+        <img src="cards/uslugi/logo.png" class="logo-top" alt="Анти-Тар">
+        <div class="cover-card">
+            <div class="cover-kicker">Древний Оракул</div>
+            <div class="cover-ritual-title">{{ section_name or 'Голос Оракула' }}</div>
+"""
+    + _build_cover_meta_block()
+    + """
+        </div>
+        <div class="cover-footer">АНТИ-ТАР • САКРАЛЬНАЯ АНАЛИТИКА</div>
+    </div>
+
+    <div class="page-body">
+        <div class="section-header">
+            <div class="section-header-kicker">Древний Оракул</div>
+            <div class="content-title">{{ section_name or 'Древние Оракулы и Силы Духов' }}</div>
+            <div class="content-subtitle">Послание древних сил, работа с тенью и сакральная сонастройка</div>
+        </div>
+
+        {% if message_from_abyss %}
+        <div class="panel">
+            <h3>1. Послание Древних Сил</h3>
+            <div class="panel-body">{{ message_from_abyss | safe }}</div>
+        </div>
+        {% endif %}
+
+        {% if shadow_integration %}
+        <div class="panel">
+            <h3>2. Интеграция Скрытых Сил</h3>
+            <div class="panel-body">{{ shadow_integration | safe }}</div>
+        </div>
+        {% endif %}
+
+        {% if sacred_taboo %}
+        <div class="panel">
+            <h3>3. Сакральные Табу</h3>
+            <div class="panel-body">{{ sacred_taboo | safe }}</div>
+        </div>
+        {% endif %}
+
+        {% if astral_totem_ritual %}
+        <div class="panel">
+            <h3>4. Ритуал Сонастройки</h3>
+            <div class="panel-body">{{ astral_totem_ritual | safe }}</div>
+        </div>
+        {% endif %}
+    </div>
+"""
+    + _build_final_page(
+        "Ритуал Оракула Завершён",
+        "Тот, кто услышал голос древних знаков и не отвернулся от своей тени, обретает подлинную силу.",
+    )
+    + """
+</body>
+</html>"""
+)
+
+
+# =====================================================================
+# GROUP D: Астрология и Алхимия Сфер (Бирюза / Ночной индиго)
+# =====================================================================
+GROUP_D_TEMPLATE = (
+    """<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <style>"""
+    + _build_common_css(
+        accent="#38b2ac",
+        accent_rgb="56, 178, 172",
+        accent_light="#a7f3d0",
+        page_tint="rgba(10, 11, 28, 0.74)",
+        wrapper_bg="rgba(16, 18, 40, 0.88)",
+        panel_bg="rgba(22, 24, 52, 0.86)",
+        text_color="#e6f5f3",
+        muted_color="#9ec5c2",
+    )
+    + """
+    </style>
+</head>
+<body>
+    <div class="cover">
+        <img src="cards/uslugi/logo.png" class="logo-top" alt="Анти-Тар">
+        <div class="cover-card">
+            <div class="cover-kicker">Звёздный Резонанс</div>
+            <div class="cover-ritual-title">{{ section_name or 'Алхимия Сфер' }}</div>
+"""
+    + _build_cover_meta_block()
+    + """
+        </div>
+        <div class="cover-footer">АНТИ-ТАР • САКРАЛЬНАЯ АНАЛИТИКА</div>
+    </div>
+
+    <div class="page-body">
+        <div class="section-header">
+            <div class="section-header-kicker">Астрологическая Аналитика</div>
+            <div class="content-title">{{ section_name or 'Звёздный Резонанс и Алхимия Сфер' }}</div>
+            <div class="content-subtitle">Натальные ритмы, формула баланса и настройка жизненного пространства</div>
+            {% if cosmic_frequency_status %}
+            <div><span class="badge">{{ cosmic_frequency_status }}</span></div>
+            {% endif %}
+        </div>
+
+        {% if macrocosm_resonance %}
+        <div class="panel">
+            <h3>1. Резонанс Макрокосма</h3>
+            <div class="panel-body">{{ macrocosm_resonance | safe }}</div>
+        </div>
+        {% endif %}
+
+        {% if balance_formula %}
+        <div class="panel">
+            <h3>2. Формула Баланса</h3>
+            <div class="panel-body">{{ balance_formula | safe }}</div>
+        </div>
+        {% endif %}
+
+        {% if space_alignment %}
+        <div class="panel">
+            <h3>3. Ритуал Сонастройки</h3>
+            <div class="panel-body">{{ space_alignment | safe }}</div>
+        </div>
+        {% endif %}
+    </div>
+"""
+    + _build_final_page(
+        "Резонанс Сфер Зафиксирован",
+        "Звёзды не принуждают, но освещают лучший маршрут. Двигайся в такт со своим временем.",
+    )
+    + """
+</body>
+</html>"""
+)
+
+
+# =====================================================================
+# GROUP E: Основные персональные разборы и Таро (Золото / Фиолетовый бархат)
+# =====================================================================
+GROUP_E_TEMPLATE = (
+    """<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <style>"""
+    + _build_common_css(
+        accent="#d4af37",
+        accent_rgb="212, 175, 55",
+        accent_light="#ffe8a3",
+        page_tint="rgba(14, 10, 26, 0.58)",
+        wrapper_bg="rgba(18, 12, 32, 0.88)",
+        panel_bg="rgba(24, 16, 40, 0.86)",
+        text_color="#f4ead8",
+        muted_color="#cbb999",
+    )
+    + """
+    </style>
+</head>
+<body>
+    <div class="cover">
+        <img src="cards/uslugi/logo.png" class="logo-top" alt="Анти-Тар">
+        <div class="cover-card">
+            <div class="cover-kicker">Сакральное Откровение</div>
+            <div class="cover-ritual-title">{{ section_name or 'Персональный Разбор' }}</div>
+"""
+    + _build_cover_meta_block()
+    + """
+        </div>
+        <div class="cover-footer">АНТИ-ТАР • САКРАЛЬНАЯ АНАЛИТИКА</div>
+    </div>
+
+    <div class="page-body">
+        <div class="section-header">
+            <div class="section-header-kicker">Персональный Разбор</div>
+            <div class="content-title">{{ section_name or 'Разбор Арканов Таро' }}</div>
+            <div class="content-subtitle">Глубинный анализ ключевых энергий, уроков и векторов роста</div>
+        </div>
+
+        {% if tarot_arcana_analysis %}
+        <div class="panel">
+            <h3>{% if karmic_lesson or energy_alignment_tips or daily_affirmations %}1. Глубокий Разбор{% else %}Сакральное Толкование{% endif %}</h3>
+            <div class="panel-body">{{ tarot_arcana_analysis | safe }}</div>
+        </div>
+        {% elif text_content %}
+        <div class="panel">
+            <h3>Сакральное Толкование</h3>
+            <div class="panel-body">{{ text_content | safe }}</div>
+        </div>
+        {% endif %}
+
+        {% if karmic_lesson %}
+        <div class="panel">
+            <h3>2. Кармический Урок Ситуации</h3>
+            <div class="panel-body">{{ karmic_lesson | safe }}</div>
+        </div>
+        {% endif %}
+
+        {% if energy_alignment_tips %}
+        <div class="panel">
+            <h3>3. Советы по Выравниванию Энергии</h3>
+            <div class="panel-body">{{ energy_alignment_tips | safe }}</div>
+        </div>
+        {% endif %}
+
+        {% if daily_affirmations %}
+        <div class="panel-accent">
+            <h3>4. Сакральные Аффирмации</h3>
+            <ul class="ritual-list">
+                {{ daily_affirmations | safe }}
+            </ul>
+        </div>
+        {% endif %}
+
+        {% if card_image_path %}
+        <div class="arcana-showcase">
+            <div class="arcana-kicker">✦ Аркан Вашего Разбора ✦</div>
+            <div class="arcana-frame">
+                <img src="{{ card_image_path }}" class="arcana-image" alt="{{ card_name or 'Аркан' }}">
+            </div>
+            {% if card_name %}
+            <div class="arcana-name">{{ card_name }}</div>
+            {% endif %}
+            {% if card_description %}
+            <div class="arcana-desc">{{ card_description | safe }}</div>
+            {% endif %}
+        </div>
+        {% endif %}
+    </div>
+"""
+    + _build_final_page(
+        "Ритуал Завершён",
+        "Пусть знаки судьбы осветят твой путь, а внутренний покой и ясность ведут к верным решениям.",
+    )
+    + """
+</body>
+</html>"""
+)
+
+
+# =====================================================================
+# TAROT SPREAD TEMPLATE: Специализированный шаблон многокарточных раскладов
+# =====================================================================
+TAROT_SPREAD_TEMPLATE = (
+    """<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <style>"""
+    + _build_common_css(
+        accent="#d4af37",
+        accent_rgb="212, 175, 55",
+        accent_light="#ffe8a3",
+        page_tint="rgba(14, 10, 24, 0.62)",
+        wrapper_bg="rgba(18, 12, 32, 0.88)",
+        panel_bg="rgba(24, 16, 40, 0.86)",
+        text_color="#f4ead8",
+        muted_color="#cbb999",
+    )
+    + """
+        /* ---------------- ГАЛЕРЕЯ КАРТ РАСКЛАДА ---------------- */
         .cards-grid {
             display: flex;
             flex-wrap: wrap;
             justify-content: center;
             gap: 12px;
-            margin: 15px 0 25px 0;
+            margin: 14px 0 20px 0;
         }
         .card-cell {
-            background: rgba(25, 18, 38, 0.78);
-            border: 1px solid rgba(212, 175, 55, 0.4);
+            background: rgba(20, 14, 34, 0.88);
+            border: 1px solid rgba(212, 175, 55, 0.38);
             border-radius: 10px;
-            box-shadow: 0 6px 20px rgba(0, 0, 0, 0.55);
+            box-shadow: 0 8px 22px rgba(0, 0, 0, 0.55);
             padding: 10px 8px;
             text-align: center;
-            box-sizing: border-box;
             page-break-inside: avoid;
+            break-inside: avoid;
         }
+        .grid-count-1 .card-cell { width: 46%; }
+        .grid-count-2 .card-cell { width: 45%; }
         .grid-count-3 .card-cell { width: 31%; }
         .grid-count-4 .card-cell { width: 23%; }
         .grid-count-5 .card-cell { width: 31%; }
@@ -1571,25 +1032,24 @@ TAROT_SPREAD_TEMPLATE = """<!DOCTYPE html>
         .grid-count-10 .card-cell { width: 18.5%; }
 
         .card-cell-pos {
-            font-size: 8pt;
+            font-size: 7.8pt;
             font-weight: 700;
             color: #d4af37;
             text-transform: uppercase;
             line-height: 1.3;
             margin-bottom: 6px;
-            height: 28px;
+            min-height: 24px;
             display: flex;
             align-items: center;
             justify-content: center;
-            overflow: hidden;
         }
         .card-cell-img {
-            max-height: 48mm;
+            max-height: 46mm;
             width: auto;
             max-width: 90%;
+            object-fit: contain;
             border-radius: 6px;
-            border: 1px solid #d4af37;
-            box-shadow: 0 0 10px rgba(212, 175, 55, 0.35);
+            border: 1px solid rgba(212, 175, 55, 0.75);
             display: block;
             margin: 0 auto 6px auto;
         }
@@ -1602,56 +1062,54 @@ TAROT_SPREAD_TEMPLATE = """<!DOCTYPE html>
         }
         .card-cell-sub {
             font-size: 7.5pt;
-            color: #c9bca9;
+            color: #cbb999;
             font-style: italic;
             margin-top: 2px;
         }
 
-        /* ---------------- READING CONTENT ---------------- */
+        /* ---------------- ПАНЕЛИ ПОЗИЦИЙ РАСКЛАДА ---------------- */
         .prologue-box {
-            background: rgba(30, 20, 45, 0.7);
-            border-left: 4px solid #d4af37;
-            border-radius: 10px;
-            padding: 18px 24px;
-            margin-bottom: 25px;
+            background: rgba(28, 20, 44, 0.88);
+            border: 1px solid rgba(212, 175, 55, 0.30);
+            border-left: 3.5px solid #d4af37;
+            border-radius: 12px;
+            padding: 16px 22px;
+            margin-bottom: 18px;
             font-size: 11pt;
-            font-style: italic;
-            line-height: 1.7;
+            line-height: 1.66;
             color: #ffe8a3;
-            box-shadow: 0 6px 20px rgba(0, 0, 0, 0.5);
             page-break-inside: avoid;
+            break-inside: avoid;
         }
         .prologue-header {
-            font-style: normal;
             font-weight: 700;
-            font-size: 10.5pt;
-            letter-spacing: 1px;
+            font-size: 9.5pt;
+            letter-spacing: 1.4px;
             color: #d4af37;
             text-transform: uppercase;
             margin-bottom: 8px;
         }
-
         .reading-panel {
-            background: rgba(24, 16, 36, 0.8);
-            border: 1px solid rgba(212, 175, 55, 0.35);
+            background: rgba(24, 16, 40, 0.86);
+            border: 1px solid rgba(212, 175, 55, 0.28);
             border-radius: 12px;
-            padding: 20px 24px;
-            margin-bottom: 22px;
-            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.55);
+            padding: 18px 22px;
+            margin-bottom: 16px;
             page-break-inside: avoid;
+            break-inside: avoid;
         }
         .reading-panel-header {
             display: flex;
             align-items: center;
-            border-bottom: 1px solid rgba(212, 175, 55, 0.25);
+            border-bottom: 1px solid rgba(212, 175, 55, 0.22);
             padding-bottom: 10px;
-            margin-bottom: 14px;
+            margin-bottom: 12px;
         }
         .reading-panel-badge {
             background: #d4af37;
             color: #120c18;
             font-weight: 700;
-            font-size: 11pt;
+            font-size: 10.5pt;
             width: 26px;
             height: 26px;
             border-radius: 50%;
@@ -1662,23 +1120,23 @@ TAROT_SPREAD_TEMPLATE = """<!DOCTYPE html>
             flex-shrink: 0;
         }
         .reading-panel-title {
-            font-size: 12.5pt;
+            font-size: 11.8pt;
             font-weight: 700;
             color: #ffe8a3;
-            letter-spacing: 0.5px;
+            letter-spacing: 0.6px;
             text-transform: uppercase;
         }
         .reading-panel-arcana {
             color: #ffffff;
             font-weight: 700;
-            font-size: 12pt;
+            font-size: 11.5pt;
             margin-left: 6px;
         }
         .reading-panel-body {
             font-size: 11pt;
-            line-height: 1.7;
-            text-align: justify;
-            color: #f2e7d5;
+            line-height: 1.66;
+            text-align: left;
+            color: #f4ead8;
         }
         .reading-panel-body p {
             margin: 0 0 10px 0;
@@ -1686,139 +1144,58 @@ TAROT_SPREAD_TEMPLATE = """<!DOCTYPE html>
         .reading-panel-body p:last-child {
             margin-bottom: 0;
         }
-
-        /* ---------------- SYNTHESIS & ADVICE ---------------- */
         .synthesis-panel {
-            background: linear-gradient(135deg, rgba(45, 30, 65, 0.85), rgba(25, 15, 40, 0.9));
-            border: 2px solid #d4af37;
+            background: linear-gradient(135deg, rgba(212, 175, 55, 0.14), rgba(18, 12, 32, 0.92));
+            border: 1.5px solid #d4af37;
             border-radius: 14px;
-            padding: 24px 28px;
-            margin: 30px 0 25px 0;
-            box-shadow: 0 0 30px rgba(212, 175, 55, 0.35);
+            padding: 20px 24px;
+            margin: 20px 0 12px 0;
             page-break-inside: avoid;
+            break-inside: avoid;
         }
         .synthesis-header {
             text-align: center;
-            font-size: 13.5pt;
+            font-size: 12.5pt;
             font-weight: 700;
             color: #ffe8a3;
-            letter-spacing: 1.5px;
+            letter-spacing: 1.4px;
             text-transform: uppercase;
-            margin-bottom: 14px;
-            border-bottom: 1px solid rgba(212, 175, 55, 0.3);
+            margin-bottom: 12px;
+            border-bottom: 1px solid rgba(212, 175, 55, 0.30);
             padding-bottom: 10px;
         }
-        .synthesis-header span {
-            color: #d4af37;
-            margin-right: 6px;
-        }
         .synthesis-body {
-            font-size: 11.5pt;
-            line-height: 1.75;
-            text-align: justify;
+            font-size: 11.2pt;
+            line-height: 1.7;
+            text-align: left;
             color: #ffffff;
-        }
-
-        /* ---------------- FINAL PAGE ---------------- */
-        .final-page {
-            min-height: 220mm;
-            text-align: center;
-            box-sizing: border-box;
-            padding-top: 40mm;
-            position: relative;
-            page-break-inside: avoid;
-        }
-        .final-logo {
-            width: 170px;
-            display: block;
-            margin: 0 auto 35px auto;
-        }
-        .final-seal {
-            width: 120px;
-            height: 120px;
-            border-radius: 50%;
-            border: 2px solid #d4af37;
-            margin: 0 auto 30px auto;
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            justify-content: center;
-            box-shadow: 0 0 35px rgba(212, 175, 55, 0.4);
-            background: rgba(25, 18, 38, 0.85);
-        }
-        .final-seal-icon {
-            font-size: 26pt;
-            color: #d4af37;
-            line-height: 1;
-            margin-bottom: 4px;
-        }
-        .final-seal-text {
-            font-size: 8pt;
-            font-weight: 700;
-            letter-spacing: 1.5px;
-            color: #ffe8a3;
-            text-transform: uppercase;
-        }
-        .final-quote {
-            font-size: 12.5pt;
-            font-style: italic;
-            color: #ffe8a3;
-            max-width: 480px;
-            margin: 0 auto 15px auto;
-            line-height: 1.65;
-        }
-        .final-guide {
-            font-size: 11.5pt;
-            color: #d4af37;
-            font-weight: 700;
-            letter-spacing: 1px;
-            margin-bottom: 6px;
-        }
-        .final-date {
-            font-size: 9.5pt;
-            color: #a89a87;
-        }
-        .final-disclaimer {
-            position: absolute;
-            bottom: 12mm;
-            left: 0;
-            right: 0;
-            font-size: 8pt;
-            color: rgba(240, 230, 210, 0.45);
-            letter-spacing: 0.5px;
         }
     </style>
 </head>
 <body>
-    <!-- 1. COVER PAGE -->
+    <!-- 1. ОБЛОЖКА -->
     <div class="cover">
-        <div class="cover-frame"></div>
-        <img src="cards/uslugi/logo.png" class="cover-logo" alt="Logo">
+        <img src="cards/uslugi/logo.png" class="logo-top" alt="Анти-Тар">
         {% if spread_cover %}
-        <div class="cover-art-box">
-            <img src="{{ spread_cover }}" class="cover-art" alt="">
-        </div>
+        <img src="{{ spread_cover }}" class="cover-media" alt="{{ spread_title }}">
         {% endif %}
-        <div class="cover-badge">
-            <div class="cover-ritual-type">САКРАЛЬНЫЙ РАСКЛАД ТАРО</div>
-            <div class="cover-title">«{{ spread_title }}»</div>
-            <div class="cover-divider">✦ ✦ ✦</div>
-            <div class="cover-meta">
-                <div>ВОПРОШАЮЩИЙ: <strong>{{ user_name }}</strong></div>
-                <div>ТОЧКА ВХОДА: <strong>{{ birth_info }}</strong></div>
-                <div>ПРОВОДНИК: <strong>{{ character_name }}</strong> • {{ current_date }}</div>
-            </div>
+        <div class="cover-card">
+            <div class="cover-kicker">Сакральный Расклад Таро</div>
+            <div class="cover-ritual-title">«{{ spread_title }}»</div>
+"""
+    + _build_cover_meta_block()
+    + """
         </div>
         <div class="cover-footer">АНТИ-ТАР • САКРАЛЬНАЯ АНАЛИТИКА</div>
     </div>
 
-    <!-- 2. CARDS GALLERY / OVERVIEW PAGE -->
+    <!-- 2. ГАЛЕРЕЯ ВЫПАВШИХ КАРТ -->
     {% if cards_list and cards_list|length > 0 %}
-    <div style="page-break-before: always;"></div>
-    <div class="container">
-        <div class="page-header">
-            <div class="page-header-title">СВЯЩЕННАЯ КАРТА РАСКЛАДА</div>
-            <div class="page-header-sub">Выпавшие Арканы судьбы и их сакральные позиции в круге таинства</div>
+    <div class="page-body" style="page-break-after: always; break-after: page;">
+        <div class="section-header">
+            <div class="section-header-kicker">Карта Расклада</div>
+            <div class="content-title">СВЯЩЕННАЯ КАРТА РАСКЛАДА</div>
+            <div class="content-subtitle">Выпавшие Арканы судьбы и их сакральные позиции в круге таинства</div>
         </div>
         <div class="cards-grid grid-count-{{ cards_list|length }}">
             {% for c in cards_list %}
@@ -1835,17 +1212,17 @@ TAROT_SPREAD_TEMPLATE = """<!DOCTYPE html>
     </div>
     {% endif %}
 
-    <!-- 3. DETAILED READING PAGES -->
-    <div style="page-break-before: always;"></div>
-    <div class="container">
-        <div class="page-header">
-            <div class="page-header-title">ТАИНСТВО ТОЛКОВАНИЯ</div>
-            <div class="page-header-sub">Глубинный разбор позиций и сакральный резонанс вашей ситуации</div>
+    <!-- 3. ДЕТАЛЬНОЕ ТОЛКОВАНИЕ -->
+    <div class="page-body">
+        <div class="section-header">
+            <div class="section-header-kicker">Толкование Позиций</div>
+            <div class="content-title">ТАИНСТВО ТОЛКОВАНИЯ</div>
+            <div class="content-subtitle">Глубинный разбор каждого Аркана и сакральный резонанс вашей ситуации</div>
         </div>
 
         {% if prologue %}
         <div class="prologue-box">
-            <div class="prologue-header">✦ СЛОВО ПРОВОДНИКА ({{ character_name }}) ✦</div>
+            <div class="prologue-header">✦ Слово Проводника ({{ character_name }}) ✦</div>
             <div>{{ prologue | safe }}</div>
         </div>
         {% endif %}
@@ -1863,7 +1240,7 @@ TAROT_SPREAD_TEMPLATE = """<!DOCTYPE html>
                     </div>
                 </div>
                 <div class="reading-panel-body">
-                    <p>{{ s.content | safe }}</p>
+                    {{ s.content | safe }}
                 </div>
             </div>
             {% endfor %}
@@ -1882,34 +1259,26 @@ TAROT_SPREAD_TEMPLATE = """<!DOCTYPE html>
         {% if synthesis %}
         <div class="synthesis-panel">
             <div class="synthesis-header">
-                <span>✦</span> СИНТЕЗ КАРТ И САКРАЛЬНЫЙ СОВЕТ <span>✦</span>
+                ✦ СИНТЕЗ КАРТ И САКРАЛЬНЫЙ СОВЕТ ✦
             </div>
             <div class="synthesis-body">
-                <p>{{ synthesis | safe }}</p>
+                {{ synthesis | safe }}
             </div>
         </div>
         {% endif %}
     </div>
 
-    <!-- 4. FINAL PAGE -->
-    <div style="page-break-before: always;"></div>
-    <div class="final-page">
-        <img src="cards/uslugi/logo.png" class="final-logo" alt="Logo">
-        <div class="final-seal">
-            <div class="final-seal-icon">✦</div>
-            <div class="final-seal-text">РИТУАЛ ЗАВЕРШЕН</div>
-        </div>
-        <div class="final-quote">
-            «Пусть знаки Арканов осветят твой путь в лабиринте времени, а воля твоя пребудет твердой, как алмаз.»
-        </div>
-        <div class="final-guide">— Твой Проводник, {{ character_name }}</div>
-        <div class="final-date">{{ current_date }} • Печать Анти-Тар</div>
-        <div class="final-disclaimer">
-            Диагностика судьбы носит сакрально-информационный характер • Храни это знание бережно
-        </div>
-    </div>
+    <!-- 4. ФИНАЛЬНАЯ СТРАНИЦА -->
+"""
+    + _build_final_page(
+        "Ритуал Расклада Завершён",
+        "Пусть знаки Арканов осветят твой путь в лабиринте времени, а воля твоя пребудет твёрдой, как алмаз.",
+    )
+    + """
 </body>
 </html>"""
+)
+
 
 def get_html_template(section: str) -> str:
     from prompts.services import SERVICE_GROUP_MAP

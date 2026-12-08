@@ -1,3 +1,4 @@
+import datetime
 import html
 import os
 import re
@@ -127,6 +128,13 @@ def clean_slang(text: str) -> str:
 
     for pattern, replacement in replacements:
         text = re.sub(pattern, replacement, text)
+
+    # Смягчаем случайные одиночные КАПС-слова после замены сленга в середине обычного предложения
+    text = re.sub(
+        r"(?<=[а-яёa-z]\s)(ПОТОК|ПОТОКА|ПОТОКУ|ПОТОКОМ|ПОТОКЕ|СУДЬБА|СУДЬБЫ|СУДЬБУ|КОСМОС|КОСМОСА)(?=[\s,\.\!\?\;\:])",
+        lambda m: m.group(1).lower(),
+        text,
+    )
 
     from ai.logic import sanitize_premium_tov
     text = sanitize_premium_tov(text)
@@ -289,19 +297,74 @@ def generate_premium_pdf(
         else:
             raw_section = str(raw_section)
 
+        def _normalize_caps_line(line: str) -> str:
+            """Смягчает кричащий КАПС в строках аффирмаций/мантр до аккуратного Sentence case."""
+            stripped = line.strip()
+            if not stripped:
+                return ""
+            letters = [ch for ch in stripped if ch.isalpha()]
+            if len(letters) >= 12 and all(ch.isupper() for ch in letters):
+                lowered = stripped.lower()
+                return lowered[0].upper() + lowered[1:]
+            return stripped
+
         def safe_br(val):
             if val is None:
                 return ""
             if isinstance(val, list):
-                val = "\n".join([str(i) for i in val])
-            cleaned_val = html.escape(clean_slang(str(val)), quote=False)
-            return cleaned_val.replace('\n', '<br>')
+                val = "\n".join([str(i) for i in val if str(i).strip()])
+            cleaned_val = clean_slang(str(val)).strip()
+            if not cleaned_val:
+                return ""
+            cleaned_val = cleaned_val.replace("\r\n", "\n").replace("\r", "\n")
+            paragraphs = [p.strip() for p in re.split(r"\n{2,}", cleaned_val) if p.strip()]
+            if len(paragraphs) <= 1:
+                return html.escape(cleaned_val, quote=False).replace("\n", "<br>")
+            return "".join(
+                f"<p>{html.escape(p, quote=False).replace(chr(10), '<br>')}</p>"
+                for p in paragraphs
+            )
+
+        def safe_list_items(val) -> str:
+            """Форматирует список или многострочный текст аффирмаций/мантр в <li>...</li>."""
+            if not val:
+                return ""
+            if isinstance(val, list):
+                raw_items = [str(item) for item in val]
+            else:
+                text_str = str(val).replace("\r\n", "\n").replace("\r", "\n")
+                raw_items = [ln for ln in text_str.split("\n") if ln.strip()]
+            items_html = []
+            for item in raw_items:
+                cleaned_item = clean_slang(item).strip()
+                cleaned_item = re.sub(r"^[\-\–\—•✦\*]+\s*", "", cleaned_item).strip()
+                cleaned_item = _normalize_caps_line(cleaned_item)
+                if cleaned_item:
+                    items_html.append(f"<li>{html.escape(cleaned_item, quote=False)}</li>")
+            return "".join(items_html)
+
+        if not current_date or not str(current_date).strip():
+            current_date = datetime.datetime.now().strftime("%d.%m.%Y")
+        else:
+            current_date = clean_slang(str(current_date)).strip()
+
+        if card_id and not str(card_id).startswith("uslugi/"):
+            try:
+                from cards_data import get_card_data
+                c_meta = get_card_data(str(card_id))
+                if c_meta:
+                    if not card_name:
+                        card_name = c_meta.get("name") or ""
+                    if not card_description:
+                        card_description = c_meta.get("meaning") or c_meta.get("description") or ""
+            except Exception:
+                pass
 
         formatted_text = safe_br(text_content)
         formatted_advice = safe_br(advice_content)
         shadow_side = safe_br(shadow_side)
         activation_comment = safe_br(activation_comment)
-        affirmations = safe_br(affirmations)
+        affirmations = safe_list_items(affirmations) or safe_br(affirmations)
         thirty_day_forecast = safe_br(thirty_day_forecast)
         activation_recommendations = safe_br(activation_recommendations)
         interesting_facts = safe_br(interesting_facts)
@@ -428,10 +491,7 @@ def generate_premium_pdf(
             energy_vector = safe_br(kwargs.get("energy_vector", ""))
 
             fm_val = kwargs.get("focus_mantras", "")
-            if isinstance(fm_val, list):
-                focus_mantras = "".join([f"<li>{html.escape(clean_slang(str(m)), quote=False)}</li>" for m in fm_val])
-            else:
-                focus_mantras = safe_br(fm_val)
+            focus_mantras = safe_list_items(fm_val)
 
             iris_or_line_decoding = safe_br(kwargs.get("iris_or_line_decoding", ""))
             spiritual_vulnerability = safe_br(kwargs.get("spiritual_vulnerability", ""))
@@ -453,10 +513,55 @@ def generate_premium_pdf(
             energy_alignment_tips = safe_br(kwargs.get("energy_alignment_tips", ""))
 
             da_val = kwargs.get("daily_affirmations", "")
-            if isinstance(da_val, list):
-                daily_affirmations = "".join([f"<li>{html.escape(clean_slang(str(a)), quote=False)}</li>" for a in da_val])
-            else:
-                daily_affirmations = safe_br(da_val)
+            daily_affirmations = safe_list_items(da_val)
+
+            # Умное авторазбиение плоского текста (если ИИ/caller не передал отдельные поля Group E)
+            if (
+                not tarot_arcana_analysis
+                and not karmic_lesson
+                and not energy_alignment_tips
+                and not daily_affirmations
+                and text_content
+            ):
+                raw_paras = [
+                    p.strip()
+                    for p in re.split(r"\n{2,}", str(text_content).replace("\r\n", "\n").strip())
+                    if p.strip()
+                ]
+                if len(raw_paras) >= 3:
+                    main_parts, karma_parts, tips_parts, aff_lines = [], [], [], []
+                    bucket = "main"
+                    for para in raw_paras:
+                        lines = [ln.strip() for ln in para.split("\n") if ln.strip()]
+                        # Проверяем, является ли абзац блоком аффирмаций (строки КАПСОМ)
+                        caps_lines = [
+                            ln for ln in lines
+                            if len([c for c in ln if c.isalpha()]) >= 12
+                            and all(c.isupper() for c in ln if c.isalpha())
+                        ]
+                        if lines and len(caps_lines) == len(lines):
+                            aff_lines.extend(lines)
+                            continue
+                        low = para.lower()
+                        if re.match(r"^(кармический урок|урок этого этапа|теневая сторона|главный урок)", low):
+                            bucket = "karma"
+                        elif re.match(r"^(для выравнивания|создайте ритуал|практика|советы|как выровнять|ритуал)", low):
+                            bucket = "tips"
+                        if bucket == "main":
+                            main_parts.append(para)
+                        elif bucket == "karma":
+                            karma_parts.append(para)
+                        else:
+                            tips_parts.append(para)
+
+                    if karma_parts or tips_parts or aff_lines:
+                        tarot_arcana_analysis = safe_br("\n\n".join(main_parts)) if main_parts else formatted_text
+                        if karma_parts:
+                            karmic_lesson = safe_br("\n\n".join(karma_parts))
+                        if tips_parts:
+                            energy_alignment_tips = safe_br("\n\n".join(tips_parts))
+                        if aff_lines:
+                            daily_affirmations = safe_list_items(aff_lines)
 
             # Гарантия от пустых блоков: если структурированные поля отсутствуют, используем полный текст
             if not tarot_arcana_analysis and formatted_text:

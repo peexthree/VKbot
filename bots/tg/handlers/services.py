@@ -251,6 +251,15 @@ async def _execute_service_generation(
         tags = user.get("tags") or []
         first_name = user.get("first_name") or ""
 
+        destiny_data = user.get("destiny_card_data") or {}
+        d_card_id = (
+            str(destiny_data.get("card_id"))
+            if isinstance(destiny_data, dict) and destiny_data.get("card_id") is not None
+            else None
+        )
+        d_card_name = destiny_data.get("card_name") if isinstance(destiny_data, dict) else None
+        current_date_str = datetime.datetime.now().strftime("%d.%m.%Y")
+
         async with TheatricalLoader(bot, chat_id, f"🔮 Настраиваюсь на разбор «{svc['title']}»..."):
             result = await generate_section(
                 section=key,
@@ -262,8 +271,10 @@ async def _execute_service_generation(
                 partner_name=partner_name,
                 partner_date=partner_date,
                 skin=skin,
+                card_id=d_card_id,
                 tags=tags,
                 return_json=True,
+                current_date=current_date_str,
                 purchased_skins=purchased_skins,
             )
 
@@ -309,9 +320,6 @@ async def _execute_service_generation(
             birth_info = f"{birth_info} | Партнёр: {partner_name} ({partner_date})"
             basis.append(f"Партнёр: {partner_name} ({partner_date})")
 
-        destiny_data = user.get("destiny_card_data") or {}
-        d_card_id = str(destiny_data.get("card_id")) if isinstance(destiny_data, dict) and destiny_data.get("card_id") is not None else None
-        d_card_name = destiny_data.get("card_name") if isinstance(destiny_data, dict) else None
         if d_card_name:
             basis.append(f"Карта Судьбы: {d_card_name}")
 
@@ -328,6 +336,7 @@ async def _execute_service_generation(
             basis_lines=basis,
             card_ids=[d_card_id] if d_card_id else None,
             card_names=[d_card_name] if d_card_name else None,
+            raw_data=result if isinstance(result, dict) else None,
             footer_note=f"⚡ Остаток энергии: <b>{new_balance} ✨</b>",
         )
     except Exception as e:
