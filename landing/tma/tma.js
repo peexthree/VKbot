@@ -348,6 +348,17 @@
     state.offline = true;
     const banner = document.getElementById("offline-banner");
     if (banner) banner.classList.remove("hidden");
+    const demoCard = document.getElementById("demo-mode-card");
+    if (demoCard) {
+      demoCard.classList.remove("hidden");
+      const dismissBtn = document.getElementById("demo-mode-dismiss");
+      if (dismissBtn && !dismissBtn.dataset.bound) {
+        dismissBtn.dataset.bound = "1";
+        dismissBtn.addEventListener("click", () => {
+          demoCard.classList.add("hidden");
+        });
+      }
+    }
 
     const tgUser = tg && tg.initDataUnsafe && tg.initDataUnsafe.user;
     if (tgUser && tgUser.first_name) {

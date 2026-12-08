@@ -27,7 +27,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="styles.css?v=20261208-4" />
+  <link rel="stylesheet" href="styles.css?v=20261208-5" />
 
   <script type="application/ld+json">
   {
@@ -322,65 +322,77 @@
       </div>
     </section>
 
-    <!-- Centered AI Reply Style Comparison (Olesya / Guzeeva / Cherevatov) -->
+    <!-- AI Reply Style Comparison (Olesya / Guzeeva / Cherevatov) -->
     <section id="compare" class="section compare-section">
       <div class="container">
-        <div class="examples-compare-bar" aria-label="Сравнение ответов ИИ на один вопрос">
-          <div class="examples-compare-head">
-            <div class="examples-compare-prompt">
-              <span class="compare-badge" data-i18n="examples_kicker">Один вопрос — 3 стиля ответа</span>
-              <h2 class="compare-title" data-i18n="examples_prompt">«Что он ко мне чувствует и стоит ли писать первой?»</h2>
-            </div>
-            <div class="examples-compare-tabs" role="tablist" aria-label="Выбор наставника для примера">
-              <button type="button" class="example-tab active" data-example-tab="0" role="tab" aria-selected="true">
-                <img src="assets/personas/o.webp" alt="Олеся Ивонченко" class="example-tab-avatar" width="28" height="28" />
-                <span data-i18n="ex1_tab">Олеся · Мягко</span>
-              </button>
-              <button type="button" class="example-tab" data-example-tab="1" role="tab" aria-selected="false">
-                <img src="assets/personas/grok-image-19cf0e49-9c5c-412b-a727-bddf96cb34dd.jpg_202605312156.webp" alt="Лариса Гузиева" class="example-tab-avatar" width="28" height="28" />
-                <span data-i18n="ex2_tab">Лариса · Жёстко</span>
-              </button>
-              <button type="button" class="example-tab" data-example-tab="2" role="tab" aria-selected="false">
-                <img src="assets/personas/grok-2a2bd6a5-79e8-4a4a-ac02-133893f07f50.webp" alt="Влад Череватов" class="example-tab-avatar" width="28" height="28" />
-                <span data-i18n="ex3_tab">Влад · С характером</span>
-              </button>
-            </div>
+        <div class="section-header">
+          <div>
+            <div class="section-kicker" data-i18n="examples_kicker">ОДИН ВОПРОС — 3 СТИЛЯ ОТВЕТА</div>
+            <h2 data-i18n="examples_prompt">«Что он ко мне чувствует и стоит ли писать первой?»</h2>
+            <p data-i18n="examples_sub">Один и тот же вопрос — три разных характера ИИ-наставника. Переключайте подачу в один клик прямо в чате.</p>
           </div>
+        </div>
 
-          <div class="examples-compare-body">
-            <div class="compare-quote is-active" data-example-card="0">
-              <img src="assets/personas/o.webp" alt="Олеся Ивонченко" class="compare-quote-avatar" width="64" height="64" />
-              <div class="compare-quote-content">
-                <div class="compare-quote-meta">
+        <div class="compare-grid" aria-label="Сравнение ответов ИИ на один вопрос">
+          <article class="compare-card compare-card--soft">
+            <div class="compare-card-head">
+              <img src="assets/personas/o.webp" alt="Олеся Ивонченко" class="compare-card-avatar" width="68" height="68" loading="lazy" />
+              <div class="compare-card-meta">
+                <div class="compare-card-badges">
                   <span class="tag-badge base" data-i18n="tag_base">Бесплатно</span>
-                  <span class="compare-author" data-i18n="ex1_name">Олеся Ивонченко:</span>
+                  <span class="compare-style-pill" data-i18n="ex1_tab">Мягко</span>
                 </div>
-                <p class="compare-text" data-i18n="ex1_text">«Выдохни! Тут не холод, а ступор: он не знает, как подступиться. Напиши первой лёгкий повод - и поток сдвинется.»</p>
+                <h3 class="compare-card-name" data-i18n="ex1_name">Олеся Ивонченко</h3>
               </div>
             </div>
+            <blockquote class="compare-card-quote" data-i18n="ex1_text">
+              «Выдохни! Тут не холод, а ступор: он не знает, как подступиться. Напиши первой лёгкий повод — и поток сдвинется.»
+            </blockquote>
+            <div class="compare-card-foot">
+              <span class="compare-tone-dot"></span>
+              <span data-i18n="ex1_tone">Поддержка, тепло и бережный совет</span>
+            </div>
+          </article>
 
-            <div class="compare-quote" data-example-card="1">
-              <img src="assets/personas/grok-image-19cf0e49-9c5c-412b-a727-bddf96cb34dd.jpg_202605312156.webp" alt="Лариса Гузиева" class="compare-quote-avatar" width="64" height="64" />
-              <div class="compare-quote-content">
-                <div class="compare-quote-meta">
+          <article class="compare-card compare-card--sharp">
+            <div class="compare-card-head">
+              <img src="assets/personas/grok-image-19cf0e49-9c5c-412b-a727-bddf96cb34dd.jpg_202605312156.webp" alt="Лариса Гузиева" class="compare-card-avatar" width="68" height="68" loading="lazy" />
+              <div class="compare-card-meta">
+                <div class="compare-card-badges">
                   <span class="tag-badge premium" data-i18n="tag_premium">Премиум</span>
-                  <span class="compare-author" data-i18n="ex2_name">Лариса Гузиева:</span>
+                  <span class="compare-style-pill" data-i18n="ex2_tab">Жёстко</span>
                 </div>
-                <p class="compare-text" data-i18n="ex2_text">«Снимай розовые очки. Когда человек хочет - он находит время. Не пиши первой: увидишь цену его чувств за 48 часов.»</p>
+                <h3 class="compare-card-name" data-i18n="ex2_name">Лариса Гузиева</h3>
               </div>
             </div>
+            <blockquote class="compare-card-quote" data-i18n="ex2_text">
+              «Снимай розовые очки. Когда человек хочет — он находит время. Не пиши первой: увидишь цену его чувств за 48 часов.»
+            </blockquote>
+            <div class="compare-card-foot">
+              <span class="compare-tone-dot"></span>
+              <span data-i18n="ex2_tone">Прямота без иллюзий и самообмана</span>
+            </div>
+          </article>
 
-            <div class="compare-quote" data-example-card="2">
-              <img src="assets/personas/grok-2a2bd6a5-79e8-4a4a-ac02-133893f07f50.webp" alt="Влад Череватов" class="compare-quote-avatar" width="64" height="64" />
-              <div class="compare-quote-content">
-                <div class="compare-quote-meta">
+          <article class="compare-card compare-card--bold">
+            <div class="compare-card-head">
+              <img src="assets/personas/grok-2a2bd6a5-79e8-4a4a-ac02-133893f07f50.webp" alt="Влад Череватов" class="compare-card-avatar" width="68" height="68" loading="lazy" />
+              <div class="compare-card-meta">
+                <div class="compare-card-badges">
                   <span class="tag-badge premium" data-i18n="tag_premium">Премиум</span>
-                  <span class="compare-author" data-i18n="ex3_name">Влад Череватов:</span>
+                  <span class="compare-style-pill" data-i18n="ex3_tab">С характером</span>
                 </div>
-                <p class="compare-text" data-i18n="ex3_text">«Тяга жгучая, но он боится потерять контроль. Не пиши с позиции просителя - бей уверенно либо держи паузу.»</p>
+                <h3 class="compare-card-name" data-i18n="ex3_name">Влад Череватов</h3>
               </div>
             </div>
-          </div>
+            <blockquote class="compare-card-quote" data-i18n="ex3_text">
+              «Тяга жгучая, но он боится потерять контроль. Не пиши с позиции просителя — бей уверенно либо держи паузу.»
+            </blockquote>
+            <div class="compare-card-foot">
+              <span class="compare-tone-dot"></span>
+              <span data-i18n="ex3_tone">Сильная позиция и чёткая стратегия</span>
+            </div>
+          </article>
         </div>
       </div>
     </section>
@@ -639,72 +651,39 @@
     </section>
 
     <!-- Transparent Pricing -->
-    <section id="pricing" class="section">
+    <section id="pricing" class="section pricing-section">
       <div class="container">
         <div class="section-header">
           <div>
-            <div class="section-kicker kicker-mint" data-i18n="pricing_kicker">ТАРИФЫ И СТАРТ</div>
-            <h2 data-i18n="pricing_title">Начните бесплатно — платите только за то, что нужно</h2>
-            <p data-i18n="pricing_sub">Без скрытых подписок. Разовые расклады от 10 ₽ (100 ✨) — списание строго после ответа ИИ.</p>
+            <div class="section-kicker kicker-mint" data-i18n="pricing_kicker">ТАРИФЫ И ЭНЕРГИЯ</div>
+            <h2 data-i18n="pricing_title">Начните бесплатно — платите только за результат</h2>
+            <p data-i18n="pricing_sub">Никаких скрытых подписок и автосписаний. Выбирайте пакет под задачу — энергия работает сразу в VK, Telegram и Mini App.</p>
           </div>
-          <div class="rate-pill" data-i18n="pricing_rate_pill">Курс: <strong>10 ✨ = 1 ₽</strong> · Без автосписаний</div>
-        </div>
-
-        <div class="free-entry-banner">
-          <div class="free-entry-info">
-            <img src="assets/icons/tier-free.svg" alt="" aria-hidden="true" width="82" height="82" class="tier-icon" />
-            <div>
-              <strong data-i18n="free_banner_t">Бесплатный старт: 50 ✨ + Карта Дня + 3 наставника</strong>
-              <p data-i18n="free_banner_d">Запустите бота без привязки карты. Ежедневные бонусы и квесты дают бесплатную энергию.</p>
-            </div>
-          </div>
-          <div class="free-entry-actions">
-            <a href="https://vk.ru/im/convo/-219181948" target="_blank" rel="noopener" class="btn btn-vk">
-              <img src="assets/icons/vk-portal.svg" alt="" aria-hidden="true" width="32" height="32" class="btn-icon" />
-              <span data-i18n="free_banner_vk">Забрать в VK</span>
-            </a>
-            <a href="https://t.me/ANTITAR_BOT" target="_blank" rel="noopener" class="btn btn-tg">
-              <img src="assets/icons/tg-portal.svg" alt="" aria-hidden="true" width="32" height="32" class="btn-icon" />
-              <span data-i18n="free_banner_tg">Забрать в TG</span>
-            </a>
-          </div>
-        </div>
-
-        <div id="promo-redeem" class="promo-entry-banner">
-          <div class="promo-entry-info">
-            <span class="promo-entry-icon" aria-hidden="true">🔐</span>
-            <div>
-              <strong data-i18n="promo_banner_t">Активировать тайный шифр или промокод</strong>
-              <p data-i18n="promo_banner_d">Введи секретный шифр из поста канала или промокод, чтобы забрать энергию в Telegram или скопировать для VK-бота.</p>
-            </div>
-          </div>
-          <form id="landingPromoForm" class="promo-entry-form" autocomplete="off">
-            <input
-              type="text"
-              id="landingPromoInput"
-              class="promo-entry-input"
-              maxlength="48"
-              placeholder="ЗВЕЗДА-777"
-              data-i18n-placeholder="promo_placeholder"
-              aria-label="Шифр или промокод"
-            />
-            <button type="submit" id="landingPromoTgBtn" class="btn btn-tg btn-sm" data-i18n="promo_btn_tg">Активировать в TG</button>
-            <button type="button" id="landingPromoVkBtn" class="btn btn-vk btn-sm" data-i18n="promo_btn_vk">Для VK</button>
-          </form>
-          <div id="landingPromoStatus" class="promo-entry-status" role="status" aria-live="polite"></div>
+          <div class="rate-pill" data-i18n="pricing_rate_pill">Курс: <strong>10 ✨ = 1 ₽</strong> · Списание после ответа ИИ</div>
         </div>
 
         <div class="pricing-grid">
           <article class="price-card">
             <div class="price-head">
               <div class="price-title-row">
-                <img src="assets/icons/tier-satellite.svg" alt="" aria-hidden="true" width="80" height="80" />
+                <div class="price-icon-shell">
+                  <img src="assets/icons/tier-satellite.svg" alt="" aria-hidden="true" width="52" height="52" />
+                </div>
                 <div>
                   <span class="mono-index" data-i18n="t1_dur">ПАКЕТ ЭНЕРГИИ</span>
                   <h3 data-i18n="t1_name">Старт · Энергия</h3>
                 </div>
               </div>
-              <div class="price-val">1 200 ✨ <span>99 ₽ / 75 ⭐</span></div>
+              <div class="price-amount-block">
+                <div class="price-main-row">
+                  <span class="price-rub">99 ₽</span>
+                  <span class="price-energy-pill">1 200 ✨</span>
+                </div>
+                <div class="price-meta-row">
+                  <span class="price-stars">или 75 ⭐ в Telegram</span>
+                  <span class="price-per-unit">≈ 33 ₽ за расклад</span>
+                </div>
+              </div>
             </div>
             <ul class="price-list">
               <li data-i18n="t1_f1">Хватает на 2–3 расклада Таро, Сонник или Синастрию</li>
@@ -712,27 +691,38 @@
               <li data-i18n="t1_f3">Разовый платёж без подписок и автосписаний</li>
             </ul>
             <div class="price-actions">
-              <a href="https://vk.ru/im/convo/-219181948" target="_blank" rel="noopener" class="btn btn-outline btn-sm">
-                <img src="assets/icons/vk-portal.svg" alt="" aria-hidden="true" width="28" height="28" class="btn-icon" />
-                <span data-i18n="t_btn_vk">В VK</span>
+              <a href="https://t.me/ANTITAR_BOT" target="_blank" rel="noopener" class="btn btn-tg price-cta-main">
+                <img src="assets/icons/tg-portal.svg" alt="" aria-hidden="true" width="24" height="24" class="btn-icon" />
+                <span data-i18n="t_btn_tg">Купить в Telegram</span>
               </a>
-              <a href="https://t.me/ANTITAR_BOT" target="_blank" rel="noopener" class="btn btn-outline btn-sm">
-                <img src="assets/icons/tg-portal.svg" alt="" aria-hidden="true" width="28" height="28" class="btn-icon" />
-                <span data-i18n="t_btn_tg">В Telegram</span>
+              <a href="https://vk.ru/im/convo/-219181948" target="_blank" rel="noopener" class="btn btn-vk price-cta-sec">
+                <img src="assets/icons/vk-portal.svg" alt="" aria-hidden="true" width="24" height="24" class="btn-icon" />
+                <span data-i18n="t_btn_vk">В VK</span>
               </a>
             </div>
           </article>
 
-          <article class="price-card">
+          <article class="price-card price-card--oracle">
             <div class="price-head">
               <div class="price-title-row">
-                <img src="assets/icons/tier-oracle.svg" alt="" aria-hidden="true" width="80" height="80" />
+                <div class="price-icon-shell">
+                  <img src="assets/icons/tier-oracle.svg" alt="" aria-hidden="true" width="52" height="52" />
+                </div>
                 <div>
                   <span class="mono-index" data-i18n="t2_dur">ВЕЧНЫЙ ДОСТУП</span>
                   <h3 data-i18n="t2_name">Натальная Карта</h3>
                 </div>
               </div>
-              <div class="price-val">3 000 ✨ <span>≈ 299 ₽ / 220 ⭐</span></div>
+              <div class="price-amount-block">
+                <div class="price-main-row">
+                  <span class="price-rub">299 ₽</span>
+                  <span class="price-energy-pill">3 000 ✨</span>
+                </div>
+                <div class="price-meta-row">
+                  <span class="price-stars">или 220 ⭐ в Telegram</span>
+                  <span class="price-per-unit">Навсегда + PDF-отчёт</span>
+                </div>
+              </div>
             </div>
             <ul class="price-list">
               <li data-i18n="t2_f1">Полный разбор всех сфер личности, кармы, денег и любви</li>
@@ -740,13 +730,13 @@
               <li data-i18n="t2_f3">Глубокая память по тегам в VK и Telegram</li>
             </ul>
             <div class="price-actions">
-              <a href="https://vk.ru/im/convo/-219181948" target="_blank" rel="noopener" class="btn btn-outline btn-sm">
-                <img src="assets/icons/vk-portal.svg" alt="" aria-hidden="true" width="28" height="28" class="btn-icon" />
-                <span data-i18n="t_btn_vk">В VK</span>
+              <a href="https://t.me/ANTITAR_BOT" target="_blank" rel="noopener" class="btn btn-tg price-cta-main">
+                <img src="assets/icons/tg-portal.svg" alt="" aria-hidden="true" width="24" height="24" class="btn-icon" />
+                <span data-i18n="t_btn_tg">Открыть в Telegram</span>
               </a>
-              <a href="https://t.me/ANTITAR_BOT" target="_blank" rel="noopener" class="btn btn-outline btn-sm">
-                <img src="assets/icons/tg-portal.svg" alt="" aria-hidden="true" width="28" height="28" class="btn-icon" />
-                <span data-i18n="t_btn_tg">В Telegram</span>
+              <a href="https://vk.ru/im/convo/-219181948" target="_blank" rel="noopener" class="btn btn-vk price-cta-sec">
+                <img src="assets/icons/vk-portal.svg" alt="" aria-hidden="true" width="24" height="24" class="btn-icon" />
+                <span data-i18n="t_btn_vk">В VK</span>
               </a>
             </div>
           </article>
@@ -755,13 +745,24 @@
             <div class="price-featured-badge" data-i18n="t3_badge">★ Максимум выгоды</div>
             <div class="price-head">
               <div class="price-title-row">
-                <img src="assets/icons/tier-vip.svg" alt="" aria-hidden="true" width="80" height="80" />
+                <div class="price-icon-shell price-icon-shell--gold">
+                  <img src="assets/icons/tier-vip.svg" alt="" aria-hidden="true" width="52" height="52" />
+                </div>
                 <div>
                   <span class="mono-index" data-i18n="t3_dur">30 ДНЕЙ · VIP</span>
                   <h3 data-i18n="t3_name">VIP-Адепт</h3>
                 </div>
               </div>
-              <div class="price-val">5 900 ✨ <span>≈ 590 ₽</span></div>
+              <div class="price-amount-block">
+                <div class="price-main-row">
+                  <span class="price-rub price-rub--gold">590 ₽</span>
+                  <span class="price-energy-pill price-energy-pill--gold">5 900 ✨</span>
+                </div>
+                <div class="price-meta-row">
+                  <span class="price-stars">Всё включено на 30 дней</span>
+                  <span class="price-per-unit price-per-unit--gold">Выгода ×2</span>
+                </div>
+              </div>
             </div>
             <ul class="price-list">
               <li data-i18n="t3_f1">Утренний «Шёпот звёзд» + наставник «Граф Сен-Жермен»</li>
@@ -769,16 +770,36 @@
               <li data-i18n="t3_f3">Вечный доступ к Полной Натальной Карте</li>
             </ul>
             <div class="price-actions">
-              <a href="https://vk.ru/im/convo/-219181948" target="_blank" rel="noopener" class="btn btn-vk btn-sm">
-                <img src="assets/icons/vk-portal.svg" alt="" aria-hidden="true" width="28" height="28" class="btn-icon" />
-                <span data-i18n="t_btn_vk">В VK</span>
+              <a href="https://t.me/ANTITAR_BOT" target="_blank" rel="noopener" class="btn btn-accent price-cta-main price-cta-vip">
+                <img src="assets/icons/tg-portal.svg" alt="" aria-hidden="true" width="24" height="24" class="btn-icon" />
+                <span data-i18n="t_btn_tg_vip">Активировать VIP в TG</span>
               </a>
-              <a href="https://t.me/ANTITAR_BOT" target="_blank" rel="noopener" class="btn btn-tg btn-sm">
-                <img src="assets/icons/tg-portal.svg" alt="" aria-hidden="true" width="28" height="28" class="btn-icon" />
-                <span data-i18n="t_btn_tg">В Telegram</span>
+              <a href="https://vk.ru/im/convo/-219181948" target="_blank" rel="noopener" class="btn btn-vk price-cta-sec">
+                <img src="assets/icons/vk-portal.svg" alt="" aria-hidden="true" width="24" height="24" class="btn-icon" />
+                <span data-i18n="t_btn_vk">В VK</span>
               </a>
             </div>
           </article>
+        </div>
+
+        <div class="free-entry-banner">
+          <div class="free-entry-info">
+            <img src="assets/icons/tier-free.svg" alt="" aria-hidden="true" width="60" height="60" class="tier-icon" />
+            <div>
+              <strong data-i18n="free_banner_t">Хотите сначала попробовать бесплатно? 50 ✨ + Карта Дня + 3 наставника</strong>
+              <p data-i18n="free_banner_d">Запустите бота без привязки карты. Ежедневные бонусы и квесты дают бесплатную энергию.</p>
+            </div>
+          </div>
+          <div class="free-entry-actions">
+            <a href="https://vk.ru/im/convo/-219181948" target="_blank" rel="noopener" class="btn btn-vk btn-sm">
+              <img src="assets/icons/vk-portal.svg" alt="" aria-hidden="true" width="24" height="24" class="btn-icon" />
+              <span data-i18n="free_banner_vk">Забрать в VK</span>
+            </a>
+            <a href="https://t.me/ANTITAR_BOT" target="_blank" rel="noopener" class="btn btn-tg btn-sm">
+              <img src="assets/icons/tg-portal.svg" alt="" aria-hidden="true" width="24" height="24" class="btn-icon" />
+              <span data-i18n="free_banner_tg">Забрать в TG</span>
+            </a>
+          </div>
         </div>
       </div>
     </section>
@@ -823,6 +844,31 @@
             <p data-i18n="faq4_a">Да, в боте есть единый аккаунт: ваш баланс энергии, открытые персонажи и собранная коллекция Гримуара синхронизируются между VK, Telegram и Mini App.</p>
           </details>
         </div>
+
+        <!-- Subtle Collapsible Promo / Secret Cipher Drawer -->
+        <details id="promo-redeem" class="promo-drawer">
+          <summary class="promo-drawer-summary">
+            <span aria-hidden="true">🔐</span>
+            <span data-i18n="promo_banner_t">Есть тайный шифр или промокод? Активировать</span>
+          </summary>
+          <div class="promo-drawer-body">
+            <p data-i18n="promo_banner_d">Введи секретный шифр из поста канала или промокод, чтобы забрать энергию в Telegram или скопировать для VK-бота.</p>
+            <form id="landingPromoForm" class="promo-entry-form" autocomplete="off">
+              <input
+                type="text"
+                id="landingPromoInput"
+                class="promo-entry-input"
+                maxlength="48"
+                placeholder="ЗВЕЗДА-777"
+                data-i18n-placeholder="promo_placeholder"
+                aria-label="Шифр или промокод"
+              />
+              <button type="submit" id="landingPromoTgBtn" class="btn btn-tg btn-sm" data-i18n="promo_btn_tg">Активировать в TG</button>
+              <button type="button" id="landingPromoVkBtn" class="btn btn-vk btn-sm" data-i18n="promo_btn_vk">Для VK</button>
+            </form>
+            <div id="landingPromoStatus" class="promo-entry-status" role="status" aria-live="polite"></div>
+          </div>
+        </details>
       </div>
     </section>
 
