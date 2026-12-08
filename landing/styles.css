@@ -3873,3 +3873,34 @@ main > .section:nth-of-type(even) {
     scroll-behavior: auto !important;
   }
 }
+
+/* Live 4s ambient video loops (Fluffy card + Final CTA altar) */
+.slide-video {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  display: block;
+  border-radius: inherit;
+}
+
+.cta-box {
+  position: relative;
+  overflow: hidden;
+}
+
+.cta-bg-video {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  opacity: 0.22;
+  pointer-events: none;
+  z-index: 0;
+  filter: saturate(1.15);
+}
+
+.cta-box > :not(.cta-bg-video) {
+  position: relative;
+  z-index: 1;
+}
