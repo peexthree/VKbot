@@ -3,6 +3,7 @@ from aiogram import Router
 from bots.tg.reading_delivery import router as reading_delivery_router
 from .admin import router as admin_router
 from .admin_extra import router as admin_extra_router
+from .admin_ig import router as admin_ig_router
 from .card_of_day import router as card_of_day_router
 from .mystic import router as mystic_router
 from .onboarding import router as onboarding_router
@@ -28,6 +29,7 @@ def get_root_router() -> Router:
     root.callback_query.outer_middleware(ActivityMonitorMiddleware())
     root.include_router(admin_router)
     root.include_router(admin_extra_router)
+    root.include_router(admin_ig_router)
     root.include_router(start_router)
     root.include_router(onboarding_router)
     root.include_router(card_of_day_router)

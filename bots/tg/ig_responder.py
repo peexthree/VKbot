@@ -1,8 +1,8 @@
-"""Фоновый автоответчик на комментарии Instagram (@antitar.ru) без расхода лимитов Gemini."""
+"""Фоновый автоответчик и дашборд Instagram (@antitar.ru) без расхода лимитов Gemini."""
 
 import os
 import random
-from typing import Optional
+from typing import Any, Optional
 
 import aiohttp
 from apscheduler.schedulers.asyncio import AsyncIOScheduler
@@ -17,6 +17,8 @@ TRIGGER_WORDS = (
     "сумк", "котом", "узел", "рога", "ладон",
     "разбор", "бот", "хочу", "ссылк", "таро", "аркан", "плюс", "+",
 )
+
+PERSONA_MODES = ("auto", "fluffy", "rasputin", "olesya")
 
 _FLUFFY_REPLIES = {
     "bag": [
@@ -48,6 +50,11 @@ _RASPUTIN_REPLIES = {
     ],
 }
 
+_OLESYA_REPLIES = [
+    "Ой, ну это чистое искажение частоты! ✨ Заглядывай в бота по ссылке в шапке профиля — разберём твой Аркан за 15 секунд 🔮",
+    "Вот и я удивляюсь, как реальность меняется! 🌙 Забирай свои 50 энергии на расклад в боте по ссылке в профиле ✨",
+]
+
 _DM_TEXT = (
     "✨ Привет! Вот твой портал в АНТИ-ТАР — забирай 50 ✨ энергии и личный разбор Аркана:\n"
     "• Telegram: https://t.me/ANTITAR_BOT\n"
@@ -56,11 +63,53 @@ _DM_TEXT = (
 )
 
 
-def _pick_reply(post_caption: str, comment_text: str) -> str:
+def _decode_redis(val: Any, default: str = "") -> str:
+    if val is None:
+        return default
+    if isinstance(val, bytes):
+        return val.decode("utf-8", errors="ignore")
+    return str(val)
+
+
+async def get_ig_settings() -> dict[str, Any]:
+    """Читает текущие настройки и счётчики Instagram-бота из Redis."""
+    try:
+        enabled_raw = await redis_client.get("ig:cfg:enabled")
+        dm_raw = await redis_client.get("ig:cfg:dm_enabled")
+        persona_raw = await redis_client.get("ig:cfg:persona")
+        replies_raw = await redis_client.get("ig:stats:replies")
+        dms_raw = await redis_client.get("ig:stats:dms")
+        return {
+            "enabled": _decode_redis(enabled_raw, "1") != "0",
+            "dm_enabled": _decode_redis(dm_raw, "1") != "0",
+            "persona": _decode_redis(persona_raw, "auto") if _decode_redis(persona_raw, "auto") in PERSONA_MODES else "auto",
+            "replies_total": int(_decode_redis(replies_raw, "0") or 0),
+            "dms_total": int(_decode_redis(dms_raw, "0") or 0),
+        }
+    except Exception as e:
+        logger.debug(f"IG settings redis read error: {e}")
+        return {"enabled": True, "dm_enabled": True, "persona": "auto", "replies_total": 0, "dms_total": 0}
+
+
+async def set_ig_setting(key: str, value: str) -> None:
+    try:
+        await redis_client.set(f"ig:cfg:{key}", value)
+    except Exception as e:
+        logger.warning(f"IG settings redis write error: {e}")
+
+
+def _pick_reply(post_caption: str, comment_text: str, persona_mode: str = "auto") -> str:
     cap = (post_caption or "").lower()
     txt = (comment_text or "").lower()
 
-    if "дьявол" in cap or "распутин" in cap or "ладон" in cap:
+    if persona_mode == "olesya":
+        return random.choice(_OLESYA_REPLIES)
+
+    use_rasputin = (
+        persona_mode == "rasputin"
+        or (persona_mode == "auto" and ("дьявол" in cap or "распутин" in cap or "ладон" in cap))
+    )
+    if use_rasputin:
         if "рог" in txt:
             return random.choice(_RASPUTIN_REPLIES["horns"])
         if "ладон" in txt or "ключ" in txt:
@@ -79,25 +128,77 @@ async def _send_private_dm(
     ig_user_id: str,
     token: str,
     comment_id: str,
-) -> None:
+) -> bool:
     url = f"{GRAPH_BASE}/{ig_user_id}/messages"
     payload = {"recipient": {"comment_id": comment_id}, "message": {"text": _DM_TEXT}}
     try:
         async with session.post(url, params={"access_token": token}, json=payload) as resp:
-            if resp.status >= 400:
-                body = await resp.text()
-                logger.debug(f"IG DM skipped ({resp.status}) for {comment_id}: {body[:160]}")
+            if resp.status < 400:
+                return True
+            body = await resp.text()
+            logger.debug(f"IG DM skipped ({resp.status}) for {comment_id}: {body[:160]}")
+            return False
     except Exception as e:
         logger.debug(f"IG DM error for {comment_id}: {e}")
+        return False
 
 
-async def poll_instagram_comments() -> None:
-    """Проверяет новые комментарии под Reels @antitar.ru и отвечает шаблонно без вызова Gemini."""
+async def fetch_ig_dashboard() -> dict[str, Any]:
+    """Загружает живую статистику профиля и последних Reels для админ-дашборда."""
     token = os.getenv("IG_ACCESS_TOKEN", "").strip()
     ig_user_id = os.getenv("IG_USER_ID", "").strip()
     if not token or not ig_user_id:
-        return
+        return {"ok": False, "error": "IG_ACCESS_TOKEN или IG_USER_ID не заданы в Render Environment"}
 
+    timeout = aiohttp.ClientTimeout(total=15)
+    async with aiohttp.ClientSession(timeout=timeout) as session:
+        try:
+            async with session.get(
+                f"{GRAPH_BASE}/{ig_user_id}",
+                params={"fields": "username,name,followers_count,media_count", "access_token": token},
+            ) as r:
+                if r.status != 200:
+                    return {"ok": False, "error": f"Graph API {r.status}: {(await r.text())[:180]}"}
+                profile = await r.json()
+
+            async with session.get(
+                f"{GRAPH_BASE}/{ig_user_id}/media",
+                params={"fields": "id,caption,like_count,comments_count,permalink", "limit": 5, "access_token": token},
+            ) as r:
+                media = (await r.json()).get("data", []) if r.status == 200 else []
+
+            for m in media:
+                try:
+                    async with session.get(
+                        f"{GRAPH_BASE}/{m['id']}/insights",
+                        params={"metric": "reach,views", "access_token": token},
+                    ) as ir:
+                        if ir.status == 200:
+                            idata = (await ir.json()).get("data", [])
+                            for item in idata:
+                                vals = item.get("values") or []
+                                if vals:
+                                    m[item["name"]] = vals[0].get("value", 0)
+                except Exception:
+                    pass
+
+            return {"ok": True, "profile": profile, "media": media}
+        except Exception as e:
+            return {"ok": False, "error": str(e)}
+
+
+async def poll_instagram_comments(force: bool = False) -> int:
+    """Проверяет новые комментарии под Reels @antitar.ru и отвечает без вызова Gemini."""
+    token = os.getenv("IG_ACCESS_TOKEN", "").strip()
+    ig_user_id = os.getenv("IG_USER_ID", "").strip()
+    if not token or not ig_user_id:
+        return 0
+
+    cfg = await get_ig_settings()
+    if not force and not cfg["enabled"]:
+        return 0
+
+    replied_now = 0
     timeout = aiohttp.ClientTimeout(total=20)
     async with aiohttp.ClientSession(timeout=timeout) as session:
         try:
@@ -107,7 +208,7 @@ async def poll_instagram_comments() -> None:
             ) as r:
                 if r.status != 200:
                     logger.warning(f"IG responder profile check failed: {r.status}")
-                    return
+                    return 0
                 my_username = ((await r.json()).get("username") or "antitar.ru").lower()
 
             async with session.get(
@@ -115,10 +216,9 @@ async def poll_instagram_comments() -> None:
                 params={"fields": "id,caption,comments_count", "limit": 8, "access_token": token},
             ) as r:
                 if r.status != 200:
-                    return
+                    return 0
                 media_items = (await r.json()).get("data", [])
 
-            replied_now = 0
             for m in media_items:
                 if int(m.get("comments_count") or 0) == 0:
                     continue
@@ -146,15 +246,23 @@ async def poll_instagram_comments() -> None:
                         logger.debug(f"IG responder redis error: {e}")
                         continue
 
-                    reply_text = _pick_reply(m.get("caption") or "", text)
+                    reply_text = _pick_reply(m.get("caption") or "", text, cfg["persona"])
                     async with session.post(
                         f"{GRAPH_BASE}/{cid}/replies",
                         data={"message": reply_text, "access_token": token},
                     ) as rr:
                         if rr.status < 400:
                             replied_now += 1
-                            if any(t in text.lower() for t in TRIGGER_WORDS):
-                                await _send_private_dm(session, ig_user_id, token, cid)
+                            try:
+                                await redis_client.incr("ig:stats:replies")
+                            except Exception:
+                                pass
+                            if cfg["dm_enabled"] and any(t in text.lower() for t in TRIGGER_WORDS):
+                                if await _send_private_dm(session, ig_user_id, token, cid):
+                                    try:
+                                        await redis_client.incr("ig:stats:dms")
+                                    except Exception:
+                                        pass
                         else:
                             err_body = await rr.text()
                             logger.warning(f"IG reply failed ({rr.status}) for {cid}: {err_body[:160]}")
@@ -163,6 +271,7 @@ async def poll_instagram_comments() -> None:
                 logger.info(f"IG responder: replied to {replied_now} new comment(s)")
         except Exception as e:
             logger.warning(f"IG responder poll error: {e}")
+    return replied_now
 
 
 def register_ig_responder_job(scheduler: AsyncIOScheduler) -> Optional[object]:

@@ -123,6 +123,7 @@ def _home_kb() -> InlineKeyboardMarkup:
             ],
             [
                 InlineKeyboardButton(text="📢 Рассылка", callback_data="tg_adm:broadcast"),
+                InlineKeyboardButton(text="📸 Instagram", callback_data="tg_adm:ig"),
             ],
             [
                 InlineKeyboardButton(text="📣 Автопост в канал", callback_data="tg_adm:autopost"),
