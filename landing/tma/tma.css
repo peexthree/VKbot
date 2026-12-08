@@ -234,6 +234,19 @@ body.modal-open {
   box-shadow: 0 8px 20px rgba(39, 135, 245, 0.25);
 }
 
+@media (max-width: 380px) {
+  .demo-mode-card {
+    padding: 14px;
+  }
+  .demo-mode-top {
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+  .demo-mode-actions {
+    grid-template-columns: 1fr;
+  }
+}
+
 .offline-dot {
   width: 7px;
   height: 7px;

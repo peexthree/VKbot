@@ -3129,33 +3129,33 @@ main > .section:nth-of-type(even) {
 
 @media (max-width: 640px) {
   .container {
-    padding: 0 18px;
+    padding: 0 16px;
   }
   .header-inner {
-    height: 104px;
+    height: 68px;
     gap: 10px;
   }
   .header.is-scrolled .header-inner {
     height: 56px;
   }
   .mobile-nav {
-    top: 104px;
+    top: 68px;
   }
   .header.is-scrolled ~ .mobile-nav {
     top: 56px;
   }
   .brand {
-    font-size: 1.25rem;
-    gap: 12px;
+    font-size: 1.12rem;
+    gap: 10px;
   }
   .header.is-scrolled .brand {
     font-size: 1rem;
     gap: 8px;
   }
   .brand img {
-    width: 88px;
-    height: 88px;
-    border-radius: 20px;
+    width: 44px;
+    height: 44px;
+    border-radius: 12px;
   }
   .header.is-scrolled .brand img {
     width: 34px;
@@ -3166,7 +3166,7 @@ main > .section:nth-of-type(even) {
     display: none;
   }
   .hero {
-    padding: 124px 0 48px;
+    padding: 88px 0 42px;
   }
   .hero-copy {
     display: flex;
@@ -3175,11 +3175,11 @@ main > .section:nth-of-type(even) {
     text-align: center;
   }
   .hero h1 {
-    font-size: clamp(2rem, 8vw, 2.6rem);
+    font-size: clamp(1.9rem, 7.8vw, 2.5rem);
   }
   .hero-sub {
-    font-size: 1.02rem;
-    margin-bottom: 22px;
+    font-size: 0.98rem;
+    margin-bottom: 20px;
   }
   .hero-cta {
     width: 100%;
@@ -3189,8 +3189,8 @@ main > .section:nth-of-type(even) {
   }
   .hero-cta .btn {
     width: 100%;
-    padding: 15px 16px;
-    font-size: 0.98rem;
+    padding: 14px 16px;
+    font-size: 0.96rem;
   }
   .hero-chips {
     justify-content: center;
@@ -3200,17 +3200,80 @@ main > .section:nth-of-type(even) {
     padding: 7px 12px;
   }
   .hero-orbit {
-    width: 310px;
-    height: 310px;
+    width: 290px;
+    height: 290px;
   }
   .hero-deck-3d {
-    max-width: 340px;
+    max-width: 320px;
   }
   .hero-card-main {
-    width: 82%;
+    width: 84%;
   }
   .section {
-    padding: 56px 0;
+    padding: 48px 0;
+  }
+  .section-header {
+    margin-bottom: 24px;
+    gap: 14px;
+  }
+  .section-header h2 {
+    font-size: clamp(1.6rem, 6.8vw, 2.15rem);
+  }
+  .section-header p,
+  .section-lead {
+    font-size: 0.96rem;
+  }
+  .compare-section {
+    padding: 40px 0;
+  }
+  .compare-grid {
+    gap: 14px;
+  }
+  .compare-card {
+    padding: 16px;
+    gap: 12px;
+    border-radius: 18px;
+  }
+  .compare-card-avatar {
+    width: 56px;
+    height: 56px;
+    border-radius: 12px;
+  }
+  .compare-card-name {
+    font-size: 1.05rem;
+  }
+  .compare-card-quote {
+    padding: 12px 14px;
+    font-size: 0.92rem;
+    line-height: 1.5;
+  }
+  .phone-device {
+    width: min(100%, 340px);
+    margin: 0 auto;
+  }
+  .pdf-preview-box {
+    padding: 12px;
+  }
+  .pdf-preview-head {
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+  .pdf-preview-stage img {
+    max-height: 360px;
+  }
+  .pdf-nav-btn {
+    width: 32px;
+    height: 32px;
+    font-size: 1.15rem;
+  }
+  .pdf-preview-thumbs {
+    gap: 6px;
+  }
+  .pdf-thumb span {
+    right: 3px;
+    bottom: 3px;
+    font-size: 0.6rem;
+    padding: 1px 4px;
   }
   .example-media img {
     height: 270px;
@@ -3221,8 +3284,8 @@ main > .section:nth-of-type(even) {
     width: 100%;
   }
   .showcase-tab {
-    padding: 11px 8px;
-    font-size: 0.88rem;
+    padding: 10px 6px;
+    font-size: 0.84rem;
     text-align: center;
   }
   .slide-card {
@@ -3230,47 +3293,139 @@ main > .section:nth-of-type(even) {
     max-width: 340px;
   }
   .slide-media img:not(.zoom-hint) {
-    height: 280px;
+    height: 260px;
   }
   .ritual-panel {
-    padding: 22px;
-    gap: 24px;
+    padding: 20px 16px;
+    gap: 20px;
+    border-radius: 20px;
+  }
+  .ritual-copy {
+    text-align: center;
+  }
+  .ritual-desc {
+    font-size: 0.96rem;
+    margin-bottom: 18px;
+  }
+  .ritual-action-row {
+    justify-content: center;
+  }
+  .ritual-action-frame:has(.ritual-result.visible) {
+    padding: 14px;
+    text-align: left;
+  }
+  .ritual-mascot {
+    width: 112px;
+    right: 8px;
+    bottom: 6px;
+    opacity: 0.26;
   }
   .card-flip-scene {
-    max-width: 290px;
-    max-height: 390px;
+    max-width: 260px;
+    max-height: 360px;
     margin: 0 auto;
   }
   #drawCardBtn {
     width: 100%;
   }
+  .pricing-grid {
+    gap: 18px;
+  }
+  .price-card {
+    padding: 20px 16px;
+    gap: 16px;
+    border-radius: 18px;
+  }
+  .price-card.featured {
+    margin-top: 8px;
+  }
+  .price-featured-badge {
+    right: 16px;
+    font-size: 0.72rem;
+    padding: 4px 12px;
+  }
+  .price-icon-shell {
+    width: 48px;
+    height: 48px;
+    border-radius: 12px;
+  }
+  .price-icon-shell img {
+    width: 36px;
+    height: 36px;
+  }
+  .price-head h3 {
+    font-size: 1.28rem;
+  }
+  .price-amount-block {
+    padding: 12px 14px;
+  }
+  .price-main-row {
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .price-rub {
+    font-size: 1.85rem;
+  }
+  .price-meta-row {
+    flex-wrap: wrap;
+    gap: 4px 10px;
+    font-size: 0.78rem;
+  }
+  .price-list {
+    font-size: 0.9rem;
+    gap: 9px;
+  }
+  .price-actions {
+    grid-template-columns: 1fr;
+    gap: 8px;
+  }
   .free-entry-banner {
-    padding: 20px;
+    padding: 16px;
+    gap: 14px;
+  }
+  .free-entry-info {
+    min-width: 0;
+    gap: 12px;
+    align-items: flex-start;
+  }
+  .free-entry-info .tier-icon {
+    width: 46px;
+    height: 46px;
   }
   .free-entry-actions {
     display: grid;
-    grid-template-columns: 1fr;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
     width: 100%;
   }
-  .promo-entry-banner {
-    padding: 20px;
+  .promo-drawer-summary {
+    padding: 12px 14px;
+    font-size: 0.88rem;
+  }
+  .promo-drawer-body {
+    padding: 0 14px 14px;
   }
   .promo-entry-form {
     justify-content: stretch;
   }
   .promo-entry-input {
     width: 100%;
+    max-width: 100%;
     flex: 1 1 100%;
+  }
+  .promo-entry-form .btn {
+    flex: 1 1 calc(50% - 5px);
+    justify-content: center;
   }
   .tech-cards-grid {
     grid-template-columns: 1fr;
   }
   .cta-box {
-    padding: 28px 22px;
+    padding: 26px 18px;
     text-align: center;
   }
   .cta-mascot-frame {
-    width: 280px;
+    width: 260px;
   }
   .cta-actions {
     width: 100%;
@@ -3281,12 +3436,8 @@ main > .section:nth-of-type(even) {
   .rate-pill {
     white-space: normal;
     text-align: center;
-  }
-  .examples-compare-bar {
-    padding: 16px;
-  }
-  .compare-quote {
-    align-items: flex-start;
+    width: 100%;
+    font-size: 0.86rem;
   }
   .footer-links {
     display: grid;
@@ -3302,7 +3453,7 @@ main > .section:nth-of-type(even) {
 
 @media (max-width: 480px) {
   .hero {
-    padding: 118px 0 44px;
+    padding: 84px 0 38px;
   }
   .hero-cta .btn,
   .cta-actions .btn {
@@ -3311,15 +3462,15 @@ main > .section:nth-of-type(even) {
   .hero-stage {
     margin-top: 8px;
   }
-  .price-actions {
+  .free-entry-actions {
     grid-template-columns: 1fr;
   }
   .cta-box {
-    padding: 26px 18px;
-    gap: 24px;
+    padding: 24px 16px;
+    gap: 20px;
   }
   .cta-mascot-frame {
-    width: 250px;
+    width: 230px;
   }
 }
 
