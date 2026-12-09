@@ -396,6 +396,108 @@ async def poll_instagram_comments(force: bool = False) -> int:
     return replied_now
 
 
+async def poll_instagram_dms(force: bool = False) -> int:
+    """Проверяет входящие сообщения в Instagram Direct и отвечает ссылкой на портал."""
+    token = os.getenv("IG_ACCESS_TOKEN", "").strip()
+    ig_user_id = os.getenv("IG_USER_ID", "").strip()
+    if not token or not ig_user_id:
+        return 0
+
+    cfg = await get_ig_settings()
+    if not force and (not cfg["enabled"] or not cfg["dm_enabled"]):
+        return 0
+
+    replied_now = 0
+    now_utc = datetime.datetime.now(datetime.timezone.utc)
+    timeout = aiohttp.ClientTimeout(total=20)
+    async with aiohttp.ClientSession(timeout=timeout) as session:
+        try:
+            async with session.get(
+                f"{GRAPH_BASE}/{ig_user_id}",
+                params={"fields": "username", "access_token": token},
+            ) as r:
+                if r.status != 200:
+                    return 0
+                my_username = ((await r.json()).get("username") or "antitar.ru").lower()
+
+            async with session.get(
+                f"{GRAPH_BASE}/{ig_user_id}/conversations",
+                params={
+                    "platform": "instagram",
+                    "fields": "id,updated_time,messages.limit(3){id,from,message,created_time}",
+                    "limit": 15,
+                    "access_token": token,
+                },
+            ) as r:
+                if r.status != 200:
+                    body = await r.text()
+                    logger.warning(f"IG DM poll failed ({r.status}): {body[:200]}")
+                    return 0
+                conversations = (await r.json()).get("data", [])
+
+            for conv in conversations:
+                msgs = ((conv.get("messages") or {}).get("data")) or []
+                if not msgs:
+                    continue
+
+                latest = msgs[0]
+                msg_id = str(latest.get("id") or "")
+                sender = latest.get("from") or {}
+                sender_id = str(sender.get("id") or "")
+                sender_uname = (sender.get("username") or "").lower()
+                text = (latest.get("message") or "").strip()
+
+                if not msg_id or not sender_id or not text:
+                    continue
+                if sender_id == ig_user_id or sender_uname == my_username:
+                    continue
+
+                created_raw = latest.get("created_time") or ""
+                if created_raw:
+                    try:
+                        created_dt = datetime.datetime.fromisoformat(
+                            created_raw.replace("Z", "+00:00")
+                        )
+                        if (now_utc - created_dt).total_seconds() > 86400:
+                            continue
+                    except Exception:
+                        pass
+
+                msg_key = f"ig:dm_replied:{msg_id}"
+                cd_key = f"ig:dm_user_cd:{sender_id}"
+                try:
+                    if not await redis_client.set(msg_key, "1", ex=86400 * 30, nx=True):
+                        continue
+                    if not await redis_client.set(cd_key, "1", ex=3600 * 6, nx=True):
+                        continue
+                except Exception as e:
+                    logger.debug(f"IG DM responder redis error: {e}")
+                    continue
+
+                async with session.post(
+                    f"{GRAPH_BASE}/{ig_user_id}/messages",
+                    params={"access_token": token},
+                    json={"recipient": {"id": sender_id}, "message": {"text": _DM_TEXT}},
+                ) as sr:
+                    if sr.status < 400:
+                        replied_now += 1
+                        try:
+                            await redis_client.incr("ig:stats:dms")
+                        except Exception:
+                            pass
+                    else:
+                        err_body = await sr.text()
+                        logger.warning(
+                            f"IG DM reply failed ({sr.status}) for {sender_id}: {err_body[:160]}"
+                        )
+
+            if replied_now:
+                logger.info(f"IG DM responder: replied to {replied_now} new message(s)")
+        except Exception as e:
+            logger.warning(f"IG DM responder poll error: {e}")
+    return replied_now
+
+
 async def publish_next_scheduled_story(force: bool = False) -> dict[str, Any]:
     """Публикует следующую сторис из очереди STORY_PACK в Instagram."""
     token = os.getenv("IG_ACCESS_TOKEN", "").strip()
@@ -682,6 +784,14 @@ def register_ig_responder_job(scheduler: AsyncIOScheduler) -> Optional[object]:
         publish_next_scheduled_reel,
         trigger=IntervalTrigger(minutes=15),
         id="tg_ig_scheduled_reels",
+        replace_existing=True,
+        max_instances=1,
+        coalesce=True,
+    )
+    scheduler.add_job(
+        poll_instagram_dms,
+        trigger=IntervalTrigger(minutes=2),
+        id="tg_ig_dm_responder",
         replace_existing=True,
         max_instances=1,
         coalesce=True,
