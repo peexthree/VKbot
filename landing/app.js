@@ -186,6 +186,7 @@ const PERSONAS = [
     id: 'jack_sparrow',
     cat: 'ach',
     img: 'assets/personas/jak.webp',
+    video: 'assets/video/jak_loop.mp4',
     name_ru: 'Капитан Джек Соловей',
     name_en: 'Captain Jack Nightingale',
     desc_ru: 'Харизматичная экспертиза по выживанию в жизненных штормах за ромом и байками.',
