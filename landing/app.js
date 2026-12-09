@@ -207,6 +207,7 @@ const PERSONAS = [
     id: 'anubis',
     cat: 'ach',
     img: 'assets/personas/anubis.webp',
+    video: 'assets/video/anubis_loop.mp4',
     name_ru: 'Анубис',
     name_en: 'Anubis',
     desc_ru: 'Монументальный хранитель Весов Истины. Взвешивает сердце и выносит сакральный вердикт.',
