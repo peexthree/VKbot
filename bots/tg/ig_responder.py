@@ -1039,6 +1039,76 @@ async def send_daily_story_promo(force: bool = False, energy_override: Optional[
     return {"ok": True, "code": code, "energy": energy, "max_uses": max_uses, "story_id": story_published_id}
 
 
+TEASER_STORIES_QUEUE = [
+    {
+        "id": "teaser_ep11_anubis",
+        "publish_at_utc": "2026-12-10T06:00:00",  # 10.12 11:00 (+05:00) — за час до Анубиса
+        "image_url": "https://antitar.ru/assets/ig-stories/teasers/teaser_ep11_anubis.jpg",
+    },
+    {
+        "id": "teaser_ep03_dog",
+        "publish_at_utc": "2026-12-10T13:00:00",  # 10.12 18:00 (+05:00) — за час до Шута
+        "image_url": "https://antitar.ru/assets/ig-stories/teasers/teaser_ep03_dog.jpg",
+    },
+    {
+        "id": "teaser_ep04_hermit",
+        "publish_at_utc": "2026-12-11T13:00:00",  # 11.12 18:00 (+05:00) — за час до Отшельника
+        "image_url": "https://antitar.ru/assets/ig-stories/teasers/teaser_ep04_hermit.jpg",
+    },
+    {
+        "id": "teaser_ep05_cherevatov",
+        "publish_at_utc": "2026-12-12T06:00:00",  # 12.12 11:00 (+05:00) — за час до Череватова
+        "image_url": "https://antitar.ru/assets/ig-stories/teasers/teaser_ep05_cherevatov.jpg",
+    },
+]
+
+
+async def publish_next_scheduled_teaser() -> dict[str, Any]:
+    """Публикует отложенные тизер-сторис за час до выхода роликов из родного планера Instagram."""
+    token = os.getenv("IG_ACCESS_TOKEN", "").strip()
+    ig_user_id = os.getenv("IG_USER_ID", "").strip()
+    if not token or not ig_user_id:
+        return {"ok": False, "error": "IG_ACCESS_TOKEN/IG_USER_ID not set"}
+
+    now_utc = datetime.datetime.now(datetime.timezone.utc)
+    timeout = aiohttp.ClientTimeout(total=45)
+    async with aiohttp.ClientSession(timeout=timeout) as session:
+        for item in TEASER_STORIES_QUEUE:
+            pub_dt = datetime.datetime.fromisoformat(item["publish_at_utc"]).replace(tzinfo=datetime.timezone.utc)
+            if now_utc < pub_dt:
+                continue
+            lock_key = f"ig:teaser_pub:{item['id']}"
+            try:
+                if not await redis_client.set(lock_key, "1", ex=86400 * 30, nx=True):
+                    continue
+            except Exception:
+                continue
+            try:
+                async with session.post(
+                    f"{GRAPH_BASE}/{ig_user_id}/media",
+                    data={"image_url": item["image_url"], "media_type": "STORIES", "access_token": token},
+                ) as cr:
+                    cdata = await cr.json()
+                    if cr.status >= 400 or not cdata.get("id"):
+                        await redis_client.delete(lock_key)
+                        continue
+                    cid = cdata["id"]
+                await asyncio.sleep(4)
+                async with session.post(
+                    f"{GRAPH_BASE}/{ig_user_id}/media_publish",
+                    data={"creation_id": cid, "access_token": token},
+                ) as pr:
+                    pdata = await pr.json()
+                    if pr.status < 400 and pdata.get("id"):
+                        logger.info(f"IG scheduled teaser published: {item['id']} -> {pdata['id']}")
+                        return {"ok": True, "id": pdata["id"], "teaser": item["id"]}
+                    await redis_client.delete(lock_key)
+            except Exception as e:
+                await redis_client.delete(lock_key)
+                logger.warning(f"IG teaser publish error ({item['id']}): {e}")
+    return {"ok": False, "error": "no_due_teasers"}
+
+
 def register_ig_responder_job(scheduler: AsyncIOScheduler) -> Optional[object]:
     """Регистрирует 5-минутный крон автоответчика, утренние сторис (10:00 MSK), промокод дня, карусели и отложенные Reels."""
     scheduler.add_job(
@@ -1064,6 +1134,14 @@ def register_ig_responder_job(scheduler: AsyncIOScheduler) -> Optional[object]:
         publish_next_carousel_post,
         trigger=CronTrigger(hour=11, minute=0, timezone=datetime.timezone.utc),
         id="tg_ig_scheduled_carousel",
+        replace_existing=True,
+        max_instances=1,
+        coalesce=True,
+    )
+    scheduler.add_job(
+        publish_next_scheduled_teaser,
+        trigger=IntervalTrigger(minutes=15),
+        id="tg_ig_scheduled_teasers",
         replace_existing=True,
         max_instances=1,
         coalesce=True,
