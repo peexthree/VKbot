@@ -3292,9 +3292,23 @@ main > .section:nth-of-type(even) {
     flex: 0 0 84vw;
     max-width: 340px;
   }
-  .slide-media img:not(.zoom-hint),
-  .slide-media .slide-video {
+  .slide-media img:not(.zoom-hint) {
     height: 260px;
+  }
+  .slide-card--video {
+    min-height: 440px;
+  }
+  .slide-card--video .slide-video {
+    height: 100%;
+  }
+  .hero-card-media video {
+    height: 340px !important;
+  }
+  #ambientSoundLabel {
+    display: none;
+  }
+  #ambientSoundBtn {
+    padding: 7px 11px !important;
   }
   .ritual-panel {
     padding: 20px 16px;
