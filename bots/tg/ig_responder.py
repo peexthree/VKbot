@@ -772,7 +772,8 @@ async def send_daily_story_promo(force: bool = False) -> dict[str, Any]:
         except Exception:
             pass
 
-    energy = int(os.getenv("IG_DAILY_PROMO_ENERGY", "100") or 100)
+    env_energy = os.getenv("IG_DAILY_PROMO_ENERGY", "").strip()
+    energy = int(env_energy) if env_energy.isdigit() and int(env_energy) > 0 else random.randrange(50, 501, 10)
     max_uses = int(os.getenv("IG_DAILY_PROMO_USES", "10") or 10)
     code = generate_promo_code(f"DAY{today_str}")
     created = await create_hidden_promo(code, energy, max_uses)
