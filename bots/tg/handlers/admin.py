@@ -136,6 +136,7 @@ def _home_kb() -> InlineKeyboardMarkup:
             ],
             [
                 InlineKeyboardButton(text="⭐ Отзывы", callback_data="tg_adm:feedbacks"),
+                InlineKeyboardButton(text="☀️ Сторис-промо 100 ✨", callback_data="tg_adm:promo_story_now"),
             ],
             [InlineKeyboardButton(text="⬅️ В главное меню", callback_data="tg:menu")],
         ]
@@ -1535,4 +1536,39 @@ async def msg_admin_promo_create(message: Message) -> None:
             f"🔗 Быстрая ссылка:\n<code>https://t.me/ANTITAR_BOT?start=promo_{code}</code>"
         ),
         reply_markup=_back_home_kb(),
+    )
+
+
+@router.callback_query(F.data == "tg_adm:promo_story_now")
+async def cb_admin_promo_story_now(callback: CallbackQuery) -> None:
+    if not callback.from_user or not callback.message or not callback.bot:
+        return
+    if not _is_admin(callback.from_user.id):
+        await callback.answer("⛔ Нет доступа.", show_alert=True)
+        return
+    await callback.answer("⏳ Генерирую и публикую сторис...")
+    from bots.tg.ig_responder import send_daily_story_promo
+
+    res = await send_daily_story_promo(force=True, energy_override=100)
+    if res.get("ok"):
+        story_id = res.get("story_id") or ""
+        status_line = (
+            f"📸 Опубликовано в Instagram Stories (<code>{story_id}</code>)"
+            if story_id
+            else "⚠️ Промокод создан, но публикация в IG Stories не прошла (проверь логи Render)."
+        )
+        text = (
+            f"✅ <b>Тестовая сторис-промо готова!</b>\n\n"
+            f"🎟 Код: <code>{res['code']}</code>\n"
+            f"✨ Номинал: <b>{res['energy']} ✨</b> · Лимит: <b>{res['max_uses']}</b> (1 в руки)\n"
+            f"{status_line}"
+        )
+    else:
+        text = f"❌ Ошибка: {res.get('error', 'unknown')}"
+    await ghost_edit(
+        callback.bot,
+        callback.message.chat.id,
+        text,
+        reply_markup=_back_home_kb(),
+        message_id=callback.message.message_id,
     )

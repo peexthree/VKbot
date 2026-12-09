@@ -828,7 +828,7 @@ async def daily_promo_story_handler(request: Any) -> Any:
     return web.Response(body=data, content_type="image/jpeg")
 
 
-async def send_daily_story_promo(force: bool = False) -> dict[str, Any]:
+async def send_daily_story_promo(force: bool = False, energy_override: Optional[int] = None) -> dict[str, Any]:
     """В 10:00 МСК создаёт ежедневный промокод (50–500 ✨ на 10 человек, 1 в руки), рендерит сторис и публикует в Instagram."""
     from database.core import create_hidden_promo, generate_promo_code
 
@@ -842,7 +842,12 @@ async def send_daily_story_promo(force: bool = False) -> dict[str, Any]:
             pass
 
     env_energy = os.getenv("IG_DAILY_PROMO_ENERGY", "").strip()
-    energy = int(env_energy) if env_energy.isdigit() and int(env_energy) > 0 else random.randrange(50, 501, 10)
+    if energy_override and energy_override > 0:
+        energy = int(energy_override)
+    elif env_energy.isdigit() and int(env_energy) > 0:
+        energy = int(env_energy)
+    else:
+        energy = random.randrange(50, 501, 10)
     max_uses = int(os.getenv("IG_DAILY_PROMO_USES", "10") or 10)
     code = generate_promo_code(f"DAY{today_str}")
     created = await create_hidden_promo(code, energy, max_uses)
