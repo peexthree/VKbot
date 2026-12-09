@@ -3901,6 +3901,7 @@ main > .section:nth-of-type(even) {
 .slide-card--video .slide-body {
   position: relative;
   z-index: 2;
+  flex: 0 0 auto;
   margin-top: auto;
   padding-top: 72px;
   background: linear-gradient(
