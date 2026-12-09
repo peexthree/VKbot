@@ -245,14 +245,70 @@ def _pick_reply(post_caption: str, comment_text: str, persona_mode: str = "auto"
     return random.choice(_FLUFFY_REPLIES["default"])
 
 
+_QUIZ_RULES: list[dict[str, Any]] = [
+    {
+        "id": "ep11_death",
+        "caption_keywords": ("смерть", "xiii", "конь", "анубис"),
+        "correct": ("белый", "белая", "белом", "белого", "без косы", "роза", "флаг"),
+        "wrong": ("чёрный", "черный", "чёрная", "черная", "чёрном", "черном", "с косой", "коса"),
+        "reward": 100,
+        "correct_replies": [
+            "В яблочко! 🃏 Память не подвела — конь действительно белый. Отправил тебе личный промокод в Директ ✨",
+            "Точно в цель! 🔥 Редко кто помнит про белого коня и флаг без косы. Проверяй личку — там подарок 🎁",
+            "Браво! ✨ Эффект Манделы тебя не сломал. Загляни в Директ — выслал персональный код на энергию 🔮",
+            "Абсолютно верно! ⚖️ Анубис одобряет такую внимательность. Личный промокод уже ждёт в личке ✨",
+            "Да! Белый конь и никакого намёка на косу 🃏 Забирай свой персональный бонус в Директе 🔥",
+            "Красиво! 🌙 Ты из тех 10%, кто реально помнит XIII Аркан. Отправил тебе промокод в личные сообщения ✨",
+        ],
+        "wrong_replies": [
+            "Попался в эффект Манделы! 😈 На самом деле конь белый, а косы нет. Написал подробности и бонус в Директ ✨",
+            "Вот так мозг и подменяет реальность! 🌀 Конь-то белый! Загляни в личку — отправил разбор и подарок на старт 🔮",
+            "Почти, но нет 😉 Косы на карте нет вообще, а конь белый! Скинул в Директ приглашение в наш бот ✨",
+            "Классическая ловушка памяти! 🃏 90% отвечают так же. Проверь личку — оставил тебе приветственный бонус 🌙",
+            "А вот и нет — эффект Манделы сработал! 😈 Загляни в Директ, там ждёт твой портал в АНТИ-ТАР ✨",
+            "Хе-хе, почти все так думают! 🔮 Но конь белый. Отправил тебе в личку, как забрать 50 ✨ на старте бесплатно!",
+        ],
+        "dm_correct": (
+            "🏆 Верный ответ! Память тебя не подвела — на XIII Аркане «Смерть» конь действительно белый, а в руках флаг с белой розой.\n\n"
+            "🎁 Твой личный промокод на {reward} ✨ энергии (1 активация, только для тебя):\n"
+            "👉 {code}\n\n"
+            "Активируй прямо сейчас в боте АНТИ-ТАР:\n"
+            "• Telegram: https://t.me/ANTITAR_BOT?start=promo_{code}\n"
+            "• VK: https://vk.ru/im/convo/-219181948\n"
+            "• Сайт: https://antitar.ru"
+        ),
+        "dm_wrong": (
+            "😈 Эффект Манделы сработал! На классической карте XIII «Смерть» конь на самом деле белый, а косы нет — только флаг с белой розой.\n\n"
+            "✨ Но без подарка не оставим: забирай 50 ✨ энергии на старте и бесплатную Карту Дня в АНТИ-ТАР:\n"
+            "• Telegram: https://t.me/ANTITAR_BOT\n"
+            "• VK: https://vk.ru/im/convo/-219181948\n"
+            "• Сайт: https://antitar.ru"
+        ),
+    },
+]
+
+
+def _evaluate_quiz_comment(caption: str, comment_text: str) -> tuple[Optional[str], Optional[dict[str, Any]]]:
+    cap = (caption or "").lower()
+    txt = (comment_text or "").lower()
+    for rule in _QUIZ_RULES:
+        if any(k in cap for k in rule["caption_keywords"]):
+            if any(k in txt for k in rule["correct"]):
+                return "correct", rule
+            if any(k in txt for k in rule["wrong"]):
+                return "wrong", rule
+    return None, None
+
+
 async def _send_private_dm(
     session: aiohttp.ClientSession,
     ig_user_id: str,
     token: str,
     comment_id: str,
+    text: str = _DM_TEXT,
 ) -> bool:
     url = f"{GRAPH_BASE}/{ig_user_id}/messages"
-    payload = {"recipient": {"comment_id": comment_id}, "message": {"text": _DM_TEXT}}
+    payload = {"recipient": {"comment_id": comment_id}, "message": {"text": text}}
     try:
         async with session.post(url, params={"access_token": token}, json=payload) as resp:
             if resp.status < 400:
@@ -368,7 +424,14 @@ async def poll_instagram_comments(force: bool = False) -> int:
                         logger.debug(f"IG responder redis error: {e}")
                         continue
 
-                    reply_text = _pick_reply(m.get("caption") or "", text, cfg["persona"])
+                    quiz_status, quiz_rule = _evaluate_quiz_comment(m.get("caption") or "", text)
+                    if quiz_status == "correct" and quiz_rule:
+                        reply_text = random.choice(quiz_rule["correct_replies"])
+                    elif quiz_status == "wrong" and quiz_rule:
+                        reply_text = random.choice(quiz_rule["wrong_replies"])
+                    else:
+                        reply_text = _pick_reply(m.get("caption") or "", text, cfg["persona"])
+
                     async with session.post(
                         f"{GRAPH_BASE}/{cid}/replies",
                         data={"message": reply_text, "access_token": token},
@@ -379,8 +442,23 @@ async def poll_instagram_comments(force: bool = False) -> int:
                                 await redis_client.incr("ig:stats:replies")
                             except Exception:
                                 pass
-                            if cfg["dm_enabled"] and any(t in text.lower() for t in TRIGGER_WORDS):
-                                if await _send_private_dm(session, ig_user_id, token, cid):
+                            if cfg["dm_enabled"]:
+                                dm_payload: Optional[str] = None
+                                if quiz_status == "correct" and quiz_rule:
+                                    from database.core import create_hidden_promo, generate_promo_code
+
+                                    reward = int(quiz_rule.get("reward", 100))
+                                    pcode = generate_promo_code("WIN")
+                                    if await create_hidden_promo(pcode, reward, max_uses=1):
+                                        dm_payload = quiz_rule["dm_correct"].format(reward=reward, code=pcode)
+                                    else:
+                                        dm_payload = _DM_TEXT
+                                elif quiz_status == "wrong" and quiz_rule:
+                                    dm_payload = quiz_rule["dm_wrong"]
+                                elif any(t in text.lower() for t in TRIGGER_WORDS):
+                                    dm_payload = _DM_TEXT
+
+                                if dm_payload and await _send_private_dm(session, ig_user_id, token, cid, text=dm_payload):
                                     try:
                                         await redis_client.incr("ig:stats:dms")
                                     except Exception:
