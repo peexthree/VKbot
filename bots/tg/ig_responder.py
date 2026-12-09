@@ -52,6 +52,26 @@ CAROUSEL_QUEUE = [
     },
 ]
 
+REELS_QUEUE = [
+    {
+        "id": "ep06_larisa_pick3",
+        "publish_at_utc": "2026-12-13T08:00:00",  # Воскресенье 13:00 (+05:00) / 11:00 МСК
+        "title": "Эпизод 06: Выбери карту 1, 2 или 3 (Лариса)",
+        "video_url": "https://antitar.ru/assets/ig-reels/ep06_larisa_pick3.mp4",
+        "caption": (
+            "ЧТО ЧЕЛОВЕК О ТЕБЕ ДУМАЕТ ПРЯМО СЕЙЧАС? 🔮\n\n"
+            "Загадай человека и выбери одну из трёх карт в ролике: 1, 2 или 3!\n"
+            "Лариса разбирает расклад без розовых очков:\n\n"
+            "01. Луна - сам запутался в страхах, боится показаться слабым, но постоянно следит за тобой.\n"
+            "02. Колесница - уже созрел к действию и скоро сам проявится или напишет первым!\n"
+            "03. Отшельник - сними розовые очки: он закрылся в тишине, вложи энергию в себя.\n\n"
+            "Какую цифру выбрал ты - 1, 2 или 3? Пиши в комментах 👇\n"
+            "А полный личный разбор ждёт в боте по ссылке в шапке профиля ✨\n\n"
+            "#таро #выберикарту #раскладтаро #тароонлайн #отношения #эзотерика #гадание #антитар"
+        ),
+    },
+]
+
 TRIGGER_WORDS = (
     "сумк", "котом", "узел", "рога", "ладон",
     "разбор", "бот", "хочу", "ссылк", "таро", "аркан", "плюс", "+",
@@ -464,8 +484,80 @@ async def publish_next_carousel_post(force: bool = False) -> dict[str, Any]:
             return {"ok": False, "error": str(e)}
 
 
+async def publish_next_scheduled_reel(force: bool = False) -> dict[str, Any]:
+    """Публикует отложенный Reels из REELS_QUEUE в заданное время UTC."""
+    token = os.getenv("IG_ACCESS_TOKEN", "").strip()
+    ig_user_id = os.getenv("IG_USER_ID", "").strip()
+    if not token or not ig_user_id:
+        return {"ok": False, "error": "Нет IG_ACCESS_TOKEN / IG_USER_ID"}
+
+    now_utc = datetime.datetime.now(datetime.timezone.utc).replace(tzinfo=None)
+    for item in REELS_QUEUE:
+        target_dt = datetime.datetime.fromisoformat(item["publish_at_utc"])
+        if not force and now_utc < target_dt:
+            continue
+
+        lock_key = f"ig:reels:published:{item['id']}"
+        try:
+            if not await redis_client.set(lock_key, "1", ex=86400 * 60, nx=True):
+                continue
+        except Exception:
+            if not force:
+                continue
+
+        timeout = aiohttp.ClientTimeout(total=120)
+        async with aiohttp.ClientSession(timeout=timeout) as session:
+            try:
+                async with session.post(
+                    f"{GRAPH_BASE}/{ig_user_id}/media",
+                    data={
+                        "media_type": "REELS",
+                        "video_url": item["video_url"],
+                        "caption": item["caption"],
+                        "share_to_feed": "true",
+                        "access_token": token,
+                    },
+                ) as r:
+                    cbody = await r.json()
+                    if r.status >= 400 or "id" not in cbody:
+                        await redis_client.delete(lock_key)
+                        return {"ok": False, "error": f"Reel container failed: {cbody}"}
+                    cid = cbody["id"]
+
+                for _ in range(36):
+                    async with session.get(
+                        f"{GRAPH_BASE}/{cid}",
+                        params={"fields": "status_code,status", "access_token": token},
+                    ) as sr:
+                        sdata = await sr.json()
+                        code = sdata.get("status_code")
+                        if code == "FINISHED":
+                            break
+                        if code in ("ERROR", "EXPIRED"):
+                            await redis_client.delete(lock_key)
+                            return {"ok": False, "error": f"Reel processing failed: {sdata}"}
+                    await asyncio.sleep(5)
+
+                async with session.post(
+                    f"{GRAPH_BASE}/{ig_user_id}/media_publish",
+                    data={"creation_id": cid, "access_token": token},
+                ) as pr:
+                    pdata = await pr.json()
+                    if pr.status >= 400 or "id" not in pdata:
+                        await redis_client.delete(lock_key)
+                        return {"ok": False, "error": f"Reel publish failed: {pdata}"}
+
+                logger.info(f"IG scheduled Reel published: {item['title']} -> {pdata['id']}")
+                return {"ok": True, "id": pdata["id"], "title": item["title"]}
+            except Exception as e:
+                await redis_client.delete(lock_key)
+                logger.warning(f"IG Reel publish error: {e}")
+                return {"ok": False, "error": str(e)}
+    return {"ok": False, "error": "Нет готовых к публикации Reels"}
+
+
 def register_ig_responder_job(scheduler: AsyncIOScheduler) -> Optional[object]:
-    """Регистрирует 5-минутный крон автоответчика, утренние сторис (10:00 MSK) и отложенные карусели (14:00 MSK)."""
+    """Регистрирует 5-минутный крон автоответчика, утренние сторис (10:00 MSK), карусели и отложенные Reels."""
     if not os.getenv("IG_ACCESS_TOKEN") or not os.getenv("IG_USER_ID"):
         logger.info("IG responder skipped: IG_ACCESS_TOKEN or IG_USER_ID not set")
         return None
@@ -481,6 +573,14 @@ def register_ig_responder_job(scheduler: AsyncIOScheduler) -> Optional[object]:
         publish_next_carousel_post,
         trigger=CronTrigger(hour=11, minute=0, timezone=datetime.timezone.utc),
         id="tg_ig_scheduled_carousel",
+        replace_existing=True,
+        max_instances=1,
+        coalesce=True,
+    )
+    scheduler.add_job(
+        publish_next_scheduled_reel,
+        trigger=IntervalTrigger(minutes=15),
+        id="tg_ig_scheduled_reels",
         replace_existing=True,
         max_instances=1,
         coalesce=True,
