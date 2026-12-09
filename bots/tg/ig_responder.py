@@ -29,6 +29,29 @@ STORY_PACK = [
 ]
 STORY_CDN_BASE = "https://antitar.ru/assets/ig-stories/pack2"
 
+CAROUSEL_QUEUE = [
+    {
+        "id": "carousel_01_pick3",
+        "publish_after": "2026-12-10",
+        "title": "Карусель: Выбери карту (1, 2 или 3)",
+        "slides": [
+            "https://antitar.ru/assets/ig-carousel/pack1/slide_01.jpg",
+            "https://antitar.ru/assets/ig-carousel/pack1/slide_02.jpg",
+            "https://antitar.ru/assets/ig-carousel/pack1/slide_03.jpg",
+            "https://antitar.ru/assets/ig-carousel/pack1/slide_04.jpg",
+            "https://antitar.ru/assets/ig-carousel/pack1/slide_05.jpg",
+        ],
+        "caption": (
+            "ВЫБЕРИ СВОЮ КАРТУ (1, 2 или 3) И СВАЙПАЙ ВЛЕВО 🔮\n\n"
+            "Закрой глаза на пару секунд, подумай о главном вопросе и выбери число интуитивно.\n"
+            "Листай карусель, чтобы увидеть расшифровку своего Аркана ✨\n\n"
+            "Напиши в комментариях цифру, которая выпала тебе - 1, 2 или 3 👇\n"
+            "А подробный личный разбор и 50 энергии на старт ждут в боте по ссылке в шапке профиля 😈\n\n"
+            "#таро #картадня #выберикарту #тароонлайн #гадание #эзотерика #арканы #антитар"
+        ),
+    },
+]
+
 TRIGGER_WORDS = (
     "сумк", "котом", "узел", "рога", "ладон",
     "разбор", "бот", "хочу", "ссылк", "таро", "аркан", "плюс", "+",
@@ -97,11 +120,13 @@ async def get_ig_settings() -> dict[str, Any]:
         dms_raw = await redis_client.get("ig:stats:dms")
         story_idx_raw = await redis_client.get("ig:stories:idx")
         stories_auto_raw = await redis_client.get("ig:cfg:stories_auto")
+        post_idx_raw = await redis_client.get("ig:posts:idx")
         return {
             "enabled": _decode_redis(enabled_raw, "1") != "0",
             "dm_enabled": _decode_redis(dm_raw, "1") != "0",
             "stories_auto": _decode_redis(stories_auto_raw, "1") != "0",
             "story_idx": int(_decode_redis(story_idx_raw, "0") or 0),
+            "post_idx": int(_decode_redis(post_idx_raw, "0") or 0),
             "persona": _decode_redis(persona_raw, "auto") if _decode_redis(persona_raw, "auto") in PERSONA_MODES else "auto",
             "replies_total": int(_decode_redis(replies_raw, "0") or 0),
             "dms_total": int(_decode_redis(dms_raw, "0") or 0),
@@ -110,7 +135,7 @@ async def get_ig_settings() -> dict[str, Any]:
         logger.debug(f"IG settings redis read error: {e}")
         return {
             "enabled": True, "dm_enabled": True, "stories_auto": True,
-            "story_idx": 0, "persona": "auto", "replies_total": 0, "dms_total": 0,
+            "story_idx": 0, "post_idx": 0, "persona": "auto", "replies_total": 0, "dms_total": 0,
         }
 
 
@@ -361,8 +386,86 @@ async def publish_next_scheduled_story(force: bool = False) -> dict[str, Any]:
             return {"ok": False, "error": str(e)}
 
 
+async def publish_next_carousel_post(force: bool = False) -> dict[str, Any]:
+    """Публикует отложенную карусель в ленту Instagram (не раньше publish_after)."""
+    token = os.getenv("IG_ACCESS_TOKEN", "").strip()
+    ig_user_id = os.getenv("IG_USER_ID", "").strip()
+    if not token or not ig_user_id:
+        return {"ok": False, "error": "Нет IG_ACCESS_TOKEN / IG_USER_ID"}
+
+    cfg = await get_ig_settings()
+    idx = cfg["post_idx"]
+    if idx >= len(CAROUSEL_QUEUE):
+        return {"ok": False, "error": "Очередь каруселей уже опубликована"}
+
+    item = CAROUSEL_QUEUE[idx]
+    today_str = datetime.datetime.now(datetime.timezone.utc).date().isoformat()
+    if not force and today_str < item["publish_after"]:
+        return {"ok": False, "error": f"Запланировано на {item['publish_after']}"}
+
+    lock_key = f"ig:posts:published:{item['id']}"
+    if not force:
+        try:
+            if not await redis_client.set(lock_key, "1", ex=86400 * 30, nx=True):
+                return {"ok": False, "error": "Эта карусель уже опубликована"}
+        except Exception:
+            pass
+
+    timeout = aiohttp.ClientTimeout(total=60)
+    async with aiohttp.ClientSession(timeout=timeout) as session:
+        try:
+            child_ids = []
+            for slide_url in item["slides"]:
+                async with session.post(
+                    f"{GRAPH_BASE}/{ig_user_id}/media",
+                    data={"image_url": slide_url, "is_carousel_item": "true", "access_token": token},
+                ) as r:
+                    body = await r.json()
+                    if r.status >= 400 or "id" not in body:
+                        return {"ok": False, "error": f"Slide failed: {body}"}
+                    child_ids.append(body["id"])
+
+            async with session.post(
+                f"{GRAPH_BASE}/{ig_user_id}/media",
+                data={
+                    "media_type": "CAROUSEL",
+                    "children": ",".join(child_ids),
+                    "caption": item["caption"],
+                    "access_token": token,
+                },
+            ) as cr:
+                cbody = await cr.json()
+                if cr.status >= 400 or "id" not in cbody:
+                    return {"ok": False, "error": f"Carousel container failed: {cbody}"}
+                cid = cbody["id"]
+
+            for _ in range(15):
+                async with session.get(
+                    f"{GRAPH_BASE}/{cid}",
+                    params={"fields": "status_code", "access_token": token},
+                ) as sr:
+                    if (await sr.json()).get("status_code") == "FINISHED":
+                        break
+                await asyncio.sleep(2)
+
+            async with session.post(
+                f"{GRAPH_BASE}/{ig_user_id}/media_publish",
+                data={"creation_id": cid, "access_token": token},
+            ) as pr:
+                pdata = await pr.json()
+                if pr.status >= 400 or "id" not in pdata:
+                    return {"ok": False, "error": f"Carousel publish failed: {pdata}"}
+
+            await redis_client.set("ig:posts:idx", str(idx + 1))
+            logger.info(f"IG scheduled carousel published: {item['title']} -> {pdata['id']}")
+            return {"ok": True, "id": pdata["id"], "title": item["title"]}
+        except Exception as e:
+            logger.warning(f"IG carousel publish error: {e}")
+            return {"ok": False, "error": str(e)}
+
+
 def register_ig_responder_job(scheduler: AsyncIOScheduler) -> Optional[object]:
-    """Регистрирует 5-минутный крон автоответчика и ежедневный утренний крон сторис (10:00 MSK / 07:00 UTC)."""
+    """Регистрирует 5-минутный крон автоответчика, утренние сторис (10:00 MSK) и отложенные карусели (14:00 MSK)."""
     if not os.getenv("IG_ACCESS_TOKEN") or not os.getenv("IG_USER_ID"):
         logger.info("IG responder skipped: IG_ACCESS_TOKEN or IG_USER_ID not set")
         return None
@@ -370,6 +473,14 @@ def register_ig_responder_job(scheduler: AsyncIOScheduler) -> Optional[object]:
         publish_next_scheduled_story,
         trigger=CronTrigger(hour=7, minute=0, timezone=datetime.timezone.utc),
         id="tg_ig_daily_story",
+        replace_existing=True,
+        max_instances=1,
+        coalesce=True,
+    )
+    scheduler.add_job(
+        publish_next_carousel_post,
+        trigger=CronTrigger(hour=11, minute=0, timezone=datetime.timezone.utc),
+        id="tg_ig_scheduled_carousel",
         replace_existing=True,
         max_instances=1,
         coalesce=True,

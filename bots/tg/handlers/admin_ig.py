@@ -7,11 +7,13 @@ from aiogram import F, Router
 from aiogram.types import CallbackQuery, InlineKeyboardButton, InlineKeyboardMarkup
 
 from bots.tg.ig_responder import (
+    CAROUSEL_QUEUE,
     PERSONA_MODES,
     STORY_PACK,
     fetch_ig_dashboard,
     get_ig_settings,
     poll_instagram_comments,
+    publish_next_carousel_post,
     publish_next_scheduled_story,
     set_ig_setting,
 )
@@ -50,10 +52,13 @@ def _ig_kb(cfg: dict) -> InlineKeyboardMarkup:
             ],
             [
                 InlineKeyboardButton(text="📤 Выложить сторис", callback_data="tg_adm:ig_post_story"),
-                InlineKeyboardButton(text="⚡ Проверить комменты", callback_data="tg_adm:ig_run_now"),
+                InlineKeyboardButton(text="🖼 Выложить карусель", callback_data="tg_adm:ig_post_carousel"),
             ],
             [
+                InlineKeyboardButton(text="⚡ Проверить комменты", callback_data="tg_adm:ig_run_now"),
                 InlineKeyboardButton(text="🔄 Обновить", callback_data="tg_adm:ig"),
+            ],
+            [
                 InlineKeyboardButton(text="⬅️ В админ-панель", callback_data="tg_adm:home"),
             ],
         ]
@@ -94,12 +99,15 @@ async def _render_ig_dashboard(call: CallbackQuery) -> None:
 
     idx = cfg["story_idx"]
     next_story = STORY_PACK[idx][1] if idx < len(STORY_PACK) else "Очередь завершена"
+    pidx = cfg["post_idx"]
+    next_post = f"{CAROUSEL_QUEUE[pidx]['title']} ({CAROUSEL_QUEUE[pidx]['publish_after']} 14:00 МСК)" if pidx < len(CAROUSEL_QUEUE) else "Очередь завершена"
     lines.append(
         f"\n⚙️ <b>Настройки (без расхода Gemini):</b>\n"
         f"• Автоответчик (раз в 5 мин): <b>{'ВКЛ' if cfg['enabled'] else 'ВЫКЛ'}</b>\n"
         f"• Авто-Директ по триггерам: <b>{'ВКЛ' if cfg['dm_enabled'] else 'ВЫКЛ'}</b>\n"
         f"• Авто-сторис (10:00 МСК): <b>{'ВКЛ' if cfg['stories_auto'] else 'ВЫКЛ'}</b>\n"
         f"• Очередь сторис: <b>{idx}/{len(STORY_PACK)}</b> (след.: <i>{html.escape(next_story)}</i>)\n"
+        f"• Отложенный пост: <b>{pidx}/{len(CAROUSEL_QUEUE)}</b> (<i>{html.escape(next_post)}</i>)\n"
         f"• Персонаж ответов: <b>{_PERSONA_LABELS.get(cfg['persona'], cfg['persona'])}</b>"
     )
 
@@ -188,6 +196,19 @@ async def cb_ig_post_story(call: CallbackQuery) -> None:
     res = await publish_next_scheduled_story(force=True)
     if res.get("ok"):
         await call.answer(f"Опубликовано [{res['index']}/{res['total']}]: {res['title']}", show_alert=True)
+    else:
+        await call.answer(f"Не вышло: {res.get('error', 'ошибка')[:120]}", show_alert=True)
+    await _render_ig_dashboard(call)
+
+
+@router.callback_query(F.data == "tg_adm:ig_post_carousel")
+async def cb_ig_post_carousel(call: CallbackQuery) -> None:
+    if not call.from_user or not _is_admin(call.from_user.id):
+        await call.answer("Нет доступа.", show_alert=True)
+        return
+    res = await publish_next_carousel_post(force=True)
+    if res.get("ok"):
+        await call.answer(f"Карусель опубликована: {res['title']}", show_alert=True)
     else:
         await call.answer(f"Не вышло: {res.get('error', 'ошибка')[:120]}", show_alert=True)
     await _render_ig_dashboard(call)
