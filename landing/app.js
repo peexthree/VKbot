@@ -641,12 +641,12 @@ const I18N = {
     cta_tg_bot: 'Попробовать в Telegram',
     cta_final_vk: 'Забрать 50 ✨ в VK',
     cta_final_tg: 'Забрать 50 ✨ в Telegram',
-    trust_1_t: 'Старт за 0&nbsp;₽<br><span class="trust-accent">+50&nbsp;искр</span>',
-    trust_1_d: '3&nbsp;наставника бесплатно, без привязки карты',
-    trust_2_t: 'Без <br>автосписаний',
-    trust_2_d: 'Никаких подписок — оплата после ответа',
-    trust_3_t: '78&nbsp;Арканов <br>и&nbsp;20&nbsp;ИИ',
-    trust_3_d: 'Единый профиль и баланс для VK и&nbsp;Telegram',
+    trust_1_t: 'Старт за 0&nbsp;₽',
+    trust_1_d: '+50 искр бонусов на старте, 3 наставника бесплатно, без привязки карты',
+    trust_2_t: 'Без автосписаний',
+    trust_2_d: 'Никаких подписок — оплата после ответа, всё прозрачно',
+    trust_3_t: 'Единый профиль VK и TG',
+    trust_3_d: '78 карт ТАРО, 20 Персонажей, 20+ услуг и разборов',
     hero_tab_tarot: 'Таро 78',
     hero_tab_persona: 'Наставник',
     hero_tab_photo: 'По фото',
@@ -799,12 +799,12 @@ const I18N = {
     cta_tg_bot: 'Try in Telegram',
     cta_final_vk: 'Claim 50 ✨ in VK',
     cta_final_tg: 'Claim 50 ✨ in Telegram',
-    trust_1_t: '0&nbsp;₽ Start<br><span class="trust-accent">+50&nbsp;✨</span>',
-    trust_1_d: '3&nbsp;free mentors, no card required',
-    trust_2_t: 'No auto-<br>charges',
-    trust_2_d: 'No hidden plans — pay only after reply',
-    trust_3_t: '78&nbsp;Arcana <br>&amp;&nbsp;20&nbsp;AI',
-    trust_3_d: 'Single profile & balance for VK and&nbsp;Telegram',
+    trust_1_t: '0&nbsp;₽ Start',
+    trust_1_d: '+50 bonus sparks on start, 3 mentors free, no card required',
+    trust_2_t: 'No auto-charges',
+    trust_2_d: 'No subscriptions — pay only after the answer, fully transparent',
+    trust_3_t: 'Unified VK &amp; TG Profile',
+    trust_3_d: '78 Tarot cards, 20 AI Mentors, 20+ tools and readings',
     hero_stage_label: 'Tarot · 78 Arcana',
     hero_online: 'Online',
     sim_msg_counter: 'Messages in chat: 1',
@@ -2149,6 +2149,59 @@ function initPdfPreview() {
     });
   }
 }
+
+// Hero Trust Mini-Pills Popover
+(function initHeroTrustPills() {
+  const wrap = document.getElementById('heroTrustPills');
+  const popover = document.getElementById('heroTrustPopover');
+  if (!wrap || !popover) return;
+
+  const detailsRu = {
+    trust_1_d: '+50 искр бонусов на старте, 3 наставника бесплатно, без привязки карты',
+    trust_2_d: 'Никаких подписок — оплата после ответа, всё прозрачно',
+    trust_3_d: '78 карт ТАРО, 20 Персонажей, 20+ услуг и разборов',
+  };
+  const detailsEn = {
+    trust_1_d: '+50 bonus sparks on start, 3 mentors free, no card required',
+    trust_2_d: 'No subscriptions — pay only after the answer, fully transparent',
+    trust_3_d: '78 Tarot cards, 20 AI Mentors, 20+ tools and readings',
+  };
+
+  let activeBtn = null;
+
+  wrap.addEventListener('click', (e) => {
+    const btn = e.target.closest('.trust-pill-btn');
+    if (!btn) return;
+    if (activeBtn === btn) {
+      btn.classList.remove('is-active');
+      btn.setAttribute('aria-expanded', 'false');
+      popover.hidden = true;
+      activeBtn = null;
+      return;
+    }
+    wrap.querySelectorAll('.trust-pill-btn').forEach((b) => {
+      b.classList.remove('is-active');
+      b.setAttribute('aria-expanded', 'false');
+    });
+    btn.classList.add('is-active');
+    btn.setAttribute('aria-expanded', 'true');
+    const key = btn.dataset.trustDetail;
+    const dict = currentLang === 'ru' ? detailsRu : detailsEn;
+    popover.textContent = dict[key] || '';
+    popover.hidden = false;
+    activeBtn = btn;
+  });
+
+  document.addEventListener('click', (e) => {
+    if (!activeBtn) return;
+    if (!wrap.contains(e.target) && !popover.contains(e.target)) {
+      activeBtn.classList.remove('is-active');
+      activeBtn.setAttribute('aria-expanded', 'false');
+      popover.hidden = true;
+      activeBtn = null;
+    }
+  });
+})();
 
 // Ambient Sound Toggle (Lyria Soundtrack, externalized for strict CSP)
 (function initAmbientSound() {

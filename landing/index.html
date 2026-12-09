@@ -27,7 +27,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="styles.css?v=20261209-11" />
+  <link rel="stylesheet" href="styles.css?v=20261209-12" />
 
   <script type="application/ld+json">
   {
@@ -135,19 +135,6 @@
           <button type="button" class="lang-btn active" data-lang="ru">RU</button>
           <button type="button" class="lang-btn" data-lang="en">EN</button>
         </div>
-        <div class="portal-cta portal-cta--sm" role="group" aria-label="Открыть АНТИ-ТАР">
-          <div class="portal-cta__inner">
-            <a href="https://vk.ru/im/convo/-219181948" target="_blank" rel="noopener" class="portal-cta__half portal-cta__half--vk">
-              <img src="assets/icons/vk-portal.svg" alt="" aria-hidden="true" width="20" height="20" class="portal-cta__icon" />
-              <span data-i18n="btn_start_vk">VK</span>
-            </a>
-            <span class="portal-cta__sep" aria-hidden="true"><span class="portal-cta__star">✦</span></span>
-            <a href="https://t.me/ANTITAR_BOT" target="_blank" rel="noopener" class="portal-cta__half portal-cta__half--tg">
-              <img src="assets/icons/tg-portal.svg" alt="" aria-hidden="true" width="20" height="20" class="portal-cta__icon" />
-              <span data-i18n="btn_start_tg">Telegram</span>
-            </a>
-          </div>
-        </div>
         <button type="button" id="mobileMenuBtn" class="mobile-menu-btn" aria-label="Открыть меню" aria-expanded="false" aria-controls="mobileNav">☰</button>
       </div>
     </div>
@@ -218,35 +205,27 @@
             </div>
           </div>
 
-          <div class="hero-trust-bar">
-            <div class="trust-item">
-              <div class="trust-icon-box trust-icon-gold" aria-hidden="true">
-                <img src="assets/icons/sparkles-energy.svg" alt="" width="22" height="22" />
-              </div>
-              <div class="trust-copy">
-                <strong data-i18n="trust_1_t">Старт за 0&nbsp;₽<br><span class="trust-accent">+50&nbsp;✨</span></strong>
-                <span class="trust-desc" data-i18n="trust_1_d">3&nbsp;наставника бесплатно, без привязки карты</span>
-              </div>
-            </div>
-            <div class="trust-item">
-              <div class="trust-icon-box trust-icon-violet" aria-hidden="true">
-                <img src="assets/icons/shield-antifraud.svg" alt="" width="22" height="22" />
-              </div>
-              <div class="trust-copy">
-                <strong data-i18n="trust_2_t">Без <br>автосписаний</strong>
-                <span class="trust-desc" data-i18n="trust_2_d">Никаких подписок — оплата после ответа</span>
-              </div>
-            </div>
-            <div class="trust-item">
-              <div class="trust-icon-box trust-icon-gold" aria-hidden="true">
-                <img src="assets/icons/tarot-deck.svg" alt="" width="22" height="22" />
-              </div>
-              <div class="trust-copy">
-                <strong data-i18n="trust_3_t">78&nbsp;Арканов <br>и&nbsp;20&nbsp;ИИ</strong>
-                <span class="trust-desc" data-i18n="trust_3_d">Единый профиль и баланс для VK и&nbsp;Telegram</span>
-              </div>
-            </div>
+          <div class="hero-trust-pills" id="heroTrustPills">
+            <button type="button" class="trust-pill-btn" data-trust-detail="trust_1_d" aria-expanded="false">
+              <span class="trust-pill-icon trust-icon-gold" aria-hidden="true">
+                <img src="assets/icons/sparkles-energy.svg" alt="" width="20" height="20" />
+              </span>
+              <span class="trust-pill-label" data-i18n="trust_1_t">Старт за 0&nbsp;₽</span>
+            </button>
+            <button type="button" class="trust-pill-btn" data-trust-detail="trust_2_d" aria-expanded="false">
+              <span class="trust-pill-icon trust-icon-violet" aria-hidden="true">
+                <img src="assets/icons/shield-antifraud.svg" alt="" width="20" height="20" />
+              </span>
+              <span class="trust-pill-label" data-i18n="trust_2_t">Без автосписаний</span>
+            </button>
+            <button type="button" class="trust-pill-btn" data-trust-detail="trust_3_d" aria-expanded="false">
+              <span class="trust-pill-icon trust-icon-gold" aria-hidden="true">
+                <img src="assets/icons/tarot-deck.svg" alt="" width="20" height="20" />
+              </span>
+              <span class="trust-pill-label" data-i18n="trust_3_t">Единый профиль VK и TG</span>
+            </button>
           </div>
+          <div class="hero-trust-popover" id="heroTrustPopover" hidden aria-live="polite"></div>
         </div>
       </div>
     </section>
@@ -954,6 +933,6 @@
   <script src="vendor/gsap.min.js" defer></script>
   <script src="vendor/ScrollTrigger.min.js" defer></script>
   <script src="tarot_deck.js?v=20261208-1" defer></script>
-  <script src="app.js?v=20261209-9" defer></script>
+  <script src="app.js?v=20261209-12" defer></script>
 </body>
 </html>
