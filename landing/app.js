@@ -2083,13 +2083,13 @@ if (heroCanvas && !window.matchMedia('(prefers-reduced-motion: reduce)').matches
 }
 
 function initPdfPreview() {
+  const boxEl = document.getElementById('pdfPreviewBox');
   const mainImg = document.getElementById('pdfPreviewMain');
   const counterEl = document.getElementById('pdfPreviewCounter');
-  const thumbsWrap = document.getElementById('pdfPreviewThumbs');
   const prevBtn = document.getElementById('pdfPrevBtn');
   const nextBtn = document.getElementById('pdfNextBtn');
   const watchBtn = document.getElementById('pdfWatchVideoBtn');
-  if (!mainImg || !thumbsWrap) return;
+  if (!mainImg) return;
 
   const pages = [
     { src: 'assets/ui/pdf-sample-1.jpg', alt_ru: 'Пример PDF-отчёта «Наше Будущее» — страница 1 из 5 (Обложка)', alt_en: 'Sample PDF Report «Our Future» — page 1 of 5 (Cover)' },
@@ -2100,7 +2100,7 @@ function initPdfPreview() {
   ];
 
   let currentPage = 0;
-  const thumbBtns = Array.from(thumbsWrap.querySelectorAll('[data-pdf-page]'));
+  let autoTimer = null;
 
   const setPage = (idx) => {
     currentPage = (idx + pages.length) % pages.length;
@@ -2110,22 +2110,27 @@ function initPdfPreview() {
     if (counterEl) {
       counterEl.textContent = `${currentPage + 1} / ${pages.length}`;
     }
-    thumbBtns.forEach((btn, i) => {
-      const active = i === currentPage;
-      btn.classList.toggle('is-active', active);
-      btn.setAttribute('aria-selected', String(active));
-    });
   };
 
-  thumbBtns.forEach((btn) => {
-    btn.addEventListener('click', () => {
-      const idx = Number(btn.dataset.pdfPage || 0);
-      setPage(idx);
-    });
-  });
+  const stopAuto = () => {
+    if (autoTimer) {
+      window.clearInterval(autoTimer);
+      autoTimer = null;
+    }
+  };
 
-  if (prevBtn) prevBtn.addEventListener('click', () => setPage(currentPage - 1));
-  if (nextBtn) nextBtn.addEventListener('click', () => setPage(currentPage + 1));
+  const startAuto = () => {
+    stopAuto();
+    autoTimer = window.setInterval(() => setPage(currentPage + 1), 3500);
+  };
+
+  if (prevBtn) prevBtn.addEventListener('click', () => { setPage(currentPage - 1); startAuto(); });
+  if (nextBtn) nextBtn.addEventListener('click', () => { setPage(currentPage + 1); startAuto(); });
+  if (boxEl) {
+    boxEl.addEventListener('mouseenter', stopAuto);
+    boxEl.addEventListener('mouseleave', startAuto);
+  }
+  startAuto();
 
   if (watchBtn) {
     watchBtn.addEventListener('click', () => {
