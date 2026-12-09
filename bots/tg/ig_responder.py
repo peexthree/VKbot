@@ -57,6 +57,7 @@ REELS_QUEUE = [
         "id": "ep06_larisa_pick3",
         "publish_at_utc": "2026-12-13T08:00:00",  # Воскресенье 13:00 (+05:00) / 11:00 МСК
         "title": "Эпизод 06: Выбери карту 1, 2 или 3 (Лариса)",
+        "teaser_story_url": "https://antitar.ru/assets/ig-stories/teasers/teaser_ep06_larisa.jpg",
         "video_url": "https://antitar.ru/assets/ig-reels/ep06_larisa_pick3.mp4",
         "caption": (
             "ЧТО ЧЕЛОВЕК О ТЕБЕ ДУМАЕТ ПРЯМО СЕЙЧАС? 🔮\n\n"
@@ -74,6 +75,7 @@ REELS_QUEUE = [
         "id": "ep07_graf_wealth",
         "publish_at_utc": "2026-12-14T14:00:00",  # Понедельник 14.12 в 19:00 (+05:00) / 17:00 МСК
         "title": "Эпизод 07: Почему не идут деньги? (Граф)",
+        "teaser_story_url": "https://antitar.ru/assets/ig-stories/teasers/teaser_ep07_graf.jpg",
         "video_url": "https://antitar.ru/assets/ig-reels/ep07_graf_wealth.mp4",
         "caption": (
             "ПОЧЕМУ К ТЕБЕ НЕ ИДУТ ДЕНЬГИ?! 🤯\n\n"
@@ -91,6 +93,7 @@ REELS_QUEUE = [
         "id": "ep08_zigmund_dreams",
         "publish_at_utc": "2026-12-14T05:00:00",  # Понедельник 14.12 в 10:00 (+05:00) / 08:00 МСК
         "title": "Эпизод 08: Почему снится один и тот же сон? (Зигмунд)",
+        "teaser_story_url": "https://antitar.ru/assets/ig-stories/teasers/teaser_ep08_zigmund.jpg",
         "video_url": "https://antitar.ru/assets/ig-reels/ep08_zigmund_dreams.mp4",
         "caption": (
             "ПОЧЕМУ ТЕБЕ СНИТСЯ ОДИН И ТОТ ЖЕ СОН ИЛИ БЫВШИЙ?!\n\n"
@@ -108,6 +111,7 @@ REELS_QUEUE = [
         "id": "ep09_cleopatra_envy",
         "publish_at_utc": "2026-12-13T14:00:00",  # Воскресенье 13.12 в 19:00 (+05:00) / 17:00 МСК
         "title": "Эпизод 09: Кто тайно завидует тебе? (Клеопатра)",
+        "teaser_story_url": "https://antitar.ru/assets/ig-stories/teasers/teaser_ep09_cleopatra.jpg",
         "video_url": "https://antitar.ru/assets/ig-reels/ep09_cleopatra_envy.mp4",
         "caption": (
             "КТО ТАЙНО ЗАВИДУЕТ ТЕБЕ ПРЯМО СЕЙЧАС?!\n\n"
@@ -544,6 +548,53 @@ async def publish_next_scheduled_reel(force: bool = False) -> dict[str, Any]:
     now_utc = datetime.datetime.now(datetime.timezone.utc).replace(tzinfo=None)
     for item in REELS_QUEUE:
         target_dt = datetime.datetime.fromisoformat(item["publish_at_utc"])
+
+        # За 1 час до выхода Reels автоматически публикуем прогрев-сторис с пасхалкой
+        teaser_url = item.get("teaser_story_url")
+        teaser_dt = target_dt - datetime.timedelta(hours=1)
+        if teaser_url and teaser_dt <= now_utc < target_dt:
+            t_lock = f"ig:reels:teaser:{item['id']}"
+            try:
+                if await redis_client.set(t_lock, "1", ex=86400 * 60, nx=True):
+                    async with aiohttp.ClientSession(timeout=aiohttp.ClientTimeout(total=60)) as t_sess:
+                        try:
+                            async with t_sess.post(
+                                f"{GRAPH_BASE}/{ig_user_id}/media",
+                                data={
+                                    "media_type": "STORIES",
+                                    "image_url": teaser_url,
+                                    "access_token": token,
+                                },
+                            ) as tr:
+                                tbody = await tr.json()
+                                if tr.status < 400 and "id" in tbody:
+                                    tcid = tbody["id"]
+                                    for _ in range(12):
+                                        async with t_sess.get(
+                                            f"{GRAPH_BASE}/{tcid}",
+                                            params={"fields": "status_code", "access_token": token},
+                                        ) as tsr:
+                                            tsdata = await tsr.json()
+                                            if tsdata.get("status_code") == "FINISHED":
+                                                break
+                                        await asyncio.sleep(3)
+                                    async with t_sess.post(
+                                        f"{GRAPH_BASE}/{ig_user_id}/media_publish",
+                                        data={"creation_id": tcid, "access_token": token},
+                                    ) as tpr:
+                                        tpdata = await tpr.json()
+                                        if tpr.status < 400 and "id" in tpdata:
+                                            logger.info(f"IG teaser Story published (1h before {item['id']}): {tpdata['id']}")
+                                        else:
+                                            await redis_client.delete(t_lock)
+                                else:
+                                    await redis_client.delete(t_lock)
+                        except Exception as te:
+                            await redis_client.delete(t_lock)
+                            logger.warning(f"IG teaser Story error ({item['id']}): {te}")
+            except Exception:
+                pass
+
         if not force and now_utc < target_dt:
             continue
 
