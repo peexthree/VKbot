@@ -108,7 +108,7 @@ async def _render_ig_dashboard(call: CallbackQuery) -> None:
         f"• Авто-сторис (10:00 МСК): <b>{'ВКЛ' if cfg['stories_auto'] else 'ВЫКЛ'}</b>\n"
         f"• Очередь сторис: <b>{idx}/{len(STORY_PACK)}</b> (след.: <i>{html.escape(next_story)}</i>)\n"
         f"• Отложенный пост: <b>{pidx}/{len(CAROUSEL_QUEUE)}</b> (<i>{html.escape(next_post)}</i>)\n"
-        f"• Отложенные Reels: <b>Эпизод 06 (вс 13.12 13:00), Эпизод 07 (пн 14.12 19:00)</b>\n"
+        f"• Отложенные Reels: <b>Эпизод 06 (вс 13.12 13:00), Эпизод 08 (пн 14.12 10:00), Эпизод 07 (пн 14.12 19:00)</b>\n"
         f"• Персонаж ответов: <b>{_PERSONA_LABELS.get(cfg['persona'], cfg['persona'])}</b>"
     )
 
