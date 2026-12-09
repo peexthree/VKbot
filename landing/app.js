@@ -1244,7 +1244,7 @@ function renderPersonas() {
         ? `<video src="${p.video}" poster="${p.img}" autoplay muted loop playsinline preload="metadata" class="slide-video"></video>`
         : `<img src="${p.img}" alt="${name}" loading="lazy" />`;
       return `
-        <article class="slide-card">
+        <article class="slide-card${p.video ? ' slide-card--video' : ''}">
           <div class="slide-media">
             ${mediaHtml}
             <img src="assets/icons/zoom-expand.svg" alt="" aria-hidden="true" width="34" height="34" class="zoom-hint" />

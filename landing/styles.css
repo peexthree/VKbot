@@ -3878,11 +3878,37 @@ main > .section:nth-of-type(even) {
 /* Live 4s ambient video loops (Fluffy card + full-bleed section background) */
 .slide-video {
   width: 100%;
-  height: 335px;
+  height: 100%;
   object-fit: cover;
-  object-position: center 20%;
+  object-position: center 18%;
   display: block;
-  border-radius: 12px;
+  border-radius: inherit;
+}
+
+.slide-card--video {
+  position: relative;
+  overflow: hidden;
+  min-height: 540px;
+}
+
+.slide-card--video .slide-media {
+  position: absolute;
+  inset: 0;
+  padding: 0;
+  z-index: 1;
+}
+
+.slide-card--video .slide-body {
+  position: relative;
+  z-index: 2;
+  margin-top: auto;
+  padding-top: 72px;
+  background: linear-gradient(
+    to top,
+    rgba(11, 10, 22, 0.96) 0%,
+    rgba(11, 10, 22, 0.84) 68%,
+    rgba(11, 10, 22, 0) 100%
+  );
 }
 
 .section-video-bg {
