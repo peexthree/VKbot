@@ -698,7 +698,7 @@ const I18N = {
     ex3_name: 'Влад Череватов:',
     ex3_text: '«Тяга жгучая, но он боится потерять контроль. Не пиши с позиции просителя - бей уверенно либо держи паузу.»',
     showcase_kicker: 'КАТАЛОГ ВОЗМОЖНОСТЕЙ',
-    showcase_title: 'Наставники, сканеры и расклады',
+    showcase_title: 'Выбери свою судьбу',
     showcase_sub: 'Выберите характер ответа ИИ, полистайте 20 наставников, фото-сканеры и авторские расклады Таро.',
     tab_personas: '20 Наставников',
     tab_services: '25 Модулей',
@@ -722,9 +722,11 @@ const I18N = {
     ritual_continue_vk: 'Полный разбор в VK',
     ritual_continue_tg: 'Полный разбор в Telegram',
     pricing_kicker: 'ТАРИФЫ И СТАРТ',
-    pricing_title: 'Начните бесплатно — платите только за то, что нужно',
-    pricing_sub: 'Без скрытых подписок. Разовые расклады от 10 ₽ (100 ✨) — списание строго после ответа ИИ.',
+    pricing_kicker: 'СВОБОДНЫЙ ДОСТУП И ПОДДЕРЖКА',
+    pricing_title: 'Начните бесплатно — всё главное уже открыто',
+    pricing_sub: 'Карта Дня, 50 ✨ на старте и 13 наставников доступны бесплатно. А если захотите отблагодарить проект — можно открыть ещё больше возможностей.',
     pricing_rate_pill: 'Курс: <strong>10 ✨ = 1 ₽</strong> · Без автосписаний',
+    pricing_toggle: 'Поддержать проект и открыть больше возможностей',
     free_banner_t: 'Бесплатный старт: 50 ✨ + Карта Дня + 3 наставника',
     free_banner_d: 'Попробуйте бота сразу после запуска без привязки карты. Ежедневные бонусы и квесты дают бесплатную энергию.',
     free_banner_vk: 'Забрать в VK',
@@ -859,7 +861,7 @@ const I18N = {
     ex3_name: 'Vlad Cherevatov:',
     ex3_text: '«The pull is fierce, but he fears losing control. Never text needy - strike confident or hold silence.»',
     showcase_kicker: 'EXPLORE FEATURES',
-    showcase_title: 'Mentors, scanners & spreads',
+    showcase_title: 'Choose Your Destiny',
     showcase_sub: 'Compare AI reply styles, browse 20 mentors, photo scanners, and signature Tarot spreads.',
     tab_personas: '20 Mentors',
     tab_services: '25 Modules',
@@ -883,9 +885,11 @@ const I18N = {
     ritual_continue_vk: 'Full reading in VK',
     ritual_continue_tg: 'Full reading in Telegram',
     pricing_kicker: 'PRICING & FREE START',
-    pricing_title: 'Start free - pay only for what you use',
-    pricing_sub: 'Zero hidden subscriptions. Single spreads from 10 ₽ (100 ✨), charged strictly after AI reply.',
+    pricing_kicker: 'FREE ACCESS & SUPPORT',
+    pricing_title: 'Start free — everything essential is already open',
+    pricing_sub: 'Daily Card, 50 ✨ on start, and 13 mentors are available for free. If you want to support the project, you can unlock even more possibilities.',
     pricing_rate_pill: 'Rate: <strong>10 ✨ = 1 ₽</strong> · No auto-charges',
+    pricing_toggle: 'Support the project & unlock more possibilities',
     free_banner_t: 'Free start: 50 ✨ + Daily Card + 3 mentors',
     free_banner_d: 'Try the bot immediately with no card required. Daily streaks and quests grant free energy.',
     free_banner_vk: 'Claim in VK',
@@ -1468,7 +1472,7 @@ document.querySelectorAll('[data-showcase-tab]').forEach((tab) => {
 });
 
 // Smart auto-scroll for all carousels (pauses on hover/touch/focus, respects reduced-motion)
-function setupCarouselAutoScroll(trackId, delayOffsetMs = 0) {
+function setupCarouselAutoScroll(trackId, delayOffsetMs = 0, intervalMs = 3600) {
   const track = document.getElementById(trackId);
   if (!track || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
 
@@ -1520,11 +1524,11 @@ function setupCarouselAutoScroll(trackId, delayOffsetMs = 0) {
       } else {
         track.scrollBy({ left: step, behavior: 'smooth' });
       }
-    }, 3600);
+    }, intervalMs);
   }, delayOffsetMs);
 }
 
-setupCarouselAutoScroll('personasTrack', 400);
+setupCarouselAutoScroll('personasTrack', 300, 1900);
 setupCarouselAutoScroll('servicesTrack', 1500);
 setupCarouselAutoScroll('spreadsTrack', 2600);
 
