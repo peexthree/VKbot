@@ -1063,9 +1063,40 @@
     <img id="lightboxImg" class="lightbox-img" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" alt="" />
   </div>
 
+  <!-- Ambient Sound Toggle (Lyria Soundtrack, muted by default) -->
+  <audio id="ambientTarotAudio" src="assets/audio/ambient_tarot.mp3" loop preload="none"></audio>
+  <button
+    type="button"
+    id="ambientSoundBtn"
+    aria-label="Включить атмосферу"
+    title="Атмосферная музыка"
+    style="position:fixed;right:20px;bottom:20px;z-index:80;display:inline-flex;align-items:center;gap:8px;padding:10px 16px;border-radius:999px;background:rgba(14,10,24,0.86);border:1px solid rgba(255,214,107,0.45);color:#ffd66b;font-size:13px;font-weight:600;cursor:pointer;backdrop-filter:blur(10px);box-shadow:0 8px 24px rgba(0,0,0,0.45);transition:transform 0.2s ease,border-color 0.2s ease;"
+  >
+    <span id="ambientSoundIcon">🔇</span>
+    <span id="ambientSoundLabel">Атмосфера</span>
+  </button>
+  <script>
+    (function(){
+      var btn = document.getElementById('ambientSoundBtn');
+      var audio = document.getElementById('ambientTarotAudio');
+      var icon = document.getElementById('ambientSoundIcon');
+      if (!btn || !audio) return;
+      audio.volume = 0.28;
+      btn.addEventListener('click', function(){
+        if (audio.paused) {
+          audio.play().then(function(){ icon.textContent = '🔊'; btn.style.borderColor = '#ffd66b'; }).catch(function(){});
+        } else {
+          audio.pause();
+          icon.textContent = '🔇';
+          btn.style.borderColor = 'rgba(255,214,107,0.45)';
+        }
+      });
+    })();
+  </script>
+
   <script src="vendor/gsap.min.js" defer></script>
   <script src="vendor/ScrollTrigger.min.js" defer></script>
   <script src="tarot_deck.js?v=20261208-1" defer></script>
-  <script src="app.js?v=20261208-3" defer></script>
+  <script src="app.js?v=20261209-1" defer></script>
 </body>
 </html>

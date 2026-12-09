@@ -10,7 +10,7 @@ from typing import Optional
 
 from aiogram import F, Router
 from aiogram.filters import BaseFilter
-from aiogram.types import CallbackQuery, InlineKeyboardButton, InlineKeyboardMarkup, Message
+from aiogram.types import CallbackQuery, FSInputFile, InlineKeyboardButton, InlineKeyboardMarkup, Message
 from loguru import logger
 
 from ai.sections import generate_section
@@ -344,6 +344,17 @@ async def cb_card_of_day_draw(callback: CallbackQuery) -> None:
             card_names=[card_data.get("name") or f"Аркан #{card_id}"],
             footer_note="⚡ <i>Награда за ритуал: +100 энергии</i>",
         )
+        anim_path = os.path.join("cards", "animated", f"{card_id}.mp4")
+        if os.path.isfile(anim_path):
+            try:
+                await callback.bot.send_animation(
+                    callback.message.chat.id,
+                    FSInputFile(anim_path),
+                    caption=f"✨ <b>Оживший Аркан:</b> {html.escape(card_raw_name)}",
+                    parse_mode="HTML",
+                )
+            except Exception as ae:
+                logger.warning(f"Не удалось отправить анимацию карты {card_id}: {ae}")
     except Exception as e:
         logger.error(f"Ошибка cb_card_of_day_draw (tg_id={tg_id}): {e}")
         await ghost_edit(
