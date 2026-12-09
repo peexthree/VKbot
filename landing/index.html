@@ -121,6 +121,16 @@
         <a href="#faq" data-i18n="nav_faq">FAQ</a>
       </nav>
       <div class="header-actions">
+        <button
+          type="button"
+          id="ambientSoundBtn"
+          aria-label="Включить атмосферную музыку"
+          title="Включить атмосферу"
+          style="display:inline-flex;align-items:center;gap:6px;padding:7px 14px;border-radius:999px;background:linear-gradient(135deg,rgba(139,92,246,0.28),rgba(235,193,108,0.22));border:1.5px solid rgba(255,214,107,0.75);color:#ffe49c;font-size:13px;font-weight:700;cursor:pointer;box-shadow:0 0 16px rgba(255,214,107,0.25);transition:transform 0.2s ease,box-shadow 0.2s ease,background 0.2s ease;white-space:nowrap;"
+        >
+          <span id="ambientSoundIcon">🎵</span>
+          <span id="ambientSoundLabel">Звук</span>
+        </button>
         <div class="lang-switch" aria-label="Language switcher">
           <button type="button" class="lang-btn active" data-lang="ru">RU</button>
           <button type="button" class="lang-btn" data-lang="en">EN</button>
@@ -1063,32 +1073,32 @@
     <img id="lightboxImg" class="lightbox-img" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" alt="" />
   </div>
 
-  <!-- Ambient Sound Toggle (Lyria Soundtrack, muted by default) -->
+  <!-- Ambient Sound Toggle Script (Lyria Soundtrack, muted by default) -->
   <audio id="ambientTarotAudio" src="assets/audio/ambient_tarot.mp3" loop preload="none"></audio>
-  <button
-    type="button"
-    id="ambientSoundBtn"
-    aria-label="Включить атмосферу"
-    title="Атмосферная музыка"
-    style="position:fixed;right:20px;bottom:20px;z-index:80;display:inline-flex;align-items:center;gap:8px;padding:10px 16px;border-radius:999px;background:rgba(14,10,24,0.86);border:1px solid rgba(255,214,107,0.45);color:#ffd66b;font-size:13px;font-weight:600;cursor:pointer;backdrop-filter:blur(10px);box-shadow:0 8px 24px rgba(0,0,0,0.45);transition:transform 0.2s ease,border-color 0.2s ease;"
-  >
-    <span id="ambientSoundIcon">🔇</span>
-    <span id="ambientSoundLabel">Атмосфера</span>
-  </button>
   <script>
     (function(){
       var btn = document.getElementById('ambientSoundBtn');
       var audio = document.getElementById('ambientTarotAudio');
       var icon = document.getElementById('ambientSoundIcon');
+      var label = document.getElementById('ambientSoundLabel');
       if (!btn || !audio) return;
       audio.volume = 0.28;
       btn.addEventListener('click', function(){
         if (audio.paused) {
-          audio.play().then(function(){ icon.textContent = '🔊'; btn.style.borderColor = '#ffd66b'; }).catch(function(){});
+          audio.play().then(function(){
+            icon.textContent = '🔊';
+            label.textContent = 'Играет';
+            btn.style.background = 'linear-gradient(135deg,rgba(255,214,107,0.92),rgba(245,158,11,0.88))';
+            btn.style.color = '#120d1c';
+            btn.style.boxShadow = '0 0 22px rgba(255,214,107,0.6)';
+          }).catch(function(){});
         } else {
           audio.pause();
-          icon.textContent = '🔇';
-          btn.style.borderColor = 'rgba(255,214,107,0.45)';
+          icon.textContent = '🎵';
+          label.textContent = 'Звук';
+          btn.style.background = 'linear-gradient(135deg,rgba(139,92,246,0.28),rgba(235,193,108,0.22))';
+          btn.style.color = '#ffe49c';
+          btn.style.boxShadow = '0 0 16px rgba(255,214,107,0.25)';
         }
       });
     })();
