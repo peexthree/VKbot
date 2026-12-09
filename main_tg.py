@@ -86,6 +86,8 @@ def main() -> None:
         app.router.add_get("/", _healthcheck)
         app.router.add_post("/tg/yookassa_webhook", tg_yookassa_webhook)
         app.router.add_post("/tg/lavatop_webhook", tg_lavatop_webhook)
+        from bots.tg.ig_responder import daily_promo_story_handler
+        app.router.add_get("/tg/daily_promo_story.jpg", daily_promo_story_handler)
         register_tma_routes(app)
 
         webhook_path = os.getenv("TG_WEBHOOK_PATH", "/tg/webhook")

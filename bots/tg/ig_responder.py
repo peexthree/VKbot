@@ -759,8 +759,77 @@ async def publish_next_scheduled_reel(force: bool = False) -> dict[str, Any]:
     return {"ok": False, "error": "Нет готовых к публикации Reels"}
 
 
+_LAST_PROMO_STORY_BYTES: bytes = b""
+_PROMO_STORY_TMP = "/tmp/daily_promo_story.jpg"
+
+
+def render_daily_promo_story_bytes(code: str, energy: int) -> bytes:
+    """Рендерит 1080x1920 сторис с промокодом и суммой поверх templates/promo_story_bg.jpg."""
+    global _LAST_PROMO_STORY_BYTES
+    import io
+    from pathlib import Path
+    from PIL import Image, ImageDraw, ImageFont
+
+    root = Path(__file__).resolve().parents[2]
+    tpl_path = root / "templates" / "promo_story_bg.jpg"
+    font_path = root / "Lora-Bold.ttf"
+    if not tpl_path.exists():
+        return b""
+
+    img = Image.open(tpl_path).convert("RGB")
+    draw = ImageDraw.Draw(img)
+    w, h = img.size
+
+    try:
+        code_font = ImageFont.truetype(str(font_path), 76)
+        sub_font = ImageFont.truetype(str(font_path), 46)
+    except Exception:
+        code_font = ImageFont.load_default()
+        sub_font = ImageFont.load_default()
+
+    # Центр пустой золотой рамки на шаблоне 1080x1920
+    cx = w // 2
+    code_y = int(h * 0.478)
+    sub_y = int(h * 0.538)
+
+    # Тень + золотой код
+    draw.text((cx + 3, code_y + 4), code, font=code_font, fill=(10, 8, 20), anchor="mm")
+    draw.text((cx, code_y), code, font=code_font, fill=(255, 228, 148), anchor="mm")
+
+    reward_line = f"+{energy} ЭНЕРГИИ"
+    draw.text((cx + 2, sub_y + 3), reward_line, font=sub_font, fill=(10, 8, 20), anchor="mm")
+    draw.text((cx, sub_y), reward_line, font=sub_font, fill=(246, 240, 255), anchor="mm")
+
+    buf = io.BytesIO()
+    img.save(buf, format="JPEG", quality=92, optimize=True)
+    data = buf.getvalue()
+    _LAST_PROMO_STORY_BYTES = data
+    try:
+        with open(_PROMO_STORY_TMP, "wb") as f:
+            f.write(data)
+    except Exception:
+        pass
+    return data
+
+
+async def daily_promo_story_handler(request: Any) -> Any:
+    """Отдаёт последнюю сгенерированную картинку сторис с промокодом дня для Instagram Graph API."""
+    from aiohttp import web
+
+    data = _LAST_PROMO_STORY_BYTES
+    if not data and os.path.exists(_PROMO_STORY_TMP):
+        try:
+            with open(_PROMO_STORY_TMP, "rb") as f:
+                data = f.read()
+        except Exception:
+            data = b""
+    if not data:
+        return web.Response(status=404, text="No daily promo story rendered yet")
+    return web.Response(body=data, content_type="image/jpeg")
+
+
 async def send_daily_story_promo(force: bool = False) -> dict[str, Any]:
-    """В 10:00 МСК создаёт ежедневный промокод (по умолчанию 100 ✨ на 10 активаций, 1 в руки) и шлёт админу для Stories."""
+    """В 10:00 МСК создаёт ежедневный промокод (50–500 ✨ на 10 человек, 1 в руки), рендерит сторис и публикует в Instagram."""
     from database.core import create_hidden_promo, generate_promo_code
 
     today_str = datetime.datetime.now(datetime.timezone.utc).strftime("%m%d")
@@ -780,16 +849,45 @@ async def send_daily_story_promo(force: bool = False) -> dict[str, Any]:
     if not created:
         return {"ok": False, "error": "db_create_failed"}
 
+    img_bytes = render_daily_promo_story_bytes(code, energy)
+    story_published_id = ""
+    ig_token = os.getenv("IG_ACCESS_TOKEN", "").strip()
+    ig_user_id = os.getenv("IG_USER_ID", "").strip()
+    base_url = (os.getenv("WEBHOOK_BASE_URL") or os.getenv("RENDER_EXTERNAL_URL") or "").rstrip("/")
+
+    if img_bytes and ig_token and ig_user_id and base_url:
+        story_url = f"{base_url}/tg/daily_promo_story.jpg?v={code}"
+        try:
+            timeout = aiohttp.ClientTimeout(total=45)
+            async with aiohttp.ClientSession(timeout=timeout) as session:
+                async with session.post(
+                    f"{GRAPH_BASE}/{ig_user_id}/media",
+                    data={"image_url": story_url, "media_type": "STORIES", "access_token": ig_token},
+                ) as cr:
+                    cdata = await cr.json()
+                    if cr.status < 400 and cdata.get("id"):
+                        cid = cdata["id"]
+                        await asyncio.sleep(4)
+                        async with session.post(
+                            f"{GRAPH_BASE}/{ig_user_id}/media_publish",
+                            data={"creation_id": cid, "access_token": ig_token},
+                        ) as pr:
+                            pdata = await pr.json()
+                            if pr.status < 400 and pdata.get("id"):
+                                story_published_id = str(pdata["id"])
+        except Exception as e:
+            logger.warning(f"Daily promo story IG publish error: {e}")
+
     tg_token = os.getenv("TG_BOT_TOKEN", "").strip()
     admin_id = (os.getenv("TG_ADMIN_ID") or os.getenv("ADMIN_TG_ID") or "").strip().split(",")[0].strip()
     if tg_token and admin_id:
+        ig_status = f"✅ Опубликовано в Instagram Stories (id: {story_published_id})" if story_published_id else "ℹ️ Картинка готова (IG автопост пропущен или не настроен)"
         msg_text = (
             f"☀️ <b>Промокод дня для Stories (10:00 МСК)</b>\n\n"
             f"🎟 Код: <code>{code}</code>\n"
             f"✨ Номинал: <b>{energy} ✨</b> · Лимит: <b>{max_uses}</b> человек (1 в руки)\n"
-            f"🔗 Ссылка: <code>https://t.me/ANTITAR_BOT?start=promo_{code}</code>\n\n"
-            f"Текст для сторис:\n"
-            f"«Успей забрать {energy} ✨ в боте АНТИ-ТАР! Код: {code} — только для первых {max_uses} человек 🔥»"
+            f"📸 {ig_status}\n"
+            f"🔗 Ссылка: <code>https://t.me/ANTITAR_BOT?start=promo_{code}</code>"
         )
         try:
             timeout = aiohttp.ClientTimeout(total=15)
@@ -801,8 +899,8 @@ async def send_daily_story_promo(force: bool = False) -> dict[str, Any]:
         except Exception as e:
             logger.warning(f"Daily story promo TG notify error: {e}")
 
-    logger.info(f"Daily story promo created: {code} ({energy} energy, {max_uses} uses)")
-    return {"ok": True, "code": code, "energy": energy, "max_uses": max_uses}
+    logger.info(f"Daily story promo created: {code} ({energy} energy, {max_uses} uses, story={story_published_id})")
+    return {"ok": True, "code": code, "energy": energy, "max_uses": max_uses, "story_id": story_published_id}
 
 
 def register_ig_responder_job(scheduler: AsyncIOScheduler) -> Optional[object]:
