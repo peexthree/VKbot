@@ -636,7 +636,7 @@ const I18N = {
     btn_start_tg: 'Telegram',
     hero_badge: 'VK • Telegram • Mini App',
     hero_title: 'Твой личный <span>ИИ-оракул</span> и 20 наставников без воды',
-    hero_sub: 'Персональные расклады Таро, сканер ладони и глаз по фото и PDF-отчёты за 15 секунд - в одном чате без спама.',
+    hero_sub: 'Персональные расклады Таро, сканер ладони и глаз по фото и PDF-отчёты за 15 секунд — в одном чате без спама.',
     cta_vk_bot: 'Попробовать в VK',
     cta_tg_bot: 'Попробовать в Telegram',
     cta_final_vk: 'Забрать 50 ✨ в VK',
@@ -716,7 +716,7 @@ const I18N = {
     sp_positions_toggle: 'Посмотреть позиции расклада ↓',
     ritual_badge: 'ПОПРОБУЙ ПРЯМО СЕЙЧАС',
     ritual_title: 'Вытяни свою Карту Дня из 78 Арканов',
-    ritual_desc: 'Нажмите на кнопку - вытянем карту из полной колоды АНТИ-ТАР. Персональный разбор по вашей дате рождения ждёт в боте.',
+    ritual_desc: 'Нажмите на кнопку — вытянем карту из полной колоды АНТИ-ТАР. Персональный разбор по вашей дате рождения ждёт в боте.',
     ritual_btn: 'Вытянуть карту',
     ritual_btn_again: 'Вытянуть другую карту',
     ritual_continue_vk: 'Полный разбор в VK',
@@ -760,7 +760,7 @@ const I18N = {
     faq_kicker: 'Частые вопросы',
     faq_title: 'Главное за 30 секунд',
     faq1_q: 'Можно ли пользоваться бесплатно?',
-    faq1_a: 'Да. При старте вы получаете 50 ✨, ежедневную «Карту Дня» и 3 базовых ИИ-наставников бесплатно. Ещё 9 наставников открываются бесплатно за активность и квесты, а Граф Сен-Жермен — со статусом VIP.',
+    faq1_a: 'Да. При старте вы получаете 50 ✨, ежедневную «Карту Дня» и 3 базовых ИИ-наставников бесплатно. Ещё 10 наставников открываются бесплатно за активность и квесты, а Граф Сен-Жермен — со статусом VIP.',
     faq5_q: 'Что такое Энергия звёзд (✨) и сколько списывается за расклад?',
     faq5_a: 'Это внутренняя валюта по курсу 10 ✨ = 1 ₽. Микро-инсайт стоит 100 ✨ (10 ₽), триады Таро — 400–500 ✨ (40–50 ₽), глубокие разборы — 700–1200 ✨, VIP на 20 Арканов с PDF-книгой — 1900–2900 ✨.',
     faq6_q: 'Что будет, если энергии ✨ не хватает?',
@@ -916,7 +916,7 @@ const I18N = {
     faq_kicker: 'FAQ',
     faq_title: 'Key answers in 30 seconds',
     faq1_q: 'Can I use ANTI-TAR for free?',
-    faq1_a: 'Yes. You get 50 ✨ on start, a free daily Card of the Day, and 3 base AI mentors. 9 more mentors unlock for free via quests, and Count Saint-Germain unlocks with VIP.',
+    faq1_a: 'Yes. You get 50 ✨ on start, a free daily Card of the Day, and 3 base AI mentors. 10 more mentors unlock for free via quests, and Count Saint-Germain unlocks with VIP.',
     faq5_q: 'What is Star Energy (✨) and how much does a reading cost?',
     faq5_a: 'Star Energy is our in-bot currency at 10 ✨ = 1 ₽. Micro-Insight costs 100 ✨ (10 ₽), Tarot triads are 400–500 ✨, deep spreads are 700–1200 ✨, and VIP 20-card PDF books are 1900–2900 ✨.',
     faq6_q: 'What happens if I run out of ✨ energy?',
@@ -1745,7 +1745,7 @@ if (siteHeader) {
   let headerTicking = false;
   const syncHeaderScrollState = () => {
     headerTicking = false;
-    siteHeader.classList.toggle('is-scrolled', window.scrollY > 24);
+    siteHeader.classList.toggle('is-scrolled', window.scrollY > 12);
   };
   syncHeaderScrollState();
   window.addEventListener(
