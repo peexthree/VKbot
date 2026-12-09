@@ -3928,11 +3928,12 @@ main > .section:nth-of-type(even) {
 
 .section-video-bg .cta-box,
 .section-video-bg .cta-box-with-mascot {
-  background: rgba(12, 10, 24, 0.24) !important;
+  background: transparent !important;
   background-image: none !important;
   backdrop-filter: none !important;
   -webkit-backdrop-filter: none !important;
-  border-color: rgba(255, 214, 107, 0.28) !important;
+  box-shadow: none !important;
+  border-color: rgba(255, 214, 107, 0.35) !important;
 }
 
 .section-video-bg {

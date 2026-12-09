@@ -27,7 +27,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="styles.css?v=20261208-7" />
+  <link rel="stylesheet" href="styles.css?v=20261209-6" />
 
   <script type="application/ld+json">
   {
@@ -125,11 +125,11 @@
           type="button"
           id="ambientSoundBtn"
           aria-label="Включить атмосферную музыку"
-          title="Включить атмосферу"
-          style="display:inline-flex;align-items:center;gap:6px;padding:7px 14px;border-radius:999px;background:linear-gradient(135deg,rgba(139,92,246,0.28),rgba(235,193,108,0.22));border:1.5px solid rgba(255,214,107,0.75);color:#ffe49c;font-size:13px;font-weight:700;cursor:pointer;box-shadow:0 0 16px rgba(255,214,107,0.25);transition:transform 0.2s ease,box-shadow 0.2s ease,background 0.2s ease;white-space:nowrap;"
+          title="Атмосферная музыка"
+          style="display:inline-flex;align-items:center;justify-content:center;width:38px;height:38px;padding:0;border-radius:50%;background:linear-gradient(135deg,rgba(139,92,246,0.3),rgba(235,193,108,0.22));border:1.5px solid rgba(255,214,107,0.75);color:#ffe49c;cursor:pointer;box-shadow:0 0 14px rgba(255,214,107,0.28);transition:transform 0.2s ease,box-shadow 0.2s ease,background 0.2s ease;flex-shrink:0;"
         >
-          <span id="ambientSoundIcon">🎵</span>
-          <span id="ambientSoundLabel">Звук</span>
+          <svg id="ambientPlayIcon" width="15" height="15" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" style="margin-left:2px;"><path d="M8 5.14v14l11-7-11-7z"/></svg>
+          <svg id="ambientPauseIcon" width="15" height="15" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" style="display:none;"><path d="M6 5h4v14H6zm8 0h4v14h-4z"/></svg>
         </button>
         <div class="lang-switch" aria-label="Language switcher">
           <button type="button" class="lang-btn active" data-lang="ru">RU</button>
@@ -1077,11 +1077,11 @@
   </div>
 
   <!-- Ambient Sound Audio (controlled from app.js so CSP never blocks it) -->
-  <audio id="ambientTarotAudio" src="assets/audio/ambient_tarot.mp3" loop preload="none"></audio>
+  <audio id="ambientTarotAudio" src="assets/audio/ambient_tarot.mp3?v=2" loop preload="none"></audio>
 
   <script src="vendor/gsap.min.js" defer></script>
   <script src="vendor/ScrollTrigger.min.js" defer></script>
   <script src="tarot_deck.js?v=20261208-1" defer></script>
-  <script src="app.js?v=20261209-5" defer></script>
+  <script src="app.js?v=20261209-6" defer></script>
 </body>
 </html>
