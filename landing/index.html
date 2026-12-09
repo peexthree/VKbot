@@ -958,7 +958,7 @@
     </style>
     <section class="section section-borderless section-video-bg" style="position: relative; overflow: hidden;">
       <video
-        src="assets/video/altar_loop.mp4"
+        src="assets/video/tarot_velvet_loop.mp4"
         autoplay
         muted
         loop
@@ -1076,40 +1076,12 @@
     <img id="lightboxImg" class="lightbox-img" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" alt="" />
   </div>
 
-  <!-- Ambient Sound Toggle Script (Lyria Soundtrack, muted by default) -->
+  <!-- Ambient Sound Audio (controlled from app.js so CSP never blocks it) -->
   <audio id="ambientTarotAudio" src="assets/audio/ambient_tarot.mp3" loop preload="none"></audio>
-  <script>
-    (function(){
-      var btn = document.getElementById('ambientSoundBtn');
-      var audio = document.getElementById('ambientTarotAudio');
-      var icon = document.getElementById('ambientSoundIcon');
-      var label = document.getElementById('ambientSoundLabel');
-      if (!btn || !audio) return;
-      audio.volume = 0.28;
-      btn.addEventListener('click', function(){
-        if (audio.paused) {
-          audio.play().then(function(){
-            icon.textContent = '🔊';
-            label.textContent = 'Играет';
-            btn.style.background = 'linear-gradient(135deg,rgba(255,214,107,0.92),rgba(245,158,11,0.88))';
-            btn.style.color = '#120d1c';
-            btn.style.boxShadow = '0 0 22px rgba(255,214,107,0.6)';
-          }).catch(function(){});
-        } else {
-          audio.pause();
-          icon.textContent = '🎵';
-          label.textContent = 'Звук';
-          btn.style.background = 'linear-gradient(135deg,rgba(139,92,246,0.28),rgba(235,193,108,0.22))';
-          btn.style.color = '#ffe49c';
-          btn.style.boxShadow = '0 0 16px rgba(255,214,107,0.25)';
-        }
-      });
-    })();
-  </script>
 
   <script src="vendor/gsap.min.js" defer></script>
   <script src="vendor/ScrollTrigger.min.js" defer></script>
   <script src="tarot_deck.js?v=20261208-1" defer></script>
-  <script src="app.js?v=20261209-4" defer></script>
+  <script src="app.js?v=20261209-5" defer></script>
 </body>
 </html>

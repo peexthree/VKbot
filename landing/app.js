@@ -2140,3 +2140,31 @@ function initPdfPreview() {
     });
   }
 }
+
+// Ambient Sound Toggle (Lyria Soundtrack, externalized for strict CSP)
+(function initAmbientSound() {
+  const btn = document.getElementById('ambientSoundBtn');
+  const audio = document.getElementById('ambientTarotAudio');
+  const icon = document.getElementById('ambientSoundIcon');
+  const label = document.getElementById('ambientSoundLabel');
+  if (!btn || !audio) return;
+  audio.volume = 0.28;
+  btn.addEventListener('click', () => {
+    if (audio.paused) {
+      audio.play().then(() => {
+        if (icon) icon.textContent = '🔊';
+        if (label) label.textContent = 'Играет';
+        btn.style.background = 'linear-gradient(135deg,rgba(255,214,107,0.92),rgba(245,158,11,0.88))';
+        btn.style.color = '#120d1c';
+        btn.style.boxShadow = '0 0 22px rgba(255,214,107,0.6)';
+      }).catch(() => {});
+    } else {
+      audio.pause();
+      if (icon) icon.textContent = '🎵';
+      if (label) label.textContent = 'Звук';
+      btn.style.background = 'linear-gradient(135deg,rgba(139,92,246,0.28),rgba(235,193,108,0.22))';
+      btn.style.color = '#ffe49c';
+      btn.style.boxShadow = '0 0 16px rgba(255,214,107,0.25)';
+    }
+  });
+})();
