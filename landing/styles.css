@@ -586,13 +586,15 @@ p {
 }
 
 .hero h1 span {
-  background: linear-gradient(125deg, #fde68a 0%, var(--gold) 48%, var(--accent-bright) 100%);
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
-  filter:
-    drop-shadow(0 3px 14px rgba(0, 0, 0, 0.92))
-    drop-shadow(0 0 22px rgba(235, 193, 108, 0.62));
+  background: none;
+  -webkit-background-clip: initial;
+  background-clip: initial;
+  color: #ffe494;
+  text-shadow:
+    0 3px 16px rgba(0, 0, 0, 0.92),
+    0 0 28px rgba(255, 214, 107, 0.75),
+    0 0 12px rgba(255, 240, 180, 0.55);
+  filter: none;
 }
 
 .hero-sub {
