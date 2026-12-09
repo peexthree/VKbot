@@ -42,6 +42,7 @@ _STEP_FB_VIEW = "tg_adm_fb_view"
 _STEP_REPLY = "tg_adm_reply"
 _STEP_CHANNEL_POST = "tg_adm_channel_post"
 _STEP_CHANNEL_POST_CONFIRM = "tg_adm_channel_post_confirm"
+_STEP_PROMO_CREATE = "tg_adm_promo_create"
 
 
 def _is_admin(tg_id: int) -> bool:
@@ -131,6 +132,9 @@ def _home_kb() -> InlineKeyboardMarkup:
             ],
             [
                 InlineKeyboardButton(text="🎁 Массовая энергия", callback_data="tg_adm:mass_energy"),
+                InlineKeyboardButton(text="🎟 Создать промокод", callback_data="tg_adm:promo_create"),
+            ],
+            [
                 InlineKeyboardButton(text="⭐ Отзывы", callback_data="tg_adm:feedbacks"),
             ],
             [InlineKeyboardButton(text="⬅️ В главное меню", callback_data="tg:menu")],
@@ -1445,3 +1449,90 @@ async def cmd_give(message: Message, command: CommandObject) -> None:
         )
     else:
         await message.answer("❌ Не удалось начислить энергию. Проверь логи.")
+
+
+# ─────────────────────────── Генератор промокодов ───────────────────────────
+
+
+@router.callback_query(F.data == "tg_adm:promo_create")
+async def cb_admin_promo_create(callback: CallbackQuery) -> None:
+    if not callback.from_user or not callback.message or not callback.bot:
+        return
+    if not _is_admin(callback.from_user.id):
+        await callback.answer("⛔ Нет доступа.", show_alert=True)
+        return
+    await callback.answer()
+    await set_fsm_state(
+        platform_key("tg", callback.from_user.id),
+        json.dumps({"step": _STEP_PROMO_CREATE}),
+        ttl=600,
+    )
+    await ghost_edit(
+        callback.bot,
+        callback.message.chat.id,
+        (
+            "🎟 <b>Создание промокода</b>\n\n"
+            "Отправь параметры в формате:\n"
+            "<code>&lt;энергия&gt; &lt;активаций&gt; [свой_код]</code>\n\n"
+            "Примеры:\n"
+            "• <code>100 10</code> — 100 ✨ на 10 человек (код сгенерируется сам)\n"
+            "• <code>250 5 STORY25</code> — 250 ✨ на 5 человек с кодом STORY25\n\n"
+            "Правило: <b>1 активация в руки</b> (после каждого юзера остаётся на 1 меньше)."
+        ),
+        reply_markup=_cancel_kb(),
+        message_id=callback.message.message_id,
+    )
+
+
+@router.message(_AdminFsmFilter(_STEP_PROMO_CREATE))
+async def msg_admin_promo_create(message: Message) -> None:
+    if not message.from_user or not message.bot or not message.text:
+        return
+    parts = message.text.strip().split()
+    if len(parts) < 2 or not parts[0].isdigit() or not parts[1].isdigit():
+        await ghost_edit(
+            message.bot,
+            message.chat.id,
+            "⚠️ Введи два числа: <code>&lt;энергия&gt; &lt;активаций&gt; [код]</code>\nНапример: <code>100 10</code>",
+            reply_markup=_cancel_kb(),
+        )
+        return
+
+    energy = int(parts[0])
+    max_uses = int(parts[1])
+    if energy <= 0 or energy > 100000 or max_uses <= 0 or max_uses > 10000:
+        await ghost_edit(
+            message.bot,
+            message.chat.id,
+            "⚠️ Энергия должна быть от 1 до 100000, активаций — от 1 до 10000.",
+            reply_markup=_cancel_kb(),
+        )
+        return
+
+    from database.core import create_hidden_promo, generate_promo_code
+
+    code = parts[2].strip().upper() if len(parts) >= 3 else generate_promo_code("TAROT")
+    created = await create_hidden_promo(code, energy, max_uses)
+    await _clear_admin_fsm(message.from_user.id)
+
+    if not created:
+        await ghost_edit(
+            message.bot,
+            message.chat.id,
+            f"❌ Не удалось создать промокод <code>{code}</code> (возможно, такой код уже существует).",
+            reply_markup=_back_home_kb(),
+        )
+        return
+
+    await ghost_edit(
+        message.bot,
+        message.chat.id,
+        (
+            f"✅ <b>Промокод создан!</b>\n\n"
+            f"🎟 Код: <code>{code}</code>\n"
+            f"✨ Номинал: <b>{energy} ✨</b>\n"
+            f"👥 Лимит: <b>{max_uses}</b> активаций (строго 1 в руки)\n"
+            f"🔗 Быстрая ссылка:\n<code>https://t.me/ANTITAR_BOT?start=promo_{code}</code>"
+        ),
+        reply_markup=_back_home_kb(),
+    )

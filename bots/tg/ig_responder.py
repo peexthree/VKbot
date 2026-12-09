@@ -759,8 +759,61 @@ async def publish_next_scheduled_reel(force: bool = False) -> dict[str, Any]:
     return {"ok": False, "error": "Нет готовых к публикации Reels"}
 
 
+async def send_daily_story_promo(force: bool = False) -> dict[str, Any]:
+    """В 10:00 МСК создаёт ежедневный промокод (по умолчанию 100 ✨ на 10 активаций, 1 в руки) и шлёт админу для Stories."""
+    from database.core import create_hidden_promo, generate_promo_code
+
+    today_str = datetime.datetime.now(datetime.timezone.utc).strftime("%m%d")
+    dedup_key = f"ig:daily_promo:{today_str}"
+    if not force:
+        try:
+            if not await redis_client.set(dedup_key, "1", ex=86400 * 2, nx=True):
+                return {"ok": False, "error": "already_sent_today"}
+        except Exception:
+            pass
+
+    energy = int(os.getenv("IG_DAILY_PROMO_ENERGY", "100") or 100)
+    max_uses = int(os.getenv("IG_DAILY_PROMO_USES", "10") or 10)
+    code = generate_promo_code(f"DAY{today_str}")
+    created = await create_hidden_promo(code, energy, max_uses)
+    if not created:
+        return {"ok": False, "error": "db_create_failed"}
+
+    tg_token = os.getenv("TG_BOT_TOKEN", "").strip()
+    admin_id = (os.getenv("TG_ADMIN_ID") or os.getenv("ADMIN_TG_ID") or "").strip().split(",")[0].strip()
+    if tg_token and admin_id:
+        msg_text = (
+            f"☀️ <b>Промокод дня для Stories (10:00 МСК)</b>\n\n"
+            f"🎟 Код: <code>{code}</code>\n"
+            f"✨ Номинал: <b>{energy} ✨</b> · Лимит: <b>{max_uses}</b> человек (1 в руки)\n"
+            f"🔗 Ссылка: <code>https://t.me/ANTITAR_BOT?start=promo_{code}</code>\n\n"
+            f"Текст для сторис:\n"
+            f"«Успей забрать {energy} ✨ в боте АНТИ-ТАР! Код: {code} — только для первых {max_uses} человек 🔥»"
+        )
+        try:
+            timeout = aiohttp.ClientTimeout(total=15)
+            async with aiohttp.ClientSession(timeout=timeout) as session:
+                await session.post(
+                    f"https://api.telegram.org/bot{tg_token}/sendMessage",
+                    json={"chat_id": int(admin_id), "text": msg_text, "parse_mode": "HTML"},
+                )
+        except Exception as e:
+            logger.warning(f"Daily story promo TG notify error: {e}")
+
+    logger.info(f"Daily story promo created: {code} ({energy} energy, {max_uses} uses)")
+    return {"ok": True, "code": code, "energy": energy, "max_uses": max_uses}
+
+
 def register_ig_responder_job(scheduler: AsyncIOScheduler) -> Optional[object]:
-    """Регистрирует 5-минутный крон автоответчика, утренние сторис (10:00 MSK), карусели и отложенные Reels."""
+    """Регистрирует 5-минутный крон автоответчика, утренние сторис (10:00 MSK), промокод дня, карусели и отложенные Reels."""
+    scheduler.add_job(
+        send_daily_story_promo,
+        trigger=CronTrigger(hour=7, minute=0, timezone=datetime.timezone.utc),
+        id="tg_ig_daily_story_promo",
+        replace_existing=True,
+        max_instances=1,
+        coalesce=True,
+    )
     if not os.getenv("IG_ACCESS_TOKEN") or not os.getenv("IG_USER_ID"):
         logger.info("IG responder skipped: IG_ACCESS_TOKEN or IG_USER_ID not set")
         return None

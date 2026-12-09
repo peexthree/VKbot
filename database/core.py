@@ -263,3 +263,41 @@ async def call_rpc(func_name: str, params: dict):
     except Exception as e:
         logger.error(f"Ошибка в call_rpc {func_name}: {e}")
     return None
+
+
+def generate_promo_code(prefix: str = "TAROT", length: int = 4) -> str:
+    """Генерирует читаемый промокод без похожих символов (0/O/1/I)."""
+    import secrets
+
+    alphabet = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"
+    suffix = "".join(secrets.choice(alphabet) for _ in range(length))
+    clean_prefix = "".join(ch for ch in (prefix or "TAROT").upper() if ch.isalnum()) or "TAROT"
+    return f"{clean_prefix}-{suffix}"
+
+
+async def create_hidden_promo(code: str, energy_reward: int, max_uses: int = 10) -> dict | None:
+    """Создаёт промокод в таблице hidden_promos (1 активация в руки, лимит max_uses)."""
+    if not URL or not KEY or session is None:
+        return None
+    clean_code = (code or "").strip().upper()
+    if not clean_code or energy_reward <= 0 or max_uses <= 0:
+        return None
+    payload = {
+        "code": clean_code,
+        "energy_reward": int(energy_reward),
+        "max_uses": int(max_uses),
+        "current_uses": 0,
+    }
+    headers = {**HEADERS, "Prefer": "return=representation"}
+    try:
+        async with session.post(f"{URL}/rest/v1/hidden_promos", headers=headers, json=payload) as r:
+            if r.status in (200, 201):
+                data = await r.json()
+                if isinstance(data, list) and data:
+                    return data[0]
+                return payload
+            text = await r.text()
+            logger.error(f"Supabase create_hidden_promo error: {r.status} - {text}")
+    except Exception as e:
+        logger.error(f"Ошибка в create_hidden_promo: {e}")
+    return None
