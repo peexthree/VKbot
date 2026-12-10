@@ -721,6 +721,22 @@ async def execute_generation(
         # платный натальный разбор после того, как он уже состоялся.
         # Права проверяем так же, как use_section: флаг покупки, пакет "all",
         # has_full_chart или активная подписка.
+        # QA 2026-12: разделы со своими прямыми флоу (oracle - process_oracle_final,
+        # micro_insight - прямой generate_text, destiny - generate_destiny_card_logic)
+        # через общую колоду global_draw запускаться не должны: раньше crafted/
+        # старая кнопка давала общую генерацию в обход оплаты и своих шагов.
+        DIRECT_ONLY_SECTIONS = {"oracle", "micro_insight", "destiny_card", "destiny_card_update"}
+        if target_section in DIRECT_ONLY_SECTIONS:
+            logger.warning(f"Anti-replay: direct-only section {target_section} via execute_generation for {vk_id}")
+            await stop_dynamic_typing(peer_id)
+            await ghost_edit(
+                bot.api,
+                peer_id,
+                "🔒 Этот ритуал открывается из своего раздела в Каталоге услуг.",
+                conversation_message_id=conversation_message_id,
+            )
+            return
+
         NATAL_SECTIONS = {"sex", "money", "shadow", "final", "synastry"}
         # Анти-replay для одноразовых секций (аудит 2026-11-10): флаг
         # purchased[section] ставится при оплате и сбрасывается после успешной

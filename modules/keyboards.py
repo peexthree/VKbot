@@ -209,7 +209,9 @@ def profile_menu_kb(user: dict | None = None) -> str:
     status = user.get("verification_status") if user else None
     if status not in ("linked", "merged"):
         buttons.append(("📧 Привязать Email", {"cmd": "profile_action", "action": "bind_email"}, KeyboardButtonColor.PRIMARY))
-    if not (user and user.get("tg_id")):
+    # QA 2026-12: без TG_BOT_USERNAME в env кнопка ведёт в текстовую заглушку -
+    # не рисуем её, пока не задан username бота
+    if not (user and user.get("tg_id")) and os.getenv("TG_BOT_USERNAME", "").strip():
         buttons.append(("📱 Привязать Telegram", {"cmd": "profile_action", "action": "bind_telegram"}, KeyboardButtonColor.PRIMARY))
     buttons.append(("⚙️ Настройки", {"cmd": "profile_action", "action": "settings"}, KeyboardButtonColor.SECONDARY))
     return vertical_kb(buttons, nav_buttons=[
@@ -226,6 +228,9 @@ def settings_menu_kb(vk_id: int, is_muted: bool = False) -> str:
         ("🔄 Сбросить аккаунт", {"cmd": "profile_action", "action": "reset_account"}, KeyboardButtonColor.SECONDARY),
         (sub_label, {"cmd": "profile_action", "action": sub_action}, KeyboardButtonColor.SECONDARY),
         ("📞 Поддержка", "support", KeyboardButtonColor.PRIMARY),
+        # QA 2026-12: экран «Система» раньше был достижим только текстовой
+        # командой «⚙️ система» - добавляем явную кнопку входа
+        ("⚙️ Система", {"cmd": "profile_action", "action": "advanced_settings"}, KeyboardButtonColor.SECONDARY),
     ]
 
     nav_buttons = []

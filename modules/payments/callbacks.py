@@ -544,6 +544,10 @@ async def _message_event_handler_wrapped(event: dict, skip_lock: bool = False):
             }
             if original_intent:
                 new_state["original_intent"] = original_intent
+            # QA 2026-12: не теряем голый target_section (путь Карты Судьбы
+            # до фикса жил только на нём) при перезапуске ввода данных
+            if state_dict.get("target_section"):
+                new_state["target_section"] = state_dict["target_section"]
             await set_user_state(vk_id, json.dumps(new_state))
             await safe_edit(
                 peer_id=peer_id,
@@ -559,6 +563,10 @@ async def _message_event_handler_wrapped(event: dict, skip_lock: bool = False):
             }
             if original_intent:
                 new_state["original_intent"] = original_intent
+            # QA 2026-12: не теряем голый target_section (путь Карты Судьбы
+            # до фикса жил только на нём) при перезапуске ввода данных
+            if state_dict.get("target_section"):
+                new_state["target_section"] = state_dict["target_section"]
             await set_user_state(vk_id, json.dumps(new_state))
             await safe_edit(
                 peer_id=peer_id,
@@ -804,6 +812,64 @@ async def _message_event_handler_wrapped(event: dict, skip_lock: bool = False):
                             peer_id=peer_id,
                             conversation_message_id=obj.get("conversation_message_id"),
                             message="НАПИШИ СВОЙ ВОПРОС СУДЬБЕ:",
+                        )
+                        return
+                    # QA 2026-12: pending-услуги после оплаты ждут ввод (фото/
+                    # желание/гео/квиз). Раньше повторный тап карточки услуги
+                    # превращал ожидание в global_cut - генерация уходила без
+                    # свежего ввода. Зеркалим пост-оплата стейты из logic.py.
+                    if target_section == "oculomancy":
+                        await set_user_state(vk_id, "waiting_oculomancy_photo")
+                        await safe_edit(
+                            peer_id=peer_id,
+                            conversation_message_id=obj.get("conversation_message_id"),
+                            message="👁 Для ритуала Окуломантии пришли крупное фото своего глаза:\n\n• Хорошее освещение и чёткость узора радужки\n• Смотри прямо в камеру",
+                        )
+                        return
+                    if target_section == "sigil":
+                        await set_user_state(
+                            vk_id, json.dumps({"step": "waiting_sigil_wish"})
+                        )
+                        await safe_edit(
+                            peer_id=peer_id,
+                            conversation_message_id=obj.get("conversation_message_id"),
+                            message="🎨 Сигил-Мастер: напиши своё желание одной фразой - по нему построю знак и его активацию:",
+                        )
+                        return
+                    if target_section == "astro_geo":
+                        await set_user_state(
+                            vk_id, json.dumps({"step": "waiting_geo_location"})
+                        )
+                        await safe_edit(
+                            peer_id=peer_id,
+                            conversation_message_id=obj.get("conversation_message_id"),
+                            message="🌍 Астро-картография: напиши город, с которым связана твоя энергия (где родился или живёшь):",
+                        )
+                        return
+                    if target_section == "totem":
+                        await set_user_state(
+                            vk_id, json.dumps({"step": "waiting_totem_step1"})
+                        )
+                        from modules.keyboards import totem_quiz_step1_kb
+
+                        await safe_edit(
+                            peer_id=peer_id,
+                            conversation_message_id=obj.get("conversation_message_id"),
+                            message="🐾 АКТИВАЦИЯ ТОТЕМНОГО ПРОВОДНИКА\n\nНачнем шаманский медитативный квиз. Выбери время суток, когда твоя внутренняя сила ощущается наиболее мощно:",
+                            keyboard=totem_quiz_step1_kb(),
+                        )
+                        return
+                    if target_section == "karma":
+                        await set_user_state(
+                            vk_id, json.dumps({"step": "waiting_karma_step1"})
+                        )
+                        from modules.keyboards import karma_quiz_step1_kb
+
+                        await safe_edit(
+                            peer_id=peer_id,
+                            conversation_message_id=obj.get("conversation_message_id"),
+                            message="🧬 КАРМИЧЕСКИЙ НАВИГАТОР\n\nЗапускаю синхронизацию с хрониками прошлых жизней. Выбери сакральный символ, который притягивает твой взгляд в этот миг:",
+                            keyboard=karma_quiz_step1_kb(),
                         )
                         return
 
@@ -1156,9 +1222,15 @@ async def _message_event_handler_wrapped(event: dict, skip_lock: bool = False):
         elif cmd == "totem_quiz_s2":
             val = payload.get("val")
             state = await get_fsm_step(vk_id)
-            time_of_day = (
-                state.get("time_of_day", "☀️ Полдень") if state else "☀️ Полдень"
-            )
+            # QA 2026-12: финал квиза только из шага 2, без дефолтов из пустоты
+            if not state or state.get("step") != "waiting_totem_step2":
+                await safe_edit(
+                    peer_id=peer_id,
+                    conversation_message_id=obj.get("conversation_message_id"),
+                    message="🐾 Этот шаг квиза уже пройден или недоступен. Открой Тотемный проводник в Каталоге.",
+                )
+                return
+            time_of_day = state.get("time_of_day", "☀️ Полдень")
             await set_user_state(vk_id, "")
 
             conv_id = obj.get("conversation_message_id")
@@ -1196,7 +1268,15 @@ async def _message_event_handler_wrapped(event: dict, skip_lock: bool = False):
         elif cmd == "karma_quiz_s2":
             val = payload.get("val")
             state = await get_fsm_step(vk_id)
-            symbol = state.get("symbol", "✵ Руна") if state else "✵ Руна"
+            # QA 2026-12: финал квиза только из шага 2, без дефолтов из пустоты
+            if not state or state.get("step") != "waiting_karma_step2":
+                await safe_edit(
+                    peer_id=peer_id,
+                    conversation_message_id=obj.get("conversation_message_id"),
+                    message="🧬 Этот шаг квиза уже пройден или недоступен. Открой Кармический навигатор в Каталоге.",
+                )
+                return
+            symbol = state.get("symbol", "✵ Руна")
             await set_user_state(vk_id, "")
 
             conv_id = obj.get("conversation_message_id")
@@ -2872,6 +2952,19 @@ async def _message_event_handler_wrapped(event: dict, skip_lock: bool = False):
                 # через переход - раньше имя и дата партнера стирались и юзер
                 # платил 1500 за разбор с пустыми полями партнера
                 _prev_state = (await get_fsm_step(vk_id)) or {}
+                # QA 2026-12: crafted/старая кнопка не должна перезаписывать
+                # активный чужой FSM любым target. Легитимные сеттеры перед
+                # кнопкой ставят step=global_cut с тем же target_section.
+                _prev_step = _prev_state.get("step", "") if isinstance(_prev_state, dict) else ""
+                _prev_target = _prev_state.get("target_section") if isinstance(_prev_state, dict) else None
+                if _prev_step != "global_cut" and _prev_target != target:
+                    logger.warning(f"global_cut denied for vk_id={vk_id}: prev_step={_prev_step!r} target={target!r}")
+                    await safe_edit(
+                        peer_id=peer_id,
+                        conversation_message_id=obj.get("conversation_message_id"),
+                        message="🔒 Колода сдвигается после выбора услуги. Открой услугу в Каталоге.",
+                    )
+                    return
                 await set_user_state(
                     vk_id,
                     json.dumps(

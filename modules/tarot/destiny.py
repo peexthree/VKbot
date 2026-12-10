@@ -165,7 +165,12 @@ async def generate_destiny_card_logic(vk_id: int, peer_id: int, conversation_mes
                         "time": "12:00",
                         "city": city,
                         "conv_id": conversation_message_id,
-                        "target_section": "destiny_card_update" if is_update else "destiny_card"
+                        "target_section": "destiny_card_update" if is_update else "destiny_card",
+                        # QA 2026-12: без original_intent подтверждение уходило
+                        # в общий global_cut (бесплатная генерация без записи карты).
+                        # Деньги за предыдущий запуск уже возвращены выше - повторный
+                        # вход через buy спишет честно один раз.
+                        "original_intent": {"cmd": "buy", "type": "service", "key": "destiny_card_update" if is_update else "destiny_card"},
                     }
                     await set_user_state(vk_id, json.dumps(state_dict))
 
@@ -187,7 +192,7 @@ async def generate_destiny_card_logic(vk_id: int, peer_id: int, conversation_mes
                 logger.error(f"Error parsing VK data for destiny card: {e}")
 
             # Переводим на ввод данных
-            await set_user_state(vk_id, json.dumps({"step": "waiting_birth_date", "target_section": "destiny_card_update" if is_update else "destiny_card"}))
+            await set_user_state(vk_id, json.dumps({"step": "waiting_birth_date", "target_section": "destiny_card_update" if is_update else "destiny_card", "original_intent": {"cmd": "buy", "type": "service", "key": "destiny_card_update" if is_update else "destiny_card"}}))
             await bot.api.messages.send(peer_id=peer_id, message="🔮 ДАННЫЕ СТЕРТЫ В ЦЕЛЯХ БЕЗОПАСНОСТИ\n\nДля расчета КАРТЫ СУДЬБЫ мне нужно заново настроиться на твою энергию. Энергия возвращена. Пожалуйста, введи свою ДАТУ рождения (например, 15.04.1990):", random_id=random.getrandbits(63))
             return
 
