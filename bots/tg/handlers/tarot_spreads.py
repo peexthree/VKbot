@@ -443,9 +443,14 @@ async def cb_spread_pick(callback: CallbackQuery) -> None:
             if not reading or not isinstance(reading, str) or reading in ("ERROR_RPM_LIMIT", "ERROR_AI_UNAVAILABLE"):
                 raise RuntimeError(f"AI returned invalid response: {reading}")
 
-            unlocked = dict((user or {}).get("unlocked_cards") or {})
+            _raw_unlocked = (user or {}).get("unlocked_cards")
+            unlocked = (
+                dict(_raw_unlocked) if isinstance(_raw_unlocked, dict)
+                else {str(i): True for i in _raw_unlocked if i not in (None, "")} if isinstance(_raw_unlocked, list)
+                else {}
+            )
             for idx, card_id in enumerate(drawn_cards):
-                unlocked[str(card_id)] = card_names[idx]
+                unlocked.setdefault(str(card_id), card_names[idx])
 
             history = list((user or {}).get("readings_history") or [])
             history.append(

@@ -239,14 +239,21 @@
             <span class="badge badge-gold" id="grimoire-count">0 / 78</span>
           </div>
           <p class="panel-subtitle">Собранные арканы колоды и архив твоих разборов</p>
+          <div class="grimoire-progress" aria-hidden="true"><div class="grimoire-progress-fill" id="grimoire-progress-fill"></div></div>
+          <p class="panel-subtitle grimoire-major-line" id="grimoire-major"></p>
         </div>
 
         <div class="segmented-control" role="tablist" aria-label="Разделы гримуара">
           <button type="button" class="seg-btn active" data-seg="cards" role="tab" aria-selected="true">Собранные карты</button>
-          <button type="button" class="seg-btn" data-seg="history" role="tab" aria-selected="false">История разборов</button>
+          <button type="button" class="seg-btn" data-seg="history" role="tab" aria-selected="false">История разборов <span id="seg-history-count"></span></button>
         </div>
 
         <div id="grimoire-cards-view" class="grimoire-view active">
+          <div class="filter-chips" role="group" aria-label="Фильтр карт">
+            <button type="button" class="filter-chip active" data-gfilter="all">Все</button>
+            <button type="button" class="filter-chip" data-gfilter="unlocked">Открытые</button>
+            <button type="button" class="filter-chip" data-gfilter="locked">Закрытые</button>
+          </div>
           <div id="grimoire-cards-grid" class="grimoire-cards-grid"></div>
         </div>
 
@@ -259,7 +266,14 @@
       <section id="tab-guides" class="tab-panel" aria-labelledby="nav-guides">
         <div class="panel-header">
           <h2 class="panel-title">Проводники</h2>
-          <p class="panel-subtitle">20 голосов Оракула - выбери своего наставника</p>
+          <p class="panel-subtitle">20 голосов Оракула - выбери своего наставника <span id="guides-count" class="guides-count"></span></p>
+        </div>
+        <div class="filter-chips" role="group" aria-label="Фильтр проводников">
+          <button type="button" class="filter-chip active" data-pfilter="all">Все</button>
+          <button type="button" class="filter-chip" data-pfilter="ready">Готовы забрать</button>
+          <button type="button" class="filter-chip" data-pfilter="unlocked">Открыты</button>
+          <button type="button" class="filter-chip" data-pfilter="premium">За энергию</button>
+          <button type="button" class="filter-chip" data-pfilter="quest">Ачивки</button>
         </div>
         <div id="guides-grid" class="guides-grid"></div>
       </section>

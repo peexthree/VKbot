@@ -1008,6 +1008,77 @@ body.modal-open {
   box-shadow: inset 0 0 0 1px var(--border-violet);
 }
 
+/* Улучшения гримуара и проводников (2026-12): прогресс, фильтры, квест-бары */
+.filter-chips {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+  margin: 10px 0;
+}
+
+.filter-chip {
+  padding: 6px 12px;
+  border-radius: 999px;
+  border: 1px solid var(--border-crisp);
+  background: var(--glass-bg);
+  color: var(--text-secondary);
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.2s ease, color 0.2s ease;
+}
+
+.filter-chip.active {
+  background: var(--bg-indigo);
+  color: var(--text-primary);
+  border-color: var(--border-violet);
+}
+
+.grimoire-progress {
+  height: 6px;
+  border-radius: 999px;
+  background: var(--glass-bg);
+  border: 1px solid var(--border-crisp);
+  overflow: hidden;
+  margin-top: 8px;
+}
+
+.grimoire-progress-fill {
+  height: 100%;
+  width: 0;
+  background: linear-gradient(90deg, var(--bg-indigo), var(--gold));
+  transition: width 0.4s ease;
+}
+
+.grimoire-major-line {
+  margin-top: 6px;
+}
+
+.guides-count {
+  color: var(--gold);
+  font-weight: 700;
+}
+
+.quest-progress {
+  height: 5px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.08);
+  overflow: hidden;
+  margin-top: 4px;
+}
+
+.quest-progress-fill {
+  height: 100%;
+  background: var(--gold);
+  transition: width 0.3s ease;
+}
+
+.quest-progress-label {
+  font-size: 10px;
+  color: var(--text-muted);
+  margin-top: 2px;
+}
+
 .grimoire-cards-grid {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
@@ -1117,6 +1188,10 @@ body.modal-open {
   line-height: 1.45;
   color: var(--text-secondary);
   word-break: break-word;
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
 }
 
 .empty-state {

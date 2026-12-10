@@ -187,6 +187,42 @@ def _owned_skins_list(user: dict) -> list[str]:
     return list(dict.fromkeys(purchased + extra + sorted(_FREE_SKINS)))
 
 
+def _normalize_unlocked_cards(value) -> dict:
+    """unlocked_cards всегда словарём {card_id_str: подпись}.
+
+    Легаси-строки хранят список - dict(list) на нём падал в card_of_day/spread.
+    Нормализуем в одном месте для всех читателей и писателей TMA."""
+    if isinstance(value, dict):
+        return dict(value)
+    if isinstance(value, (list, tuple, set)):
+        return {str(item): True for item in value if item not in (None, "")}
+    return {}
+
+
+# Знаменатели для квестов без скобок [curr/total] в тексте (honest_oracle - бары
+# по двум тегам, saint_germain - бинарный VIP, cleopatra - профиль + скины)
+_QUEST_TOTALS_WITHOUT_BRACKETS = {"honest_oracle": 2, "saint_germain": 1, "cleopatra": 4}
+
+
+def _parse_quest_progress(quest_text: str, skin_key: str) -> tuple[Optional[int], Optional[int], Optional[int]]:
+    """Структурированный прогресс квеста из текста _get_skin_quest_progress:
+    [curr/total] скобками, иначе процент из прогресс-бара с известным знаменателем."""
+    import re as _re
+
+    text = quest_text or ""
+    match = _re.search(r"\[(\d+)\s*/\s*(\d+)\]", text)
+    if match:
+        current, total = int(match.group(1)), int(match.group(2))
+        if total > 0:
+            return current, total, min(100, int(current / total * 100))
+    percent_match = _re.search(r"(\d+)%", text)
+    total = _QUEST_TOTALS_WITHOUT_BRACKETS.get(skin_key)
+    if percent_match and total:
+        percent = int(percent_match.group(1))
+        return round(percent / 100 * total), total, percent
+    return None, None, None
+
+
 def _check_card_of_day_cooldown(user: dict) -> Optional[int]:
     """Return remaining hours if card_of_day is on 24h cooldown, else None."""
     purchased = user.get("purchased_sections") or {}
@@ -235,8 +271,24 @@ def _build_personas_payload(user: Optional[dict] = None) -> list[dict[str, Any]]
         is_owned = key in owned_set
         quest_completed = False
         quest_text = ""
+        quest_current = quest_total = quest_percent = None
         if category == "quest":
             quest_completed, quest_text = _get_skin_quest_progress(user or {}, key)
+            quest_current, quest_total, quest_percent = _parse_quest_progress(quest_text, key)
+
+        # Явное следующее действие для фронта (раньше выводилось из тройки полей):
+        # active сейчас, activate свой, claim награда, buy за энергию, locked квест
+        balance_now = int((user or {}).get("balance") or 0)
+        if active_skin == key and is_owned:
+            action = "active"
+        elif is_owned:
+            action = "activate"
+        elif category == "quest" and quest_completed:
+            action = "claim"
+        elif can_buy:
+            action = "buy"
+        else:
+            action = "locked"
 
         if category == "free":
             unlock_hint = "Базовый проводник — открыт с самого начала пути"
@@ -263,6 +315,11 @@ def _build_personas_payload(user: Optional[dict] = None) -> list[dict[str, Any]]
                 "is_active": active_skin == key,
                 "quest_completed": bool(quest_completed),
                 "quest_text": quest_text,
+                "quest_current": quest_current,
+                "quest_total": quest_total,
+                "quest_percent": quest_percent,
+                "action": action,
+                "can_afford": bool(can_buy and balance_now >= SKIN_UNLOCK_COST),
                 "unlock_hint": unlock_hint,
             }
         )
@@ -353,7 +410,16 @@ async def handle_tma_me(request: web.Request) -> web.Response:
         "visit_streak": int(user.get("visit_streak") or 0),
         "active_skin": user.get("active_skin") or "olesya",
         "purchased_skins": _owned_skins_list(user),
-        "unlocked_cards": user.get("unlocked_cards") or {},
+        "unlocked_cards": _normalize_unlocked_cards(user.get("unlocked_cards")),
+        "collection": {
+            "collected": len(_normalize_unlocked_cards(user.get("unlocked_cards"))),
+            "total": 78,
+            "major_collected": sum(
+                1 for cid in _normalize_unlocked_cards(user.get("unlocked_cards"))
+                if str(cid).isdigit() and int(cid) < 22
+            ),
+            "major_total": 22,
+        },
         "readings_history": user.get("readings_history") or [],
         "destiny_card_data": user.get("destiny_card_data") or {},
         "daily_bonus_claimed": str(user.get("last_daily_bonus_date") or "") == today_str,
@@ -373,6 +439,10 @@ async def handle_tma_me(request: web.Request) -> web.Response:
             "cards_count": int(sp.get("cards_count") or 3),
             "cost": int(sp.get("cost") or 0),
             "positions": sp.get("positions") or [],
+            "menu_title": sp.get("menu_title", ""),
+            "badge": sp.get("badge", ""),
+            "image_name": sp.get("image_name", ""),
+            "has_pdf": bool(sp.get("has_pdf")),
         }
         for k, sp in TAROT_SPREADS.items()
     ]
@@ -500,6 +570,7 @@ async def handle_tma_skin(request: web.Request) -> web.Response:
             request,
             {
                 "ok": True,
+                "purchased": True,
                 "active_skin": skin_key,
                 "purchased_skins": _owned_skins_list(updated),
                 "balance": int(new_balance),
@@ -640,8 +711,11 @@ async def handle_tma_card_of_day(request: web.Request) -> web.Response:
             "reading": reading[:2000],
         }
         purchased["daily_card_cache"] = daily_card_payload
-        unlocked = dict(fresh_user.get("unlocked_cards") or {})
-        unlocked[card_id] = card_name
+        unlocked = _normalize_unlocked_cards(fresh_user.get("unlocked_cards"))
+        # Подпись первого касания не затираем (как VK): повторная карта дня
+        # не должна стирать контекст первого открытия на связанном аккаунте
+        is_new_card = card_id not in unlocked
+        unlocked.setdefault(card_id, card_name)
 
         new_streak, today_str, streak_changed = compute_daily_streak_update(fresh_user)
         user_updates: dict[str, Any] = {
@@ -674,6 +748,7 @@ async def handle_tma_card_of_day(request: web.Request) -> web.Response:
                 "daily_card": daily_card_payload,
                 "visit_streak": new_streak,
                 "balance": new_balance,
+                "newly_unlocked": [card_id] if is_new_card else [],
             },
         )
     except Exception as e:
@@ -790,9 +865,11 @@ async def handle_tma_spread(request: web.Request) -> web.Response:
                 status=502,
             )
 
-        unlocked = dict(fresh_user.get("unlocked_cards") or {})
+        unlocked = _normalize_unlocked_cards(fresh_user.get("unlocked_cards"))
+        newly_unlocked = [cid for cid in drawn_cards if cid not in unlocked]
         for idx, cid in enumerate(drawn_cards):
-            unlocked[cid] = card_names[idx]
+            # Первое касание не затираем (паритет с VK на связанном аккаунте)
+            unlocked.setdefault(cid, card_names[idx])
 
         history = list(fresh_user.get("readings_history") or [])
         history.append(
@@ -805,9 +882,11 @@ async def handle_tma_spread(request: web.Request) -> web.Response:
                 "created_at": datetime.datetime.now(datetime.timezone.utc).isoformat(),
             }
         )
-        history = history[-10:]
+        # История нужна VK-логике достижений целиком (ai_mom по длине, anubis
+        # по составу разделов) - обрезка до 10 ломала её на связанном аккаунте
+        history = history[-50:]
 
-        await update_tg_user(
+        updated = await update_tg_user(
             tg_id,
             {
                 "unlocked_cards": unlocked,
@@ -817,6 +896,17 @@ async def handle_tma_spread(request: web.Request) -> web.Response:
                 "readings_history": history,
             },
         )
+        if not updated:
+            # Запись коллекции/истории упала после списания и генерации:
+            # возвращаем энергию, как при сбое AI, вместо тихой потери
+            logger.error(f"Ошибка сохранения TMA расклада ({spread_key}, tg_id={tg_id})")
+            if cost > 0:
+                await add_energy_by_account(account_id, cost)
+            return _json_error(
+                request,
+                "Не удалось сохранить расклад (энергия возвращена)",
+                status=502,
+            )
 
         return _json_response(
             request,
@@ -825,6 +915,7 @@ async def handle_tma_spread(request: web.Request) -> web.Response:
                 "cards": cards_out,
                 "reading": reading,
                 "balance": int(new_balance),
+                "newly_unlocked": newly_unlocked,
             },
         )
     finally:

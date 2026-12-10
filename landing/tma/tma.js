@@ -20,13 +20,13 @@
     { id: "olesya", name: "Олеся Ивонченко", emoji: "⚡", img: "o.webp", category: "free", price: 0, quote: "Твой проводник в потоке. Что на душе?", desc: "Тёплая, искренняя и слегка ироничная подруга-астролог. Бережно подсвечивает перекосы и помогает увидеть выход." },
     { id: "sheps_alex", name: "Александр Шеппс", emoji: "🌑", img: "grok-8ddec6de-9040-4ea2-9612-81285a73bf2c.webp", category: "free", price: 0, quote: "Арканы шепчут твое имя. Давай заглянем за грань.", desc: "Медиум и мастер готической глубины. Образная, поэтичная речь и работа с тонким миром." },
     { id: "messing", name: "Вольф Мессинг", emoji: "🧠", img: "grok-19bdb5c3-18cd-4ba4-90e3-dea42e808bc2.webp", category: "free", price: 0, quote: "Я знаю истину. Твой мозг транслирует ее мне.", desc: "Менталист и аналитик подсознания. Переводит символы Таро на язык скрытых мотивов и паттернов." },
-    { id: "guzeeva", name: "Лариса Гузиева", emoji: "👠", img: "grok-image-19cf0e49-9c5c-412b-a727-bddf96cb34dd.jpg_202605312156.webp", category: "premium", price: 500, quote: "Хватит витать в облаках. Пора снимать розовые очки.", desc: "Острая, ироничная и предельно трезвая жизненная экспертиза. Безжалостна к иллюзиям." },
-    { id: "cherevatov", name: "Влад Череватов", emoji: "💀", img: "grok-2a2bd6a5-79e8-4a4a-ac02-133893f07f50.webp", category: "premium", price: 500, quote: "Вся твоя магия в тебе. Проснись.", desc: "Дерзкий практик, вскрывающий теневые стороны любой ситуации и возвращающий ощущение силы." },
-    { id: "nostradamus", name: "Мишель Нострадамус", emoji: "🔮", img: "grok-defaa571-a6a1-4182-bf59-c1592a75a019.webp", category: "premium", price: 500, quote: "Знамение небес уже начертано. Открой книгу судьбы.", desc: "Величественный астроном и летописец длинных циклов времени." },
-    { id: "rasputin", name: "Григорий Распутин", emoji: "🕯", img: "grok-953c845e-5b0e-4ad4-bf7a-50ec13fe9795.webp", category: "premium", price: 500, quote: "Твоя воля - твоя власть. Покажи свою силу.", desc: "Первобытная воля, харизма и мощная внутренняя энергия. Будит решимость действовать." },
-    { id: "kaliostro", name: "Граф Калиостро", emoji: "🍷", img: "grok-20421352-508a-46f8-97a0-790f48196803.webp", category: "premium", price: 500, quote: "Действуй дерзко! Фортуна любит смелых.", desc: "Аристократ и алхимик большого масштаба. Учит мыслить стратегически и забирать возможности." },
-    { id: "blinovskaya", name: "Елена Бленовская", emoji: "🎈", img: "grok-1701b066-6654-4266-91f0-b7315ed74c1c.webp", category: "premium", price: 500, quote: "Отпускай в космос. Твои мысли формируют реальность.", desc: "Коуч по масштабу мышления и снятию внутренних финансовых потолков." },
-    { id: "professor", name: "Профессор Астрономии", emoji: "🎓", img: "grok-1087c3a9-350c-427b-9adf-6122a9ead487.webp", category: "premium", price: 500, quote: "Вероятность успеха вычислена. Начнем анализ.", desc: "Структурный системный аналитик. Переводит расклады на язык вероятностей и фактов." },
+    { id: "guzeeva", name: "Лариса Гузиева", emoji: "👠", img: "grok-image-19cf0e49-9c5c-412b-a727-bddf96cb34dd.jpg_202605312156.webp", category: "premium", price: 1500, quote: "Хватит витать в облаках. Пора снимать розовые очки.", desc: "Острая, ироничная и предельно трезвая жизненная экспертиза. Безжалостна к иллюзиям." },
+    { id: "cherevatov", name: "Влад Череватов", emoji: "💀", img: "grok-2a2bd6a5-79e8-4a4a-ac02-133893f07f50.webp", category: "premium", price: 1500, quote: "Вся твоя магия в тебе. Проснись.", desc: "Дерзкий практик, вскрывающий теневые стороны любой ситуации и возвращающий ощущение силы." },
+    { id: "nostradamus", name: "Мишель Нострадамус", emoji: "🔮", img: "grok-defaa571-a6a1-4182-bf59-c1592a75a019.webp", category: "premium", price: 1500, quote: "Знамение небес уже начертано. Открой книгу судьбы.", desc: "Величественный астроном и летописец длинных циклов времени." },
+    { id: "rasputin", name: "Григорий Распутин", emoji: "🕯", img: "grok-953c845e-5b0e-4ad4-bf7a-50ec13fe9795.webp", category: "premium", price: 1500, quote: "Твоя воля - твоя власть. Покажи свою силу.", desc: "Первобытная воля, харизма и мощная внутренняя энергия. Будит решимость действовать." },
+    { id: "kaliostro", name: "Граф Калиостро", emoji: "🍷", img: "grok-20421352-508a-46f8-97a0-790f48196803.webp", category: "premium", price: 1500, quote: "Действуй дерзко! Фортуна любит смелых.", desc: "Аристократ и алхимик большого масштаба. Учит мыслить стратегически и забирать возможности." },
+    { id: "blinovskaya", name: "Елена Бленовская", emoji: "🎈", img: "grok-1701b066-6654-4266-91f0-b7315ed74c1c.webp", category: "premium", price: 1500, quote: "Отпускай в космос. Твои мысли формируют реальность.", desc: "Коуч по масштабу мышления и снятию внутренних финансовых потолков." },
+    { id: "professor", name: "Профессор Астрономии", emoji: "🎓", img: "grok-1087c3a9-350c-427b-9adf-6122a9ead487.webp", category: "premium", price: 1500, quote: "Вероятность успеха вычислена. Начнем анализ.", desc: "Структурный системный аналитик. Переводит расклады на язык вероятностей и фактов." },
     { id: "fluffy", name: "Демон Флаффи", emoji: "😈", img: "magistr.webp", category: "quest", price: 0, quest_text: "Пригласи 5 активных друзей", quote: "Чуешь этот запах удачи? Топай вперед, мой смертный.", desc: "Обаятельный трикстер-талисман проекта. Подначивает на смелые шаги с лёгкой хитринкой." },
     { id: "vanga", name: "Баба Ванга", emoji: "👁", img: "ba.webp", category: "quest", price: 0, quest_text: "Заходи 7 дней подряд без пропусков", quote: "Вижу твое сердце. Всё наладится, детка.", desc: "Мудрая народная провидица, видящая переплетение судеб как светящиеся нити." },
     { id: "ai_mom", name: "Нейро-Мама", emoji: "🥘", img: "grok-c1659a87-d624-42a7-9476-a53a821cc414.webp", category: "quest", price: 0, quest_text: "Соверши 30 ритуалов или разборов", quote: "Надень шапку и послушай меня, детка моя.", desc: "Заботливая и бесконечно любящая житейская мудрость, заземляющая в любой шторм." },
@@ -41,6 +41,10 @@
 
   const state = {
     offline: false,
+    me_error: false,
+    guidesFilter: "all",
+    grimoireFilter: "all",
+    collection: null,
     user: {
       name: "Искатель",
       rank: "Неофит",
@@ -271,6 +275,11 @@
     if (u.daily_bonus_claimed !== undefined) {
       state.user.daily_bonus_claimed = Boolean(u.daily_bonus_claimed);
     }
+
+    if (u.collection && typeof u.collection === "object") {
+      state.collection = u.collection;
+    }
+    if (u.is_vip !== undefined) state.user.is_vip = Boolean(u.is_vip);
     if (u.daily_card) {
       state.user.daily_card = u.daily_card;
     } else if (u.card_of_day_remaining_hours) {
@@ -325,7 +334,7 @@
           img: s.visual || s.img || s.image || local.img || "o.webp",
           category,
           can_buy: s.can_buy !== undefined ? Boolean(s.can_buy) : category === "premium",
-          price: s.cost !== undefined ? Number(s.cost) : (s.price !== undefined ? Number(s.price) : (local.price ?? 500)),
+          price: s.cost !== undefined ? Number(s.cost) : (s.price !== undefined ? Number(s.price) : (local.price ?? 1500)),
           quote: s.quote || local.quote || "",
           desc: s.description || s.desc || local.desc || "",
           concept: s.concept || local.concept || "",
@@ -335,6 +344,11 @@
           is_active: Boolean(s.is_active),
           quest_completed: Boolean(s.quest_completed),
           quest_text: s.quest_text || local.quest_text || "",
+          quest_current: s.quest_current !== undefined && s.quest_current !== null ? Number(s.quest_current) : null,
+          quest_total: s.quest_total !== undefined && s.quest_total !== null ? Number(s.quest_total) : null,
+          quest_percent: s.quest_percent !== undefined && s.quest_percent !== null ? Number(s.quest_percent) : null,
+          action: s.action || "",
+          can_afford: s.can_afford !== undefined ? Boolean(s.can_afford) : undefined,
           unlock_hint: s.unlock_hint || local.unlock_hint || ""
         };
       });
@@ -462,6 +476,9 @@
         cardData = res.daily_card || res;
         if (res.balance !== undefined) state.user.energy = Number(res.balance);
         else if (res.energy !== undefined) state.user.energy = Number(res.energy);
+        if (Array.isArray(res.newly_unlocked) && res.newly_unlocked.length > 0) {
+          showToast("✨ Новая карта в гримуаре!");
+        }
       } catch (err) {
         showToast(`Не удалось получить карту: ${err.message}`);
         return;
@@ -669,6 +686,14 @@
           });
         }
         if (Array.isArray(res.unlocked_cards)) state.user.unlocked_cards = res.unlocked_cards.map(Number);
+        if (Array.isArray(res.newly_unlocked) && res.newly_unlocked.length > 0) {
+          const deckNow = getDeck();
+          const names = res.newly_unlocked.map((cid) => {
+            const found = deckNow.find((d) => Number(d.id) === Number(cid));
+            return found ? found.name_ru : `Аркан #${cid}`;
+          }).join(", ");
+          showToast(`✨ Новая карта в гримуаре: ${names}`);
+        }
       } catch (err) {
         showToast(`Ошибка расклада: ${err.message}`);
         state.isSubmittingSpread = false;
@@ -743,11 +768,27 @@
     const unlockedSet = new Set(state.user.unlocked_cards.map(Number));
     document.getElementById("grimoire-count").textContent = `${unlockedSet.size} / ${deck.length || 78}`;
 
+    // Прогресс-бар коллекции и счётчик Старших Арканов (как в VK-гримуаре)
+    const progressFill = document.getElementById("grimoire-progress-fill");
+    if (progressFill && deck.length > 0) {
+      progressFill.style.width = `${Math.round((unlockedSet.size / deck.length) * 100)}%`;
+    }
+    const majorEl = document.getElementById("grimoire-major");
+    if (majorEl) {
+      const majorCollected = Array.from(unlockedSet).filter((id) => id >= 0 && id < 22).length;
+      majorEl.textContent =
+        `Старших арканов: ${majorCollected}/22` +
+        (majorCollected === 22 ? " · 👑 Все старшие собраны!" : "");
+    }
+
     const grid = document.getElementById("grimoire-cards-grid");
     grid.innerHTML = "";
 
     deck.forEach((cardObj) => {
       const isUnlocked = unlockedSet.has(Number(cardObj.id));
+      const cf = state.grimoireFilter || "all";
+      if (cf === "unlocked" && !isUnlocked) return;
+      if (cf === "locked" && isUnlocked) return;
       const tile = el("button", `grimoire-card-tile ${isUnlocked ? "is-unlocked" : "is-locked"}`);
       tile.type = "button";
 
@@ -770,7 +811,7 @@
         if (isUnlocked) {
           openCardModal(cardObj);
         } else {
-          showToast("Аркан ещё не открыт - вытяни его в раскладе или Карте дня");
+          openLockedCardModal(cardObj);
         }
       });
 
@@ -784,8 +825,15 @@
     const list = document.getElementById("grimoire-history-list");
     list.innerHTML = "";
 
+    const segCount = document.getElementById("seg-history-count");
+    if (segCount) segCount.textContent = state.history.length ? `(${state.history.length})` : "";
+
     if (!state.history.length) {
       list.appendChild(el("div", "empty-state", "Здесь появятся твои сохранённые расклады и откровения."));
+      const cta = el("button", "btn-primary", "🔮 Сделать первый расклад");
+      cta.type = "button";
+      cta.addEventListener("click", () => switchTab("spreads"));
+      list.appendChild(cta);
       return;
     }
 
@@ -815,6 +863,20 @@
     grid.innerHTML = "";
     const unlockedSet = new Set(state.user.unlocked_skins || []);
 
+    // Счётчик открытых и готовых к забору проводников в шапке вкладки
+    const guidesCountEl = document.getElementById("guides-count");
+    if (guidesCountEl) {
+      const openedCount = state.guides.filter(
+        (g) => g.category === "free" || g.is_owned || g.is_active || unlockedSet.has(g.id)
+      ).length;
+      const readyCount = state.guides.filter(
+        (g) => g.category === "quest" && g.quest_completed && !g.is_owned && !unlockedSet.has(g.id)
+      ).length;
+      guidesCountEl.textContent =
+        `· открыто ${openedCount}/${state.guides.length}` +
+        (readyCount > 0 ? ` · 🎁 готово забрать: ${readyCount}` : "");
+    }
+
     state.guides.forEach((g) => {
       const isActive = state.user.active_skin === g.id || Boolean(g.is_active);
       const isUnlocked =
@@ -824,6 +886,13 @@
         g.category === "free";
       const isQuest = g.category === "quest";
       const isLocked = !isUnlocked;
+
+      // Фильтр-чипсы проводников (данные локальные, бэк не нужен)
+      const gf = state.guidesFilter || "all";
+      if (gf === "ready" && !(isQuest && g.quest_completed && !isUnlocked)) return;
+      if (gf === "unlocked" && !isUnlocked) return;
+      if (gf === "premium" && g.category !== "premium") return;
+      if (gf === "quest" && !isQuest) return;
 
       const card = el(
         "button",
@@ -853,7 +922,7 @@
       card.appendChild(el("div", "guide-card-name", `${g.emoji || ""} ${g.name}`.trim()));
 
       let statusClass = "status-locked";
-      let statusLabel = `🔒 ${g.price ?? 500} ✨`;
+      let statusLabel = `🔒 ${g.price ?? 1500} ✨`;
       if (isActive) {
         statusClass = "status-active";
         statusLabel = "⚡ Активен";
@@ -877,10 +946,26 @@
       } else if (g.category === "free") {
         hintText = "Базовый проводник";
       } else if (isLocked) {
-        hintText = `Разблокировка за ${g.price ?? 500} ⚡`;
+        hintText = `Разблокировка за ${g.price ?? 1500} ⚡`;
       }
       if (hintText) {
         card.appendChild(el("div", "guide-card-hint", hintText));
+      }
+
+      // Прогресс квеста на карточке: бар + доля из структурированных полей API
+      // (раньше прогресс терялся - сетка брала только первую строку quest_text)
+      if (isQuest && g.quest_percent !== null && g.quest_percent !== undefined) {
+        const bar = el("div", "quest-progress");
+        const fill = el("div", "quest-progress-fill");
+        fill.style.width = `${Math.max(0, Math.min(100, Number(g.quest_percent) || 0))}%`;
+        bar.appendChild(fill);
+        card.appendChild(bar);
+        const label =
+          g.quest_current !== null && g.quest_current !== undefined &&
+          g.quest_total !== null && g.quest_total !== undefined
+            ? `${g.quest_current}/${g.quest_total}`
+            : `${g.quest_percent}%`;
+        card.appendChild(el("div", "quest-progress-label", label));
       }
 
       card.addEventListener("click", () => {
@@ -926,6 +1011,45 @@
       }
     }
   });
+
+  function openLockedCardModal(cardObj) {
+    // Раньше клик по закрытой плитке давал только тост на 2.8 секунды.
+    // Теперь - модалка-тизер с описанием аркана и CTA за его открытием.
+    const artWrap = el("div", "modal-art-wrap");
+    const img = el("img", "modal-art-img");
+    img.src = resolveCardImg(cardObj.id);
+    img.alt = cardObj.name_ru;
+    attachImgFallback(img, "../assets/cards/0.webp");
+    artWrap.appendChild(img);
+
+    const sub = el("div", "modal-sub", `${cardObj.sub_ru} · ${cardObj.name_en || ""}`);
+    const desc = el("p", "modal-text", cardObj.desc_ru || "");
+    const lockedNote = el(
+      "p",
+      "modal-text",
+      "🔒 Этот аркан ещё не открыт. Он попадёт в твой гримуар, когда выпадет в раскладе или Карте дня."
+    );
+
+    const nodes = [artWrap, sub, desc, lockedNote];
+
+    const dailyBtn = el("button", "btn-gold", "☀️ Карта дня - шанс на аркан");
+    dailyBtn.type = "button";
+    dailyBtn.addEventListener("click", () => {
+      closeModal();
+      switchTab("oracle");
+    });
+    nodes.push(dailyBtn);
+
+    const spreadsBtn = el("button", "btn-secondary", "🔮 Сделать расклад");
+    spreadsBtn.type = "button";
+    spreadsBtn.addEventListener("click", () => {
+      closeModal();
+      switchTab("spreads");
+    });
+    nodes.push(spreadsBtn);
+
+    openModal(`🔒 ${cardObj.name_ru}`, nodes);
+  }
 
   function openCardModal(cardObj) {
     const artWrap = el("div", "modal-art-wrap");
@@ -1015,7 +1139,24 @@
       questBox.appendChild(
         el("div", "modal-quest-title", isUnlocked ? "🏆 Ачивка выполнена" : "🎯 Как открыть (ачивка)")
       );
-      questBox.appendChild(el("div", "modal-quest-text", guide.quest_text));
+      // Квест построчно (чек-лист honest_oracle/cleopatra читается, а не стеной)
+      // + прогресс-бар из структурированных полей API, если пришли
+      String(guide.quest_text).split("\n").filter(Boolean).forEach((line) => {
+        questBox.appendChild(el("div", "modal-quest-text", line));
+      });
+      if (guide.quest_percent !== null && guide.quest_percent !== undefined) {
+        const bar = el("div", "quest-progress");
+        const fill = el("div", "quest-progress-fill");
+        fill.style.width = `${Math.max(0, Math.min(100, Number(guide.quest_percent) || 0))}%`;
+        bar.appendChild(fill);
+        questBox.appendChild(bar);
+        const label =
+          guide.quest_current !== null && guide.quest_current !== undefined &&
+          guide.quest_total !== null && guide.quest_total !== undefined
+            ? `${guide.quest_current}/${guide.quest_total}`
+            : `${guide.quest_percent}%`;
+        questBox.appendChild(el("div", "quest-progress-label", label));
+      }
       nodes.push(questBox);
     } else {
       const unlockBox = el("div", `modal-unlock-box ${isUnlocked ? "is-unlocked" : ""}`.trim());
@@ -1026,12 +1167,23 @@
         guide.unlock_hint ||
         (guide.category === "free"
           ? "Базовый проводник — доступен бесплатно с самого начала."
-          : `Открывается за ${guide.price ?? 500} ⚡ энергии на аккаунте.`);
+          : `Открывается за ${guide.price ?? 1500} ⚡ энергии на аккаунте.`);
       unlockBox.appendChild(el("div", "modal-unlock-text", hint));
       nodes.push(unlockBox);
     }
 
-    if (isActive) {
+    if (state.me_error) {
+      // Ошибка загрузки /me: покупка/активация на фейковые офлайн-данные запрещена,
+      // предлагаем перезагрузку вместо действий в пустоту
+      const btn = el("button", "btn-secondary", "⚠️ Нет связи с сервером");
+      btn.type = "button";
+      btn.disabled = true;
+      nodes.push(btn);
+      const retryBtn = el("button", "btn-primary", "↻ Повторить загрузку");
+      retryBtn.type = "button";
+      retryBtn.addEventListener("click", () => window.location.reload());
+      nodes.push(retryBtn);
+    } else if (isActive) {
       const btn = el("button", "btn-gold", "Сейчас активен ✓");
       btn.type = "button";
       btn.disabled = true;
@@ -1054,25 +1206,52 @@
         nodes.push(btn);
       }
     } else {
-      const btn = el("button", "btn-gold", `Открыть за ${guide.price ?? 500} ⚡`);
-      btn.type = "button";
-      btn.addEventListener("click", () => handleSelectOrUnlockGuide(guide, btn));
-      nodes.push(btn);
+      const price = Number(guide.price ?? 1500);
+      if (Number(state.user.energy) < price) {
+        // Предпроверка энергии до запроса: бэк всё равно ответит 402, но
+        // юзер сразу видит, сколько не хватает и куда идти за энергией
+        const btn = el("button", "btn-secondary", `Не хватает ${price - Number(state.user.energy)} ⚡`);
+        btn.type = "button";
+        btn.addEventListener("click", () => {
+          closeModal();
+          switchTab("oracle");
+          showToast("Энергию дают бонус дня, карта дня и шифры друзей ✨");
+        });
+        nodes.push(btn);
+      } else {
+        const btn = el("button", "btn-gold", `Открыть за ${price} ⚡`);
+        btn.type = "button";
+        btn.addEventListener("click", () => handleSelectOrUnlockGuide(guide, btn));
+        nodes.push(btn);
+      }
     }
 
     openModal(`${guide.emoji || ""} ${guide.name}`.trim(), nodes);
   }
 
   async function handleSelectOrUnlockGuide(guide, btn) {
+    if (state.me_error) {
+      showToast("Нет связи с сервером - покупка недоступна, попробуй позже");
+      return;
+    }
+    const origLabel = btn.textContent;
     btn.disabled = true;
+    btn.textContent =
+      guide.category === "quest" && guide.quest_completed
+        ? "Забираем…"
+        : guide.category === "premium" && !guide.is_owned
+          ? "Открываем…"
+          : "Активируем…";
     haptic("impact", "medium");
 
+    let skinRes = null;
     if (!state.offline) {
       try {
         const res = await apiFetch("/tg/api/skin", {
           method: "POST",
           body: { skin: guide.id }
         });
+        skinRes = res;
         if (res.balance !== undefined) state.user.energy = Number(res.balance);
         else if (res.energy !== undefined) state.user.energy = Number(res.energy);
         if (Array.isArray(res.purchased_skins)) state.user.unlocked_skins = res.purchased_skins;
@@ -1081,6 +1260,7 @@
       } catch (err) {
         showToast(err.message || "Недостаточно энергии");
         btn.disabled = false;
+        btn.textContent = origLabel;
         return;
       }
     } else {
@@ -1108,7 +1288,13 @@
     closeModal();
     renderHeaderAndOracle();
     renderGuidesGrid();
-    showToast(`Проводник ${guide.name} активирован`);
+    if (skinRes && skinRes.claimed) {
+      showToast(`🎁 ${guide.name} получен за достижение!`);
+    } else if (skinRes && skinRes.purchased) {
+      showToast(`Проводник ${guide.name} открыт · осталось ${state.user.energy} ⚡`);
+    } else {
+      showToast(`Проводник ${guide.name} активирован`);
+    }
   }
 
   /* Navigation & Segmented Control */
@@ -1149,6 +1335,24 @@
   function bindEvents() {
     document.querySelectorAll(".nav-item").forEach((btn) => {
       btn.addEventListener("click", () => switchTab(btn.dataset.tab));
+    });
+
+    // Фильтр-чипсы проводников и гримуара (локальная фильтрация, без API)
+    document.querySelectorAll("[data-pfilter]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        state.guidesFilter = btn.dataset.pfilter;
+        document.querySelectorAll("[data-pfilter]").forEach((b) => b.classList.toggle("active", b === btn));
+        haptic("select");
+        renderGuidesGrid();
+      });
+    });
+    document.querySelectorAll("[data-gfilter]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        state.grimoireFilter = btn.dataset.gfilter;
+        document.querySelectorAll("[data-gfilter]").forEach((b) => b.classList.toggle("active", b === btn));
+        haptic("select");
+        renderGrimoire();
+      });
     });
 
     document.getElementById("btn-go-guides").addEventListener("click", () => switchTab("guides"));
@@ -1293,6 +1497,7 @@
         mergeMePayload(me);
       } catch (err) {
         state.offline = true;
+        state.me_error = true;
         const banner = document.getElementById("offline-banner");
         if (banner) {
           const textSpan = banner.querySelector("span:not(.offline-dot)");

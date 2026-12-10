@@ -294,8 +294,14 @@ async def cb_card_of_day_draw(callback: CallbackQuery) -> None:
             "name": card_raw_name,
             "reading": reading[:2000],
         }
-        unlocked = dict(fresh_user.get("unlocked_cards") or {})
-        unlocked[str(card_id)] = card_raw_name
+        _raw_unlocked = fresh_user.get("unlocked_cards")
+        unlocked = (
+            dict(_raw_unlocked) if isinstance(_raw_unlocked, dict)
+            else {str(i): True for i in _raw_unlocked if i not in (None, "")} if isinstance(_raw_unlocked, list)
+            else {}
+        )
+        # Первое касание не затираем (паритет с VK на связанном аккаунте)
+        unlocked.setdefault(str(card_id), card_raw_name)
 
         new_streak, today_str, streak_changed = compute_daily_streak_update(fresh_user)
         user_updates: dict = {
