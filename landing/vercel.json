@@ -1,6 +1,18 @@
 {
   "redirects": [
     {
+      "source": "/",
+      "has": [{ "type": "host", "value": "antitar.vercel.app" }],
+      "destination": "https://antitar.ru/",
+      "permanent": true
+    },
+    {
+      "source": "/",
+      "has": [{ "type": "host", "value": "www.antitar.ru" }],
+      "destination": "https://antitar.ru/",
+      "permanent": true
+    },
+    {
       "source": "/:path*",
       "has": [{ "type": "host", "value": "antitar.vercel.app" }],
       "destination": "https://antitar.ru/:path*",
