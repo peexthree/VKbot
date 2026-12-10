@@ -349,7 +349,9 @@ async def process_payment_and_generate(
                 )
 
         elif section == "oracle":
-            purchased["oracle_access"] = True
+            # QA 2026-12: мёртвый флаг oracle_access удалён - его никто не читал
+            # как доступ (проверки смотрят purchased["oracle"]), он только
+            # мусорил в purchased_sections и статистике админки
             await update_user(vk_id, {"purchased_sections": purchased})
             await set_user_state(vk_id, '{"step": "waiting_oracle_question"}')
 

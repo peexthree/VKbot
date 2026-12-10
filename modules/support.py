@@ -699,7 +699,7 @@ async def admin_reply_start_logic(admin_id: int, user_id: int):
         return
 
     await set_user_state(admin_id, json.dumps({"step": "waiting_admin_reply", "target_user_id": user_id}))
-    await bot.api.messages.send(peer_id=admin_id, message=f"Напиши текст ответа для пользователя {user_id}:", random_id=random.getrandbits(63))
+    await bot.api.messages.send(peer_id=admin_id, message=f"Напиши текст ответа для пользователя {user_id} (или «отмена» для отмены):", random_id=random.getrandbits(63))
 
 async def is_waiting_admin_reply(message: Message) -> bool:
     if message.from_id != ADMIN_ID: return False
@@ -713,6 +713,11 @@ async def process_admin_reply(message: Message):
     state = await get_fsm_step(ADMIN_ID)
     # QA 2026-12: стейт мог сброситься между проверкой func и хендлером
     if not state:
+        return
+    # QA 2026-12: слово «отмена» отменяет ввод ответа вместо отправки юзеру
+    if (message.text or "").strip().lower() in {"отмена", "cancel", "стоп"}:
+        await set_user_state(ADMIN_ID, "")
+        await message.answer("Отправка ответа отменена.")
         return
     target_user_id = state.get("target_user_id")
 

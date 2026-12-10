@@ -692,7 +692,7 @@ async def process_admin_cmd(vk_id: int, peer_id: int, payload: dict, conversatio
                 p = user.get("purchased_sections", {})
                 for s in ["sex", "money", "shadow", "final", "synastry", "antitaro"]: p[s] = True
                 await update_user(target, {"purchased_sections": p, "has_full_chart": True})
-                await bot.api.messages.send(peer_id=peer_id, message=f"✅ Все услуги разблокированы для {target}", random_id=random.getrandbits(63))
+                await bot.api.messages.send(peer_id=peer_id, message=f"✅ Натальная карта и базовые разделы разблокированы для {target} (тайные искусства и расклады остаются платными)", random_id=random.getrandbits(63))
                 await bot.api.messages.send(peer_id=target, message="🌟 Магистр даровал вам полный доступ ко всем тайнам Синдиката!", random_id=random.getrandbits(63))
                 await show_admin_users(peer_id, conversation_message_id, page=curr_page)
         elif op == "give_card_start":
