@@ -278,6 +278,7 @@ def _pick_reply(post_caption: str, comment_text: str, persona_mode: str = "auto"
 _QUIZ_RULES: list[dict[str, Any]] = [
     {
         "id": "ep11_death",
+        "promo_prefix": "EP11",
         "caption_keywords": ("смерть", "xiii", "конь", "анубис"),
         "correct": ("белый", "белая", "белом", "белого", "без косы", "роза", "флаг"),
         "wrong": ("чёрный", "черный", "чёрная", "черная", "чёрном", "черном", "с косой", "коса"),
@@ -317,6 +318,7 @@ _QUIZ_RULES: list[dict[str, Any]] = [
     },
     {
         "id": "ep12_jak_lies",
+        "promo_prefix": "EP12",
         "caption_keywords": ("врёт", "врет", "ложь", "соловей", "иллюзий"),
         "correct": ("луна", "луну", "луны", "семёрка мечей", "семерка мечей", "7 мечей"),
         "wrong": ("*",),
@@ -356,6 +358,7 @@ _QUIZ_RULES: list[dict[str, Any]] = [
     },
     {
         "id": "ep13_solstice_vanga",
+        "promo_prefix": "EP13",
         "caption_keywords": ("солнцестоян", "21 декабря", "ванга", "обряд"),
         "correct": ("да будет так", "будет так", "принимаю", "благодарю", "сбудется", "аминь", "йоль", "коляда", "карачун"),
         "wrong": ("*",),
@@ -556,7 +559,8 @@ async def poll_instagram_comments(force: bool = False) -> int:
                                     from database.core import create_hidden_promo, generate_promo_code
 
                                     reward = int(quiz_rule.get("reward", 100))
-                                    pcode = generate_promo_code("WIN")
+                                    prefix = str(quiz_rule.get("promo_prefix") or "WIN")
+                                    pcode = generate_promo_code(prefix)
                                     if await create_hidden_promo(pcode, reward, max_uses=1):
                                         dm_payload = quiz_rule["dm_correct"].format(reward=reward, code=pcode)
                                     else:
