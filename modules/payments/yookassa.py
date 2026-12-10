@@ -178,32 +178,44 @@ async def yookassa_webhook(request: web.Request):
             from database import (
                 add_energy_by_account,
                 add_event,
+                credit_payment_atomic,
                 get_user_by_account_id,
                 is_payment_processed,
                 mark_payment_as_processed,
             )
-            from cache import redis_client
 
             yk_key = f"yk_{payment_id}"
-            if await is_payment_processed(yk_key):
-                logger.warning(f"TG payment {payment_id} already processed (DB check)")
-                return web.Response(status=200)
-            if not await redis_client.set(f"tg_pay_lock:{yk_key}", "1", ex=60, nx=True):
-                return web.Response(status=200)
-
             user = await get_user_by_account_id(str(account_id), strict=True)
             if not user:
                 logger.warning(f"TG payment {payment_id} for non-existent account_id={account_id}")
                 return web.Response(status=200)
 
             amount_rub = int(float(amount_value))
-            try:
-                energy_bonus = int(metadata.get("energy_amount")) if metadata.get("energy_amount") else amount_rub * 10
-            except (ValueError, TypeError):
-                energy_bonus = amount_rub * 10
+            # Энергия из серверного конфига тарифов TG (спринт P1-2), не из metadata
+            from bots.tg.payments_provider import resolve_tariff_energy
+            energy_bonus = resolve_tariff_energy(metadata.get("tariff_key") or "", amount_rub)
+            if energy_bonus is None:
+                try:
+                    energy_bonus = int(metadata.get("energy_amount")) if metadata.get("energy_amount") else amount_rub * 10
+                except (ValueError, TypeError):
+                    energy_bonus = amount_rub * 10
 
-            if await add_energy_by_account(str(account_id), energy_bonus):
-                await mark_payment_as_processed(yk_key)
+            # Атомарно: claim + начисление одной транзакцией (P1-2).
+            # RPC недоступна до применения SQL в Supabase - легаси-путь.
+            rpc_status = await credit_payment_atomic(yk_key, str(account_id), int(energy_bonus))
+            if rpc_status == "already_processed":
+                logger.warning(f"TG payment {payment_id} already processed (atomic RPC)")
+                return web.Response(status=200)
+            credited = rpc_status == "credited"
+            if not credited:
+                if await is_payment_processed(yk_key):
+                    logger.warning(f"TG payment {payment_id} already processed (DB check, legacy)")
+                    return web.Response(status=200)
+                credited = await add_energy_by_account(str(account_id), energy_bonus)
+                if credited:
+                    await mark_payment_as_processed(yk_key)
+
+            if credited:
                 try:
                     await add_event(
                         user.get("vk_id") or int(tg_id_str),
@@ -232,6 +244,10 @@ async def yookassa_webhook(request: web.Request):
                     except Exception as e:
                         logger.warning(f"Failed to notify TG user {tg_id_str}: {e}")
                 logger.info(f"ЮKassa TG УСПЕХ: +{energy_bonus} ✨ для account_id={account_id}")
+            else:
+                # Раньше 200 при провале начисления терял платёж навсегда - 503 для ретрая ЮKassa
+                logger.error(f"ЮKassa TG: зачисление не прошло для account_id={account_id} - 503, ждём повторную доставку")
+                return web.Response(status=503, text="Credit failed, retry later")
             return web.Response(status=200)
 
         user_id_str = metadata.get("user_id")
@@ -269,12 +285,16 @@ async def yookassa_webhook(request: web.Request):
 
         amount_rub = int(float(amount_value))
 
-        # Энергия: приоритет - metadata платежа (обещанная кнопкой),
-        # fallback - курс 10 энергии за 1 рубль
+        # Энергия из серверного набора пакетов пополнения VK (спринт P1-2):
+        # metadata доверяем только если значение совпало с известным тарифом
+        # (скидочные abandoned-инвойсы несут полную энергию пакета при меньшей
+        # сумме - они проходят по этому же множеству), иначе курс 10 за 1 ₽.
+        _known_topup_energies = {1200, 5000, 10000, 50000}
         try:
-            energy_bonus = int(metadata.get("energy_amount")) if metadata.get("energy_amount") else amount_rub * 10
+            _meta_energy = int(metadata.get("energy_amount")) if metadata.get("energy_amount") else 0
         except (ValueError, TypeError):
-            energy_bonus = amount_rub * 10
+            _meta_energy = 0
+        energy_bonus = _meta_energy if _meta_energy in _known_topup_energies else amount_rub * 10
 
         # Hook&Pay: если у пользователя неоплаченный тизер разбора, из начисления
         # вычитается недостающая стоимость услуги (иначе юзер получал полный
@@ -289,10 +309,24 @@ async def yookassa_webhook(request: web.Request):
             except (ValueError, TypeError):
                 net_energy = energy_bonus
 
-        # Атомарное начисление
-        if await add_energy(user_id, net_energy):
-            # Помечаем как обработанный в БД
-            await mark_payment_as_processed(payment_id)
+        # Атомарное начисление (спринт P1-2): одна RPC credit_payment_atomic,
+        # если у юзера есть единый account_id. Ключ тот же yk_-префикс, что у
+        # TG-ветки: один платёж не зачислится дважды через оба роута.
+        # RPC недоступна до применения SQL - легаси add_energy + mark.
+        from database import credit_payment_atomic as _credit_atomic_vk
+        _credited = False
+        if user.get("account_id"):
+            _rpc_status = await _credit_atomic_vk(f"yk_{payment_id}", str(user["account_id"]), int(net_energy))
+            if _rpc_status == "already_processed":
+                logger.warning(f"Payment {payment_id} already processed (atomic RPC)")
+                return web.Response(status=200)
+            _credited = _rpc_status == "credited"
+        if not _credited:
+            _credited = await add_energy(user_id, net_energy)
+            if _credited:
+                await mark_payment_as_processed(payment_id)
+
+        if _credited:
 
             logger.info(f"ЮKassa УСПЕХ: Начислено {net_energy} энергии пользователю vk_id={user_id} (payment {amount_rub} RUB)")
 

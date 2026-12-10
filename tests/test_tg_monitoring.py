@@ -283,4 +283,6 @@ def test_event_row_has_no_duplicate_emoji():
         }
     )
     assert row.count("💬") == 1
-    assert "привет" in row
+    # Приватность (решение владельца 2026-12): сырой текст не показываем
+    # даже из старых строк журнала - только тип события
+    assert "привет" not in row

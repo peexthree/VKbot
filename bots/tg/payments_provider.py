@@ -11,10 +11,10 @@ from aiohttp import BasicAuth, ClientSession, web
 from aiogram import Bot
 from loguru import logger
 
-from cache import redis_client
 from database import (
     add_energy_by_account,
     add_event,
+    credit_payment_atomic,
     get_user_by_account_id,
     is_payment_processed,
     mark_payment_as_processed,
@@ -66,12 +66,46 @@ async def verify_yookassa_payment(payment_id: str) -> Optional[dict]:
         logger.error(f"Exception during Yookassa verification: {e}")
     return None
 
+# Единый прайс платформы (спринт 2026-12): рубли выровнены с VK-эталоном
+# (5000 энергии = 500 ₽, 10000 = 1000 ₽). Ключ "all" переименован в
+# "topup_3000", чтобы не пересекался с VK-услугой полной натальной карты.
 ENERGY_TARIFFS: dict[str, dict] = {
     "topup_tripwire": {"label": "⚡ 1 200 энергии — 99 ₽", "rub": 99, "energy": 1200, "stars": 75},
-    "all": {"label": "✨ 3 000 энергии — 299 ₽", "rub": 299, "energy": 3000, "stars": 220},
-    "topup_5000": {"label": "💎 5 000 энергии — 490 ₽", "rub": 490, "energy": 5000, "stars": 350},
-    "topup_10000": {"label": "👑 10 000 энергии — 990 ₽", "rub": 990, "energy": 10000, "stars": 700},
+    "topup_3000": {"label": "✨ 3 000 энергии — 299 ₽", "rub": 299, "energy": 3000, "stars": 220},
+    "topup_5000": {"label": "💎 5 000 энергии — 500 ₽", "rub": 500, "energy": 5000, "stars": 350},
+    "topup_10000": {"label": "👑 10 000 энергии — 1000 ₽", "rub": 1000, "energy": 10000, "stars": 700},
 }
+
+# Легаси-алиасы для уже созданных ссылок/инвойсов в чатах юзеров:
+# старый ключ тарифа и старые цены 490/990 до выравнивания прайса.
+LEGACY_TARIFF_ALIASES: dict[str, str] = {"all": "topup_3000"}
+LEGACY_RUB_TO_TARIFF: dict[int, str] = {490: "topup_5000", 990: "topup_10000"}
+
+
+def normalize_tariff_key(tariff_key) -> str:
+    key = str(tariff_key or "").strip()
+    return LEGACY_TARIFF_ALIASES.get(key, key)
+
+
+def get_tariff(tariff_key) -> Optional[dict]:
+    return ENERGY_TARIFFS.get(normalize_tariff_key(tariff_key))
+
+
+def resolve_tariff_energy(tariff_key=None, amount_rub: Optional[int] = None) -> Optional[int]:
+    """Энергия строго из серверного конфига тарифов: сначала по ключу тарифа,
+    затем по точному совпадению суммы с рублёвой ценой тарифа (включая
+    легаси-цены 490/990 для уже созданных инвойсов). None - тариф не найден."""
+    tariff = get_tariff(tariff_key)
+    if tariff:
+        return int(tariff["energy"])
+    if amount_rub is not None:
+        legacy_key = LEGACY_RUB_TO_TARIFF.get(int(amount_rub))
+        if legacy_key:
+            return int(ENERGY_TARIFFS[legacy_key]["energy"])
+        for candidate in ENERGY_TARIFFS.values():
+            if int(candidate["rub"]) == int(amount_rub):
+                return int(candidate["energy"])
+    return None
 
 
 def _tg_return_url() -> str:
@@ -83,6 +117,15 @@ def is_lavatop_configured() -> bool:
     return bool(os.getenv("LAVATOP_API_KEY", "").strip())
 
 
+def lava_offer_configured(tariff_key: str) -> bool:
+    """Есть ли отдельный оффер Lava для тарифа (решение владельца 2026-12:
+    Lava подключена только на topup_5000/topup_10000 из-за минималки $5).
+    LAVATOP_DEFAULT_OFFER_ID намеренно не считается: единый оффер на все
+    тарифы задеплоил бы полный пакет за цену младшего."""
+    env_name = f"LAVATOP_OFFER_{normalize_tariff_key(tariff_key).upper()}"
+    return bool(os.getenv(env_name, "").strip())
+
+
 async def create_tg_yookassa_payment(
     *,
     amount_rub: int,
@@ -90,6 +133,7 @@ async def create_tg_yookassa_payment(
     account_id: str,
     tg_id: int,
     energy_amount: int,
+    tariff_key: str = "",
 ) -> Optional[str]:
     """Создаёт платёж в ЮKassa с возвратом в Telegram-бота."""
     shop_id = os.getenv("YOOKASSA_SHOP_ID", "").strip()
@@ -108,6 +152,7 @@ async def create_tg_yookassa_payment(
             "account_id": str(account_id),
             "tg_id": str(tg_id),
             "energy_amount": str(int(energy_amount)),
+            "tariff_key": str(tariff_key or ""),
         },
     }
     headers = {
@@ -198,29 +243,41 @@ async def _credit_tg_payment(
     provider: str,
     amount_label: str,
     notify_user: bool = True,
+    tariff_key: str = "",
 ) -> bool:
-    """Идемпотентно начисляет энергию на единый account_id и уведомляет пользователя в TG."""
-    if await is_payment_processed(payment_id):
-        logger.warning(f"Payment {payment_id} already processed (DB)")
-        return True
+    """Идемпотентно начисляет энергию на единый account_id и уведомляет пользователя в TG.
 
-    lock_key = f"tg_pay_lock:{payment_id}"
-    if not await redis_client.set(lock_key, "1", ex=60, nx=True):
-        logger.warning(f"Payment {payment_id} is already being processed (Redis)")
-        return True
+    Спринт P1-2: энергия - из серверного конфига тарифов по tariff_key
+    (payload/metadata провайдера доверяем только как указатель на тариф),
+    зачисление - одна атомарная RPC credit_payment_atomic. Пока RPC не
+    применена в Supabase (credit_payment_atomic вернёт failed), легаси-путь
+    is_processed -> add_energy -> mark работает как раньше."""
+    resolved_energy = resolve_tariff_energy(tariff_key) if tariff_key else None
+    if resolved_energy is not None:
+        energy_amount = resolved_energy
 
-    credited = False
     try:
         user = await get_user_by_account_id(account_id, strict=True)
         if not user:
             logger.warning(f"Payment {payment_id} for unknown account_id={account_id}")
             return False
 
-        if not await add_energy_by_account(account_id, energy_amount):
-            return False
-
-        await mark_payment_as_processed(payment_id)
-        credited = True
+        rpc_status = await credit_payment_atomic(payment_id, str(account_id), int(energy_amount))
+        if rpc_status == "already_processed":
+            logger.warning(f"Payment {payment_id} already processed (atomic RPC)")
+            return True
+        if rpc_status == "failed":
+            # RPC недоступна (ещё не применена в Supabase) - легаси-путь
+            if await is_payment_processed(payment_id):
+                logger.warning(f"Payment {payment_id} already processed (DB, legacy path)")
+                return True
+            if not await add_energy_by_account(account_id, energy_amount):
+                return False
+            if not await mark_payment_as_processed(payment_id):
+                logger.error(
+                    f"Payment {payment_id}: энергия начислена, но mark_payment_as_processed не прошёл - "
+                    "возможен дубль при ретрае до применения credit_payment_atomic в Supabase"
+                )
 
         # Начисление 20% реферальной комиссии пригласившему
         purchased_sec = user.get("purchased_sections") or {}
@@ -263,11 +320,7 @@ async def _credit_tg_payment(
                 logger.warning(f"Failed to notify tg_id={tg_id} about payment {payment_id}: {e}")
         return True
     finally:
-        if not credited:
-            try:
-                await redis_client.delete(lock_key)
-            except Exception:
-                pass
+        pass
 
 
 async def tg_yookassa_webhook(request: web.Request) -> web.Response:
@@ -302,11 +355,20 @@ async def tg_yookassa_webhook(request: web.Request) -> web.Response:
         try:
             tg_id = int(tg_id_str)
             amount_rub = int(float((verified.get("amount") or {}).get("value", "0")))
-            energy = int(metadata.get("energy_amount") or amount_rub * 10)
         except (ValueError, TypeError):
             logger.warning(f"Invalid YooKassa metadata numbers for {payment_id}")
             return web.Response(status=400, text="Invalid metadata")
 
+        # Энергия строго из серверного конфига тарифов (спринт P1-2):
+        # по tariff_key из metadata инвойса, иначе по точной сумме платежа.
+        # metadata.energy_amount больше не источник правды.
+        tariff_key = str(metadata.get("tariff_key") or "")
+        energy = resolve_tariff_energy(tariff_key, amount_rub)
+        if energy is None:
+            logger.warning(
+                f"YooKassa payment {payment_id}: сумма {amount_rub} ₽ не совпала ни с одним тарифом"
+            )
+            return web.Response(status=400, text="Unknown tariff amount")
         if energy <= 0:
             return web.Response(status=400, text="Invalid energy")
 
@@ -319,6 +381,7 @@ async def tg_yookassa_webhook(request: web.Request) -> web.Response:
             energy_amount=energy,
             provider="ЮKassa",
             amount_label=f"{amount_rub} ₽",
+            tariff_key=tariff_key,
         )
         if not ok:
             return web.Response(status=500, text="Credit failed")
@@ -370,6 +433,7 @@ async def tg_lavatop_webhook(request: web.Request) -> web.Response:
         return web.Response(status=400, text="Invalid UTM numbers")
 
     allowed_energies = {int(t["energy"]) for t in ENERGY_TARIFFS.values()}
+    tariff_key = normalize_tariff_key(tariff_key)
     if tariff_key:
         tariff = ENERGY_TARIFFS.get(tariff_key)
         if not tariff or energy != int(tariff["energy"]):
@@ -390,6 +454,7 @@ async def tg_lavatop_webhook(request: web.Request) -> web.Response:
         energy_amount=energy,
         provider="Lava.top",
         amount_label=f"{amount} {currency}".strip(),
+        tariff_key=tariff_key,
     )
     if not ok:
         return web.Response(status=500, text="Credit failed")

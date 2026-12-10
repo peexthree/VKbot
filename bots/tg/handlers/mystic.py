@@ -48,7 +48,12 @@ from ai.logic import (
     sanitize_premium_tov,
     sanitize_user_input,
 )
-from bots.tg.reading_delivery import deliver_reading, format_ai_reading
+from bots.tg.reading_delivery import (
+    clear_reading_delivered,
+    deliver_reading,
+    format_ai_reading,
+    reading_was_delivered,
+)
 from bots.tg.ui import TheatricalLoader, ghost_edit, resolve_asset_path, start_dynamic_typing
 from cache import (
     acquire_distributed_lock,
@@ -74,8 +79,9 @@ router = Router(name="mystic")
 PALMISTRY_COST = 1200
 OCULOMANCY_COST = 1200
 MICRO_INSIGHT_COST = 100
-DREAM_COST = 300
-ORACLE_COST = 200
+# Единый прайс с VK (спринт 2026-12): dream 1000, oracle 500
+DREAM_COST = 1000
+ORACLE_COST = 500
 REFERRAL_BONUS = 150
 
 _STEP_PALM = "tg_waiting_palm_photo"
@@ -655,6 +661,7 @@ async def cb_micro_insight(callback: CallbackQuery) -> None:
             )
             return
         charged = True
+        await clear_reading_delivered(tg_id, "micro_insight")
 
         await start_dynamic_typing(callback.bot, callback.message.chat.id)
 
@@ -687,12 +694,15 @@ async def cb_micro_insight(callback: CallbackQuery) -> None:
         )
     except Exception as e:
         logger.error(f"Micro-insight error for tg_id={tg_id}: {e}")
-        if charged:
+        _delivered = await reading_was_delivered(tg_id, "micro_insight")
+        if charged and not _delivered:
             await add_energy_by_account(account_id, MICRO_INSIGHT_COST)
+        elif _delivered:
+            logger.warning(f"Micro-insight already delivered to tg_id={tg_id} - refund suppressed")
         await ghost_edit(
             callback.bot,
             callback.message.chat.id,
-            "Звёзды сегодня туманны, попробуй через минуту. Энергия возвращена на баланс ✨",
+            ("✦ Разбор уже доставлен выше в чате ✨" if _delivered else "Звёзды сегодня туманны, попробуй через минуту. Энергия возвращена на баланс ✨"),
             reply_markup=_cancel_to_mystic_kb(),
             message_id=callback.message.message_id,
         )
@@ -789,6 +799,7 @@ async def msg_oculomancy_photo(message: Message) -> None:
             )
             return
         charged = True
+        await clear_reading_delivered(tg_id, "oculomancy")
 
         buf = BytesIO()
         await message.bot.download(message.photo[-1], destination=buf)
@@ -828,12 +839,15 @@ async def msg_oculomancy_photo(message: Message) -> None:
         )
     except Exception as e:
         logger.error(f"Oculomancy error for tg_id={tg_id}: {e}")
-        if charged:
+        _delivered = await reading_was_delivered(tg_id, "oculomancy")
+        if charged and not _delivered:
             await add_energy_by_account(account_id, OCULOMANCY_COST)
+        elif _delivered:
+            logger.warning(f"Oculomancy already delivered to tg_id={tg_id} - refund suppressed")
         await ghost_edit(
             message.bot,
             message.chat.id,
-            "Звёзды сегодня туманны, попробуй через минуту. Энергия возвращена на баланс ✨",
+            ("✦ Разбор уже доставлен выше в чате ✨" if _delivered else "Звёзды сегодня туманны, попробуй через минуту. Энергия возвращена на баланс ✨"),
             reply_markup=_cancel_to_mystic_kb(),
         )
     finally:
@@ -961,6 +975,7 @@ async def _run_palmistry_analysis(
                 )
                 return
             charged = True
+            await clear_reading_delivered(tg_id, "palmistry")
 
         skin = user.get("active_skin") or "olesya"
         name = user.get("first_name") or "Путник"
@@ -1013,12 +1028,15 @@ async def _run_palmistry_analysis(
         )
     except Exception as e:
         logger.error(f"Palmistry error for tg_id={tg_id}: {e}")
-        if charged and cost > 0:
+        _delivered = await reading_was_delivered(tg_id, "palmistry")
+        if charged and cost > 0 and not _delivered:
             await add_energy_by_account(account_id, cost)
+        elif _delivered:
+            logger.warning(f"Palmistry already delivered to tg_id={tg_id} - refund suppressed")
         await ghost_edit(
             bot,
             chat_id,
-            "Звёзды сегодня туманны, попробуй через минуту. Энергия возвращена на баланс ✨",
+            ("✦ Разбор уже доставлен выше в чате ✨" if _delivered else "Звёзды сегодня туманны, попробуй через минуту. Энергия возвращена на баланс ✨"),
             reply_markup=_cancel_to_mystic_kb(),
             message_id=message_id,
         )
@@ -1223,6 +1241,7 @@ async def msg_dream_text(message: Message) -> None:
                 )
                 return
             charged = True
+            await clear_reading_delivered(tg_id, "dream")
 
         clean_dream = sanitize_user_input(message.text)
         skin = user.get("active_skin") or "olesya"
@@ -1261,12 +1280,15 @@ async def msg_dream_text(message: Message) -> None:
         )
     except Exception as e:
         logger.error(f"Dream error for tg_id={tg_id}: {e}")
-        if charged and cost > 0:
+        _delivered = await reading_was_delivered(tg_id, "dream")
+        if charged and cost > 0 and not _delivered:
             await add_energy_by_account(account_id, cost)
+        elif _delivered:
+            logger.warning(f"Dream already delivered to tg_id={tg_id} - refund suppressed")
         await ghost_edit(
             message.bot,
             message.chat.id,
-            "Звёзды сегодня туманны, попробуй через минуту. Энергия возвращена на баланс ✨",
+            ("✦ Разбор уже доставлен выше в чате ✨" if _delivered else "Звёзды сегодня туманны, попробуй через минуту. Энергия возвращена на баланс ✨"),
             reply_markup=_cancel_to_mystic_kb(),
         )
     finally:
@@ -1361,6 +1383,7 @@ async def msg_oracle_question(message: Message) -> None:
             )
             return
         charged = True
+        await clear_reading_delivered(tg_id, "oracle")
 
         clean_question = sanitize_user_input(message.text)
         skin = user.get("active_skin") or "olesya"
@@ -1393,12 +1416,15 @@ async def msg_oracle_question(message: Message) -> None:
         )
     except Exception as e:
         logger.error(f"Oracle error for tg_id={tg_id}: {e}")
-        if charged:
+        _delivered = await reading_was_delivered(tg_id, "oracle")
+        if charged and not _delivered:
             await add_energy_by_account(account_id, ORACLE_COST)
+        elif _delivered:
+            logger.warning(f"Oracle already delivered to tg_id={tg_id} - refund suppressed")
         await ghost_edit(
             message.bot,
             message.chat.id,
-            "Звёзды сегодня туманны, попробуй через минуту. Энергия возвращена на баланс ✨",
+            ("✦ Разбор уже доставлен выше в чате ✨" if _delivered else "Звёзды сегодня туманны, попробуй через минуту. Энергия возвращена на баланс ✨"),
             reply_markup=_cancel_to_mystic_kb(),
         )
     finally:
@@ -1489,6 +1515,7 @@ async def _run_secret_art_section(
                 )
                 return
             charged = True
+            await clear_reading_delivered(tg_id, section)
 
         await start_dynamic_typing(bot, chat_id)
         async with TheatricalLoader(bot, chat_id):
@@ -1526,12 +1553,15 @@ async def _run_secret_art_section(
         )
     except Exception as e:
         logger.error(f"TG {section} failed for tg_id={tg_id}: {e}")
-        if charged and cost > 0:
+        _delivered = await reading_was_delivered(tg_id, section)
+        if charged and cost > 0 and not _delivered:
             await add_energy_by_account(account_id, cost)
+        elif _delivered:
+            logger.warning(f"TG {section} already delivered to tg_id={tg_id} - refund suppressed")
         await ghost_edit(
             bot,
             chat_id,
-            "Звёзды сегодня туманны, попробуй через минуту. Энергия возвращена.",
+            ("✦ Разбор уже доставлен выше в чате ✨" if _delivered else "Звёзды сегодня туманны, попробуй через минуту. Энергия возвращена."),
             reply_markup=_cancel_to_mystic_kb(),
             message_id=message_id,
         )
@@ -1616,6 +1646,7 @@ async def msg_sigil_wish(message: Message) -> None:
             )
             return
         charged = True
+        await clear_reading_delivered(tg_id, "sigil")
 
         await start_dynamic_typing(message.bot, message.chat.id)
         async with TheatricalLoader(message.bot, message.chat.id):
@@ -1664,12 +1695,15 @@ async def msg_sigil_wish(message: Message) -> None:
         )
     except Exception as e:
         logger.error(f"TG sigil failed for tg_id={tg_id}: {e}")
-        if charged:
+        _delivered = await reading_was_delivered(tg_id, "sigil")
+        if charged and not _delivered:
             await add_energy_by_account(account_id, 1000)
+        elif _delivered:
+            logger.warning(f"TG sigil already delivered to tg_id={tg_id} - refund suppressed")
         await ghost_edit(
             message.bot,
             message.chat.id,
-            "Звёзды сегодня туманны, попробуй через минуту. Энергия возвращена.",
+            ("✦ Разбор уже доставлен выше в чате ✨" if _delivered else "Звёзды сегодня туманны, попробуй через минуту. Энергия возвращена."),
             reply_markup=_cancel_to_mystic_kb(),
         )
     finally:

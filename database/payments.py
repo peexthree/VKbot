@@ -32,3 +32,46 @@ async def mark_payment_as_processed(payment_id: str):
     except Exception as e:
         logger.error(f"Error marking payment {payment_id} as processed: {e}")
         return False
+
+async def unmark_payment_as_processed(payment_id: str):
+    """Снимает claim платежа (откат claim-first цепочки при сбое зачисления,
+    чтобы ретрай провайдера мог повторить начисление). Фильтр - параметром."""
+    if not URL or not KEY or core.session is None: return False
+    try:
+        async with core.session.delete(
+            f"{URL}/rest/v1/processed_payments",
+            headers=HEADERS,
+            params={"payment_id": f"eq.{payment_id}"},
+        ) as r:
+            return r.status in (200, 204)
+    except Exception as e:
+        logger.error(f"Error unmarking payment {payment_id}: {e}")
+        return False
+
+async def credit_payment_atomic(payment_id: str, account_id: str, energy: int) -> str:
+    """Атомарно: пометить платёж + начислить энергию одной транзакцией в БД.
+
+    Возвращает "credited" / "already_processed" / "failed".
+    Одна RPC вместо пары add_energy + mark_payment_as_processed: падение
+    между начислением и меткой больше не даёт дубля при ретрае провайдера.
+    Если RPC ещё не применена в Supabase (нет функции) - вернёт "failed",
+    вызывающий код уходит в легаси-путь с is_processed+mark."""
+    if not URL or not KEY or core.session is None: return "failed"
+    result = await core.call_rpc("credit_payment_atomic", {
+        "p_payment_id": str(payment_id),
+        "p_account_id": str(account_id),
+        "p_amount": int(energy),
+    })
+    rows = result if isinstance(result, list) else ([result] if isinstance(result, dict) else [])
+    for row in rows:
+        if not isinstance(row, dict):
+            continue
+        if row.get("already_processed"):
+            return "already_processed"
+        if row.get("success"):
+            try:
+                core._invalidate_user_caches(account_id=str(account_id))
+            except Exception:
+                pass
+            return "credited"
+    return "failed"

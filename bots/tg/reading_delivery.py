@@ -27,6 +27,38 @@ from database import get_user_by_tg
 router = Router(name="reading_delivery")
 
 
+def _delivered_key(tg_id: int, section: str) -> str:
+    return f"tg:delivered:{tg_id}:{section}"
+
+
+async def mark_reading_delivered(tg_id: int, section: str) -> None:
+    """Маркер «текст разбора уже у юзера» (спринт P1-4): хендлеры по нему
+    решают, можно ли возвращать энергию при исключении после доставки.
+    Ошибка Redis не пробрасывается - иначе сам рейз вызовет рефанд у коллера."""
+    try:
+        await redis_client.set(_delivered_key(tg_id, section), "1", ex=600)
+    except Exception as e:
+        logger.warning(f"mark_reading_delivered failed for tg_id={tg_id} section={section}: {e}")
+
+
+async def reading_was_delivered(tg_id: int, section: str) -> bool:
+    """True если в этом запуске текст уже доставлен. При недоступности Redis -
+    False (fail-open в сторону юзера: рефанд как раньше)."""
+    try:
+        return bool(await redis_client.get(_delivered_key(tg_id, section)))
+    except Exception:
+        return False
+
+
+async def clear_reading_delivered(tg_id: int, section: str) -> None:
+    """Сброс маркера в начале платного запуска, чтобы stale-метка прошлого
+    успешного разбора не подавила легитимный рефанд при сбое генерации."""
+    try:
+        await redis_client.delete(_delivered_key(tg_id, section))
+    except Exception:
+        pass
+
+
 def extract_reading_text(value: object) -> str:
     """Рекурсивно извлекает читаемый текст из dict/list ответа ИИ."""
     if isinstance(value, str):
@@ -188,6 +220,10 @@ async def deliver_reading(
         escaped_chunk = html.escape(raw_chunk)
         msg_text = f"{header}{escaped_chunk}" if idx == 0 else escaped_chunk
         await _send_message_safe(bot, chat_id, msg_text)
+
+    # Текст разбора у юзера - с этого момента рефанд запрещён (P1-4),
+    # даже если упадут карты или финальные кнопки ниже
+    await mark_reading_delivered(tg_id, section)
 
     # 3. Картинки выпавших карт (если есть)
     if card_ids:

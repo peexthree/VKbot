@@ -14,7 +14,7 @@ from loguru import logger
 
 from ai.sections import generate_section
 from bots.tg.keyboards import back_to_menu_kb
-from bots.tg.reading_delivery import deliver_reading
+from bots.tg.reading_delivery import clear_reading_delivered, deliver_reading, reading_was_delivered
 from bots.tg.ui import TheatricalLoader, ghost_edit
 from cache import (
     acquire_distributed_lock,
@@ -33,34 +33,36 @@ from database import (
 
 router = Router(name="services")
 
+# Цены услуг: единый прайс с VK (эталон - VK, спринт 2026-12). Энергия общая
+# для обеих платформ через account_id, разные цены создавали арбитраж.
 SERVICE_SECTIONS: dict[str, dict] = {
     "sex": {
         "title": "🔥 Сексуальность и Страсть",
-        "cost": 400,
+        "cost": 1000,
         "desc": "Глубокий анализ Венеры и Марса: природа притяжения, близости и скрытых желаний.",
         "image": "cards/uslugi/sex.jpeg",
     },
     "money": {
         "title": "💰 Денежный поток",
-        "cost": 400,
+        "cost": 900,
         "desc": "Разбор 2-го и 10-го домов натальной карты: точки финансового роста и самореализации.",
         "image": "cards/uslugi/Money.jpeg",
     },
     "shadow": {
         "title": "🌑 Теневая сторона",
-        "cost": 400,
+        "cost": 700,
         "desc": "Исследование Лилит и Селены: скрытые грани личности, страхи и ресурс трансформации.",
         "image": "cards/uslugi/DEMONS.jpeg",
     },
     "final": {
         "title": "🌟 Путь Души",
-        "cost": 500,
+        "cost": 1200,
         "desc": "Итоговый вектор предназначения, кармические ориентиры и светлый совет для души.",
         "image": "cards/uslugi/WAYLIFE.jpeg",
     },
     "synastry": {
         "title": "💞 Совместимость (Синастрия)",
-        "cost": 600,
+        "cost": 1500,
         "desc": "Анализ союза двух людей: притяжение, точки гармонии, уроки и потенциал отношений.",
         "image": "cards/uslugi/SINISTRY.jpeg",
     },
@@ -240,6 +242,7 @@ async def _execute_service_generation(
                 )
                 return
             charged = True
+            await clear_reading_delivered(tg_id, key)
         else:
             new_balance = int(user.get("balance") or 0)
 
@@ -341,17 +344,20 @@ async def _execute_service_generation(
         )
     except Exception as e:
         logger.error(f"Ошибка генерации услуги ({key}, tg_id={tg_id}): {e}")
-        if charged and cost > 0:
+        _delivered = await reading_was_delivered(tg_id, key)
+        if charged and cost > 0 and not _delivered:
             await add_energy_by_account(account_id, cost)
+        elif _delivered:
+            logger.warning(f"Service {key} already delivered to tg_id={tg_id} - refund suppressed")
         refund_note = (
             "\n<i>(Списанная энергия автоматически возвращена на баланс.)</i>"
-            if charged and cost > 0
+            if charged and cost > 0 and not _delivered
             else ""
         )
         await ghost_edit(
             bot,
             chat_id,
-            f"Звезды сегодня туманны, попробуй через минуту ✨{refund_note}",
+            f"✦ Разбор уже доставлен выше в чате ✨{refund_note}" if _delivered else f"Звезды сегодня туманны, попробуй через минуту ✨{refund_note}",
             reply_markup=back_to_menu_kb(),
             message_id=message_id,
         )

@@ -193,7 +193,11 @@ def _update_brief(ev) -> str:
     """Краткое описание апдейта для алерта (без секретов)."""
     try:
         if isinstance(ev, Message) and ev.text:
-            return f"msg: {ev.text[:100]!r}"
+            # Решение владельца (2026-12): сырой текст юзера в журнал/алерты не пишем -
+            # только длину и саму команду, если это команда
+            if ev.text.startswith("/"):
+                return f"msg: {ev.text.split()[0][:32]} (len={len(ev.text)})"
+            return f"msg: <текст, len={len(ev.text)}>"
         if isinstance(ev, Message):
             return "msg: <медиа>"
         if isinstance(ev, CallbackQuery) and ev.data:
@@ -317,7 +321,12 @@ class ActivityMonitorMiddleware(BaseMiddleware):
                 media = "фото" if event.photo else ("голос" if event.voice else "медиа")
                 text = f"[{media}]"
             action = "tg_message"
-            meta = {"text": text[:120]}
+            # Решение владельца (2026-12): текст личных сообщений НЕ храним -
+            # только тип, длину и саму команду для командных сообщений
+            meta = {
+                "text_len": len(text),
+                "cmd": text.split()[0][:32] if text.startswith("/") else "",
+            }
         elif isinstance(event, CallbackQuery):
             if not event.data:
                 return

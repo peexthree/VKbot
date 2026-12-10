@@ -340,6 +340,52 @@ REVOKE ALL ON FUNCTION spend_user_balance(BIGINT, INTEGER) FROM authenticated;
 GRANT EXECUTE ON FUNCTION spend_user_balance(BIGINT, INTEGER) TO service_role;
 
 -- =====================================================================
+-- 4b. ATOMIC PAYMENT CREDIT (спринт P1-2, аудит 2026-12)
+-- Одна транзакция: claim платежа в processed_payments + начисление энергии
+-- на единый account_id. Падение между шагами откатывает всё - ретрай
+-- провайдера не даёт дубля и не теряет платёж. Только service_role.
+-- =====================================================================
+CREATE OR REPLACE FUNCTION credit_payment_atomic(p_payment_id TEXT, p_account_id UUID, p_amount INTEGER)
+RETURNS TABLE(success BOOLEAN, already_processed BOOLEAN, new_balance INTEGER)
+LANGUAGE plpgsql SECURITY DEFINER AS $$
+DECLARE
+    v_inserted INTEGER;
+    v_balance INTEGER;
+BEGIN
+    IF p_amount IS NULL OR p_amount <= 0 THEN
+        RAISE EXCEPTION 'credit_payment_atomic: amount must be positive';
+    END IF;
+
+    INSERT INTO processed_payments (payment_id)
+    VALUES (p_payment_id)
+    ON CONFLICT (payment_id) DO NOTHING;
+    GET DIAGNOSTICS v_inserted = ROW_COUNT;
+
+    IF v_inserted = 0 THEN
+        RETURN QUERY SELECT FALSE, TRUE, NULL::INTEGER;
+        RETURN;
+    END IF;
+
+    UPDATE vk_esoteric_users
+    SET balance = COALESCE(balance, 0) + p_amount
+    WHERE account_id = p_account_id
+    RETURNING balance INTO v_balance;
+
+    IF NOT FOUND THEN
+        -- Откатит и INSERT платежа: строка не зависнет, ретрай возможен
+        RAISE EXCEPTION 'credit_payment_atomic: account % not found', p_account_id;
+    END IF;
+
+    RETURN QUERY SELECT TRUE, FALSE, v_balance;
+END;
+$$;
+
+REVOKE ALL ON FUNCTION credit_payment_atomic(TEXT, UUID, INTEGER) FROM PUBLIC;
+REVOKE ALL ON FUNCTION credit_payment_atomic(TEXT, UUID, INTEGER) FROM anon;
+REVOKE ALL ON FUNCTION credit_payment_atomic(TEXT, UUID, INTEGER) FROM authenticated;
+GRANT EXECUTE ON FUNCTION credit_payment_atomic(TEXT, UUID, INTEGER) TO service_role;
+
+-- =====================================================================
 -- 5. MOBILE CLIENT SECURITY, CLICKER PERSISTENCE & RLS POLICIES
 -- =====================================================================
 

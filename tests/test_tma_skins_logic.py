@@ -26,13 +26,13 @@ def test_personas_payload_respects_categories_and_ownership():
 
     assert personas["rasputin"]["category"] == "premium"
     assert personas["rasputin"]["can_buy"] is True
-    assert personas["rasputin"]["cost"] == 500
+    assert personas["rasputin"]["cost"] == 1500  # единый прайс с VK (спринт 2026-12)
     assert personas["rasputin"]["is_owned"] is True
     assert personas["rasputin"]["is_active"] is True
 
     assert personas["kaliostro"]["category"] == "premium"
     assert personas["kaliostro"]["can_buy"] is True
-    assert personas["kaliostro"]["cost"] == 500
+    assert personas["kaliostro"]["cost"] == 1500
     assert personas["kaliostro"]["is_owned"] is False
 
     # Quest-only skins cannot be bought for 500

@@ -565,11 +565,11 @@ async def handle_vk_webhook(request):
             event_id = str(data.get("event_id") or (data.get("object") or {}).get("event_id") or "")
             if event_id:
                 try:
-                    from cache import check_and_mark_event_seen
+                    from cache import check_and_mark_event_seen_async
 
-                    # Мгновенный in-memory дедуп: исключает повторную обработку ретраев VK
-                    # без сетевых запросов к Upstash (0мс задержки)
-                    if not check_and_mark_event_seen(f"vk_event:{event_id}", ttl=60.0):
+                    # Дедуп in-memory + Redis NX (спринт P1-3): рестарт Render
+                    # между доставкой и ретраем VK больше не пропускает дубль
+                    if not await check_and_mark_event_seen_async(f"vk_event:{event_id}", ttl=60.0):
                         logger.debug(f"Duplicate event {event_type} skipped ({event_id})")
                         return
                 except Exception as dedup_err:
@@ -651,6 +651,24 @@ async def main():
                     continue
                 users = await get_all_users()
 
+                async def _winback_gate(user) -> bool:
+                    """Единый дневной кап winback-пушей + уважение мьюта
+                    (решение владельца 2026-12): не больше одного промо-пуша
+                    в день на юзера суммарно (reactivation + cart), замьютившим
+                    «Шепот» не шлём ничего. True = пуш разрешён и уже помечен."""
+                    _purchased = user.get("purchased_sections", {}) or {}
+                    if _purchased.get("whisper_muted"):
+                        return False
+                    _vk_id = user.get("vk_id")
+                    if not _vk_id:
+                        return False
+                    try:
+                        return bool(await _cron_redis.set(
+                            f"winback:{_vk_id}:{now.date().isoformat()}", "1", nx=True, ex=90000
+                        ))
+                    except Exception:
+                        return True  # Redis недоступен - кап деградирует, пуш не теряем
+
                 async def process_reactivation(user):
                     vk_id = user.get("vk_id")
                     last_active = user.get("last_active_date")
@@ -660,6 +678,7 @@ async def main():
                     days_since = (now.date() - last_date).days
 
                     if days_since == 3:
+                        if not await _winback_gate(user): return
                         tags = get_safe_tags(user)
                         tag_context = ""
                         if tags:
@@ -672,6 +691,7 @@ async def main():
                             await bot.api.messages.send(peer_id=vk_id, message=msg, keyboard=kb.get_json(), random_id=random.getrandbits(63))
                         except Exception: pass
                     elif days_since == 7:
+                        if not await _winback_gate(user): return
                         msg = "✦ КРИТИЧЕСКИЙ РАЗРЫВ ✦\n\nПрошла неделя. Твой Проводник ждет тебя. Сегодня я приготовил для тебя особенный инсайт, доступный только 24 часа. Не дай своим тайнам кануть в бездну."
                         try:
                             kb = Keyboard(inline=True).add(Callback("🔮 ПОЛУЧИТЬ ИНСАЙТ", payload={"cmd": "card_of_day_menu"}), color=KeyboardButtonColor.POSITIVE)
@@ -692,6 +712,7 @@ async def main():
                     elapsed_hours = (now - cart_time).total_seconds() / 3600.0
 
                     if 1 <= elapsed_hours < 24 and last_cart_stage == 0:
+                        if not await _winback_gate(user): return
                         msg = "✦ ТВОЙ ВЫБОР ВСЕ ЕЩЕ ЖДЕТ ✦\n\nЯ заметил, что ты интересовался энергией звезд, но связь оборвалась. Только для тебя — Матрица дает скидку 10% на пополнение в течение следующего часа. Используй этот шанс."
                         try:
                             kb = Keyboard(inline=True).add(Callback("ЗАБРАТЬ СО СКИДКОЙ ✨", payload={"cmd": "buy", "type": "abandoned_10", "key": last_cart_item}), color=KeyboardButtonColor.POSITIVE)
@@ -700,6 +721,7 @@ async def main():
                             await update_user(vk_id, {"purchased_sections": purchased})
                         except Exception: pass
                     elif elapsed_hours >= 24 and last_cart_stage == 1:
+                        if not await _winback_gate(user): return
                         msg = "✦ ВОЗВРАЩЕНИЕ К ЗВЕЗДАМ ✦\n\nВчера ты остановился в шаге от ответов. Звезды еще ждут. Возвращаю тебе твою персональную скидку 15% до конца дня."
                         try:
                             kb = Keyboard(inline=True).add(Callback("ЗАБРАТЬ СО СКИДКОЙ 15% ✨", payload={"cmd": "buy", "type": "abandoned_15", "key": last_cart_item}), color=KeyboardButtonColor.POSITIVE)

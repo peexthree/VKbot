@@ -115,6 +115,17 @@ async def _message_event_handler_wrapped(event: dict, skip_lock: bool = False):
             logger.debug(f"Event {event_id} already answered or being processed")
             return
 
+        # Спринт P1-3: тот же дедуп в Redis фоновой таской (не задерживаем
+        # мгновенный ответ VK) - переживает рестарт процесса между ретраями
+        async def _mark_redis_dedup():
+            try:
+                from cache import redis_client as _dedup_rc
+                await _dedup_rc.set(f"seen:event_answered:{event_id}", "1", ex=30, nx=True)
+            except Exception:
+                pass
+
+        asyncio.create_task(_mark_redis_dedup())
+
         cmd = payload.get("cmd")
         action = payload.get("action")
 

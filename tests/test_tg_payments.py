@@ -49,11 +49,12 @@ async def test_lavatop_webhook_rejects_arbitrary_energy(monkeypatch):
 
 
 @pytest.mark.asyncio
-async def test_credit_tg_payment_releases_lock_on_failure():
-    fake_redis = SimpleNamespace(set=AsyncMock(return_value=True), delete=AsyncMock())
+async def test_credit_tg_payment_unknown_account_fails_without_rpc():
+    # Спринт P1-2: Redis-лока в _credit_tg_payment больше нет - атомарность
+    # даёт credit_payment_atomic. Для неизвестного account_id RPC не зовём.
+    atomic = AsyncMock(return_value="credited")
     with (
-        patch.object(payments_provider, "is_payment_processed", AsyncMock(return_value=False)),
-        patch.object(payments_provider, "redis_client", fake_redis),
+        patch.object(payments_provider, "credit_payment_atomic", atomic),
         patch.object(payments_provider, "get_user_by_account_id", AsyncMock(return_value=None)),
     ):
         ok = await payments_provider._credit_tg_payment(
@@ -66,7 +67,30 @@ async def test_credit_tg_payment_releases_lock_on_failure():
             amount_label="99 ₽",
         )
     assert ok is False
-    fake_redis.delete.assert_awaited_once_with("tg_pay_lock:yk_fail_1")
+    atomic.assert_not_awaited()
+
+
+@pytest.mark.asyncio
+async def test_credit_tg_payment_already_processed_via_atomic_rpc():
+    # Дубль вебхука: RPC говорит already_processed - True без повторного зачисления
+    user = {"tg_id": 10, "vk_id": 10, "balance": 0, "purchased_sections": {}}
+    with (
+        patch.object(payments_provider, "credit_payment_atomic", AsyncMock(return_value="already_processed")),
+        patch.object(payments_provider, "get_user_by_account_id", AsyncMock(return_value=user)),
+        patch.object(payments_provider, "add_energy_by_account", AsyncMock(return_value=True)) as add_mock,
+    ):
+        ok = await payments_provider._credit_tg_payment(
+            AsyncMock(),
+            payment_id="yk_dup_1",
+            account_id="acc-1",
+            tg_id=10,
+            energy_amount=1200,
+            provider="ЮKassa",
+            amount_label="99 ₽",
+            tariff_key="topup_tripwire",
+        )
+    assert ok is True
+    add_mock.assert_not_awaited()
 
 
 @pytest.mark.asyncio

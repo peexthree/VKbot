@@ -34,6 +34,16 @@ class ThrottleMiddleware(BaseMiddleware[Message]):
             self.stop("Start handled")
             return
 
+        # Сброс из любого FSM-шага (спринт P1-5, аудит 2026-12): labeler услуг
+        # и таро грузятся раньше registration и съедали слово "сброс" как дату
+        # рождения / текст сна. Middleware выполняется до любого labeler,
+        # поэтому перехват здесь работает независимо от порядка загрузки.
+        from modules.registration import is_reset_command, reset_user_handler
+        if await is_reset_command(self.event):
+            await reset_user_handler(self.event)
+            self.stop("Reset handled")
+            return
+
         # Проверка регистрации для предотвращения обхода онбординга
         is_registered = user_data.get("is_registered") if user_data else False
         if user_data and is_registered is None:

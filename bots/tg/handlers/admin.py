@@ -323,7 +323,14 @@ def _fmt_msk(iso: Optional[str]) -> str:
 
 def _event_detail(action: str, meta: dict) -> str:
     if action == "tg_message":
-        return str(meta.get("text", ""))
+        # Текст сообщений не показываем (решение владельца 2026-12) -
+        # ни новый (не пишется), ни старый из уже накопленных строк журнала:
+        # только команду или длину текста
+        cmd = str(meta.get("cmd") or "")
+        if cmd:
+            return cmd
+        text_len = meta.get("text_len")
+        return f"<текст, {text_len} симв.>" if text_len else "<текст>"
     if action == "tg_callback":
         return str(meta.get("cb", ""))
     if action == "tg_error":

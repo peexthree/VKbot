@@ -1406,6 +1406,20 @@ async def execute_generation(
                         ),
                         color=KeyboardButtonColor.PRIMARY,
                     )
+                    # Аккуратный upsell после услуги (решение владельца 2026-12):
+                    # один релевантный следующий раздел, без скидок и давления
+                    kb.row()
+                    kb.add(
+                        Callback(
+                            "🔮 Следующий шаг: Хиромантия",
+                            {
+                                "cmd": "confirm_buy",
+                                "type": "service",
+                                "key": "palmistry",
+                            },
+                        ),
+                        color=KeyboardButtonColor.SECONDARY,
+                    )
                     kb.row()
                     kb.add(
                         Callback("🏠 В МЕНЮ", payload={"cmd": "main_menu"}),
@@ -1453,6 +1467,19 @@ async def execute_generation(
                         ),
                         color=KeyboardButtonColor.PRIMARY,
                     )
+                    # Аккуратный upsell: после хиромантии - сонник как следующий разбор
+                    kb.row()
+                    kb.add(
+                        Callback(
+                            "🌙 Следующий шаг: Сонник",
+                            {
+                                "cmd": "confirm_buy",
+                                "type": "service",
+                                "key": "dream",
+                            },
+                        ),
+                        color=KeyboardButtonColor.SECONDARY,
+                    )
                     kb.row()
                     kb.add(
                         Callback("🏠 В МЕНЮ", payload={"cmd": "main_menu"}),
@@ -1487,6 +1514,19 @@ async def execute_generation(
                             payload={"cmd": "profile_action", "action": "grimoire"},
                         ),
                         color=KeyboardButtonColor.PRIMARY,
+                    )
+                    # Аккуратный upsell: после сна - вопрос Оракулу
+                    kb.row()
+                    kb.add(
+                        Callback(
+                            "🔮 Следующий шаг: Оракул",
+                            {
+                                "cmd": "confirm_buy",
+                                "type": "service",
+                                "key": "oracle",
+                            },
+                        ),
+                        color=KeyboardButtonColor.SECONDARY,
                     )
                     kb.row()
                     kb.add(
@@ -1536,6 +1576,19 @@ async def execute_generation(
                             "✨ Тайные Искусства", payload={"cmd": "secret_arts_menu"}
                         ),
                         color=KeyboardButtonColor.PRIMARY,
+                    )
+                    # Аккуратный upsell: после тайных искусств - вопрос Оракулу
+                    kb.row()
+                    kb.add(
+                        Callback(
+                            "🔮 Следующий шаг: Оракул",
+                            {
+                                "cmd": "confirm_buy",
+                                "type": "service",
+                                "key": "oracle",
+                            },
+                        ),
+                        color=KeyboardButtonColor.SECONDARY,
                     )
                     kb.row()
                     kb.add(

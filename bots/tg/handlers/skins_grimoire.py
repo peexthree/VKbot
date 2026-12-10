@@ -19,7 +19,7 @@ from prompts.personas import SKIN_MAP
 
 router = Router(name="skins_grimoire")
 
-SKIN_UNLOCK_COST = 500
+SKIN_UNLOCK_COST = 1500  # единый прайс с VK (спринт 2026-12)
 _FREE_SKINS = {"olesya", "sheps_alex", "messing"}
 _QUEST_SKINS = {
     "fluffy",

@@ -17,7 +17,10 @@ from bots.tg.payments_provider import (
     _credit_tg_payment,
     create_tg_lavatop_invoice,
     create_tg_yookassa_payment,
+    get_tariff,
     is_lavatop_configured,
+    lava_offer_configured,
+    normalize_tariff_key,
 )
 from bots.tg.ui import ghost_edit, resolve_asset_path
 from database import UserStorageError, get_user_by_tg
@@ -38,11 +41,13 @@ def _methods_kb(tariff_key: str) -> InlineKeyboardMarkup:
     rows = [
         [InlineKeyboardButton(text="🇷🇺 Карта РФ / СБП (ЮKassa)", callback_data=f"tg:pay_yk:{tariff_key}")],
     ]
-    if is_lavatop_configured():
+    # Lava.top показываем только для тарифов с отдельным оффером
+    # (подключена на 5000/10000 энергии из-за минималки $5 у провайдера)
+    if is_lavatop_configured() and lava_offer_configured(tariff_key):
         rows.append(
             [InlineKeyboardButton(text="🌍 Зарубежная карта (Lava.top)", callback_data=f"tg:pay_lava:{tariff_key}")]
         )
-    stars = (ENERGY_TARIFFS.get(tariff_key) or {}).get("stars")
+    stars = (get_tariff(tariff_key) or {}).get("stars")
     if stars:
         rows.append(
             [InlineKeyboardButton(text=f"⭐ Telegram Stars ({stars} ⭐)", callback_data=f"tg:pay_stars:{tariff_key}")]
@@ -81,7 +86,7 @@ async def cb_choose_method(callback: CallbackQuery) -> None:
     if not callback.message or not callback.bot:
         return
 
-    tariff_key = (callback.data or "").split(":", 2)[-1]
+    tariff_key = normalize_tariff_key((callback.data or "").split(":", 2)[-1])
     tariff = ENERGY_TARIFFS.get(tariff_key)
     if not tariff:
         return
@@ -107,7 +112,7 @@ async def cb_pay_yookassa(callback: CallbackQuery) -> None:
         await callback.answer()
         return
 
-    tariff_key = (callback.data or "").split(":", 2)[-1]
+    tariff_key = normalize_tariff_key((callback.data or "").split(":", 2)[-1])
     tariff = ENERGY_TARIFFS.get(tariff_key)
     if not tariff:
         await callback.answer("Тариф не найден", show_alert=True)
@@ -129,6 +134,7 @@ async def cb_pay_yookassa(callback: CallbackQuery) -> None:
         account_id=str(user["account_id"]),
         tg_id=callback.from_user.id,
         energy_amount=tariff["energy"],
+        tariff_key=tariff_key,
     )
     if not url:
         await ghost_edit(
@@ -163,7 +169,7 @@ async def cb_pay_lavatop(callback: CallbackQuery) -> None:
         await callback.answer()
         return
 
-    tariff_key = (callback.data or "").split(":", 2)[-1]
+    tariff_key = normalize_tariff_key((callback.data or "").split(":", 2)[-1])
     tariff = ENERGY_TARIFFS.get(tariff_key)
     if not tariff:
         await callback.answer("Тариф не найден", show_alert=True)
@@ -178,6 +184,9 @@ async def cb_pay_lavatop(callback: CallbackQuery) -> None:
         await callback.answer("Профиль не найден, нажми /start", show_alert=True)
         return
 
+    if not lava_offer_configured(tariff_key):
+        await callback.answer("Этот пакет через Lava.top не продаётся - выбери ЮKassa или Telegram Stars.", show_alert=True)
+        return
     await callback.answer("Создаю счёт Lava.top…")
     url = await create_tg_lavatop_invoice(
         tariff_key=tariff_key,
@@ -219,7 +228,7 @@ async def cb_pay_stars(callback: CallbackQuery) -> None:
         await callback.answer()
         return
 
-    tariff_key = (callback.data or "").split(":", 2)[-1]
+    tariff_key = normalize_tariff_key((callback.data or "").split(":", 2)[-1])
     tariff = ENERGY_TARIFFS.get(tariff_key)
     stars = (tariff or {}).get("stars")
     if not tariff or not stars:
@@ -266,7 +275,7 @@ async def cb_pay_stars(callback: CallbackQuery) -> None:
 @router.pre_checkout_query()
 async def on_pre_checkout_query(pre_checkout_query: PreCheckoutQuery) -> None:
     parts = (pre_checkout_query.invoice_payload or "").split(":")
-    tariff = ENERGY_TARIFFS.get(parts[1]) if len(parts) == 4 and parts[0] == "stars" else None
+    tariff = get_tariff(parts[1]) if len(parts) == 4 and parts[0] == "stars" else None
     stars_price = int((tariff or {}).get("stars") or 0)
     if (
         not tariff
@@ -291,7 +300,7 @@ async def on_successful_payment(message: Message) -> None:
         return
 
     parts = (sp.invoice_payload or "").split(":")
-    tariff = ENERGY_TARIFFS.get(parts[1]) if len(parts) == 4 and parts[0] == "stars" else None
+    tariff = get_tariff(parts[1]) if len(parts) == 4 and parts[0] == "stars" else None
     stars_price = int((tariff or {}).get("stars") or 0)
     if (
         not tariff
@@ -319,6 +328,7 @@ async def on_successful_payment(message: Message) -> None:
         provider="Telegram Stars",
         amount_label=f"{sp.total_amount} ⭐",
         notify_user=False,
+        tariff_key=parts[1],
     )
     if ok:
         await message.answer(

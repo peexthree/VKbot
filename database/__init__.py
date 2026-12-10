@@ -7,7 +7,7 @@ from .users import (
 )
 from .states import get_user_state, set_user_state, check_and_save_transaction
 from .events import add_event, is_first_payment, get_recent_events, count_events_since
-from .payments import is_payment_processed, mark_payment_as_processed
+from .payments import is_payment_processed, mark_payment_as_processed, unmark_payment_as_processed, credit_payment_atomic
 from .feedbacks import save_feedback, get_last_feedbacks, get_unposted_feedbacks, mark_feedbacks_as_posted
 
 __all__ = [
@@ -21,6 +21,6 @@ __all__ = [
     "get_users_paginated",
     "add_energy", "spend_user_balance", "add_energy_by_account", "spend_user_balance_by_account",
     "link_tg_to_vk_account", "get_new_tg_users_since",
-    "is_payment_processed", "mark_payment_as_processed",
+    "is_payment_processed", "mark_payment_as_processed", "unmark_payment_as_processed", "credit_payment_atomic",
     "save_feedback", "get_last_feedbacks", "get_unposted_feedbacks", "mark_feedbacks_as_posted"
 ]

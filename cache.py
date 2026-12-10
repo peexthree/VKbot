@@ -105,6 +105,24 @@ def check_and_mark_event_seen(event_key: str, ttl: float = 60.0) -> bool:
     return True
 
 
+async def check_and_mark_event_seen_async(event_key: str, ttl: float = 60.0) -> bool:
+    """Дедуп события: сначала in-memory (0мс, дубль в том же процессе),
+    затем Redis SET NX - переживает рестарт Render (спринт P1-3).
+    Возвращает True если событие новое. При недоступности Redis -
+    fail-open на in-memory, чтобы не терять клики при лаге Upstash."""
+    if not check_and_mark_event_seen(event_key, ttl=ttl):
+        return False
+    try:
+        res = await redis_client.set(f"seen:{event_key}", "1", ex=max(int(ttl), 1), nx=True)
+        if res is None:
+            # В Redis уже было (до рестарта процесса) - это ретрай, не новое событие
+            logger.info(f"Redis dedup: duplicate {event_key} after restart")
+            return False
+    except Exception as e:
+        logger.warning(f"Redis dedup unavailable for {event_key} (fail-open to in-memory): {e}")
+    return True
+
+
 # =====================================================================
 # SYSTEM CONFIG (Флаги техобслуживания, прокси, прогрева)
 # In-memory кэш на 60 сек исключает спам запросами к Upstash на каждый клик/сообщение.
