@@ -168,6 +168,14 @@ async def _get_user_by_field(
             if not _is_user_response(data, value, field=field):
                 return fail("invalid_response", status=status)
             user = data[0]
+            # QA 2026-12: старые строки БД с явным NULL в purchased_sections
+            # роняли профиль/настройки (.get(key, {}) от None не спасает).
+            # Заменяем только явные None - отсутствующие ключи не трогаем,
+            # их и так покрывают дефолты .get по коду.
+            if "purchased_sections" in user and user["purchased_sections"] is None:
+                user["purchased_sections"] = {}
+            if "visit_streak" in user and user["visit_streak"] is None:
+                user["visit_streak"] = 0
             if user.get("bonuses") is not None and user.get("vk_id") is not None:
                 try:
                     new_balance = (user.get("balance", 0) * 10) + user["bonuses"]

@@ -1,4 +1,5 @@
 import os
+import re
 import asyncio
 import aiofiles
 from loguru import logger
@@ -27,13 +28,38 @@ async def upload_pdf_to_vk(bot_api, filepath: str, title: str, peer_id: int) -> 
                 # 1. Получаем сервер загрузки
                 server = await bot_api.docs.get_messages_upload_server(type="doc", peer_id=peer_id)
 
-                # 2. Загружаем файл
+                # 2. Загружаем файл.
+                # Фикс по прод-логу 2026-12-10: pu.vk.com периодически отвечает
+                # HTML-страницами 405/500 вместо JSON (python User-Agent и/или
+                # капризы upload-сервера) - resp.json() тогда падает, а в JSON-
+                # ответе без ключа 'file' падал KeyError. Теперь: браузерный
+                # User-Agent, явный content_type, ASCII-имя файла и понятная
+                # диагностика со статусом и сниппетом тела вместо 'file'.
                 import aiohttp
+                safe_filename = re.sub(r"[^A-Za-z0-9._-]", "_", title) or "document.pdf"
                 async with aiohttp.ClientSession() as session:
                     form = aiohttp.FormData()
-                    form.add_field('file', data, filename=title)
-                    async with session.post(server.upload_url, data=form) as resp:
-                        upload_data = await resp.json()
+                    form.add_field('file', data, filename=safe_filename, content_type="application/pdf")
+                    async with session.post(
+                        server.upload_url,
+                        data=form,
+                        headers={"User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0 Safari/537.36"},
+                    ) as resp:
+                        try:
+                            upload_data = await resp.json()
+                        except Exception:
+                            snippet = ""
+                            try:
+                                snippet = (await resp.text())[:200]
+                            except Exception:
+                                pass
+                            raise RuntimeError(
+                                f"VK upload server non-JSON response http={resp.status}: {snippet!r}"
+                            )
+                        if resp.status != 200 or not isinstance(upload_data, dict) or "file" not in upload_data:
+                            raise RuntimeError(
+                                f"VK upload rejected http={resp.status}: {str(upload_data)[:200]}"
+                            )
 
                 # 3. Сохраняем через сырой запрос для обхода валидации vkbottle.
                 res_data = await bot_api.request(

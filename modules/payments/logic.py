@@ -1872,7 +1872,15 @@ async def handle_generation_failure(
                 if refund_flag:
                     from database.users import add_energy
 
-                    await add_energy(vk_id, price_of_service)
+                    # Возвращаем фактически уплаченное (paid_run хранит сумму):
+                    # oracle_upsell платил 250 при цене oracle 500 в таблице выше.
+                    # Легаси-значение "1" (ключи, поставленные до фикса) = цена секции.
+                    try:
+                        _paid_amount = int(paid_now)
+                    except (TypeError, ValueError):
+                        _paid_amount = 0
+                    refund_amount = _paid_amount if _paid_amount > 1 else price_of_service
+                    await add_energy(vk_id, refund_amount)
                     try:
                         await redis_client.delete(paid_run_key)
                     except Exception:
@@ -1880,7 +1888,18 @@ async def handle_generation_failure(
                     refund_done = True
 
     if refund_done:
-        msg = "🛑 ПОТОКИ КОСМОСА ПЕРЕГРУЖЕНЫ\n\nЗвезды скрылись за облаками матрицы. Энергия возвращена на баланс. Повтори попытку через минуту."
+        # QA 2026-12: покупка отменена рефандом - гасим флаг раздела, иначе
+        # кнопка повтора бесплатно проходила гейт execute_generation
+        try:
+            _fresh = await get_user(vk_id)
+            if _fresh:
+                _purchased = dict(_fresh.get("purchased_sections") or {})
+                if _purchased.get(target_section):
+                    _purchased[target_section] = False
+                    await update_user(vk_id, {"purchased_sections": _purchased})
+        except Exception as _clear_err:
+            logger.warning(f"Refund flag clear failed for {vk_id}:{target_section}: {_clear_err}")
+        msg = "🛑 ПОТОКИ КОСМОСА ПЕРЕГРУЖЕНЫ\n\nЗвезды скрылись за облаками матрицы. Энергия возвращена на баланс. Запусти услугу заново из меню."
     else:
         msg = "🛑 ПОТОКИ КОСМОСА ПЕРЕГРУЖЕНЫ\n\nЗвезды скрылись за облаками матрицы. Повтори попытку через минуту - твоя покупка сохранена."
 

@@ -711,6 +711,9 @@ async def is_waiting_admin_reply(message: Message) -> bool:
 @labeler.message(func=is_waiting_admin_reply)
 async def process_admin_reply(message: Message):
     state = await get_fsm_step(ADMIN_ID)
+    # QA 2026-12: стейт мог сброситься между проверкой func и хендлером
+    if not state:
+        return
     target_user_id = state.get("target_user_id")
 
     if not target_user_id:

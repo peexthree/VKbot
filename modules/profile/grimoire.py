@@ -11,7 +11,9 @@ from modules.utils import SKIN_ASSETS, upload_local_photo, start_dynamic_typing,
 def _normalize_unlocked_cards(unlocked_cards) -> dict:
     """Приводим unlocked_cards к dict независимо от того, list или dict в БД"""
     if isinstance(unlocked_cards, list):
-        return {}
+        # QA 2026-12: раньше список молча превращался в {} - коллекция
+        # всегда была пуста для строк, где карточки лежат списком
+        return {str(item): True for item in unlocked_cards if item}
     return unlocked_cards or {}
 
 

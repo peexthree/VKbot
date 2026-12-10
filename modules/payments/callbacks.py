@@ -440,6 +440,11 @@ async def _message_event_handler_wrapped(event: dict, skip_lock: bool = False):
             )
             return
         elif cmd == "admin_cmd_cancel":
+            # QA 2026-12: crafted payload открывал админ-консоль любому -
+            # проверяем права на входе, а не только внутри FSM-обработчиков
+            from modules.utils import ADMIN_ID as _ADMIN_ID_GUARD
+            if vk_id != _ADMIN_ID_GUARD:
+                return
             await set_fsm_state(vk_id, "")
             await show_admin_console(peer_id)
             return
@@ -942,7 +947,17 @@ async def _message_event_handler_wrapped(event: dict, skip_lock: bool = False):
             # НЕ дают бесплатного доступа, энергия списывается со всех без исключений.
             user = await get_user(vk_id)
             if user:
-                purchased = user.get("purchased_sections", {})
+                purchased = user.get("purchased_sections", {}) or {}
+                # QA 2026-12: купленная Карта Судьбы живёт под флагом
+                # destiny_card_purchased (не destiny_card) - без этого спец-кейса
+                # владелец карточки всегда видел экран покупки и платил повторно
+                if key == "destiny_card" and purchased.get("destiny_card_purchased"):
+                    payload_use = {"cmd": "destiny_card_info"}
+                    event_copy = event.copy()
+                    event_copy["object"]["payload"] = payload_use
+                    return await _message_event_handler_wrapped(
+                        event_copy, skip_lock=True
+                    )
                 # Доступ разрешен только если услуга была только что оплачена разово
                 has_access = bool(purchased.get(key, False))
                 if has_access:
@@ -1335,6 +1350,9 @@ async def _message_event_handler_wrapped(event: dict, skip_lock: bool = False):
                 conversation_message_id=obj.get("conversation_message_id"),
             )
         elif cmd == "admin_console":
+            from modules.utils import ADMIN_ID as _ADMIN_ID_GUARD2
+            if vk_id != _ADMIN_ID_GUARD2:
+                return
             await show_admin_console(
                 peer_id, conversation_message_id=obj.get("conversation_message_id")
             )
@@ -1877,6 +1895,9 @@ async def _message_event_handler_wrapped(event: dict, skip_lock: bool = False):
                     vk_id, peer_id, skip_lock=True, conversation_message_id=conv_id
                 )
             elif action == "admin_console":
+                from modules.utils import ADMIN_ID as _ADMIN_ID_GUARD3
+                if vk_id != _ADMIN_ID_GUARD3:
+                    return
                 await show_admin_console(peer_id, conversation_message_id=conv_id)
             elif action == "syndicate":
                 await syndicate_dashboard_logic(
@@ -1941,7 +1962,17 @@ async def _message_event_handler_wrapped(event: dict, skip_lock: bool = False):
                 edit_msg_id=obj.get("conversation_message_id"),
             )
         elif cmd == "skin_quest":
-            return  # Уже обработано в начале
+            # QA 2026-12: раньше здесь был голый return (обработан только
+            # снакбаром выше) - кнопка «Как открыть» у квестовых скинов была
+            # мертвой. Показываем текст квеста с текущим прогрессом.
+            _quest_skin = payload.get("skin") or ""
+            from modules.skins import get_dynamic_quest_text
+            _quest_text = await get_dynamic_quest_text(vk_id, _quest_skin)
+            await safe_edit(
+                peer_id=peer_id,
+                conversation_message_id=obj.get("conversation_message_id"),
+                message=_quest_text or "Квест этого проводника пока недоступен.",
+            )
         elif cmd == "share_click":
             return  # Уже обработано в начале
         elif cmd == "buy":
@@ -2140,6 +2171,17 @@ async def _message_event_handler_wrapped(event: dict, skip_lock: bool = False):
                     )
                     return
 
+            # VIP-безлимит вне каталога тайных искусств и раскладов Таро (QA 2026-12):
+            # use_section уже даёт VIP бесплатный доступ к этим разделам, каталог
+            # через confirm_buy списывал полную цену - выравниваем. Расклады и
+            # тайные искусства платны для всех, destiny обработана выше.
+            if buy_type == "service" and key not in TAROT_SPREAD_KEYS:
+                _secret_arts_keys_buy = {"oculomancy", "sigil", "alchemist", "karma", "totem", "astro_geo", "egyptian_oracle", "shadow_oracle", "chrono", "charoslov"}
+                if key not in _secret_arts_keys_buy:
+                    from modules.utils.logic import is_vip_unlimited as _is_vip_unlimited_buy
+                    if _is_vip_unlimited_buy(user):
+                        amount_needed = 0
+
             # Process dynamically calculated discounts via abandoned cart payload
             if buy_type in ["abandoned_10", "abandoned_15"]:
                 amount_needed = int(
@@ -2250,7 +2292,11 @@ async def _message_event_handler_wrapped(event: dict, skip_lock: bool = False):
                 # не может обнулить параллельное пополнение (аудит 2026-11)
                 from database import spend_user_balance
 
-                new_balance = await spend_user_balance(vk_id, amount_needed)
+                # amount_needed == 0: VIP-безлимит, RPC spend с 0 вернёт BAD_AMOUNT
+                if amount_needed > 0:
+                    new_balance = await spend_user_balance(vk_id, amount_needed)
+                else:
+                    new_balance = balance
                 if new_balance is None:
                     logger.warning(f"Race on spend for {vk_id} ({key}): funds gone mid-purchase")
                     # FIX (QA-аудит): раньше юзер получал тишину - теперь честное сообщение
@@ -2271,7 +2317,10 @@ async def _message_event_handler_wrapped(event: dict, skip_lock: bool = False):
                 from cache import redis_client as _rc
 
                 try:
-                    await _rc.set(f"paid_run:{vk_id}:{key}", "1", ex=600)
+                    # Значение paid_run = фактически уплаченная сумма (QA 2026-12):
+                    # рефанд по цене секции давал 500 за oracle_upsell по факту 250
+                    if amount_needed > 0:
+                        await _rc.set(f"paid_run:{vk_id}:{key}", str(amount_needed), ex=600)
                 except Exception as e:
                     # Аудит 2026-12: без paid_run сбой ИИ не даст рефанд - юзер
                     # платил за воздух. Возвращаем энергию сразу и останавливаем.
@@ -2707,8 +2756,31 @@ async def _message_event_handler_wrapped(event: dict, skip_lock: bool = False):
             prices.update(TAROT_SPREAD_PRICES)
             cost = prices.get(key, 0)
 
-            # Проверка VIP-безлимита для отображения стоимости (каталог «Тайные искусства» платный для всех)
             user = await get_user(vk_id)
+
+            # QA 2026-12: неизвестный ключ раньше трактовался как «VIP бесплатно»
+            # и умирал молча в buy. Честная заглушка вместо фантомного подтверждения.
+            if key not in prices:
+                _kb = Keyboard(inline=True).add(
+                    Callback("🏠 В МЕНЮ", payload={"cmd": "main_menu"}),
+                    color=KeyboardButtonColor.SECONDARY,
+                )
+                await safe_edit(
+                    peer_id=peer_id,
+                    conversation_message_id=obj.get("conversation_message_id"),
+                    message="⚠️ Эта услуга временно недоступна. Выбери другую в меню.",
+                    keyboard=_kb.get_json(),
+                )
+                return
+
+            # VIP-безлимит вне каталога тайных искусств (как в use_section):
+            # каталог и расклады Таро платны для всех, остальное по тарифу бесплатно
+            _secret_arts_keys = {"oculomancy", "sigil", "alchemist", "karma", "totem", "astro_geo", "egyptian_oracle", "shadow_oracle", "chrono", "charoslov"}
+            if buy_type == "service" and key not in _secret_arts_keys and key not in TAROT_SPREAD_PRICES:
+                from modules.utils.logic import is_vip_unlimited as _is_vip_unlimited_confirm
+                if _is_vip_unlimited_confirm(user):
+                    cost = 0
+
             from modules.keyboards import confirmation_kb
 
             kb = confirmation_kb({"cmd": "buy", "type": buy_type, "key": key}, cost)

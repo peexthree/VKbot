@@ -363,6 +363,18 @@ async def process_skin_action_logic(
                     await process_onboarding_skin_logic(vk_id, peer_id, target_skin, conversation_message_id=conversation_message_id)
                 return
 
+            # QA 2026-12: купиться можно только за премиум-скины (категория 2).
+            # Crafted payload раньше покупал квестового (cat3) и любой несуществующий
+            # скин за 1500 - проверяем whitelist до списания.
+            _premium_purchasable = {"guzeeva", "cherevatov", "nostradamus", "rasputin", "kaliostro", "blinovskaya", "professor"}
+            if target_skin not in _premium_purchasable:
+                await ghost_edit(
+                    bot.api, peer_id,
+                    "Этот персонаж не продаётся: базовые проводники доступны сразу, квестовые открываются за активность.",
+                    conversation_message_id=conversation_message_id,
+                )
+                return
+
             price = 1500
             if balance >= price:
                 # Атомарное списание (QA-аудит 2026-11): read-modify-write затирал

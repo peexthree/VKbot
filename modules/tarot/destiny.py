@@ -84,6 +84,14 @@ async def generate_destiny_card_logic(vk_id: int, peer_id: int, conversation_mes
     user = await get_user(vk_id)
     if not user: return
 
+    # QA 2026-12: карта уже куплена (флаг destiny_card_purchased, а не
+    # destiny_card) - повторный запуск через каталог/старую кнопку не должен
+    # списывать 1500 повторно, показываем имеющуюся карту
+    _existing_purchased = user.get("purchased_sections", {}) or {}
+    if not is_update and _existing_purchased.get("destiny_card_purchased"):
+        await destiny_card_info_logic(vk_id, peer_id, conversation_message_id)
+        return
+
     balance = int(user.get("balance", 0) or 0)
 
     # Списываем энергию

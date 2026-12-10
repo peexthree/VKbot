@@ -37,6 +37,7 @@ async def test_upload_pdf_to_vk_parsing_success():
     # Mock aiohttp
     with patch("aiohttp.ClientSession.post") as mock_post:
         mock_resp = AsyncMock()
+        mock_resp.status = 200
         mock_resp.json.return_value = {"file": "uploaded_file_data"}
         mock_resp.__aenter__.return_value = mock_resp
         mock_post.return_value = mock_resp
@@ -76,6 +77,7 @@ async def test_upload_pdf_to_vk_parsing_no_access_key():
     # Mock aiohttp
     with patch("aiohttp.ClientSession.post") as mock_post:
         mock_resp = AsyncMock()
+        mock_resp.status = 200
         mock_resp.json.return_value = {"file": "uploaded_file_data"}
         mock_resp.__aenter__.return_value = mock_resp
         mock_post.return_value = mock_resp

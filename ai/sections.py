@@ -26,6 +26,51 @@ def _get_secret_arts_logic():
     _secret_arts_mod = mod
     return _secret_arts_mod
 
+
+_JSON_FIELD_RE = re.compile(r'"([A-Za-z_][A-Za-z0-9_]*)"\s*:?\s*"')
+
+
+def _manual_extract_json_fields(raw: str) -> dict:
+    """Ручное извлечение строковых полей из битого JSON ответа ИИ.
+
+    Фикс по прод-логу 2026-12-10: модель вернула JSON с ошибкой структуры
+    (Expecting ':' delimiter), clean_ai_json не починил, и фолбэк раньше
+    отдавал СЫРОЙ JSON юзеру как текст разбора - выглядело как «кодировка».
+    Здесь достаём значения полей по ключам (двоеточие может отсутствовать -
+    это и была поломка) через raw_decode, для обрезанных строк - до конца
+    или до следующего ключа с ручным снятием экранирования.
+    """
+    fields: dict = {}
+    decoder = json.JSONDecoder()
+    for match in _JSON_FIELD_RE.finditer(raw or ""):
+        key = match.group(1)
+        if key in fields:
+            continue
+        start = match.end() - 1  # кавычка начала значения
+        try:
+            value, _end = decoder.raw_decode(raw[start:])
+            if isinstance(value, str) and value.strip():
+                fields[key] = value
+            continue
+        except Exception:
+            pass
+        tail = raw[start + 1:]
+        nxt = re.search(r'"\s*,\s*"[A-Za-z_][A-Za-z0-9_]*"\s*:?\s*"', tail)
+        if nxt:
+            tail = tail[:nxt.start()]
+        tail = tail.rstrip()
+        if tail.endswith(","):
+            tail = tail[:-1].rstrip()
+        if tail.endswith('"'):
+            tail = tail[:-1]
+        try:
+            value = json.loads(f'"{tail}"')
+        except Exception:
+            value = tail.replace('\\n', '\n').replace('\\"', '"').replace('\\\\', '\\')
+        if isinstance(value, str) and value.strip():
+            fields[key] = value
+    return fields
+
 AVAILABLE_TAGS = [
     'гармония-в-финансах', 'поиск-любви', 'внутренний-свет', 'новые-горизонты',
     'исцеление-сердца', 'путь-к-себе', 'карьерный-рост', 'духовное-пробуждение',
@@ -282,8 +327,22 @@ async def generate_section(section: str, date: str, time: str, city: str, core_p
                     return {"text": "\n\n".join(cleaned_items)}
                 return {"text": "ERROR_AI_UNAVAILABLE"}
             except Exception as e:
+                # Раньше сюда падал сырой JSON целиком - юзер видел структуру
+                # и экранированные строки вместо разбора. Теперь достаём поля
+                # вручную; не достали ничего - честный ERROR_AI_UNAVAILABLE
+                # (разбор не произойдёт, энергия вернётся по paid_run-гейту),
+                # а не мусор в чат и PDF.
                 logger.error(f"Failed to parse JSON from AI: {e}. Attempting manual extraction.")
-                return res.replace('\\\\n', '\n').replace('\\n', '\n')
+                extracted = _manual_extract_json_fields(res)
+                normalized = {
+                    k: v.replace('\\\\n', '\n').replace('\\n', '\n')
+                    for k, v in extracted.items()
+                    if isinstance(v, str) and v.strip()
+                }
+                if normalized:
+                    return normalized
+                logger.error("Manual JSON extraction produced no fields - returning ERROR_AI_UNAVAILABLE")
+                return {"text": "ERROR_AI_UNAVAILABLE"}
         # Маркер полного фейла генерации: обрабатывается в execute_generation
         # и destiny.py как ошибка (с рефандом), а не как текст разбора
         return {"text": "ERROR_AI_UNAVAILABLE"}

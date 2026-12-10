@@ -276,6 +276,10 @@ async def process_onboarding_skin_logic(vk_id: int, peer_id: int, skin: str, con
             if not user:
                 raise UserStorageError("Профиль не создан")
 
+        # QA 2026-12: на онбординге доступны только 3 базовых проводника -
+        # crafted payload писал в active_skin любое значение
+        if skin not in {"olesya", "sheps_alex", "messing"}:
+            skin = "olesya"
         user = await update_user(vk_id, {"active_skin": skin})
         if not user:
             raise UserStorageError("Выбор проводника не сохранен")

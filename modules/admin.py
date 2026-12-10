@@ -238,7 +238,10 @@ async def show_admin_analytics(peer_id: int, conversation_message_id: int = None
         stats = {"total_users": total_users, "new_today": new_today, "active_today": active_today, "total_balance": total_balance, "revenue_est": revenue_est, "purchased_stats": purchased_stats}
         await redis_client.set("admin:analytics_cache", json.dumps(stats), ex=600)
 
-    total_users, new_today, active_today, total_balance, revenue_est, purchased_stats = stats["total_users"], stats["new_today"], stats["active_today"], stats["total_balance"], stats["revenue_est"], stats["purchased_stats"]
+    # QA 2026-12: .get с дефолтами - старый формат Redis-кэша аналитики (до
+    # добавления полей) ронял экран KeyError-ом вместо данных
+    total_users, new_today, active_today = stats.get("total_users", 0), stats.get("new_today", 0), stats.get("active_today", 0)
+    total_balance, revenue_est, purchased_stats = stats.get("total_balance", 0), stats.get("revenue_est", 0), stats.get("purchased_stats", {})
     conversion_rate = (new_today / active_today * 100) if active_today > 0 else 0
     stats_text = (
         "📈 АНАЛИТИКА МАТРИЦЫ\n\n"
@@ -578,7 +581,7 @@ async def process_admin_cmd(vk_id: int, peer_id: int, payload: dict, conversatio
         users = await get_all_users()
         vips = [u for u in users if u.get("has_full_chart") or (u.get("balance", 0) or 0) > 5000]
         text = "💎 СПИСОК VIP-АДЕПТОВ:\n\n"
-        for u in vips[:20]: text += f"- ID: {u['vk_id']} | {u.get('balance', 0)} ✨ | {'FULL' if u.get('has_full_chart') else 'RICH'}\n"
+        for u in vips[:20]: text += f"- ID: {u.get('vk_id', '—')} | {u.get('balance', 0)} ✨ | {'FULL' if u.get('has_full_chart') else 'RICH'}\n"
         if not vips: text += "VIP-адепты не обнаружены."
         kb = Keyboard(inline=True).add(Callback("⬅️ НАЗАД", payload={"cmd": "admin_nav", "menu": "vip"}), color=KeyboardButtonColor.PRIMARY)
         await ghost_edit(bot.api, peer_id, text, keyboard=kb.get_json(), conversation_message_id=conversation_message_id)
