@@ -4,6 +4,7 @@ import asyncio
 import datetime
 import os
 import random
+import tempfile
 from typing import Any, Optional
 
 import aiohttp
@@ -950,12 +951,18 @@ async def publish_next_scheduled_reel(force: bool = False) -> dict[str, Any]:
 
 
 _LAST_PROMO_STORY_BYTES: bytes = b""
-_PROMO_STORY_TMP = "/tmp/daily_promo_story.jpg"
+def _make_promo_story_tmp() -> str:
+    fd, path = tempfile.mkstemp(prefix="daily_promo_story_", suffix=".jpg")
+    os.close(fd)
+    return path
+
+
+_PROMO_STORY_TMP = _make_promo_story_tmp()
 
 
 def render_daily_promo_story_bytes(code: str, energy: int) -> bytes:
     """Рендерит 1080x1920 сторис с промокодом и суммой поверх templates/promo_story_bg.jpg."""
-    global _LAST_PROMO_STORY_BYTES
+    global _LAST_PROMO_STORY_BYTES, _PROMO_STORY_TMP
     import io
     from pathlib import Path
     from PIL import Image, ImageDraw, ImageFont
@@ -995,8 +1002,10 @@ def render_daily_promo_story_bytes(code: str, energy: int) -> bytes:
     data = buf.getvalue()
     _LAST_PROMO_STORY_BYTES = data
     try:
-        with open(_PROMO_STORY_TMP, "wb") as f:
+        fd, tmp_path = tempfile.mkstemp(prefix="daily_promo_story_", suffix=".jpg")
+        with os.fdopen(fd, "wb") as f:
             f.write(data)
+        _PROMO_STORY_TMP = tmp_path
     except Exception:
         pass
     return data
@@ -1007,9 +1016,10 @@ async def daily_promo_story_handler(request: Any) -> Any:
     from aiohttp import web
 
     data = _LAST_PROMO_STORY_BYTES
-    if not data and os.path.exists(_PROMO_STORY_TMP):
+    read_path = os.path.join(tempfile.gettempdir(), os.path.basename(_PROMO_STORY_TMP))
+    if not data and os.path.exists(read_path):
         try:
-            with open(_PROMO_STORY_TMP, "rb") as f:
+            with open(read_path, "rb") as f:
                 data = f.read()
         except Exception:
             data = b""

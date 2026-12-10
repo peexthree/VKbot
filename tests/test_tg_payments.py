@@ -1,5 +1,6 @@
 """Тесты платёжных провайдеров Telegram-бота: ЮKassa, Lava.top и Telegram Stars."""
 
+import uuid
 from types import SimpleNamespace
 from unittest.mock import AsyncMock, patch
 
@@ -26,7 +27,8 @@ async def test_lavatop_webhook_fails_closed_without_secret(monkeypatch):
 
 @pytest.mark.asyncio
 async def test_lavatop_webhook_rejects_arbitrary_energy(monkeypatch):
-    monkeypatch.setenv("LAVATOP_WEBHOOK_SECRET", "top-secret")
+    secret = f"test-{uuid.uuid4().hex}"
+    monkeypatch.setenv("LAVATOP_WEBHOOK_SECRET", secret)
     payload = {
         "eventType": "payment.success",
         "contractId": "c1",
@@ -38,7 +40,7 @@ async def test_lavatop_webhook_rejects_arbitrary_energy(monkeypatch):
         },
     }
     req = SimpleNamespace(
-        headers={"X-Api-Key": "top-secret"},
+        headers={"X-Api-Key": secret},
         json=AsyncMock(return_value=payload),
         app={"tg_bot": AsyncMock()},
     )
