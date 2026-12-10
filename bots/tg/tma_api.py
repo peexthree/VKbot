@@ -242,6 +242,8 @@ async def _save_generated_tags_bg(tg_id: int, reading_text: str) -> None:
         merged = list(dict.fromkeys([*old_tags, *new_tags]))[-10:]
         if merged != old_tags:
             await update_tg_user(tg_id, {"tags": merged})
+    except asyncio.CancelledError:
+        return  # фоновая задача, отмена при shutdown штатная
     except Exception as e:
         logger.warning(f"TMA tag save failed for tg_id={tg_id}: {e}")
 

@@ -21,8 +21,19 @@ from bots.tg.scheduler import start_tg_scheduler, stop_tg_scheduler
 from bots.tg.tma_api import register_tma_routes
 from database import close_db, init_db
 
+def _drop_cancelled_error(event, hint):
+    """CancelledError при деплойном shutdown - не ошибка приложения (см. main.py)."""
+    exc_info = (hint or {}).get("exc_info") or ()
+    if len(exc_info) >= 2 and isinstance(exc_info[1], asyncio.CancelledError):
+        return None
+    for ex in ((event.get("exception") or {}).get("values") or []):
+        if ex.get("type") == "CancelledError":
+            return None
+    return event
+
+
 if os.getenv("SENTRY_DSN"):
-    sentry_sdk.init(dsn=os.getenv("SENTRY_DSN"), traces_sample_rate=0.1)
+    sentry_sdk.init(dsn=os.getenv("SENTRY_DSN"), traces_sample_rate=0.1, before_send=_drop_cancelled_error)
 
 
 async def _healthcheck(_request: web.Request) -> web.Response:

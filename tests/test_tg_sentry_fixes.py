@@ -1,4 +1,6 @@
+import asyncio
 import inspect
+
 import pytest
 
 from ai import sections as ai_sections
@@ -133,3 +135,19 @@ async def test_generate_text_uses_direct_first_and_falls_back_to_proxy(monkeypat
     assert len(called_urls) == 2
     assert called_urls[0].startswith(ai_logic.DIRECT_GEMINI_API_URL + "/")
     assert called_urls[1].startswith("https://proxy.example/")
+
+
+def test_sentry_filter_drops_cancelled_error_only():
+    # Деплойный shutdown отменяет задачи - CancelledError не должен писаться
+    # в Sentry как новая проблема (PYTHON-8P/8Q, 2026-12-10)
+    from main_tg import _drop_cancelled_error
+
+    cancelled_hint = {"exc_info": (asyncio.CancelledError, asyncio.CancelledError(), None)}
+    assert _drop_cancelled_error({"exception": {"values": []}}, cancelled_hint) is None
+
+    typed_event = {"exception": {"values": [{"type": "CancelledError"}]}}
+    assert _drop_cancelled_error(typed_event, {}) is None
+
+    real_event = {"exception": {"values": [{"type": "ValueError"}]}}
+    real_hint = {"exc_info": (ValueError, ValueError("boom"), None)}
+    assert _drop_cancelled_error(real_event, real_hint) is real_event

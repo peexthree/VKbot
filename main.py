@@ -17,6 +17,19 @@ import aiohttp
 from aiohttp import web
 from loguru import logger
 
+def _drop_cancelled_error(event, hint):
+    """CancelledError при деплойном shutdown - не ошибка приложения: задачи
+    штатно отменяются при SIGTERM, а Sentry писала на это новые issue
+    (PYTHON-8P/8Q, 2026-12-10). Режем на входе, настоящие ошибки не трогаем."""
+    exc_info = (hint or {}).get("exc_info") or ()
+    if len(exc_info) >= 2 and isinstance(exc_info[1], asyncio.CancelledError):
+        return None
+    for ex in ((event.get("exception") or {}).get("values") or []):
+        if ex.get("type") == "CancelledError":
+            return None
+    return event
+
+
 sentry_dsn = os.environ.get("SENTRY_DSN", "")
 if sentry_dsn:
     sentry_sdk.init(
@@ -26,6 +39,7 @@ if sentry_dsn:
         # 100% трейсинг/профилирование - лишние деньги и ПДн в Sentry (аудит 2026-11)
         traces_sample_rate=0.2,
         profiles_sample_rate=0.2,
+        before_send=_drop_cancelled_error,
     )
 
 # Настройка логирования loguru (отключаем enqueue из-за проблем с пиклингом динамических исключений vkbottle).
@@ -575,6 +589,10 @@ async def handle_vk_webhook(request):
                 except Exception as dedup_err:
                     logger.warning(f"Webhook dedup error (proceeding fail-open): {dedup_err}")
             await bot.process_event(data)
+        except asyncio.CancelledError:
+            # Штатная отмена при остановке сервиса - не ошибка, не шумим в Sentry
+            logger.debug(f"Webhook task cancelled on shutdown ({event_type})")
+            raise
         except Exception as e:
             logger.error(f"Critical error in bot.process_event ({event_type}): {e}. Data: {json.dumps(data, ensure_ascii=False)}")
 
