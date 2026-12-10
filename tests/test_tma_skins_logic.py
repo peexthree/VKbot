@@ -11,7 +11,7 @@ from bots.tg.handlers.skins_grimoire import (
     _get_skin_quest_progress,
     get_skin_category,
 )
-from bots.tg.tma_api import _build_personas_payload, handle_tma_skin
+from bots.tg.tma_api import _build_personas_payload, _save_generated_tags_bg, handle_tma_skin
 
 
 def test_personas_payload_respects_categories_and_ownership():
@@ -170,6 +170,43 @@ def test_quest_progress_anubis_requires_sections():
     }
     done, _ = _get_skin_quest_progress(user, "anubis")
     assert done is False
+
+
+def test_personas_payload_reads_counters_from_db_row():
+    # Счётчики живут в Supabase-строке аккаунта (VK/TG-бот их наполняют) -
+    # TMA просто читает готовую строку: квесты завершены сразу в payload
+    user = {
+        "tg_id": 123456,
+        "account_id": "acc-1",
+        "active_skin": "olesya",
+        "purchased_skins": ["olesya"],
+        "dreams_analyzed_count": 10,
+        "compatibility_partners_count": 3,
+        "active_referrals_count": 5,
+        "rituals_count": 30,
+        "tags": ["выход-из-кризиса", "свобода"],
+    }
+    personas = {p["key"]: p for p in _build_personas_payload(user)}
+    for key in ("pythia", "freud", "fluffy", "ai_mom", "honest_oracle"):
+        assert personas[key]["quest_completed"] is True, key
+        assert personas[key]["action"] == "claim", key
+        assert personas[key]["quest_percent"] == 100, key
+
+
+@pytest.mark.asyncio
+async def test_save_generated_tags_merges_into_db():
+    # Генерации TMA теперь пишут теги юзеру (как VK), иначе honest_oracle
+    # в чистом TMA никогда не рос
+    fresh = {"tg_id": 123456, "tags": ["выход-из-кризиса"]}
+    with (
+        patch("bots.tg.tma_api.extract_tags", new=AsyncMock(return_value=["свобода", "выход-из-кризиса"])),
+        patch("bots.tg.tma_api.get_user_by_tg", new=AsyncMock(return_value=fresh)),
+        patch("bots.tg.tma_api.update_tg_user", new=AsyncMock(return_value=fresh)) as mock_update,
+    ):
+        await _save_generated_tags_bg(123456, "Текст разбора")
+    mock_update.assert_awaited_once()
+    updates = mock_update.await_args.args[1]
+    assert updates == {"tags": ["выход-из-кризиса", "свобода"]}
 
 
 def test_quest_progress_cleopatra_counts_activated_not_purchased():

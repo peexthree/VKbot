@@ -1,5 +1,6 @@
 """Authenticated aiohttp REST API for the Telegram Mini App (TMA)."""
 
+import asyncio
 import datetime
 import hashlib
 import hmac
@@ -15,7 +16,7 @@ from aiohttp import web
 from loguru import logger
 
 from ai.logic import generate_text
-from ai.sections import generate_section
+from ai.sections import extract_tags, generate_section
 from bots.tg.handlers.skins_grimoire import (
     SKIN_UNLOCK_COST,
     _FREE_SKINS,
@@ -222,6 +223,27 @@ def _parse_quest_progress(quest_text: str, skin_key: str) -> tuple[Optional[int]
         percent = int(percent_match.group(1))
         return round(percent / 100 * total), total, percent
     return None, None, None
+
+
+async def _save_generated_tags_bg(tg_id: int, reading_text: str) -> None:
+    """Теги после генерации в TMA - как VK extract_and_save_tags: фоновой таской,
+    слияние со свежими тегами из базы, кап 10. Без этого honest_oracle в чистом
+    TMA никогда не рос: счётчики в Supabase пишутся только VK/TG-ботом."""
+    try:
+        new_tags = await extract_tags(reading_text or "")
+        if not new_tags:
+            return
+        fresh = await get_user_by_tg(tg_id, strict=True)
+        if not fresh:
+            return
+        old_tags = fresh.get("tags") or []
+        if not isinstance(old_tags, list):
+            old_tags = []
+        merged = list(dict.fromkeys([*old_tags, *new_tags]))[-10:]
+        if merged != old_tags:
+            await update_tg_user(tg_id, {"tags": merged})
+    except Exception as e:
+        logger.warning(f"TMA tag save failed for tg_id={tg_id}: {e}")
 
 
 def _check_card_of_day_cooldown(user: dict) -> Optional[int]:
@@ -725,6 +747,7 @@ async def handle_tma_card_of_day(request: web.Request) -> web.Response:
         if not updated:
             return _json_error(request, "Не удалось сохранить карту дня", status=500)
 
+        asyncio.create_task(_save_generated_tags_bg(tg_id, reading))
         await add_energy_by_account(account_id, 100)
         fresh_after = await get_user_by_tg(tg_id, strict=True)
         new_balance = int(
@@ -901,6 +924,7 @@ async def handle_tma_spread(request: web.Request) -> web.Response:
                 status=502,
             )
 
+        asyncio.create_task(_save_generated_tags_bg(tg_id, reading))
         return _json_response(
             request,
             {
