@@ -1100,16 +1100,6 @@ async def send_daily_story_promo(force: bool = False, energy_override: Optional[
 
 TEASER_STORIES_QUEUE = [
     {
-        "id": "teaser_ep11_anubis",
-        "publish_at_utc": "2026-12-10T06:00:00",  # 10.12 11:00 (+05:00) — за час до Анубиса
-        "image_url": "https://antitar.ru/assets/ig-stories/teasers/teaser_ep11_anubis.jpg",
-    },
-    {
-        "id": "teaser_ep03_dog",
-        "publish_at_utc": "2026-12-10T13:00:00",  # 10.12 18:00 (+05:00) — за час до Шута
-        "image_url": "https://antitar.ru/assets/ig-stories/teasers/teaser_ep03_dog.jpg",
-    },
-    {
         "id": "teaser_ep04_hermit",
         "publish_at_utc": "2026-12-11T13:00:00",  # 11.12 18:00 (+05:00) — за час до Отшельника
         "image_url": "https://antitar.ru/assets/ig-stories/teasers/teaser_ep04_hermit.jpg",
@@ -1204,7 +1194,7 @@ def register_ig_responder_job(scheduler: AsyncIOScheduler) -> Optional[object]:
     )
     scheduler.add_job(
         publish_next_scheduled_teaser,
-        trigger=IntervalTrigger(minutes=30),
+        trigger=IntervalTrigger(minutes=5),
         id="tg_ig_scheduled_teasers",
         replace_existing=True,
         max_instances=1,
@@ -1212,7 +1202,7 @@ def register_ig_responder_job(scheduler: AsyncIOScheduler) -> Optional[object]:
     )
     scheduler.add_job(
         publish_next_scheduled_reel,
-        trigger=IntervalTrigger(minutes=30),
+        trigger=IntervalTrigger(minutes=5),
         id="tg_ig_scheduled_reels",
         replace_existing=True,
         max_instances=1,
