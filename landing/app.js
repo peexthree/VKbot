@@ -102,6 +102,7 @@ const PERSONAS = [
     id: 'professor',
     cat: 'premium',
     img: 'assets/personas/grok-1087c3a9-350c-427b-9adf-6122a9ead487.webp',
+    video: 'assets/video/professor_loop.mp4',
     name_ru: 'Профессор Астрономии',
     name_en: 'Professor of Astronomy',
     desc_ru: 'Предельно сухой академический анализ. Астрология как алгоритм оптимизации и математика.',
