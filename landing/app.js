@@ -125,6 +125,7 @@ const PERSONAS = [
     id: 'vanga',
     cat: 'ach',
     img: 'assets/personas/ba.webp',
+    video: 'assets/video/vanga_loop.mp4',
     name_ru: 'Баба Ванга',
     name_en: 'Baba Vanga',
     desc_ru: 'Мудрая народная экспертиза. Видит матрицу как светящиеся нити и сакральные узлы.',
