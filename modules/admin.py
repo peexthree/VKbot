@@ -246,8 +246,8 @@ async def show_admin_analytics(peer_id: int, conversation_message_id: int = None
         f"👥 ВСЕГО АДЕПТОВ: {total_users}\n"
         f"✨ НОВЫХ СЕГОДНЯ: {new_today}\n"
         f"🔥 АКТИВНЫХ СЕГОДНЯ: {active_today}\n"
-        f"📊 КОНВЕРСИЯ: {conversion_rate:.1f}%\n"
-        f"💰 ЭСТИМЕЙТ ВЫРУЧКИ: ~{revenue_est} RUB\n"
+        f"📊 ДОЛЯ НОВЫХ ОТ АКТИВНЫХ СЕГОДНЯ: {conversion_rate:.1f}%\n"
+        f"💰 ОБОРОТ УСЛУГ (в энергии, не рубли): ~{revenue_est} ✨\n"
         f"🔋 БАНК ЭНЕРГИИ: {total_balance} ✨\n\n"
         "🔥 ТОП УСЛУГ:\n"
     )

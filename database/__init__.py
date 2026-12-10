@@ -11,6 +11,7 @@ from .payments import is_payment_processed, mark_payment_as_processed
 from .feedbacks import save_feedback, get_last_feedbacks, get_unposted_feedbacks, mark_feedbacks_as_posted
 
 __all__ = [
+    "UserStorageError",
     "init_db", "close_db", "get_user", "get_user_by_tg", "get_user_by_account_id",
     "get_all_users", "get_user_by_cipher", "call_rpc",
     "create_user", "create_tg_user", "update_user", "update_tg_user", "update_user_by_account_id",

@@ -400,7 +400,20 @@ async def process_skin_action_logic(
                     updates["used_skins_count"] = (user.get("used_skins_count", 0) or 0) + 1
 
                 updates["purchased_sections"] = purchased
-                await update_user(vk_id, updates)
+                try:
+                    await update_user(vk_id, updates)
+                except Exception as grant_err:
+                    # Аудит 2026-12: списание уже прошло - без возврата энергии
+                    # юзер платил за воздух. Возвращаем и честно сообщаем.
+                    logger.error(f"buy_skin: выдача скина не записалась для {vk_id} (skin={target_skin}): {grant_err}")
+                    from database import add_energy
+                    await add_energy(vk_id, price)
+                    await ghost_edit(
+                        bot.api, peer_id,
+                        "⚡ Скин не записался в гримуар - энергия возвращена на баланс. Попробуй еще раз через минуту.",
+                        conversation_message_id=conversation_message_id
+                    )
+                    return
                 from modules.skins import send_trigger_message
                 await send_trigger_message(bot.api, vk_id, target_skin)
                 if user.get("is_registered"):

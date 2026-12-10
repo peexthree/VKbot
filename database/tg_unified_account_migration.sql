@@ -107,5 +107,12 @@ BEGIN
 END;
 $$;
 
-GRANT EXECUTE ON FUNCTION increment_user_balance_by_account(UUID, INTEGER) TO anon, authenticated, service_role;
-GRANT EXECUTE ON FUNCTION spend_user_balance_by_account(UUID, INTEGER) TO anon, authenticated, service_role;
+-- Аудит 2026-12: балансные RPC только service_role (см. database_sync.sql).
+REVOKE ALL ON FUNCTION increment_user_balance_by_account(UUID, INTEGER) FROM PUBLIC;
+REVOKE ALL ON FUNCTION increment_user_balance_by_account(UUID, INTEGER) FROM anon;
+REVOKE ALL ON FUNCTION increment_user_balance_by_account(UUID, INTEGER) FROM authenticated;
+GRANT EXECUTE ON FUNCTION increment_user_balance_by_account(UUID, INTEGER) TO service_role;
+REVOKE ALL ON FUNCTION spend_user_balance_by_account(UUID, INTEGER) FROM PUBLIC;
+REVOKE ALL ON FUNCTION spend_user_balance_by_account(UUID, INTEGER) FROM anon;
+REVOKE ALL ON FUNCTION spend_user_balance_by_account(UUID, INTEGER) FROM authenticated;
+GRANT EXECUTE ON FUNCTION spend_user_balance_by_account(UUID, INTEGER) TO service_role;

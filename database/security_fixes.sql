@@ -70,7 +70,12 @@ BEGIN
 END;
 $$;
 
-GRANT EXECUTE ON FUNCTION spend_user_balance(BIGINT, INTEGER) TO anon, authenticated, service_role;
+-- Аудит 2026-12: только service_role. Применять ПОСЛЕ добавления
+-- SUPABASE_SERVICE_KEY в Render, иначе бот встанет на балансных RPC.
+REVOKE ALL ON FUNCTION spend_user_balance(BIGINT, INTEGER) FROM PUBLIC;
+REVOKE ALL ON FUNCTION spend_user_balance(BIGINT, INTEGER) FROM anon;
+REVOKE ALL ON FUNCTION spend_user_balance(BIGINT, INTEGER) FROM authenticated;
+GRANT EXECUTE ON FUNCTION spend_user_balance(BIGINT, INTEGER) TO service_role;
 
 -- ---------------------------------------------------------------
 -- A4. CRITICAL: exec_sql выполняет произвольный SQL с правами владельца

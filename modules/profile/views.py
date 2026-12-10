@@ -505,17 +505,22 @@ async def apply_promo_logic(vk_id: int, message: Message, skip_lock: bool = Fals
                 )
             return
 
-        user_balance = int(user.get("balance", 0) or 0) + 500
-        referrer_balance = int(referrer.get("balance", 0) or 0) + 500
+        # Атомарное начисление (аудит 2026-12): RMW баланса из снимка затирал
+        # параллельное пополнение через ЮKassa между get_user и update_user.
+        from database import add_energy
 
         purchased["promo_used"] = True
         purchased["referrer_id"] = referrer_id
-        await update_user(vk_id, {"balance": user_balance, "purchased_sections": purchased})
+        await update_user(vk_id, {"purchased_sections": purchased})
+        await add_energy(vk_id, 500)
 
         ref_purchased = referrer.get("purchased_sections", {})
         ref_purchased["syndicate_count"] = ref_purchased.get("syndicate_count", 0) + 1
         ref_purchased["syndicate_energy"] = ref_purchased.get("syndicate_energy", 0) + 500
-        await update_user(referrer_id, {"balance": referrer_balance, "purchased_sections": ref_purchased})
+        await update_user(referrer_id, {"purchased_sections": ref_purchased})
+        await add_energy(referrer_id, 500)
+
+        user_balance = int(user.get("balance", 0) or 0) + 500
 
         # Трекинг успешного использования шифра
         from database import add_event

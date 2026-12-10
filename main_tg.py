@@ -81,6 +81,11 @@ def main() -> None:
 
     use_webhooks = os.getenv("USE_WEBHOOKS", "false").lower() == "true"
     if use_webhooks:
+        # Fail-closed (аудит 2026-12): вебхук без секрета принимает поддельные
+        # update от любого, кто знает URL, включая фейковый successful_payment.
+        if not os.getenv("TG_WEBHOOK_SECRET"):
+            logger.critical("TG_WEBHOOK_SECRET не задан при USE_WEBHOOKS=true - отказ запуска (fail-closed)")
+            sys.exit(1)
         app = web.Application()
         app["tg_bot"] = bot
         app.router.add_get("/", _healthcheck)

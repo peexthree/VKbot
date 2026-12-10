@@ -2262,7 +2262,17 @@ async def _message_event_handler_wrapped(event: dict, skip_lock: bool = False):
                 try:
                     await _rc.set(f"paid_run:{vk_id}:{key}", "1", ex=600)
                 except Exception as e:
+                    # Аудит 2026-12: без paid_run сбой ИИ не даст рефанд - юзер
+                    # платил за воздух. Возвращаем энергию сразу и останавливаем.
                     logger.warning(f"paid_run set failed for {vk_id}/{key}: {e}")
+                    from database import add_energy
+                    await add_energy(vk_id, amount_needed)
+                    await bot.api.messages.send(
+                        peer_id=peer_id,
+                        message="✦ Связь с Матрицей оборвалась до начала - энергия возвращена на баланс. Попробуй еще раз через минуту.",
+                        random_id=random.getrandbits(63),
+                    )
+                    return
 
                 if buy_type == "skin":
                     await process_skin_action_logic(

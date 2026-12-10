@@ -534,9 +534,14 @@ async def handle_vk_webhook(request):
     if event_type == "confirmation":
         return web.Response(text=confirmation_code)
 
-    # 2. Проверка секретного ключа для всех остальных событий
+    # 2. Проверка секретного ключа для всех остальных событий.
+    # Fail-closed (аудит 2026-12): без VK_SECRET_KEY любой POST проходил бы
+    # проверку - пустой секрет в env означает дыру, а не отключенную проверку.
+    if not secret_key:
+        logger.error("VK_SECRET_KEY не задан - отклоняю вебхук (fail-closed)")
+        return web.Response(text="Forbidden", status=403)
     incoming_secret = data.get("secret")
-    if secret_key and incoming_secret != secret_key:
+    if incoming_secret != secret_key:
         logger.warning(f"Invalid secret key from {request.remote}. Incoming: {incoming_secret}")
         return web.Response(text="Forbidden", status=403)
 
@@ -695,7 +700,7 @@ async def main():
                             await update_user(vk_id, {"purchased_sections": purchased})
                         except Exception: pass
                     elif elapsed_hours >= 24 and last_cart_stage == 1:
-                        msg = "✦ ВОЗВРАЩЕНИЕ К ЗВЕЗДАМ ✦\n\nВчера ты остановился в шаге от ответов. За это время 42 человека уже открыли свои Карты Судьбы. Звезды еще ждут. Возвращаю тебе твою персональную скидку 15% до конца дня."
+                        msg = "✦ ВОЗВРАЩЕНИЕ К ЗВЕЗДАМ ✦\n\nВчера ты остановился в шаге от ответов. Звезды еще ждут. Возвращаю тебе твою персональную скидку 15% до конца дня."
                         try:
                             kb = Keyboard(inline=True).add(Callback("ЗАБРАТЬ СО СКИДКОЙ 15% ✨", payload={"cmd": "buy", "type": "abandoned_15", "key": last_cart_item}), color=KeyboardButtonColor.POSITIVE)
                             await bot.api.messages.send(peer_id=vk_id, message=msg, keyboard=kb.get_json(), random_id=random.getrandbits(63))
@@ -848,7 +853,7 @@ async def main():
                             keyboard_obj = {
                                 "inline": True,
                                 "buttons": [
-                                    [{"action": {"type": "callback", "payload": json.dumps({"cmd": "tariff_page", "idx": 0}), "label": "⚡ Старт 99Р"}, "color": "secondary"}],
+                                    [{"action": {"type": "callback", "payload": json.dumps({"cmd": "tariff_page", "idx": 0}), "label": "⚡ Старт 99 ₽"}, "color": "secondary"}],
                                     [{"action": {"type": "callback", "payload": json.dumps({"cmd": "tariff_page", "idx": 1}), "label": "🔮 Натальная Карта"}, "color": "primary"}],
                                     [{"action": {"type": "callback", "payload": json.dumps({"cmd": "tariff_page", "idx": 2}), "label": "👑 VIP 30 дней"}, "color": "positive"}]
                                 ]

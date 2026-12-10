@@ -331,7 +331,13 @@ BEGIN
 END;
 $$;
 
-GRANT EXECUTE ON FUNCTION spend_user_balance(BIGINT, INTEGER) TO anon, authenticated, service_role;
+-- Аудит 2026-12: балансные RPC - только service_role (бот ходит с
+-- SUPABASE_SERVICE_KEY, database/config.py). Anon-ключ публичен: доступ
+-- anon к increment/spend = печать и слив энергии любому.
+REVOKE ALL ON FUNCTION spend_user_balance(BIGINT, INTEGER) FROM PUBLIC;
+REVOKE ALL ON FUNCTION spend_user_balance(BIGINT, INTEGER) FROM anon;
+REVOKE ALL ON FUNCTION spend_user_balance(BIGINT, INTEGER) FROM authenticated;
+GRANT EXECUTE ON FUNCTION spend_user_balance(BIGINT, INTEGER) TO service_role;
 
 -- =====================================================================
 -- 5. MOBILE CLIENT SECURITY, CLICKER PERSISTENCE & RLS POLICIES
@@ -482,9 +488,19 @@ DROP POLICY IF EXISTS "Users can read own profile" ON vk_esoteric_users;
 CREATE POLICY "Users can read own profile" ON vk_esoteric_users FOR SELECT USING (true);
 
 -- Restrict direct balance/purchases mutations: all mutations must go through SECURITY DEFINER RPC functions
-GRANT EXECUTE ON FUNCTION increment_user_balance(BIGINT, INTEGER) TO anon, authenticated, service_role;
+-- Аудит 2026-12: только service_role. ВНИМАНИЕ при применении в проде: сначала
+-- SUPABASE_SERVICE_KEY в обоих Render-сервисах и проверка, что боты ходят с ним,
+-- иначе баланс встанет. sync_mobile_progress оставлен anon - мобильный клиент
+-- ходит напрямую, нужна привязка к auth.uid() отдельным шагом.
+REVOKE ALL ON FUNCTION increment_user_balance(BIGINT, INTEGER) FROM PUBLIC;
+REVOKE ALL ON FUNCTION increment_user_balance(BIGINT, INTEGER) FROM anon;
+REVOKE ALL ON FUNCTION increment_user_balance(BIGINT, INTEGER) FROM authenticated;
+GRANT EXECUTE ON FUNCTION increment_user_balance(BIGINT, INTEGER) TO service_role;
 GRANT EXECUTE ON FUNCTION sync_mobile_progress(BIGINT, INTEGER, INTEGER, JSONB) TO anon, authenticated, service_role;
-GRANT EXECUTE ON FUNCTION spend_user_balance(BIGINT, INTEGER) TO anon, authenticated, service_role;
+REVOKE ALL ON FUNCTION spend_user_balance(BIGINT, INTEGER) FROM PUBLIC;
+REVOKE ALL ON FUNCTION spend_user_balance(BIGINT, INTEGER) FROM anon;
+REVOKE ALL ON FUNCTION spend_user_balance(BIGINT, INTEGER) FROM authenticated;
+GRANT EXECUTE ON FUNCTION spend_user_balance(BIGINT, INTEGER) TO service_role;
 
 -- SECURITY (2026-11-08): secure_modify_balance - только service_role (не используется ботом)
 REVOKE ALL ON FUNCTION secure_modify_balance(BIGINT, INTEGER, TEXT) FROM PUBLIC;
@@ -492,7 +508,10 @@ REVOKE ALL ON FUNCTION secure_modify_balance(BIGINT, INTEGER, TEXT) FROM anon;
 REVOKE ALL ON FUNCTION secure_modify_balance(BIGINT, INTEGER, TEXT) FROM authenticated;
 GRANT EXECUTE ON FUNCTION secure_modify_balance(BIGINT, INTEGER, TEXT) TO service_role;
 
-GRANT EXECUTE ON FUNCTION activate_hidden_promo(BIGINT, TEXT) TO anon, authenticated, service_role;
+REVOKE ALL ON FUNCTION activate_hidden_promo(BIGINT, TEXT) FROM PUBLIC;
+REVOKE ALL ON FUNCTION activate_hidden_promo(BIGINT, TEXT) FROM anon;
+REVOKE ALL ON FUNCTION activate_hidden_promo(BIGINT, TEXT) FROM authenticated;
+GRANT EXECUTE ON FUNCTION activate_hidden_promo(BIGINT, TEXT) TO service_role;
 
 -- =====================================================================
 -- PHASE B (см. database/security_fixes.sql): ТОЛЬКО после добавления
