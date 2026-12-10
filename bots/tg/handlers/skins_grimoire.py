@@ -49,6 +49,51 @@ def _owned_skins(user: dict) -> set[str]:
     return set(user.get("purchased_skins") or []) | _FREE_SKINS
 
 
+def _readings_history(user: dict) -> list[dict]:
+    raw = (user or {}).get("readings_history") or []
+    if not isinstance(raw, list):
+        return []
+    return [h for h in raw if isinstance(h, dict)]
+
+
+def _counted_skins_count(user: dict) -> int:
+    """Сколько проводников юзер когда-либо активировал (семантика VK для cleopatra):
+    список counted_skins в purchased_sections, фолбэк - поле used_skins_count."""
+    sections = (user or {}).get("purchased_sections") or {}
+    counted = sections.get("counted_skins") if isinstance(sections, dict) else None
+    if isinstance(counted, list):
+        return len(counted)
+    try:
+        return int((user or {}).get("used_skins_count") or 0)
+    except (TypeError, ValueError):
+        return 0
+
+
+def _with_counted_skin(user: dict, skin_key: str) -> dict:
+    """Updates для активации скина: counted_skins + used_skins_count по-VK.
+
+    Раньше TG/TMA писали used_skins_count = len(purchased_skins), затирая
+    VK-семантику «когда-либо активированные» и ломая cleopatra на связанном
+    аккаунте. Теперь счётчик растёт только при первой активации каждого скина
+    во всех путях: TG-бот, TMA и покупка, и клейм."""
+    sections = dict((user or {}).get("purchased_sections") or {})
+    counted = sections.get("counted_skins")
+    counted = list(counted) if isinstance(counted, list) else []
+    if skin_key not in counted:
+        counted.append(skin_key)
+    sections["counted_skins"] = counted
+    return {"purchased_sections": sections, "used_skins_count": len(counted)}
+
+
+def _activate_skin_updates(user: dict, skin_key: str, extra: dict | None = None) -> dict:
+    """Единый update активации скина во всех TG/TMA путях: active + counted по-VK."""
+    updates = {"active_skin": skin_key}
+    updates.update(_with_counted_skin(user, skin_key))
+    if extra:
+        updates.update(extra)
+    return updates
+
+
 def _progress_bar(current: int, total: int) -> str:
     if total <= 0:
         return "░░░░░░░░░░ 0%"
@@ -87,7 +132,10 @@ def _get_skin_quest_progress(user: dict, skin_key: str) -> tuple[bool, str]:
         return curr >= total, f"Заходи {total} дней подряд без пропусков: [{curr}/{total}]\n{_progress_bar(curr, total)}"
 
     if skin_key == "ai_mom":
-        curr = int(user.get("rituals_count") or 0)
+        # VK-правда: авто-анлок по длине readings_history >= 30; счётчик
+        # rituals_count - дисплейный эквивалент VK-текстов, берём максимум
+        history = _readings_history(user)
+        curr = max(int(user.get("rituals_count") or 0), len(history))
         total = 30
         return curr >= total, f"Соверши {total} ритуалов или разборов: [{curr}/{total}]\n{_progress_bar(curr, total)}"
 
@@ -111,36 +159,69 @@ def _get_skin_quest_progress(user: dict, skin_key: str) -> tuple[bool, str]:
         return active, f"Путь алхимика: активная VIP-подписка ({status})\n{_progress_bar(1 if active else 0, 1)}"
 
     if skin_key == "pythia":
-        curr = int(user.get("dreams_analyzed_count") or 0)
+        # VK-правда: авто-анлок по числу dream-записей в истории >= 10
+        history = _readings_history(user)
+        dream_hist = sum(1 for h in history if h.get("section") == "dream")
+        curr = max(int(user.get("dreams_analyzed_count") or 0), dream_hist)
         total = 10
         return curr >= total, f"Сделай {total} разборов в Соннике: [{curr}/{total}]\n{_progress_bar(curr, total)}"
 
     if skin_key == "freud":
-        curr = int(user.get("compatibility_partners_count") or 0)
+        # VK-правда: авто-анлок по уникальным partner_name в synastry-истории >= 3
+        history = _readings_history(user)
+        partners = {
+            h.get("partner_name")
+            for h in history
+            if h.get("section") == "synastry" and h.get("partner_name")
+        }
+        curr = max(int(user.get("compatibility_partners_count") or 0), len(partners))
         total = 3
         return curr >= total, f"Проверь совместимость с {total} партнёрами: [{curr}/{total}]\n{_progress_bar(curr, total)}"
 
     if skin_key == "jack_sparrow":
-        curr = int(user.get("total_cards_received") or 0)
-        total = 15
-        return curr >= total, f"Получи {total} карт в Гримуаре: [{curr}/{total}]\n{_progress_bar(curr, total)}"
+        # VK-правда (решение владельца): Джек открывается постом расклада на
+        # стене VK (share_click в VK-боте пишет скин в purchased_skins).
+        # TG-условие «15 карт» отменено - прогресс бинарный по факту покупки скина.
+        owned = "jack_sparrow" in (user.get("purchased_skins") or [])
+        curr = 1 if owned else 0
+        text = (
+            "Поделись раскладом на стене VK - кнопка «Поделиться» в VK-боте: [0/1]\n"
+            if not owned
+            else "Уже открыт постом в VK ✅\n"
+        ) + _progress_bar(curr, 1)
+        return owned, text
 
     if skin_key == "cleopatra":
-        is_reg = bool(user.get("is_registered"))
-        raw_purchased = user.get("purchased_skins") or []
-        skins_count = len(raw_purchased) if isinstance(raw_purchased, (list, tuple, set)) else 0
-        curr = int(is_reg) + min(skins_count, 3)
+        # VK-правда: профиль заполнен (дата+город) И >= 3 когда-либо
+        # активированных проводника (used_skins_count/counted_skins, не len(purchased))
+        profile_filled = bool(user.get("birth_date")) and bool(user.get("birth_city"))
+        activated_count = _counted_skins_count(user)
+        curr = int(profile_filled) + min(activated_count, 3)
         text = (
-            f"Профиль: {'✅ заполнен' if is_reg else '⬜ не заполнен'}\n"
-            f"Открыто проводников: [{skins_count}/3]\n"
+            f"Профиль: {'✅ заполнен' if profile_filled else '⬜ не заполнен'}\n"
+            f"Активировано проводников: [{activated_count}/3]\n"
             f"{_progress_bar(curr, 4)}"
         )
-        return is_reg and skins_count >= 3, text
+        return profile_filled and activated_count >= 3, text
 
     if skin_key == "anubis":
+        # VK-правда: уровень >= 5 И все 9 ядерных разделов в истории
         level, _ = calculate_rank(user)
-        total = 5
-        return level >= total, f"Достигни {total} уровня Гримуара: [{level}/{total}]\n{_progress_bar(level, total)}"
+        history = _readings_history(user)
+        used_sections = {h.get("section") for h in history}
+        core_sections = {
+            "sex", "money", "shadow", "final", "synastry",
+            "palmistry", "dream", "oracle", "antitaro",
+        }
+        sections_count = len(core_sections & used_sections)
+        completed = level >= 5 and sections_count >= 9
+        overall = min(level / 5 if level else 0, sections_count / 9 if sections_count else 0)
+        bar_curr = int(round(overall * 9))
+        text = (
+            f"Разделы: [{sections_count}/9] · Уровень: [{level}/5]\n"
+            f"{_progress_bar(bar_curr, 9)}"
+        )
+        return completed, text
 
     return False, ""
 
@@ -297,7 +378,7 @@ async def cb_skin_use(callback: CallbackQuery) -> None:
         await callback.answer("Сначала открой этого проводника!", show_alert=True)
         return
 
-    await update_tg_user(callback.from_user.id, {"active_skin": skin_key})
+    await update_tg_user(callback.from_user.id, _activate_skin_updates(user, skin_key))
     await callback.answer(f"Проводник {_skin_label(skin_key)} активирован ✨")
     await _render_skins_menu(callback)
 
@@ -327,7 +408,7 @@ async def cb_skin_claim(callback: CallbackQuery) -> None:
         return
 
     if skin_key in _owned_skins(user):
-        await update_tg_user(tg_id, {"active_skin": skin_key})
+        await update_tg_user(tg_id, _activate_skin_updates(user, skin_key))
         await callback.answer("Уже открыт, активирован ✨")
         await _render_skins_menu(callback)
         return
@@ -349,11 +430,7 @@ async def cb_skin_claim(callback: CallbackQuery) -> None:
             purchased.append(skin_key)
         updated = await update_tg_user(
             tg_id,
-            {
-                "purchased_skins": purchased,
-                "active_skin": skin_key,
-                "used_skins_count": len(purchased),
-            },
+            _activate_skin_updates(user, skin_key, {"purchased_skins": purchased}),
         )
         if not updated:
             await callback.answer("Не удалось сохранить награду, попробуй позже", show_alert=True)
@@ -391,7 +468,7 @@ async def cb_skin_buy(callback: CallbackQuery) -> None:
 
     account_id = str(user["account_id"])
     if skin_key in _owned_skins(user):
-        await update_tg_user(tg_id, {"active_skin": skin_key})
+        await update_tg_user(tg_id, _activate_skin_updates(user, skin_key))
         await callback.answer("Уже открыт, активирован ✨")
         await _render_skins_menu(callback)
         return
@@ -404,7 +481,7 @@ async def cb_skin_buy(callback: CallbackQuery) -> None:
     try:
         fresh_user = await get_user_by_tg(tg_id, strict=True) or user
         if skin_key in _owned_skins(fresh_user):
-            await update_tg_user(tg_id, {"active_skin": skin_key})
+            await update_tg_user(tg_id, _activate_skin_updates(fresh_user, skin_key))
             await callback.answer("Уже открыт, активирован ✨")
             await _render_skins_menu(callback)
             return
@@ -419,11 +496,7 @@ async def cb_skin_buy(callback: CallbackQuery) -> None:
             purchased.append(skin_key)
         updated = await update_tg_user(
             tg_id,
-            {
-                "purchased_skins": purchased,
-                "active_skin": skin_key,
-                "used_skins_count": len(purchased),
-            },
+            _activate_skin_updates(fresh_user, skin_key, {"purchased_skins": purchased}),
         )
         if not updated:
             await add_energy_by_account(account_id, SKIN_UNLOCK_COST)

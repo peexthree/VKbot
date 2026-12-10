@@ -20,6 +20,7 @@ from bots.tg.handlers.skins_grimoire import (
     SKIN_UNLOCK_COST,
     _FREE_SKINS,
     _QUEST_SKINS,
+    _activate_skin_updates,
     _get_skin_quest_progress,
     get_skin_category,
 )
@@ -484,7 +485,7 @@ async def handle_tma_skin(request: web.Request) -> web.Response:
 
     owned_set = set(_owned_skins_list(user))
     if skin_key in owned_set:
-        updated = await update_tg_user(tg_id, {"active_skin": skin_key})
+        updated = await update_tg_user(tg_id, _activate_skin_updates(user, skin_key))
         final_user = updated or user
         return _json_response(
             request,
@@ -506,7 +507,7 @@ async def handle_tma_skin(request: web.Request) -> web.Response:
         fresh_user = await get_user_by_tg(tg_id, strict=True) or user
         fresh_purchased = list(fresh_user.get("purchased_skins") or [])
         if skin_key in set(_owned_skins_list(fresh_user)):
-            updated = await update_tg_user(tg_id, {"active_skin": skin_key})
+            updated = await update_tg_user(tg_id, _activate_skin_updates(fresh_user, skin_key))
             final_user = updated or fresh_user
             return _json_response(
                 request,
@@ -530,11 +531,7 @@ async def handle_tma_skin(request: web.Request) -> web.Response:
                 fresh_purchased.append(skin_key)
             updated = await update_tg_user(
                 tg_id,
-                {
-                    "purchased_skins": fresh_purchased,
-                    "active_skin": skin_key,
-                    "used_skins_count": len(fresh_purchased),
-                },
+                _activate_skin_updates(fresh_user, skin_key, {"purchased_skins": fresh_purchased}),
             )
             if not updated:
                 return _json_error(request, "Ошибка сохранения награды", status=500)
@@ -556,11 +553,7 @@ async def handle_tma_skin(request: web.Request) -> web.Response:
         fresh_purchased.append(skin_key)
         updated = await update_tg_user(
             tg_id,
-            {
-                "purchased_skins": fresh_purchased,
-                "active_skin": skin_key,
-                "used_skins_count": len(fresh_purchased),
-            },
+            _activate_skin_updates(fresh_user, skin_key, {"purchased_skins": fresh_purchased}),
         )
         if not updated:
             await add_energy_by_account(account_id, SKIN_UNLOCK_COST)

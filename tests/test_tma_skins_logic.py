@@ -6,7 +6,11 @@ from unittest.mock import AsyncMock, patch
 
 import pytest
 
-from bots.tg.handlers.skins_grimoire import _QUEST_SKINS, get_skin_category
+from bots.tg.handlers.skins_grimoire import (
+    _QUEST_SKINS,
+    _get_skin_quest_progress,
+    get_skin_category,
+)
 from bots.tg.tma_api import _build_personas_payload, handle_tma_skin
 
 
@@ -124,3 +128,62 @@ async def test_tma_skin_claims_completed_quest_skin_for_free():
 def test_all_quest_skins_have_quest_category():
     for key in _QUEST_SKINS:
         assert get_skin_category(key) == "quest"
+
+
+def test_quest_progress_vk_semantics_history_based():
+    # VK-правда (решение владельца 2026-12): ai_mom/pythia/freud считаются
+    # по readings_history, как авто-анлоки в VK, а не только по счётчикам
+    user = {
+        "rituals_count": 5,
+        "dreams_analyzed_count": 3,
+        "compatibility_partners_count": 1,
+        "readings_history": (
+            [{"section": "dream"}] * 10
+            + [
+                {"section": "synastry", "partner_name": "Анна"},
+                {"section": "synastry", "partner_name": "Борис"},
+                {"section": "synastry", "partner_name": "Вера"},
+            ]
+            + [{"section": "sex"}] * 20
+        ),
+    }
+    assert _get_skin_quest_progress(user, "ai_mom")[0] is True  # 10+3+20 = 33 >= 30
+    assert _get_skin_quest_progress(user, "pythia")[0] is True  # 10 dream в истории
+    assert _get_skin_quest_progress(user, "freud")[0] is True  # 3 уникальных партнёра
+
+
+def test_quest_progress_jack_sparrow_vk_share_only():
+    # VK-правда: Джек открывается постом в VK, 15 карт больше не засчитываются
+    rich = {"total_cards_received": 99, "purchased_skins": ["olesya"]}
+    done, text = _get_skin_quest_progress(rich, "jack_sparrow")
+    assert done is False
+    assert "[0/1]" in text
+    owned = {"total_cards_received": 0, "purchased_skins": ["olesya", "jack_sparrow"]}
+    assert _get_skin_quest_progress(owned, "jack_sparrow")[0] is True
+
+
+def test_quest_progress_anubis_requires_sections():
+    # VK-правда: уровень 5 без всех 9 разделов не засчитывается
+    user = {
+        "rituals_count": 1000,
+        "readings_history": [{"section": "sex"}],
+    }
+    done, _ = _get_skin_quest_progress(user, "anubis")
+    assert done is False
+
+
+def test_quest_progress_cleopatra_counts_activated_not_purchased():
+    # VK-правда: counted_skins (когда-либо активированные), не длина purchased
+    user = {
+        "birth_date": "01.01.1990",
+        "birth_city": "Москва",
+        "purchased_skins": ["olesya", "sheps_alex", "messing", "rasputin", "guzeeva"],
+        "purchased_sections": {"counted_skins": ["olesya", "rasputin"]},
+        "used_skins_count": 2,
+    }
+    done, text = _get_skin_quest_progress(user, "cleopatra")
+    assert done is False  # активировано только 2, хоть куплено 5
+    assert "[2/3]" in text
+
+    user2 = {**user, "purchased_sections": {"counted_skins": ["olesya", "rasputin", "guzeeva"]}, "used_skins_count": 3}
+    assert _get_skin_quest_progress(user2, "cleopatra")[0] is True
