@@ -14,6 +14,7 @@ from apscheduler.triggers.interval import IntervalTrigger
 from loguru import logger
 
 from cache import redis_client
+from bots.tg.vk_crosspost import crosspost_carousel_to_vk, crosspost_reel_to_vk
 
 GRAPH_BASE = "https://graph.facebook.com/v22.0"
 
@@ -944,7 +945,8 @@ async def publish_next_carousel_post(force: bool = False) -> dict[str, Any]:
 
             await redis_client.set("ig:posts:idx", str(idx + 1))
             logger.info(f"IG scheduled carousel published: {item['title']} -> {pdata['id']}")
-            return {"ok": True, "id": pdata["id"], "title": item["title"]}
+            vk_res = await crosspost_carousel_to_vk(item["slides"], item["caption"])
+            return {"ok": True, "id": pdata["id"], "title": item["title"], "vk": vk_res}
         except Exception as e:
             logger.warning(f"IG carousel publish error: {e}")
             return {"ok": False, "error": str(e)}
@@ -1061,7 +1063,8 @@ async def publish_next_scheduled_reel(force: bool = False) -> dict[str, Any]:
                         return {"ok": False, "error": f"Reel publish failed: {pdata}"}
 
                 logger.info(f"IG scheduled Reel published: {item['title']} -> {pdata['id']}")
-                return {"ok": True, "id": pdata["id"], "title": item["title"]}
+                vk_res = await crosspost_reel_to_vk(item["video_url"], item["title"], item["caption"])
+                return {"ok": True, "id": pdata["id"], "title": item["title"], "vk": vk_res}
             except Exception as e:
                 await redis_client.delete(lock_key)
                 logger.warning(f"IG Reel publish error: {e}")

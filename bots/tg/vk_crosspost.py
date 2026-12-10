@@ -1,0 +1,201 @@
+"""Автоматический кросс-постинг Reels (VK Клипы / видео) и каруселей в сообщество ВКонтакте."""
+
+from __future__ import annotations
+
+import os
+import re
+from typing import Any
+
+import aiohttp
+from loguru import logger
+
+VK_API_BASE = "https://api.vk.com/method"
+VK_API_VERSION = "5.199"
+DEFAULT_VK_GROUP_ID = "219181948"
+VK_BOT_LINK = "https://vk.me/club219181948"
+
+
+def adapt_caption_for_vk(caption: str) -> str:
+    """Адаптирует Instagram-описание под ВКонтакте с прямой ссылкой на VK-бота."""
+    text = caption
+    replacements = [
+        (r"по ссылке в шапке профиля", f"в нашем VK-боте 👉 {VK_BOT_LINK}"),
+        (r"в боте в шапке профиля", f"в нашем VK-боте 👉 {VK_BOT_LINK}"),
+        (r"в шапке профиля", f"по ссылке 👉 {VK_BOT_LINK}"),
+        (r"в Директ", "в личные сообщения"),
+        (r"свайпай влево", "листай фото"),
+        (r"листай карусель", "листай фото"),
+    ]
+    for pattern, repl in replacements:
+        text = re.sub(pattern, repl, text, flags=re.IGNORECASE)
+
+    if "vk.me/" not in text and "vk.com/" not in text and "vk.ru/" not in text:
+        text = f"{text}\n\n🔮 Забрать бесплатную Карту Дня и 50 ✨ энергии: {VK_BOT_LINK}"
+    return text
+
+
+async def _vk_call(
+    session: aiohttp.ClientSession,
+    method: str,
+    token: str,
+    params: dict[str, Any],
+) -> dict[str, Any]:
+    payload = {**params, "access_token": token, "v": VK_API_VERSION}
+    async with session.post(f"{VK_API_BASE}/{method}", data=payload) as resp:
+        data = await resp.json(content_type=None)
+        if "error" in data:
+            raise RuntimeError(f"VK {method} error: {data['error']}")
+        return data.get("response", {})
+
+
+async def crosspost_reel_to_vk(
+    video_url: str,
+    title: str,
+    caption: str,
+) -> dict[str, Any]:
+    """Публикует Reels в VK-сообщество: сначала пробует VK Клипы (shortVideo.create), при ошибке — видео-пост на стену."""
+    token = os.getenv("VK_USER_TOKEN", "").strip()
+    group_id = int((os.getenv("VK_GROUP_ID") or DEFAULT_VK_GROUP_ID).strip().lstrip("-"))
+    if not token:
+        return {"ok": False, "skipped": "VK_USER_TOKEN not set"}
+
+    vk_caption = adapt_caption_for_vk(caption)
+    timeout = aiohttp.ClientTimeout(total=180)
+
+    try:
+        async with aiohttp.ClientSession(timeout=timeout) as session:
+            async with session.get(video_url) as vr:
+                if vr.status >= 400:
+                    return {"ok": False, "error": f"Failed to download video: HTTP {vr.status}"}
+                video_bytes = await vr.read()
+
+            # Попытка 1: VK Клипы (shortVideo.create)
+            try:
+                sv_resp = await _vk_call(
+                    session,
+                    "shortVideo.create",
+                    token,
+                    {
+                        "group_id": group_id,
+                        "description": vk_caption,
+                        "wallpost": 1,
+                        "file_size": len(video_bytes),
+                    },
+                )
+                upload_url = sv_resp.get("upload_url")
+                if upload_url:
+                    form = aiohttp.FormData()
+                    form.add_field("file", video_bytes, filename="reel.mp4", content_type="video/mp4")
+                    async with session.post(upload_url, data=form) as ur:
+                        ubody = await ur.json(content_type=None)
+                        if ur.status < 400 and "error" not in ubody:
+                            logger.info(f"VK Clip cross-posted: {title} -> {ubody}")
+                            return {"ok": True, "type": "clip", "response": ubody}
+            except Exception as clip_err:
+                logger.info(f"VK shortVideo.create unavailable, falling back to video.save: {clip_err}")
+
+            # Попытка 2 (fallback): видео на стену сообщества (video.save + wallpost=1)
+            vs_resp = await _vk_call(
+                session,
+                "video.save",
+                token,
+                {
+                    "group_id": group_id,
+                    "name": title[:128],
+                    "description": vk_caption,
+                    "wallpost": 1,
+                },
+            )
+            upload_url = vs_resp.get("upload_url")
+            if not upload_url:
+                return {"ok": False, "error": f"No upload_url in video.save: {vs_resp}"}
+
+            form = aiohttp.FormData()
+            form.add_field("video_file", video_bytes, filename="reel.mp4", content_type="video/mp4")
+            async with session.post(upload_url, data=form) as ur:
+                ubody = await ur.json(content_type=None)
+                if ur.status >= 400 or "error" in ubody:
+                    return {"ok": False, "error": f"VK video upload failed: {ubody}"}
+
+            vid = vs_resp.get("video_id")
+            logger.info(f"VK video wallpost cross-posted: {title} -> video-{group_id}_{vid}")
+            return {"ok": True, "type": "video", "video_id": vid}
+    except Exception as e:
+        logger.warning(f"VK reel cross-post error ({title}): {e}")
+        return {"ok": False, "error": str(e)}
+
+
+async def crosspost_carousel_to_vk(
+    slides: list[str],
+    caption: str,
+) -> dict[str, Any]:
+    """Публикует карусель (до 10 фото) одним постом на стену VK-сообщества."""
+    token = os.getenv("VK_USER_TOKEN", "").strip()
+    group_id = int((os.getenv("VK_GROUP_ID") or DEFAULT_VK_GROUP_ID).strip().lstrip("-"))
+    if not token:
+        return {"ok": False, "skipped": "VK_USER_TOKEN not set"}
+
+    vk_caption = adapt_caption_for_vk(caption)
+    timeout = aiohttp.ClientTimeout(total=120)
+
+    try:
+        async with aiohttp.ClientSession(timeout=timeout) as session:
+            srv = await _vk_call(
+                session,
+                "photos.getWallUploadServer",
+                token,
+                {"group_id": group_id},
+            )
+            upload_url = srv.get("upload_url")
+            if not upload_url:
+                return {"ok": False, "error": f"No upload_url: {srv}"}
+
+            attachments: list[str] = []
+            for idx, slide_url in enumerate(slides[:10], start=1):
+                async with session.get(slide_url) as ir:
+                    if ir.status >= 400:
+                        continue
+                    img_bytes = await ir.read()
+
+                form = aiohttp.FormData()
+                form.add_field("photo", img_bytes, filename=f"slide_{idx:02d}.jpg", content_type="image/jpeg")
+                async with session.post(upload_url, data=form) as ur:
+                    up = await ur.json(content_type=None)
+                if not up.get("photo") or up.get("photo") == "[]":
+                    continue
+
+                saved = await _vk_call(
+                    session,
+                    "photos.saveWallPhoto",
+                    token,
+                    {
+                        "group_id": group_id,
+                        "photo": up["photo"],
+                        "server": up["server"],
+                        "hash": up["hash"],
+                    },
+                )
+                if isinstance(saved, list) and saved:
+                    ph = saved[0]
+                    attachments.append(f"photo{ph['owner_id']}_{ph['id']}")
+
+            if not attachments:
+                return {"ok": False, "error": "No slides uploaded to VK"}
+
+            post_resp = await _vk_call(
+                session,
+                "wall.post",
+                token,
+                {
+                    "owner_id": -group_id,
+                    "from_group": 1,
+                    "message": vk_caption,
+                    "attachments": ",".join(attachments),
+                },
+            )
+            post_id = post_resp.get("post_id")
+            logger.info(f"VK carousel cross-posted: {len(attachments)} slides -> wall-{group_id}_{post_id}")
+            return {"ok": True, "post_id": post_id, "slides": len(attachments)}
+    except Exception as e:
+        logger.warning(f"VK carousel cross-post error: {e}")
+        return {"ok": False, "error": str(e)}
