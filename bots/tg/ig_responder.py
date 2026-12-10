@@ -1140,7 +1140,7 @@ def register_ig_responder_job(scheduler: AsyncIOScheduler) -> Optional[object]:
     )
     scheduler.add_job(
         publish_next_scheduled_teaser,
-        trigger=IntervalTrigger(minutes=15),
+        trigger=IntervalTrigger(minutes=30),
         id="tg_ig_scheduled_teasers",
         replace_existing=True,
         max_instances=1,
@@ -1148,7 +1148,7 @@ def register_ig_responder_job(scheduler: AsyncIOScheduler) -> Optional[object]:
     )
     scheduler.add_job(
         publish_next_scheduled_reel,
-        trigger=IntervalTrigger(minutes=15),
+        trigger=IntervalTrigger(minutes=30),
         id="tg_ig_scheduled_reels",
         replace_existing=True,
         max_instances=1,
@@ -1156,7 +1156,7 @@ def register_ig_responder_job(scheduler: AsyncIOScheduler) -> Optional[object]:
     )
     scheduler.add_job(
         poll_instagram_dms,
-        trigger=IntervalTrigger(minutes=2),
+        trigger=IntervalTrigger(minutes=10),
         id="tg_ig_dm_responder",
         replace_existing=True,
         max_instances=1,
@@ -1164,7 +1164,7 @@ def register_ig_responder_job(scheduler: AsyncIOScheduler) -> Optional[object]:
     )
     return scheduler.add_job(
         poll_instagram_comments,
-        trigger=IntervalTrigger(minutes=5),
+        trigger=IntervalTrigger(minutes=15),
         id="tg_ig_comment_responder",
         replace_existing=True,
         max_instances=1,
