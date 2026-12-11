@@ -132,6 +132,27 @@ CAROUSEL_QUEUE = [
         ),
     },
     {
+        "id": "carousel_15_crystals_2027",
+        "publish_after": "2026-12-17",
+        "title": "Видео-карусель: Почему ты застрял(а)? (Нейро-Мама vs Честный Оракул)",
+        "slides": [
+            "https://antitar.ru/assets/ig-carousel/pack15/slide_01.mp4",
+            "https://antitar.ru/assets/ig-carousel/pack15/slide_02.jpg",
+            "https://antitar.ru/assets/ig-carousel/pack15/slide_03.jpg",
+            "https://antitar.ru/assets/ig-carousel/pack15/slide_04.jpg",
+            "https://antitar.ru/assets/ig-carousel/pack15/slide_05.jpg",
+            "https://antitar.ru/assets/ig-carousel/pack15/slide_06.jpg",
+        ],
+        "caption": (
+            "ПОЧЕМУ ТЫ ЗАСТРЯЛ(А)? ВЫБЕРИ СВОЙ КАМЕНЬ СИЛЫ (1, 2 или 3) 💎🔮\n\n"
+            "1 — Розовый кварц · 2 — Чёрный обсидиан · 3 — Тигровый глаз.\n"
+            "Листай карусель: Нейро-Мама мягко поддержит, а Честный Оракул скажет ту самую правду без фильтров!\n\n"
+            "Сохрани, чтобы не потерять, и напиши в комментариях номер камня (1, 2 или 3) и кто тебе ближе: Нейро-Мама или Честный Оракул 👇\n"
+            "А личный разбор за 15 секунд — по ссылке в шапке профиля!\n\n"
+            "#таро #выберикарту #камнисилы #психология #арканы #эзотерика #антитар"
+        ),
+    },
+    {
         "id": "carousel_05_solstice",
         "publish_after": "2026-12-18",
         "title": "Карусель: 21 декабря · Зимнее солнцестояние (4 шага)",
