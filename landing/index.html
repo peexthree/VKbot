@@ -27,7 +27,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="styles.css?v=20261211-2" />
+  <link rel="stylesheet" href="styles.css?v=20261211-6" />
 
   <script type="application/ld+json">
   {
@@ -55,7 +55,7 @@
             "name": "Можно ли пользоваться ботом АНТИ-ТАР бесплатно?",
             "acceptedAnswer": {
               "@type": "Answer",
-              "text": "Да. Ежедневная «Карта Дня», 50 ✨ на старте и 3 базовых ИИ-наставника (Олеся Ивонченко, Александр Шеппс, Вольф Мессинг) доступны бесплатно сразу после запуска. Ещё 9 наставников можно открыть бесплатно за активность и квесты, а Граф Сен-Жермен доступен со статусом VIP."
+              "text": "Да. Ежедневная «Карта Дня», 50 ✨ на старте и 3 базовых ИИ-наставника (Олеся, Александр, Вольф Мессинг) доступны бесплатно сразу после запуска. Ещё 9 наставников можно открыть бесплатно за активность и квесты, а Граф Сен-Жермен доступен со статусом VIP."
             }
           },
           {
@@ -319,21 +319,7 @@
         <div class="phone-stage">
           <div id="phoneDevice" class="phone-device">
             <div class="phone-notch"></div>
-            <div class="phone-screen is-video-mode" id="phoneScreen">
-              <div class="phone-video-stage" id="simVideoStage">
-                <video
-                  id="simVideo"
-                  class="phone-demo-video"
-                  autoplay
-                  muted
-                  loop
-                  playsinline
-                  preload="metadata"
-                  poster="assets/ui/ghost-menu-screen.jpg"
-                >
-                  <source src="assets/ui/grimoire-demo.webm" type="video/webm" />
-                </video>
-              </div>
+            <div class="phone-screen" id="phoneScreen">
               <div class="vk-topbar">
                 <div class="vk-bot-id">
                   <img src="assets/logo.webp" alt="АНТИ-ТАР" width="34" height="34" />
@@ -342,7 +328,10 @@
                     <small class="vk-msg-counter" id="simMsgCounter" data-i18n="sim_msg_counter">Сообщений в чате: 1</small>
                   </div>
                 </div>
-                <span id="simStatus" class="vk-status">GHOST UI · LIVE</span>
+                <div class="vk-topbar-right">
+                  <span class="sim-balance" id="simBalance" aria-label="Баланс энергии">✨ <b id="simBalanceVal">1 250</b></span>
+                  <span id="simStatus" class="vk-status">GHOST UI · LIVE</span>
+                </div>
               </div>
 
               <div class="ghost-morph-bar" id="ghostMorphBar">
@@ -350,26 +339,163 @@
                 <span id="simActionLog">Окно обновлено без нового сообщения</span>
               </div>
 
-              <div class="vk-msg" id="simMsgCard">
-                <div class="vk-msg-img">
-                  <img id="simImg" src="assets/ui/ghost-menu-screen.jpg" alt="Скриншот главного меню АНТИ-ТАР" width="340" height="180" data-lightbox />
-                </div>
-                <div id="simTitle" class="vk-msg-title">Главное меню · Баланс: 50 ✨</div>
-                <div id="simText" class="vk-msg-text">
-                  Активный наставник: Олеся Ивонченко. Нажми любую кнопку ниже - это же сообщение мгновенно перерисуется без спама в ленте.
-                </div>
-                <div id="simMetaTags" class="vk-meta-tags">
-                  <span class="vk-meta-chip">Контекст: Любовь</span>
-                  <span class="vk-meta-chip">Спам: 0</span>
-                </div>
+              <div class="sim-stage" id="simStage">
+                <section class="sim-scene is-active" data-scene="menu" aria-label="Гримуар">
+                  <div class="sim-scene-head">
+                    <h4 data-i18n="sim_grim_title">Гримуар Арканов</h4>
+                    <span class="sim-progress-label"><b id="simGrimCount">41</b> / 78</span>
+                  </div>
+                  <div class="sim-grim-video-row">
+                    <div class="sim-grim-video-wrap" id="simGrimVideoWrap">
+                      <video id="simGrimVideo" class="sim-grim-video" muted loop playsinline preload="none" poster="assets/ui/ghost-menu-screen.jpg" aria-label="Видео гримуара. Тяни вверх или вниз, чтобы листать"></video>
+                      <span class="sim-grim-playhint" id="simGrimPlayHint" aria-hidden="true">
+                        <svg class="ic-play" viewBox="0 0 24 24" width="26" height="26" fill="currentColor"><path d="M8 5v14l11-7z" /></svg>
+                        <svg class="ic-pause" viewBox="0 0 24 24" width="26" height="26" fill="currentColor"><rect x="6" y="5" width="4" height="14" rx="1" /><rect x="14" y="5" width="4" height="14" rx="1" /></svg>
+                      </span>
+                      <span class="sim-grim-scrub-badge" data-i18n="sim_grim_scrub">Тяни, чтобы листать</span>
+                    </div>
+                  </div>
+                  <div class="sim-progress" aria-hidden="true"><span id="simGrimBar"></span></div>
+                  <div class="sim-grim-bottom">
+                    <div class="sim-grim-minis" id="simGrimMinis">
+                      <button type="button" class="sim-tile sim-mini-tile" aria-pressed="false" aria-label="Мини-карта 1">
+                        <span class="sim-tile-inner">
+                          <span class="sim-tile-face sim-tile-face--back"><img src="assets/bg/card-back-custom.webp" alt="" loading="lazy" /></span>
+                          <span class="sim-tile-face sim-tile-face--front"><img src="assets/cards/22.webp" alt="" loading="lazy" /></span>
+                        </span>
+                        <span class="sim-tile-spark" aria-hidden="true">✦</span>
+                      </button>
+                      <button type="button" class="sim-tile sim-mini-tile" aria-pressed="false" aria-label="Мини-карта 2">
+                        <span class="sim-tile-inner">
+                          <span class="sim-tile-face sim-tile-face--back"><img src="assets/bg/card-back-custom.webp" alt="" loading="lazy" /></span>
+                          <span class="sim-tile-face sim-tile-face--front"><img src="assets/cards/44.webp" alt="" loading="lazy" /></span>
+                        </span>
+                        <span class="sim-tile-spark" aria-hidden="true">✦</span>
+                      </button>
+                      <button type="button" class="sim-tile sim-mini-tile" aria-pressed="false" aria-label="Мини-карта 3">
+                        <span class="sim-tile-inner">
+                          <span class="sim-tile-face sim-tile-face--back"><img src="assets/bg/card-back-custom.webp" alt="" loading="lazy" /></span>
+                          <span class="sim-tile-face sim-tile-face--front"><img src="assets/cards/66.webp" alt="" loading="lazy" /></span>
+                        </span>
+                        <span class="sim-tile-spark" aria-hidden="true">✦</span>
+                      </button>
+                    </div>
+                    <span class="vk-meta-chip" data-i18n="sim_grim_chip1">Коллекция: Пентакли</span>
+                  </div>
+                  <p class="sim-scene-hint" data-i18n="sim_grim_hint">Тяни видео вверх-вниз - и листай гримуар</p>
+                </section>
+
+<section class="sim-scene" data-scene="tarot" aria-label="Расклад Таро">
+                  <div class="sim-scene-head">
+                    <h4 data-i18n="sim_tarot_title">Расклад «Триада Любви»</h4>
+                    <span class="vk-meta-chip" data-i18n="sim_cost_400">Списано: 400 ✨</span>
+                  </div>
+                  <p class="sim-scene-hint" id="simTarotPrompt" data-i18n="sim_tarot_prompt">Выбери карту интуитивно</p>
+                  <div class="sim-fan" id="simFan">
+                    <button type="button" class="sim-fan-card sim-flip-card" style="--tilt: -8deg" aria-label="Закрытая карта 1">
+                      <span class="sim-tile-inner">
+                        <span class="sim-tile-face sim-tile-face--back"><img src="assets/bg/card-back-custom.webp" alt="" /></span>
+                        <span class="sim-tile-face sim-tile-face--front"><img class="sim-fan-img" src="assets/cards/35.webp" alt="" loading="lazy" /></span>
+                      </span>
+                      <span class="sim-tile-spark" aria-hidden="true">✦</span>
+                    </button>
+                    <button type="button" class="sim-fan-card sim-flip-card" style="--tilt: 0deg" aria-label="Закрытая карта 2">
+                      <span class="sim-tile-inner">
+                        <span class="sim-tile-face sim-tile-face--back"><img src="assets/bg/card-back-custom.webp" alt="" /></span>
+                        <span class="sim-tile-face sim-tile-face--front"><img class="sim-fan-img" src="assets/cards/35.webp" alt="" loading="lazy" /></span>
+                      </span>
+                      <span class="sim-tile-spark" aria-hidden="true">✦</span>
+                    </button>
+                    <button type="button" class="sim-fan-card sim-flip-card" style="--tilt: 8deg" aria-label="Закрытая карта 3">
+                      <span class="sim-tile-inner">
+                        <span class="sim-tile-face sim-tile-face--back"><img src="assets/bg/card-back-custom.webp" alt="" /></span>
+                        <span class="sim-tile-face sim-tile-face--front"><img class="sim-fan-img" src="assets/cards/35.webp" alt="" loading="lazy" /></span>
+                      </span>
+                      <span class="sim-tile-spark" aria-hidden="true">✦</span>
+                    </button>
+                  </div>
+                  <div class="sim-result" id="simResult" hidden>
+                    <div class="sim-result-name" id="simResultName"></div>
+                    <div class="sim-result-sub" id="simResultSub"></div>
+                    <p class="sim-result-text" id="simResultText"></p>
+                    <div class="sim-result-tags">
+                      <span class="vk-meta-chip" data-i18n="sim_tag_saved">Тег сохранён: Отношения</span>
+                      <span class="vk-meta-chip" data-i18n="sim_cost_400">Списано: 400 ✨</span>
+                    </div>
+                  </div>
+                  <button type="button" id="simTarotAgain" class="sim-again" hidden>
+                    <span data-i18n="sim_tarot_again">Ещё расклад</span> · −400 ✨
+                  </button>
+                </section>
+
+                <section class="sim-scene" data-scene="scan" aria-label="Скан по фото">
+                  <div class="sim-scene-head">
+                    <h4 data-i18n="sim_scan_title">Скан по фото</h4>
+                    <span class="vk-meta-chip" data-i18n="sim_cost_250">Списано: 250 ✨</span>
+                  </div>
+                  <div class="sim-scan-viewport" id="simScanViewport">
+                    <img src="assets/services/hiro.webp" alt="Сканируемое фото ладони" loading="lazy" />
+                    <span class="sim-scan-corner sim-scan-corner--tl" aria-hidden="true"></span>
+                    <span class="sim-scan-corner sim-scan-corner--tr" aria-hidden="true"></span>
+                    <span class="sim-scan-corner sim-scan-corner--bl" aria-hidden="true"></span>
+                    <span class="sim-scan-corner sim-scan-corner--br" aria-hidden="true"></span>
+                    <span class="sim-scan-laser" id="simScanLaser" aria-hidden="true"></span>
+                    <span class="sim-scan-badge" id="simScanBadge" data-i18n="sim_scan_running">Сканирую…</span>
+                  </div>
+                  <ul class="sim-scan-steps" id="simScanSteps">
+                    <li data-i18n="sim_scan_step1">Кадр найден: ладонь, линии сердца и ума</li>
+                    <li data-i18n="sim_scan_step2">Холмы и знаки считаны</li>
+                    <li data-i18n="sim_scan_step3">Вердикт наставника готов</li>
+                  </ul>
+                  <div class="sim-scan-verdict" id="simScanVerdict" hidden>
+                    <b data-i18n="sim_scan_verdict_t">Вердикт за 3 секунды</b>
+                    <p data-i18n="sim_scan_verdict">Сильный холм Юпитера - лидерская энергия. Фото удалено сразу после ответа.</p>
+                  </div>
+                  <button type="button" id="simScanAgain" class="sim-again" hidden>
+                    <span data-i18n="sim_scan_again">Сканировать ещё</span> · −250 ✨
+                  </button>
+                </section>
+
+                <section class="sim-scene" data-scene="pdf" aria-label="PDF-отчёт">
+                  <div class="sim-scene-head">
+                    <h4 data-i18n="sim_pdf_title">PDF «Наше Будущее»</h4>
+                    <span class="vk-meta-chip">A4 · 5 стр.</span>
+                  </div>
+                  <div class="sim-pdf-stage">
+                    <video id="simPdfVideo" class="sim-pdf-video" muted loop playsinline preload="none" poster="assets/ui/pdf-sample-1.jpg" aria-label="Видео PDF-отчёта"></video>
+                    <span class="sim-pdf-page">5 стр. · A4</span>
+                  </div>
+                  <div class="sim-pdf-file">
+                    <img src="assets/icons/pdf-grimoire.svg" alt="" width="26" height="26" aria-hidden="true" />
+                    <div class="sim-pdf-file-meta">
+                      <b>our-future.pdf</b>
+                      <small>2,4 МБ · Пифия</small>
+                    </div>
+                    <span class="sim-pdf-state" id="simPdfState" data-i18n="sim_pdf_attach">Прикрепляю…</span>
+                  </div>
+                  <div class="sim-pdf-progress" aria-hidden="true"><span id="simPdfBar"></span></div>
+                </section>
+
+                <section class="sim-scene sim-scene-easter" data-scene="easter" aria-label="Пасхалка">
+                  <div class="sim-easter-card">
+                    <img src="assets/cards/0.webp" alt="Аркан 0 - Шут" loading="lazy" />
+                  </div>
+                  <h4 id="simEasterTitle"></h4>
+                  <p id="simEasterText"></p>
+                  <div class="vk-meta-tags" id="simEasterTags"></div>
+                </section>
+
+                <button type="button" id="simBonusBtn" class="sim-bonus" hidden>
+                  <span data-i18n="sim_bonus">Забрать бонус +500 ✨</span>
+                </button>
               </div>
 
-              <div class="phone-dock" id="phoneDock">
+              <div class="phone-dock is-open" id="phoneDock">
                 <button
                   type="button"
                   class="phone-dock-toggle"
                   id="phoneDockToggle"
-                  aria-expanded="false"
+                  aria-expanded="true"
                   aria-controls="simKbd"
                 >
                   <span class="phone-dock-dot"></span>
@@ -377,25 +503,29 @@
                   <span class="phone-dock-chevron" aria-hidden="true">▲</span>
                 </button>
                 <div class="vk-kbd" id="simKbd">
-                  <button type="button" class="vk-key active" data-sim="menu" data-i18n="sim_btn_menu">Гримуар</button>
-                  <button type="button" class="vk-key" data-sim="tarot" data-i18n="sim_btn_tarot">Расклад Таро</button>
-                  <button type="button" class="vk-key" data-sim="scan" data-i18n="sim_btn_scan">Скан по фото</button>
-                  <button type="button" class="vk-key" data-sim="pdf" data-i18n="sim_btn_pdf">PDF-отчёт</button>
-                  <a href="https://vk.ru/im/convo/-219181948?utm_source=landing&utm_medium=site&utm_campaign=start" target="_blank" rel="noopener" class="vk-key vk-key-link vk-key-vk">
-                    <img src="assets/icons/vk-portal.svg" alt="" aria-hidden="true" width="28" height="28" />
-                    <span data-i18n="sim_btn_vk">Открыть VK</span>
-                  </a>
-                  <a href="https://t.me/ANTITAR_BOT?start=ref_site" target="_blank" rel="noopener" class="vk-key vk-key-link vk-key-tg">
-                    <img src="assets/icons/tg-portal.svg" alt="" aria-hidden="true" width="28" height="28" />
-                    <span data-i18n="sim_btn_tg">Telegram</span>
-                  </a>
+                  <button type="button" class="vk-key active" data-sim="menu">
+                    <img src="assets/icons/tarot-deck.svg" alt="" width="20" height="20" aria-hidden="true" />
+                    <span data-i18n="sim_btn_menu">Гримуар</span>
+                  </button>
+                  <button type="button" class="vk-key" data-sim="tarot">
+                    <img src="assets/icons/card-spark.svg" alt="" width="20" height="20" aria-hidden="true" />
+                    <span data-i18n="sim_btn_tarot">Расклад Таро</span>
+                  </button>
+                  <button type="button" class="vk-key" data-sim="scan">
+                    <img src="assets/icons/eye-scan.svg" alt="" width="20" height="20" aria-hidden="true" />
+                    <span data-i18n="sim_btn_scan">Скан по фото</span>
+                  </button>
+                  <button type="button" class="vk-key" data-sim="pdf">
+                    <img src="assets/icons/pdf-grimoire.svg" alt="" width="20" height="20" aria-hidden="true" />
+                    <span data-i18n="sim_btn_pdf">PDF-отчёт</span>
+                  </button>
                 </div>
               </div>
             </div>
           </div>
         </div>
 
-        <div class="demo-copy-panel">
+<div class="demo-copy-panel">
           <div class="section-kicker kicker-violet" data-i18n="demo_eyebrow">ПРИЗРАЧНЫЙ ИНТЕРФЕЙС</div>
           <h2 data-i18n="demo_title">Одно живое окно вместо 30 сообщений в чате</h2>
           <p class="section-lead" data-i18n="demo_sub">
@@ -936,6 +1066,6 @@
   <script src="vendor/ScrollTrigger.min.js" defer></script>
   <script src="tarot_deck.js?v=20261208-1" defer></script>
   <script src="offer-text.js?v=20261210-1" defer></script>
-  <script src="app.js?v=20261211-2" defer></script>
+  <script src="app.js?v=20261211-6" defer></script>
 </body>
 </html>

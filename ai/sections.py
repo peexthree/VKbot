@@ -157,7 +157,7 @@ async def generate_section(section: str, date: str, time: str, city: str, core_p
     if purchased_skins is None:
         purchased_skins = ["olesya"]
 
-    if skin == "Олеся Ивонченко":
+    if skin == "Олеся":
         skin = "olesya"
 
     allowed_skins = set(purchased_skins) | {"olesya", "sheps_alex", "messing"}

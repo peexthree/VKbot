@@ -1318,9 +1318,9 @@ TEASER_STORIES_QUEUE = [
         "image_url": "https://antitar.ru/assets/ig-stories/teasers/teaser_ep04_hermit.jpg",
     },
     {
-        "id": "teaser_ep05_cherevatov",
-        "publish_at_utc": "2026-12-12T06:00:00",  # 12.12 11:00 (+05:00) — за час до Череватова
-        "image_url": "https://antitar.ru/assets/ig-stories/teasers/teaser_ep05_cherevatov.jpg",
+        "id": "teaser_ep05_vlad",
+        "publish_at_utc": "2026-12-12T06:00:00",  # 12.12 11:00 (+05:00) — за час до Влада
+        "image_url": "https://antitar.ru/assets/ig-stories/teasers/teaser_ep05_vlad.jpg",
     },
     {
         "id": "teaser_ep13_vanga",

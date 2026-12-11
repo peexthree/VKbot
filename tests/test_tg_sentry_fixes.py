@@ -63,7 +63,7 @@ async def test_generate_section_handles_empty_json_and_list(monkeypatch):
         date="01.01.1990",
         time="12:00",
         city="Москва",
-        skin="Олеся Ивонченко",
+        skin="Олеся",
         return_json=True,
         purchased_skins=["olesya"],
     )

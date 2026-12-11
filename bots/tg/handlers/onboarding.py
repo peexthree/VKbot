@@ -44,8 +44,8 @@ class _OnboardingStepFilter(BaseFilter):
 def _choose_skin_kb() -> InlineKeyboardMarkup:
     return InlineKeyboardMarkup(
         inline_keyboard=[
-            [InlineKeyboardButton(text="✨ Олеся Ивонченко (душевная подруга)", callback_data="tg_ob:skin:olesya")],
-            [InlineKeyboardButton(text="🖤 Александр Шеппс (готика и арканы)", callback_data="tg_ob:skin:sheps_alex")],
+            [InlineKeyboardButton(text="✨ Олеся (душевная подруга)", callback_data="tg_ob:skin:olesya")],
+            [InlineKeyboardButton(text="🖤 Александр (готика и арканы)", callback_data="tg_ob:skin:sheps_alex")],
             [InlineKeyboardButton(text="🧠 Вольф Мессинг (строгий менталист)", callback_data="tg_ob:skin:messing")],
             [InlineKeyboardButton(text="⏭ Пропустить в меню", callback_data="tg_ob:skip")],
         ]

@@ -5,8 +5,8 @@ const PERSONAS = [
     cat: 'base',
     img: 'assets/personas/o.webp',
     video: 'assets/video/olesya_loop.mp4?v=2',
-    name_ru: 'Олеся Ивонченко',
-    name_en: 'Olesya Ivonchenko',
+    name_ru: 'Олеся',
+    name_en: 'Olesya',
     desc_ru: 'Тёплая, искренняя подруга-эксперт по звёздным потокам с мягким юмором и душевной поддержкой.',
     desc_en: 'Warm, sincere star-flow expert friend with gentle humor and soulful support.',
     quote: '«Ну это чисто искажение частоты Близнецов»',
@@ -16,8 +16,8 @@ const PERSONAS = [
     cat: 'base',
     img: 'assets/personas/grok-8ddec6de-9040-4ea2-9612-81285a73bf2c.webp',
     video: 'assets/video/sheps_loop.mp4?v=2',
-    name_ru: 'Александр Шеппс',
-    name_en: 'Alexander Shepps',
+    name_ru: 'Александр',
+    name_en: 'Alexander',
     desc_ru: 'Готическая интеллектуальная глубина. Препарирует душу как сложную энергетическую структуру.',
     desc_en: 'Gothic intellectual depth. Dissects the soul as a complex energy structure.',
     quote: '«Шёпот звёзд и зеркала души»',
@@ -39,8 +39,8 @@ const PERSONAS = [
     cat: 'premium',
     img: 'assets/personas/grok-image-19cf0e49-9c5c-412b-a727-bddf96cb34dd.jpg_202605312156.webp',
     video: 'assets/video/larisa_loop.mp4',
-    name_ru: 'Лариса Гузиева',
-    name_en: 'Larisa Guzeeva',
+    name_ru: 'Лариса',
+    name_en: 'Larisa',
     desc_ru: 'Главный патологоанатом отношений в матрице. Срывает розовые очки вместе с кожей.',
     desc_en: 'Chief relationship pathologist. Tears off rose-colored glasses without mercy.',
     quote: '«Я тебя насквозь вижу. Иди работай!»',
@@ -50,8 +50,8 @@ const PERSONAS = [
     cat: 'premium',
     img: 'assets/personas/grok-2a2bd6a5-79e8-4a4a-ac02-133893f07f50.webp',
     video: 'assets/video/cherevatov_loop.mp4?v=2',
-    name_ru: 'Влад Череватов',
-    name_en: 'Vlad Cherevatov',
+    name_ru: 'Влад',
+    name_en: 'Vlad',
     desc_ru: 'Агрессивный чернокнижный хайп. Вместе с бесом Толиком раскрывает тёмные зоны судьбы.',
     desc_en: 'Bold dark-arts style uncovering hidden shadow zones of destiny.',
     quote: '«Толик нашептал: забери свою силу»',
@@ -92,8 +92,8 @@ const PERSONAS = [
     id: 'blinovskaya',
     cat: 'premium',
     img: 'assets/personas/grok-1701b066-6654-4266-91f0-b7315ed74c1c.webp',
-    name_ru: 'Елена Бленовская',
-    name_en: 'Elena Blenovskaya',
+    name_ru: 'Елена Изобилие',
+    name_en: 'Elena Abundance',
     desc_ru: 'Агрессивный коучинг и «изобильный» цинизм. Эксперт по прогреву реальности и пробитию потолка.',
     desc_en: 'Aggressive abundance coaching focused on breaking internal money blocks.',
     quote: '«Твои установки блокируют деньги»',
@@ -662,6 +662,29 @@ const I18N = {
     sim_btn_pdf: 'PDF-отчёт',
     sim_btn_vk: 'Открыть VK',
     sim_btn_tg: 'Telegram',
+    sim_grim_title: 'Гримуар Арканов',
+    sim_grim_hint: 'Тяни видео вверх-вниз - и листай гримуар',
+    sim_grim_scrub: 'Тяни, чтобы листать',
+    sim_grim_chip1: 'Коллекция: Пентакли',
+    sim_tarot_title: 'Расклад «Триада Любви»',
+    sim_tarot_prompt: 'Выбери карту интуитивно',
+    sim_tarot_again: 'Ещё расклад',
+    sim_tag_saved: 'Тег сохранён: Отношения',
+    sim_cost_400: 'Списано: 400 ✨',
+    sim_cost_250: 'Списано: 250 ✨',
+    sim_scan_title: 'Скан по фото',
+    sim_scan_running: 'Сканирую…',
+    sim_scan_done: 'Готово',
+    sim_scan_step1: 'Кадр найден: ладонь, линии сердца и ума',
+    sim_scan_step2: 'Холмы и знаки считаны',
+    sim_scan_step3: 'Вердикт наставника готов',
+    sim_scan_verdict_t: 'Вердикт за 3 секунды',
+    sim_scan_verdict: 'Сильный холм Юпитера - лидерская энергия. Фото удалено сразу после ответа.',
+    sim_scan_again: 'Сканировать ещё',
+    sim_pdf_title: 'PDF «Наше Будущее»',
+    sim_pdf_attach: 'Прикрепляю…',
+    sim_pdf_attached: 'Прикреплён в это окно',
+    sim_bonus: 'Забрать бонус +500 ✨',
     demo_eyebrow: 'ПРИЗРАЧНЫЙ ИНТЕРФЕЙС',
     demo_title: 'Одно живое окно вместо 30 сообщений в чате',
     demo_sub: 'Покликайте кнопки на экране слева: бот не заваливает переписку, а мгновенно перерисовывает одно сообщение - от меню до скана и PDF.',
@@ -695,11 +718,11 @@ const I18N = {
     ex1_tab: 'Олеся · Мягко',
     ex2_tab: 'Лариса · Жёстко',
     ex3_tab: 'Влад · С характером',
-    ex1_name: 'Олеся Ивонченко:',
+    ex1_name: 'Олеся:',
     ex1_text: '«Выдохни! Тут не холод, а ступор: он не знает, как подступиться. Напиши первой лёгкий повод - и поток сдвинется.»',
-    ex2_name: 'Лариса Гузиева:',
+    ex2_name: 'Лариса:',
     ex2_text: '«Снимай розовые очки. Когда человек хочет - он находит время. Не пиши первой: увидишь цену его чувств за 48 часов.»',
-    ex3_name: 'Влад Череватов:',
+    ex3_name: 'Влад:',
     ex3_text: '«Тяга жгучая, но он боится потерять контроль. Не пиши с позиции просителя - бей уверенно либо держи паузу.»',
     showcase_kicker: 'КАТАЛОГ ВОЗМОЖНОСТЕЙ',
     showcase_title: 'Выбери свою судьбу',
@@ -825,6 +848,29 @@ const I18N = {
     sim_btn_pdf: 'PDF Report',
     sim_btn_vk: 'Open VK',
     sim_btn_tg: 'Telegram',
+    sim_grim_title: 'Grimoire of Arcana',
+    sim_grim_hint: 'Drag the video up and down to flip through the grimoire',
+    sim_grim_scrub: 'Drag to browse',
+    sim_grim_chip1: 'Collection: Pentacles',
+    sim_tarot_title: 'Love Triad Spread',
+    sim_tarot_prompt: 'Pick a card by intuition',
+    sim_tarot_again: 'Draw again',
+    sim_tag_saved: 'Tag saved: Relationships',
+    sim_cost_400: 'Charged: 400 ✨',
+    sim_cost_250: 'Charged: 250 ✨',
+    sim_scan_title: 'Photo scan',
+    sim_scan_running: 'Scanning…',
+    sim_scan_done: 'Done',
+    sim_scan_step1: 'Frame found: palm, heart and mind lines',
+    sim_scan_step2: 'Mounts and marks read',
+    sim_scan_step3: 'Mentor verdict ready',
+    sim_scan_verdict_t: 'Verdict in 3 seconds',
+    sim_scan_verdict: 'Strong Mount of Jupiter - leadership energy. Photo deleted right after the reply.',
+    sim_scan_again: 'Scan again',
+    sim_pdf_title: 'PDF "Our Future"',
+    sim_pdf_attach: 'Attaching…',
+    sim_pdf_attached: 'Attached in this window',
+    sim_bonus: 'Claim bonus +500 ✨',
     demo_eyebrow: 'GHOST INTERFACE',
     demo_title: 'One live window instead of 30 chat messages',
     demo_sub: 'Click the buttons on the left: the bot never floods your chat and smoothly rewrites a single message from menu to scan and PDF.',
@@ -858,11 +904,11 @@ const I18N = {
     ex1_tab: 'Olesya · Warm',
     ex2_tab: 'Larisa · Direct',
     ex3_tab: 'Vlad · Bold',
-    ex1_name: 'Olesya Ivonchenko:',
+    ex1_name: 'Olesya:',
     ex1_text: '«Breathe out! It is not coldness, just freeze mode. Drop a light hook first - and the flow starts moving.»',
-    ex2_name: 'Larisa Guzeeva:',
+    ex2_name: 'Larisa:',
     ex2_text: '«Take off the rose-colored glasses. When someone wants to be around, they find time. Hold back and watch.»',
-    ex3_name: 'Vlad Cherevatov:',
+    ex3_name: 'Vlad:',
     ex3_text: '«The pull is fierce, but he fears losing control. Never text needy - strike confident or hold silence.»',
     showcase_kicker: 'EXPLORE FEATURES',
     showcase_title: 'Choose Your Destiny',
@@ -1003,12 +1049,10 @@ const CAT_LABELS = {
 const SIM_STATES = {
   menu: {
     img: 'assets/ui/ghost-menu-screen.jpg',
-    video: 'assets/ui/grimoire-demo.webm',
-    poster: 'assets/ui/ghost-menu-screen.jpg',
     title_ru: 'Главное меню · Баланс: 50 ✨',
     title_en: 'Main Menu · Balance: 50 ✨',
-    text_ru: 'Активный наставник: Олеся Ивонченко. Нажми любую кнопку ниже - это же сообщение мгновенно перерисуется без спама в ленте.',
-    text_en: 'Active mentor: Olesya Ivonchenko. Tap any button below - this single message morphs in place with zero chat spam.',
+    text_ru: 'Активный наставник: Олеся. Нажми любую кнопку ниже - это же сообщение мгновенно перерисуется без спама в ленте.',
+    text_en: 'Active mentor: Olesya. Tap any button below - this single message morphs in place with zero chat spam.',
     status: 'GHOST UI · MENU',
     log_ru: 'Окно обновлено: Главное меню (сообщений в чате: 1)',
     log_en: 'Window updated: Main Menu (chat messages: 1)',
@@ -1041,8 +1085,6 @@ const SIM_STATES = {
   },
   pdf: {
     img: 'assets/ui/pdf-sample-1.jpg',
-    video: 'assets/ui/pdf-spread-demo.webm',
-    poster: 'assets/ui/pdf-sample-1.jpg',
     title_ru: 'PDF-отчёт «Наше Будущее» сформирован',
     title_en: 'PDF Report «Our Future» Generated',
     text_ru: 'Готовый 5-страничный разбор с картами, позициями и советами Дельфийской Пифии отправлен в чат одним файлом.',
@@ -1073,71 +1115,291 @@ let simEasterTimer = null;
 function triggerSimEasterEgg() {
   simMenuTapCount = 0;
   renderSim('easter');
-  const msgCard = document.getElementById('simMsgCard');
-  if (msgCard) {
-    msgCard.classList.add('is-easter');
+}
+
+// --- Sim demo v2: fixed-height stage, living scenes, energy loop ---
+let simBalance = 1250;
+let simLastCardId = -1;
+let simTarotBusy = false;
+let simTypingTimer = null;
+let simScanTimers = [];
+let simPdfTimer = null;
+let simPdfAttachTimer = null;
+let simGrimMinis = 0;
+let simGrimScrub = 0;
+let simDemoVisible = false;
+
+function simFmt(n) {
+  return Math.round(n).toLocaleString(currentLang === 'ru' ? 'ru-RU' : 'en-US');
+}
+
+function setSimBalance(v, pulse) {
+  simBalance = Math.max(0, v);
+  const val = document.getElementById('simBalanceVal');
+  if (val) val.textContent = simFmt(simBalance);
+  const pill = document.getElementById('simBalance');
+  if (pill && pulse !== false) {
+    pill.classList.remove('is-pulse');
+    void pill.offsetWidth;
+    pill.classList.add('is-pulse');
   }
+}
+
+function simShowBonus() {
+  const b = document.getElementById('simBonusBtn');
+  if (b) b.hidden = false;
+}
+
+function simHideBonus() {
+  const b = document.getElementById('simBonusBtn');
+  if (b) b.hidden = true;
+}
+
+function simCharge(cost) {
+  if (simBalance >= cost) {
+    setSimBalance(simBalance - cost);
+    simHideBonus();
+    return true;
+  }
+  simShowBonus();
+  return false;
+}
+
+function simSetLog(ru, en) {
+  const logEl = document.getElementById('simActionLog');
+  if (logEl) logEl.textContent = currentLang === 'ru' ? ru : en;
+}
+
+function simDict(key, fallback) {
+  const d = typeof I18N !== 'undefined' ? I18N[currentLang] : null;
+  return (d && d[key]) || fallback;
+}
+
+function simClearTyping() {
+  if (simTypingTimer) {
+    clearInterval(simTypingTimer);
+    simTypingTimer = null;
+  }
+}
+
+function simClearScan() {
+  simScanTimers.forEach((t) => clearTimeout(t));
+  simScanTimers = [];
+}
+
+function simStopPdf() {
+  if (simPdfTimer) {
+    clearInterval(simPdfTimer);
+    simPdfTimer = null;
+  }
+  if (simPdfAttachTimer) {
+    clearTimeout(simPdfAttachTimer);
+    simPdfAttachTimer = null;
+  }
+}
+
+function simTypeText(el, full) {
+  simClearTyping();
+  if (!el || !full) return;
+  el.textContent = '';
+  el.classList.add('is-typing');
+  let i = 0;
+  simTypingTimer = setInterval(() => {
+    i += 2;
+    el.textContent = full.slice(0, i);
+    if (i >= full.length) {
+      simClearTyping();
+      el.classList.remove('is-typing');
+    }
+  }, 14);
+}
+
+function updateGrimCounter() {
+  const total = 41 + simGrimMinis + simGrimScrub;
+  const countEl = document.getElementById('simGrimCount');
+  if (countEl) countEl.textContent = String(total);
+  const bar = document.getElementById('simGrimBar');
+  if (bar) bar.style.width = (total / 78 * 100).toFixed(1) + '%';
+}
+
+function resetTarotRound() {
+  simClearTyping();
+  simTarotBusy = false;
+  document.querySelectorAll('.sim-fan-card').forEach((c) => {
+    c.classList.remove('is-picked', 'is-dim');
+    c.disabled = false;
+  });
+  const prompt = document.getElementById('simTarotPrompt');
+  if (prompt) prompt.classList.remove('is-dim');
+  const result = document.getElementById('simResult');
+  if (result) result.hidden = true;
+  const again = document.getElementById('simTarotAgain');
+  if (again) again.hidden = true;
+}
+
+function pickTarotCard(btn) {
+  if (simTarotBusy || !btn || typeof TAROT_DECK === 'undefined' || !TAROT_DECK.length) return;
+  if (!simCharge(400)) return;
+  simTarotBusy = true;
+
+  let card = TAROT_DECK[Math.floor(Math.random() * TAROT_DECK.length)];
+  if (TAROT_DECK.length > 1 && card.id === simLastCardId) {
+    card = TAROT_DECK[(card.id + 1) % TAROT_DECK.length];
+  }
+  simLastCardId = card.id;
+
+  document.querySelectorAll('.sim-fan-img').forEach((im) => { im.src = card.img; });
+  document.querySelectorAll('.sim-fan-card').forEach((c) => {
+    c.disabled = true;
+    c.classList.toggle('is-picked', c === btn);
+    c.classList.toggle('is-dim', c !== btn);
+  });
+  const prompt = document.getElementById('simTarotPrompt');
+  if (prompt) prompt.classList.add('is-dim');
+
+  setTimeout(() => {
+    const nameEl = document.getElementById('simResultName');
+    const subEl = document.getElementById('simResultSub');
+    const textEl = document.getElementById('simResultText');
+    if (nameEl) nameEl.textContent = currentLang === 'ru' ? card.name_ru : card.name_en;
+    if (subEl) subEl.textContent = currentLang === 'ru' ? card.sub_ru : card.sub_en;
+    const result = document.getElementById('simResult');
+    if (result) result.hidden = false;
+    const again = document.getElementById('simTarotAgain');
+    if (again) again.hidden = false;
+    simTypeText(textEl, currentLang === 'ru' ? card.desc_ru : card.desc_en);
+    simSetLog(
+      'Расклад готов · окно перерисовано, сообщений в чате: 1',
+      'Spread ready · window redrawn, chat messages: 1'
+    );
+  }, 520);
+}
+
+function runSimScan() {
+  simClearScan();
+  const vp = document.getElementById('simScanViewport');
+  const badge = document.getElementById('simScanBadge');
+  const steps = document.querySelectorAll('#simScanSteps li');
+  const verdict = document.getElementById('simScanVerdict');
+  const again = document.getElementById('simScanAgain');
+  steps.forEach((s) => s.classList.remove('is-done'));
+  if (verdict) verdict.hidden = true;
+  if (again) again.hidden = true;
+  if (badge) {
+    badge.textContent = simDict('sim_scan_running', 'Сканирую…');
+    badge.classList.remove('is-done');
+  }
+  if (vp) vp.classList.add('is-on');
+  if (!simCharge(250)) {
+    if (vp) vp.classList.remove('is-on');
+    return;
+  }
+  const delays = [650, 1350, 2050];
+  delays.forEach((delay, i) => {
+    simScanTimers.push(setTimeout(() => {
+      if (steps[i]) steps[i].classList.add('is-done');
+      if (i === delays.length - 1) {
+        if (vp) vp.classList.remove('is-on');
+        if (badge) {
+          badge.textContent = simDict('sim_scan_done', 'Готово');
+          badge.classList.add('is-done');
+        }
+        if (verdict) verdict.hidden = false;
+        if (again) again.hidden = false;
+        simSetLog(
+          'Анализ завершён · фото удалено, окно обновлено',
+          'Scan complete · photo deleted, window updated'
+        );
+      }
+    }, delay));
+  });
+}
+
+function simReducedMotion() {
+  return window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+}
+
+function playSimVideo(video, src) {
+  if (!video || simReducedMotion()) return;
+  if (src && video.dataset.src !== src) {
+    video.dataset.src = src;
+    video.src = src;
+    video.load();
+  }
+  if (simDemoVisible) video.play().catch(() => {});
+}
+
+function pauseSimVideos() {
+  document.querySelectorAll('.sim-grim-video, .sim-pdf-video').forEach((v) => {
+    if (!v.paused) v.pause();
+  });
+}
+
+function startSimPdf() {
+  simStopPdf();
+  playSimVideo(document.getElementById('simPdfVideo'), 'assets/ui/pdf-spread-demo.webm');
+  const bar = document.getElementById('simPdfBar');
+  const state = document.getElementById('simPdfState');
+  if (state) state.textContent = simDict('sim_pdf_attach', 'Прикрепляю…');
+  if (bar) {
+    bar.classList.remove('is-done');
+    void bar.offsetWidth;
+    bar.classList.add('is-done');
+  }
+  simPdfAttachTimer = setTimeout(() => {
+    if (state) state.textContent = simDict('sim_pdf_attached', 'Прикреплён в это окно');
+  }, 1500);
 }
 
 function renderSim(key) {
   currentSimKey = key;
   const state = SIM_STATES[key] || SIM_STATES.menu;
   document.querySelectorAll('[data-sim]').forEach((b) => b.classList.toggle('active', b.dataset.sim === key));
-  const phoneScreen = document.getElementById('phoneScreen');
-  const simVideo = document.getElementById('simVideo');
-  const img = document.getElementById('simImg');
-  const title = document.getElementById('simTitle');
-  const text = document.getElementById('simText');
+  document.querySelectorAll('.sim-scene').forEach((s) => {
+    s.classList.toggle('is-active', s.dataset.scene === key);
+  });
+
   const status = document.getElementById('simStatus');
-  const logEl = document.getElementById('simActionLog');
-  const tagsEl = document.getElementById('simMetaTags');
-  const msgCard = document.getElementById('simMsgCard');
+  if (status) status.textContent = state.status || 'GHOST UI · LIVE';
+  simSetLog(state.log_ru, state.log_en);
+
   const morphBar = document.getElementById('ghostMorphBar');
-
-  const isVideoMode = Boolean(state.video && simVideo);
-  if (phoneScreen) {
-    phoneScreen.classList.toggle('is-video-mode', isVideoMode);
-  }
-  if (simVideo) {
-    if (isVideoMode) {
-      if (simVideo.dataset.src !== state.video) {
-        simVideo.dataset.src = state.video;
-        simVideo.poster = state.poster || state.img;
-        const srcEl = simVideo.querySelector('source');
-        if (srcEl) {
-          srcEl.src = state.video;
-        } else {
-          simVideo.src = state.video;
-        }
-        simVideo.load();
-      }
-      simVideo.play().catch(() => {});
-    } else {
-      simVideo.pause();
-    }
-  }
-
-  if (img) {
-    img.src = state.img;
-    img.alt = currentLang === 'ru' ? state.title_ru : state.title_en;
-  }
-  if (title) title.textContent = currentLang === 'ru' ? state.title_ru : state.title_en;
-  if (text) text.textContent = currentLang === 'ru' ? state.text_ru : state.text_en;
-  if (status) status.textContent = state.status;
-  if (logEl) logEl.textContent = currentLang === 'ru' ? state.log_ru : state.log_en;
-  if (tagsEl) {
-    const tags = currentLang === 'ru' ? state.tags_ru : state.tags_en;
-    tagsEl.innerHTML = tags.map((t) => `<span class="vk-meta-chip">${t}</span>`).join('');
-  }
-  if (msgCard) {
-    msgCard.classList.toggle('is-easter', key === 'easter');
-    msgCard.classList.remove('is-morphing');
-    void msgCard.offsetWidth;
-    msgCard.classList.add('is-morphing');
-  }
   if (morphBar) {
     morphBar.classList.add('is-flash');
     setTimeout(() => morphBar.classList.remove('is-flash'), 450);
+  }
+  const counter = document.getElementById('simMsgCounter');
+  if (counter) {
+    counter.classList.remove('is-pulse');
+    void counter.offsetWidth;
+    counter.classList.add('is-pulse');
+  }
+
+  simStopPdf();
+  simClearScan();
+  simClearTyping();
+  pauseSimVideos();
+
+  if (key === 'menu') playSimVideo(document.getElementById('simGrimVideo'), 'assets/ui/grimoire-demo.webm');
+  if (key === 'tarot') resetTarotRound();
+  if (key === 'scan') runSimScan();
+  if (key === 'pdf') startSimPdf();
+  if (key === 'easter') {
+    const titleEl = document.getElementById('simEasterTitle');
+    const textEl = document.getElementById('simEasterText');
+    const tagsEl = document.getElementById('simEasterTags');
+    if (titleEl) titleEl.textContent = currentLang === 'ru' ? state.title_ru : state.title_en;
+    if (textEl) textEl.textContent = currentLang === 'ru' ? state.text_ru : state.text_en;
+    if (tagsEl) {
+      const tags = currentLang === 'ru' ? state.tags_ru : state.tags_en;
+      tagsEl.innerHTML = tags.map((t) => '<span class="vk-meta-chip">' + t + '</span>').join('');
+    }
+    const scene = document.querySelector('.sim-scene[data-scene="easter"]');
+    if (scene) {
+      scene.classList.remove('is-easter');
+      void scene.offsetWidth;
+      scene.classList.add('is-easter');
+    }
   }
 }
 
@@ -1766,16 +2028,12 @@ document.querySelectorAll('[data-sim]').forEach((btn) => {
       simEasterTimer = setTimeout(() => { simMenuTapCount = 0; }, 1800);
       if (simMenuTapCount >= 3) {
         triggerSimEasterEgg();
-        setPhoneDockOpen(false);
         return;
       }
     } else {
       simMenuTapCount = 0;
     }
     renderSim(target);
-    if (target === 'menu' || target === 'pdf') {
-      setPhoneDockOpen(false);
-    }
   });
 });
 
@@ -1820,6 +2078,136 @@ window.addEventListener('resize', () => {
 }, { passive: true });
 
 // Subtle 3D tilt on desktop hover
+// Sim demo v2 interactions: grimoire flips, fan pick, scan replay, bonus claim
+setPhoneDockOpen(true);
+setSimBalance(simBalance, false);
+updateGrimCounter();
+
+document.querySelectorAll('.sim-mini-tile').forEach((tile) => {
+  tile.addEventListener('click', () => {
+    const revealed = tile.classList.toggle('is-revealed');
+    tile.setAttribute('aria-pressed', revealed ? 'true' : 'false');
+    simGrimMinis = document.querySelectorAll('.sim-mini-tile.is-revealed').length;
+    updateGrimCounter();
+    if (revealed) {
+      tile.classList.remove('is-spark');
+      void tile.offsetWidth;
+      tile.classList.add('is-spark');
+    }
+  });
+});
+
+// Grimoire video scrub: drag up/down to browse the loop, tap toggles play/pause.
+const simGrimWrap = document.getElementById('simGrimVideoWrap');
+const simGrimVideoEl = document.getElementById('simGrimVideo');
+if (simGrimWrap && simGrimVideoEl) {
+  let grimDragging = false;
+  let grimLastY = 0;
+  let grimMoved = 0;
+  let grimWasPlaying = false;
+  let grimFlashTimer = null;
+
+  const syncGrimHint = () => {
+    simGrimWrap.classList.toggle('is-paused', simGrimVideoEl.paused || simReducedMotion());
+  };
+  simGrimVideoEl.addEventListener('play', syncGrimHint);
+  simGrimVideoEl.addEventListener('pause', syncGrimHint);
+  simGrimVideoEl.addEventListener('timeupdate', () => {
+    const d = simGrimVideoEl.duration;
+    if (!d || !isFinite(d)) return;
+    const next = Math.floor((simGrimVideoEl.currentTime / d) * 10);
+    if (next !== simGrimScrub) {
+      simGrimScrub = next;
+      updateGrimCounter();
+    }
+  });
+  syncGrimHint();
+
+  simGrimWrap.addEventListener('pointerdown', (e) => {
+    if (simGrimVideoEl.dataset.src === undefined) return;
+    grimDragging = true;
+    grimLastY = e.clientY;
+    grimMoved = 0;
+    grimWasPlaying = !simGrimVideoEl.paused;
+    simGrimWrap.classList.add('is-dragging');
+    if (simGrimWrap.setPointerCapture) simGrimWrap.setPointerCapture(e.pointerId);
+    if (grimWasPlaying) simGrimVideoEl.pause();
+  });
+  simGrimWrap.addEventListener('pointermove', (e) => {
+    if (!grimDragging) return;
+    const dy = grimLastY - e.clientY; // drag up = forward through the grimoire
+    grimLastY = e.clientY;
+    grimMoved += Math.abs(dy);
+    const d = simGrimVideoEl.duration;
+    if (d && isFinite(d)) {
+      let t = (simGrimVideoEl.currentTime + (dy / 260) * d) % d;
+      if (t < 0) t += d;
+      simGrimVideoEl.currentTime = t;
+    }
+  });
+  const endGrimDrag = () => {
+    if (!grimDragging) return;
+    grimDragging = false;
+    simGrimWrap.classList.remove('is-dragging');
+    if (grimMoved < 6) {
+      if (simGrimVideoEl.paused) {
+        if (!simReducedMotion()) simGrimVideoEl.play().catch(() => {});
+      } else {
+        simGrimVideoEl.pause();
+      }
+    } else if (grimWasPlaying && !simReducedMotion()) {
+      simGrimWrap.classList.add('is-flash');
+      clearTimeout(grimFlashTimer);
+      grimFlashTimer = setTimeout(() => simGrimWrap.classList.remove('is-flash'), 450);
+      simGrimVideoEl.play().catch(() => {});
+    }
+    syncGrimHint();
+  };
+  simGrimWrap.addEventListener('pointerup', endGrimDrag);
+  simGrimWrap.addEventListener('pointercancel', endGrimDrag);
+}
+
+document.querySelectorAll('.sim-fan-card').forEach((card) => {
+  card.addEventListener('click', () => pickTarotCard(card));
+});
+
+const simTarotAgainBtn = document.getElementById('simTarotAgain');
+if (simTarotAgainBtn) {
+  simTarotAgainBtn.addEventListener('click', () => resetTarotRound());
+}
+
+const simScanAgainBtn = document.getElementById('simScanAgain');
+if (simScanAgainBtn) {
+  simScanAgainBtn.addEventListener('click', () => runSimScan());
+}
+
+const simBonusBtn = document.getElementById('simBonusBtn');
+if (simBonusBtn) {
+  simBonusBtn.addEventListener('click', () => {
+    setSimBalance(simBalance + 500);
+    simHideBonus();
+    simSetLog(
+      'Бонус +500 ✨ начислен · сообщений в чате: 1',
+      'Bonus +500 ✨ added · chat messages: 1'
+    );
+  });
+}
+
+// Demo videos: play only while the demo section is on screen, first
+// activation lazy-loads the source (preload=none in markup).
+const simDemoEl = document.getElementById('demo');
+if (simDemoEl && 'IntersectionObserver' in window) {
+  new IntersectionObserver((entries) => {
+    simDemoVisible = entries[0]?.isIntersecting ?? false;
+    if (!simDemoVisible) {
+      pauseSimVideos();
+    } else if (!simReducedMotion()) {
+      const activeVideo = document.querySelector('.sim-scene.is-active video');
+      if (activeVideo) activeVideo.play().catch(() => {});
+    }
+  }, { threshold: 0.12 }).observe(simDemoEl);
+}
+
 const phoneDevice = document.getElementById('phoneDevice');
 if (phoneDevice && window.matchMedia('(pointer: fine)').matches) {
   phoneDevice.addEventListener('mousemove', (e) => {
@@ -1912,8 +2300,8 @@ const HERO_STAGE_ITEMS = {
   },
   persona: {
     img: 'assets/personas/o.webp',
-    alt_ru: 'Олеся Ивонченко — ИИ-наставник',
-    alt_en: 'Olesya Ivonchenko - AI Mentor',
+    alt_ru: 'Олеся — ИИ-наставник',
+    alt_en: 'Olesya - AI Mentor',
     label_ru: 'Наставник · Олеся',
     label_en: 'Mentor · Olesya AI',
   },
@@ -2098,9 +2486,6 @@ function initPdfPreview() {
         demoEl.scrollIntoView({ behavior: 'smooth', block: 'center' });
       }
       renderSim('pdf');
-      if (typeof setPhoneDockOpen === 'function') {
-        setPhoneDockOpen(false);
-      }
     });
   }
 }
