@@ -198,6 +198,27 @@ CAROUSEL_QUEUE = [
         ),
     },
     {
+        "id": "carousel_17_dreams_2027",
+        "publish_after": "2026-12-21",
+        "title": "Видео-карусель: 3 вещих сна перед удачей (Фрейд vs Анубис)",
+        "slides": [
+            "https://antitar.ru/assets/ig-carousel/pack17/slide_01.mp4",
+            "https://antitar.ru/assets/ig-carousel/pack17/slide_02.jpg",
+            "https://antitar.ru/assets/ig-carousel/pack17/slide_03.jpg",
+            "https://antitar.ru/assets/ig-carousel/pack17/slide_04.jpg",
+            "https://antitar.ru/assets/ig-carousel/pack17/slide_05.jpg",
+            "https://antitar.ru/assets/ig-carousel/pack17/slide_06.jpg",
+        ],
+        "caption": (
+            "3 ВЕЩИХ СНА ПЕРЕД БОЛЬШИМИ ДЕНЬГАМИ И ЛЮБОВЬЮ: ФРЕЙД VS АНУБИС 🌙🔮\n\n"
+            "Вспомни, какой из этих 3 сюжетов снился тебе недавно: 1 — Чистая вода · 2 — Полёт во сне · 3 — Старый дом.\n"
+            "Листай карусель: Фрейд объяснит сигнал психики, а Анубис раскроет древнее предзнаменование!\n\n"
+            "Сохрани, чтобы не потерять, и напиши в комментариях, что снилось тебе на этой неделе — и кто тебе ближе: Фрейд или Анубис 👇\n"
+            "А расшифровать любой свой сон за 15 секунд можно по ссылке в шапке профиля!\n\n"
+            "#сонник #вещийсон #сны #фрейд #таро #эзотерика #антитар"
+        ),
+    },
+    {
         "id": "carousel_07_mentors",
         "publish_after": "2026-12-22",
         "title": "Карусель: Какой ИИ-наставник подходит именно тебе?",
