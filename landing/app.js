@@ -61,6 +61,7 @@ const PERSONAS = [
     id: 'nostradamus',
     cat: 'premium',
     img: 'assets/personas/grok-defaa571-a6a1-4182-bf59-c1592a75a019.webp',
+    video: 'assets/video/nostradamus_loop.mp4',
     name_ru: 'Мишель Нострадамус',
     name_en: 'Michel Nostradamus',
     desc_ru: 'Величественный системный аналитик вечности. Раскладывает матрицы как математические катрены.',

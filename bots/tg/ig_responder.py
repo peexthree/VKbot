@@ -165,6 +165,27 @@ CAROUSEL_QUEUE = [
         ),
     },
     {
+        "id": "carousel_16_prophets_2027",
+        "publish_after": "2026-12-19",
+        "title": "Видео-карусель: Первые 90 дней 2027 (Нострадамус vs Баба Ванга)",
+        "slides": [
+            "https://antitar.ru/assets/ig-carousel/pack16/slide_01.mp4",
+            "https://antitar.ru/assets/ig-carousel/pack16/slide_02.jpg",
+            "https://antitar.ru/assets/ig-carousel/pack16/slide_03.jpg",
+            "https://antitar.ru/assets/ig-carousel/pack16/slide_04.jpg",
+            "https://antitar.ru/assets/ig-carousel/pack16/slide_05.jpg",
+            "https://antitar.ru/assets/ig-carousel/pack16/slide_06.jpg",
+        ],
+        "caption": (
+            "ПЕРВЫЕ 90 ДНЕЙ 2027 ГОДА: БАТТЛ ДВУХ ПРОРОКОВ — НОСТРАДАМУС VS БАБА ВАНГА ✨🔮\n\n"
+            "Выбери символ интуицией: 1 — Золотое Солнце · 2 — Серебряная Луна · 3 — Падающая Звезда и листай карусель!\n"
+            "Нострадамус откроет большой поворот судьбы, а Баба Ванга даст тихий совет, как сохранить удачу.\n\n"
+            "Сохрани, чтобы не потерять, и напиши в комментариях номер знака (1, 2 или 3) и кто тебе ближе: Нострадамус или Баба Ванга 👇\n"
+            "А личное пророчество на 2027 год за 15 секунд — по ссылке в шапке профиля!\n\n"
+            "#таро2027 #пророчество2027 #бабаванга #нострадамус #таро #эзотерика #антитар"
+        ),
+    },
+    {
         "id": "carousel_06_photo_scanners",
         "publish_after": "2026-12-20",
         "title": "Карусель: Окуломантия и хиромантия по фото",
