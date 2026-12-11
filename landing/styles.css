@@ -5293,3 +5293,307 @@ main > .section:nth-of-type(even) {
   object-position: top center;
   display: block;
 }
+
+/* === Motion pack (DesignBookmark): pill tabs, scramble, magnetic, fan, streaming, dots === */
+
+/* Sliding pill indicator (lang switch + showcase tabs) */
+.lang-switch,
+.showcase-tabs {
+  position: relative;
+}
+
+.pill-indicator {
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  height: calc(100% - 6px);
+  width: 40px;
+  border-radius: 7px;
+  background: var(--accent);
+  transition: left 0.32s cubic-bezier(0.22, 1, 0.36, 1), width 0.32s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.2s ease;
+  pointer-events: none;
+  z-index: 0;
+}
+
+.showcase-tabs .pill-indicator {
+  top: 6px;
+  left: 6px;
+  height: calc(100% - 12px);
+  border-radius: 12px;
+  background: linear-gradient(135deg, rgba(139, 92, 246, 0.32), rgba(235, 193, 108, 0.22));
+  box-shadow: inset 0 0 0 1px rgba(235, 193, 108, 0.4);
+}
+
+.lang-btn,
+.showcase-tab {
+  position: relative;
+  z-index: 1;
+}
+
+.lang-btn.active {
+  background: transparent;
+}
+
+.showcase-tab.active {
+  background: transparent;
+  box-shadow: none;
+}
+
+/* Fan cards: hover spreads the fan */
+.sim-fan:hover .sim-fan-card {
+  transform: rotate(calc(var(--tilt, 0deg) * 2.3)) translateY(0px);
+}
+
+.sim-fan:hover .sim-fan-card:hover:not(:disabled) {
+  transform: rotate(var(--tilt, 0deg)) translateY(-12px) scale(1.05);
+  z-index: 4;
+}
+
+.sim-fan-card {
+  transition: transform 0.38s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.35s ease;
+}
+
+/* Magnetic hero CTA (JS adds transform; class only enables will-change) */
+.hero-cta .portal-cta.is-magnetic {
+  will-change: transform;
+}
+
+/* Carousel pagination dots */
+.carousel-dots {
+  display: flex;
+  justify-content: center;
+  gap: 6px;
+  padding: 4px 0 2px;
+  flex-wrap: wrap;
+}
+
+.carousel-dots button {
+  width: 8px;
+  height: 8px;
+  padding: 0;
+  border: 0;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.22);
+  cursor: pointer;
+  transition: width 0.25s ease, background 0.25s ease;
+}
+
+.carousel-dots button.is-active {
+  width: 22px;
+  background: linear-gradient(90deg, var(--accent-bright), var(--gold));
+}
+
+/* Demo step progress */
+.sim-step-progress {
+  height: 3px;
+  margin: 0 14px 10px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.08);
+  overflow: hidden;
+  flex-shrink: 0;
+}
+
+.sim-step-progress span {
+  display: block;
+  height: 100%;
+  width: 20%;
+  border-radius: inherit;
+  background: linear-gradient(90deg, var(--accent-bright), var(--gold));
+  transition: width 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* Thinking pill + word streaming */
+.sim-thinking {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 5px 12px 5px 10px;
+  margin-bottom: 8px;
+  border-radius: 999px;
+  border: 1px solid rgba(235, 193, 108, 0.35);
+  background: rgba(139, 92, 246, 0.14);
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--gold);
+}
+
+.sim-thinking[hidden] {
+  display: none;
+}
+
+.sim-thinking-pulse {
+  display: inline-flex;
+  gap: 3px;
+}
+
+.sim-thinking-pulse i {
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: var(--gold);
+  animation: simThinkingPulse 0.9s ease-in-out infinite;
+}
+
+.sim-thinking-pulse i:nth-child(2) { animation-delay: 0.15s; }
+.sim-thinking-pulse i:nth-child(3) { animation-delay: 0.3s; }
+
+@keyframes simThinkingPulse {
+  0%, 100% { opacity: 0.25; transform: scale(0.8); }
+  50% { opacity: 1; transform: scale(1.25); }
+}
+
+.is-streaming::after {
+  content: "\25CD";
+  margin-left: 1px;
+  color: var(--gold);
+  animation: simCaretBlink 0.55s steps(1) infinite;
+}
+
+@keyframes simCaretBlink {
+  50% { opacity: 0; }
+}
+
+/* Prompt box chat scene */
+.sim-chat {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  overflow: hidden;
+}
+
+.sim-chat-row {
+  display: flex;
+}
+
+.sim-chat-row--user {
+  justify-content: flex-end;
+}
+
+.sim-chat-bubble {
+  max-width: 86%;
+  padding: 9px 12px;
+  border-radius: 14px;
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  font-size: 0.86rem;
+  line-height: 1.45;
+}
+
+.sim-chat-bubble--user {
+  background: rgba(139, 92, 246, 0.3);
+  border-color: rgba(139, 92, 246, 0.45);
+  border-bottom-right-radius: 4px;
+}
+
+.sim-chat-bubble.is-typing::after {
+  content: "\25CD";
+  color: var(--gold);
+  animation: simCaretBlink 0.55s steps(1) infinite;
+}
+
+.sim-prompt-box {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 10px;
+  padding: 9px 12px;
+  border-radius: 999px;
+  border: 1px solid rgba(235, 193, 108, 0.35);
+  background: rgba(10, 8, 24, 0.55);
+  font-size: 0.82rem;
+  color: var(--text-muted);
+  flex-shrink: 0;
+}
+
+.sim-prompt-box__text {
+  flex: 1;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.sim-prompt-box__caret {
+  width: 2px;
+  height: 14px;
+  background: var(--gold);
+  animation: simCaretBlink 0.7s steps(1) infinite;
+  flex-shrink: 0;
+}
+
+.sim-prompt-box__send {
+  color: var(--gold);
+  flex-shrink: 0;
+}
+
+.sim-chat-note {
+  margin-top: 8px;
+  font-size: 0.74rem;
+  color: var(--text-muted);
+  flex-shrink: 0;
+}
+
+/* Expandable service cards: click body to widen and reveal full text */
+#servicesTrack .slide-card {
+  cursor: pointer;
+  transition: flex-basis 0.45s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.2s ease, transform 0.2s ease;
+}
+
+#servicesTrack .slide-card.is-expanded {
+  flex-basis: 560px;
+  border-color: var(--border-strong);
+}
+
+@media (max-width: 640px) {
+  #servicesTrack .slide-card.is-expanded {
+    flex-basis: 88vw;
+  }
+}
+
+#servicesTrack .slide-card .slide-body p {
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+#servicesTrack .slide-card.is-expanded .slide-body p {
+  -webkit-line-clamp: unset;
+}
+
+.expand-hint {
+  display: inline-block;
+  margin-top: 6px;
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--gold);
+  opacity: 0.75;
+}
+
+/* Drag-to-scroll carousels (desktop grab) */
+.carousel-track.is-dragging {
+  scroll-snap-type: none;
+  cursor: grabbing !important;
+}
+
+.carousel-track.is-dragging * {
+  pointer-events: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pill-indicator,
+  .sim-step-progress span,
+  .carousel-dots button,
+  #servicesTrack .slide-card {
+    transition: none;
+  }
+
+  .sim-thinking-pulse i {
+    animation: none;
+  }
+}

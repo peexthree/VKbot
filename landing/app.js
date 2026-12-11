@@ -1044,7 +1044,7 @@ const LEGAL_HTML = {
 let currentLang = 'ru';
 let currentPersonaFilter = 'all';
 let currentSpreadFilter = 'all';
-let currentSimKey = 'menu';
+let currentSimKey = 'chat';
 let currentCard = null;
 let cardDrawn = false;
 
@@ -1077,6 +1077,18 @@ const SIM_STATES = {
     log_en: 'Window redrawn in 0.1s - no new chat message',
     tags_ru: ['Тег сохранён: Отношения', 'Списано: 400 ✨'],
     tags_en: ['Tag saved: Relationships', 'Charged: 400 ✨'],
+  },
+  chat: {
+    img: 'assets/ui/ghost-menu-screen.jpg',
+    title_ru: 'Вопрос наставнику · потоковый ответ',
+    title_en: 'Ask the Mentor · Streaming Reply',
+    text_ru: 'Олеся отвечает потоком в это же окно - без спама и ожидания.',
+    text_en: 'Olesya streams her reply into this same window - no spam, no waiting.',
+    status: 'GHOST UI · CHAT',
+    log_ru: 'Вопрос отправлен · ответ наставника стримится в это окно',
+    log_en: 'Question sent · mentor reply streams into this window',
+    tags_ru: ['Поток: слово за словом', 'Спам: 0 сообщений'],
+    tags_en: ['Stream: word by word', 'Spam: 0 messages'],
   },
   scan: {
     img: 'assets/services/hiro.webp',
@@ -1140,10 +1152,34 @@ function simFmt(n) {
   return Math.round(n).toLocaleString(currentLang === 'ru' ? 'ru-RU' : 'en-US');
 }
 
+let simBalanceShown = simBalance;
+let simBalanceTween = null;
+
 function setSimBalance(v, pulse) {
   simBalance = Math.max(0, v);
   const val = document.getElementById('simBalanceVal');
-  if (val) val.textContent = simFmt(simBalance);
+  if (val) {
+    // Odometer-style roll: tween the displayed number toward the new balance.
+    if (simBalanceTween) cancelAnimationFrame(simBalanceTween);
+    const from = simBalanceShown;
+    const to = simBalance;
+    if (from === to || simReducedMotion()) {
+      simBalanceShown = to;
+      val.textContent = simFmt(to);
+    } else {
+      const t0 = performance.now();
+      const dur = 380;
+      const step = (t) => {
+        const k = Math.min(1, (t - t0) / dur);
+        const eased = 1 - Math.pow(1 - k, 3);
+        simBalanceShown = Math.round(from + (to - from) * eased);
+        val.textContent = simFmt(simBalanceShown);
+        if (k < 1) simBalanceTween = requestAnimationFrame(step);
+        else simBalanceTween = null;
+      };
+      simBalanceTween = requestAnimationFrame(step);
+    }
+  }
   const pill = document.getElementById('simBalance');
   if (pill && pulse !== false) {
     pill.classList.remove('is-pulse');
@@ -1221,6 +1257,52 @@ function simTypeText(el, full) {
   }, 14);
 }
 
+// Streaming reply: Thinking pill first, then the answer streams word by word.
+let simStreamTimer = null;
+function simClearStream() {
+  if (simStreamTimer) {
+    clearInterval(simStreamTimer);
+    simStreamTimer = null;
+  }
+}
+
+function simShowThinking(el, show) {
+  if (el) el.hidden = !show;
+}
+
+function simStreamText(el, full, thinkingEl, onDone) {
+  simClearStream();
+  simClearTyping();
+  if (!el || !full) {
+    if (onDone) onDone();
+    return;
+  }
+  const reduced = simReducedMotion();
+  simShowThinking(thinkingEl, !reduced);
+  el.textContent = '';
+  if (reduced) {
+    el.textContent = full;
+    simShowThinking(thinkingEl, false);
+    if (onDone) onDone();
+    return;
+  }
+  setTimeout(() => {
+    simShowThinking(thinkingEl, false);
+    el.classList.add('is-streaming');
+    const words = full.split(' ');
+    let i = 0;
+    simStreamTimer = setInterval(() => {
+      i += 1;
+      el.textContent = words.slice(0, i).join(' ');
+      if (i >= words.length) {
+        simClearStream();
+        el.classList.remove('is-streaming');
+        if (onDone) onDone();
+      }
+    }, 85);
+  }, 650);
+}
+
 function updateGrimCounter() {
   const total = 41 + simGrimMinis + simGrimScrub;
   const countEl = document.getElementById('simGrimCount');
@@ -1231,6 +1313,8 @@ function updateGrimCounter() {
 
 function resetTarotRound() {
   simClearTyping();
+  simClearStream();
+  simShowThinking(document.getElementById('simTarotThinking'), false);
   simTarotBusy = false;
   document.querySelectorAll('.sim-fan-card').forEach((c) => {
     c.classList.remove('is-picked', 'is-dim');
@@ -1274,7 +1358,11 @@ function pickTarotCard(btn) {
     if (result) result.hidden = false;
     const again = document.getElementById('simTarotAgain');
     if (again) again.hidden = false;
-    simTypeText(textEl, currentLang === 'ru' ? card.desc_ru : card.desc_en);
+    simStreamText(
+      textEl,
+      currentLang === 'ru' ? card.desc_ru : card.desc_en,
+      document.getElementById('simTarotThinking')
+    );
     simSetLog(
       'Расклад готов · окно перерисовано, сообщений в чате: 1',
       'Spread ready · window redrawn, chat messages: 1'
@@ -1312,7 +1400,11 @@ function runSimScan() {
           badge.classList.add('is-done');
         }
         if (verdict) verdict.hidden = false;
-        if (again) again.hidden = false;
+        const verdictTextEl = document.getElementById('simScanVerdictText');
+        const fullVerdict = verdictTextEl ? verdictTextEl.textContent : '';
+        simStreamText(verdictTextEl, fullVerdict, document.getElementById('simScanThinking'), () => {
+          if (again) again.hidden = false;
+        });
         simSetLog(
           'Анализ завершён · фото удалено, окно обновлено',
           'Scan complete · photo deleted, window updated'
@@ -1358,6 +1450,87 @@ function startSimPdf() {
   }, 1500);
 }
 
+let simChatTimers = [];
+function simClearChat() {
+  simChatTimers.forEach((t) => clearTimeout(t));
+  simChatTimers = [];
+  simClearStream();
+}
+
+const SIM_CHAT_TEXTS = {
+  ru: {
+    title: 'Вопрос Олесе',
+    btn: 'Вопрос',
+    cost: '−100 ✨',
+    question: 'Что меня ждёт в отношениях?',
+    reply: 'Луна над вами сейчас мягкая, но неясная: он думает о тебе больше, чем показывает. Не дави - дай разговору случиться самому, и первые знаки придут уже на этой неделе.',
+    note: 'Демо: в боте ты пишешь свой вопрос - наставник отвечает потоком, как здесь.',
+    ghost: 'Напиши вопрос наставнику...',
+  },
+  en: {
+    title: 'Ask Olesya',
+    btn: 'Question',
+    cost: '-100 ✨',
+    question: 'What awaits me in love?',
+    reply: 'The Moon over you two is soft but unclear right now: he thinks about you more than he shows. Do not push - let the conversation happen on its own, and the first signs will come this very week.',
+    note: 'Demo: in the bot you type your own question and the mentor streams the reply, just like here.',
+    ghost: 'Ask the mentor anything...',
+  },
+};
+
+function runSimChat() {
+  simClearChat();
+  const t = SIM_CHAT_TEXTS[currentLang];
+  const titleEl = document.getElementById('simChatTitle');
+  const btnEl = document.getElementById('simBtnChat');
+  const costEl = document.getElementById('simChatCost');
+  const noteEl = document.getElementById('simChatNote');
+  const qEl = document.getElementById('simChatQuestion');
+  const replyEl = document.getElementById('simChatReply');
+  const ghostEl = document.getElementById('simPromptGhost');
+  const thinkingEl = document.getElementById('simChatThinking');
+  if (titleEl) titleEl.textContent = t.title;
+  if (btnEl) btnEl.textContent = t.btn;
+  if (costEl) costEl.textContent = t.cost;
+  if (noteEl) noteEl.textContent = t.note;
+  if (qEl) qEl.textContent = '';
+  if (replyEl) {
+    replyEl.hidden = true;
+    replyEl.textContent = '';
+  }
+  simShowThinking(thinkingEl, false);
+  if (!simCharge(100)) return;
+  if (simReducedMotion()) {
+    if (qEl) qEl.textContent = t.question;
+    if (ghostEl) ghostEl.textContent = t.ghost;
+    if (replyEl) {
+      replyEl.hidden = false;
+      replyEl.textContent = t.reply;
+    }
+    return;
+  }
+  // Prompt box self-types, "sends", bubble appears, thinking pill, streamed reply.
+  let gi = 0;
+  if (ghostEl) ghostEl.textContent = '';
+  const ghostTimer = setInterval(() => {
+    gi += 1;
+    if (ghostEl) ghostEl.textContent = t.question.slice(0, gi);
+    if (gi >= t.question.length) clearInterval(ghostTimer);
+  }, 45);
+  simChatTimers.push(ghostTimer);
+  const sendAt = Math.max(900, t.question.length * 45 + 250);
+  simChatTimers.push(setTimeout(() => {
+    if (ghostEl) ghostEl.textContent = t.ghost;
+    if (qEl) qEl.textContent = t.question;
+  }, sendAt));
+  simChatTimers.push(setTimeout(() => {
+    if (replyEl) replyEl.hidden = false;
+    simStreamText(replyEl, t.reply, thinkingEl);
+  }, sendAt + 350));
+}
+
+const SIM_ORDER = ['chat', 'tarot', 'scan', 'pdf', 'menu'];
+
 function renderSim(key) {
   currentSimKey = key;
   const state = SIM_STATES[key] || SIM_STATES.menu;
@@ -1385,12 +1558,20 @@ function renderSim(key) {
   simStopPdf();
   simClearScan();
   simClearTyping();
+  simClearChat();
   pauseSimVideos();
+
+  const stepBar = document.getElementById('simStepBar');
+  if (stepBar) {
+    const idx = SIM_ORDER.indexOf(key);
+    stepBar.style.width = (idx >= 0 ? ((idx + 1) / SIM_ORDER.length) * 100 : 100) + '%';
+  }
 
   if (key === 'menu') playSimVideo(document.getElementById('simGrimVideo'), 'assets/ui/grimoire-demo.webm');
   if (key === 'tarot') resetTarotRound();
   if (key === 'scan') runSimScan();
   if (key === 'pdf') startSimPdf();
+  if (key === 'chat') runSimChat();
   if (key === 'easter') {
     const titleEl = document.getElementById('simEasterTitle');
     const textEl = document.getElementById('simEasterText');
@@ -1425,12 +1606,45 @@ function renderLegalModals() {
   if (privacyBody) privacyBody.innerHTML = LEGAL_HTML.privacy[currentLang];
 }
 
+const CAROUSEL_DOTS_MAP = {
+  personasTrack: 'personasDots',
+  servicesTrack: 'servicesDots',
+  spreadsTrack: 'spreadsDots',
+};
+
+function buildCarouselDots(trackId) {
+  const dotsId = CAROUSEL_DOTS_MAP[trackId];
+  const track = document.getElementById(trackId);
+  const dotsBox = dotsId ? document.getElementById(dotsId) : null;
+  if (!track || !dotsBox) return;
+  const cards = Array.from(track.querySelectorAll('.slide-card'));
+  if (dotsBox.children.length === cards.length) return;
+  dotsBox.innerHTML = '';
+  cards.forEach((card, i) => {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.setAttribute('aria-label', `${i + 1} / ${cards.length}`);
+    b.addEventListener('click', () => {
+      const current = track.querySelectorAll('.slide-card')[i];
+      if (!current) return;
+      track.scrollTo({ left: Math.max(0, current.offsetLeft - track.offsetLeft - 2), behavior: 'smooth' });
+    });
+    dotsBox.appendChild(b);
+  });
+}
+
 function updateCarouselCounter(trackId, counterId) {
   const track = document.getElementById(trackId);
   const counter = document.getElementById(counterId);
   if (!track || !counter) return;
+  buildCarouselDots(trackId);
   const cards = Array.from(track.querySelectorAll('.slide-card'));
   const total = cards.length;
+  const dotsBox = document.getElementById(CAROUSEL_DOTS_MAP[trackId]);
+  const setActiveDot = (idx) => {
+    if (!dotsBox) return;
+    Array.from(dotsBox.children).forEach((d, i) => d.classList.toggle('is-active', i === idx));
+  };
   if (!total) {
     counter.textContent = '0 / 0';
     return;
@@ -1438,6 +1652,7 @@ function updateCarouselCounter(trackId, counterId) {
   const scrollLeft = track.scrollLeft;
   if (scrollLeft <= 8) {
     counter.textContent = `1 / ${total}`;
+    setActiveDot(0);
     return;
   }
   let closestIdx = 0;
@@ -1451,6 +1666,7 @@ function updateCarouselCounter(trackId, counterId) {
     }
   }
   counter.textContent = `${closestIdx + 1} / ${total}`;
+  setActiveDot(closestIdx);
 }
 
 function renderPersonas() {
@@ -2070,7 +2286,7 @@ if (savedLang !== 'ru') {
   applyLanguage(savedLang);
 } else {
   renderMarquee();
-  renderSim('menu');
+  renderSim('chat');
   renderPersonas();
   renderServices();
   renderSpreads();
@@ -2673,4 +2889,165 @@ function initPdfPreview() {
     isNearViewport = true;
     kick();
   }
+})();
+
+// === Motion pack: pill tabs, scramble kickers, magnetic CTA, drag carousels, expand services ===
+(() => {
+  const reduced = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const finePointer = () => window.matchMedia('(pointer: fine)').matches;
+
+  // --- Sliding pill indicator for lang switch and showcase tabs ---
+  function movePill(container, activeBtn) {
+    if (!container || !activeBtn) return;
+    const indicator = container.querySelector('.pill-indicator');
+    if (!indicator) return;
+    indicator.style.left = activeBtn.offsetLeft + 'px';
+    indicator.style.width = activeBtn.offsetWidth + 'px';
+  }
+
+  function refreshPills() {
+    const langBox = document.querySelector('.lang-switch');
+    movePill(langBox, langBox ? langBox.querySelector('.lang-btn.active') : null);
+    const tabsBox = document.querySelector('.showcase-tabs');
+    movePill(tabsBox, tabsBox ? tabsBox.querySelector('.showcase-tab.active') : null);
+  }
+
+  refreshPills();
+  window.addEventListener('load', refreshPills);
+  window.addEventListener('resize', refreshPills, { passive: true });
+  document.querySelectorAll('.lang-btn').forEach((b) => {
+    b.addEventListener('click', () => requestAnimationFrame(refreshPills));
+  });
+  document.querySelectorAll('[data-showcase-tab]').forEach((b) => {
+    b.addEventListener('click', () => requestAnimationFrame(refreshPills));
+  });
+  // Language switch changes label widths after applyLanguage re-renders.
+  const langObserver = new MutationObserver(() => requestAnimationFrame(refreshPills));
+  document.querySelectorAll('.lang-btn, .showcase-tab').forEach((b) => {
+    langObserver.observe(b, { childList: true, characterData: true, subtree: true });
+  });
+
+  // --- Scramble decode on section kickers (once, when scrolled into view) ---
+  const SCRAMBLE_CHARS = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789#/*+<>%&@$';
+  function scrambleEl(el) {
+    if (reduced()) return;
+    const finalText = el.textContent.trim();
+    if (!finalText) return;
+    let frame = 0;
+    const totalFrames = 18;
+    const timer = setInterval(() => {
+      frame += 1;
+      const settled = Math.floor((frame / totalFrames) * finalText.length);
+      let out = finalText.slice(0, settled);
+      for (let i = settled; i < finalText.length; i++) {
+        const ch = finalText[i];
+        out += ch === ' ' || ch === '/' ? ch : SCRAMBLE_CHARS[Math.floor(Math.random() * SCRAMBLE_CHARS.length)];
+      }
+      el.textContent = out;
+      if (frame >= totalFrames) {
+        clearInterval(timer);
+        el.textContent = finalText;
+      }
+    }, 28);
+  }
+
+  const kickers = document.querySelectorAll('.section-kicker');
+  if ('IntersectionObserver' in window && !reduced()) {
+    const kickerIo = new IntersectionObserver((entries) => {
+      entries.forEach((e) => {
+        if (e.isIntersecting) {
+          scrambleEl(e.target);
+          kickerIo.unobserve(e.target);
+        }
+      });
+    }, { threshold: 0.4 });
+    kickers.forEach((k) => kickerIo.observe(k));
+  }
+
+  // --- Magnetic hero CTA (desktop only) ---
+  const heroCta = document.querySelector('.hero-cta .portal-cta');
+  if (heroCta && finePointer() && !reduced()) {
+    heroCta.classList.add('is-magnetic');
+    heroCta.style.transition = 'transform 0.25s cubic-bezier(0.22, 1, 0.36, 1)';
+    heroCta.addEventListener('mousemove', (e) => {
+      const r = heroCta.getBoundingClientRect();
+      const dx = (e.clientX - (r.left + r.width / 2)) / r.width;
+      const dy = (e.clientY - (r.top + r.height / 2)) / r.height;
+      heroCta.style.transform = `translate(${(dx * 14).toFixed(1)}px, ${(dy * 8).toFixed(1)}px)`;
+    });
+    heroCta.addEventListener('mouseleave', () => {
+      heroCta.style.transform = '';
+    });
+  }
+
+  // --- Drag-to-scroll carousels with mouse grab (touch keeps native swipe) ---
+  if (finePointer() && !reduced()) {
+    document.querySelectorAll('.carousel-track').forEach((track) => {
+      let down = false;
+      let startX = 0;
+      let startScroll = 0;
+      let moved = false;
+      track.addEventListener('pointerdown', (e) => {
+        if (e.pointerType !== 'mouse') return;
+        down = true;
+        moved = false;
+        startX = e.clientX;
+        startScroll = track.scrollLeft;
+      });
+      track.addEventListener('pointermove', (e) => {
+        if (!down) return;
+        const dx = e.clientX - startX;
+        if (Math.abs(dx) > 4) {
+          moved = true;
+          track.classList.add('is-dragging');
+        }
+        if (moved) track.scrollLeft = startScroll - dx;
+      });
+      const endDrag = () => {
+        if (!down) return;
+        down = false;
+        track.classList.remove('is-dragging');
+        if (moved) {
+          // Swallow the click that follows a real drag (e.g. expand/lightbox).
+          const swallow = (ev) => {
+            ev.stopPropagation();
+            ev.preventDefault();
+          };
+          track.addEventListener('click', swallow, { capture: true, once: true });
+          setTimeout(() => track.removeEventListener('click', swallow, { capture: true }), 60);
+        }
+      };
+      track.addEventListener('pointerup', endDrag);
+      track.addEventListener('pointerleave', endDrag);
+    });
+  }
+
+  // --- Expandable service cards: click body toggles widened card ---
+  const servicesTrack = document.getElementById('servicesTrack');
+  if (servicesTrack) {
+    servicesTrack.addEventListener('click', (e) => {
+      const media = e.target.closest('.slide-media');
+      if (media) return; // media click opens lightbox (existing handler)
+      const card = e.target.closest('.slide-card');
+      if (!card) return;
+      const wasExpanded = card.classList.contains('is-expanded');
+      servicesTrack.querySelectorAll('.slide-card.is-expanded').forEach((c) => c.classList.remove('is-expanded'));
+      if (!wasExpanded) card.classList.add('is-expanded');
+    });
+  }
+
+  // Hint label on service cards (injected once after first render).
+  function injectExpandHints() {
+    document.querySelectorAll('#servicesTrack .slide-card .slide-body').forEach((body) => {
+      if (body.querySelector('.expand-hint')) return;
+      const hint = document.createElement('span');
+      hint.className = 'expand-hint';
+      hint.textContent = currentLang === 'ru' ? 'Нажми, чтобы раскрыть' : 'Click to expand';
+      body.appendChild(hint);
+    });
+  }
+  injectExpandHints();
+  const servicesObserver = new MutationObserver(injectExpandHints);
+  const st = document.getElementById('servicesTrack');
+  if (st) servicesObserver.observe(st, { childList: true });
 })();

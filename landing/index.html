@@ -27,7 +27,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="styles.css?v=20261211-6" />
+  <link rel="stylesheet" href="styles.css?v=20261211-8" />
 
   <script type="application/ld+json">
   {
@@ -132,6 +132,7 @@
           <svg id="ambientPauseIcon" width="15" height="15" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" style="display:none;"><path d="M6 5h4v14H6zm8 0h4v14h-4z"/></svg>
         </button>
         <div class="lang-switch" aria-label="Language switcher">
+          <span class="pill-indicator" aria-hidden="true"></span>
           <button type="button" class="lang-btn active" data-lang="ru">RU</button>
           <button type="button" class="lang-btn" data-lang="en">EN</button>
         </div>
@@ -254,6 +255,7 @@
         </div>
 
         <div class="showcase-tabs" role="tablist" aria-label="Разделы каталога">
+          <span class="pill-indicator" aria-hidden="true"></span>
           <button type="button" class="showcase-tab active" data-showcase-tab="personas" role="tab" aria-selected="true" data-i18n="tab_personas">20 Наставников</button>
           <button type="button" class="showcase-tab" data-showcase-tab="services" role="tab" aria-selected="false" data-i18n="tab_services">25 Модулей</button>
           <button type="button" class="showcase-tab" data-showcase-tab="spreads" role="tab" aria-selected="false" data-i18n="tab_spreads">10 Раскладов</button>
@@ -276,6 +278,7 @@
             </div>
           </div>
           <div id="personasTrack" class="carousel-track"></div>
+          <div class="carousel-dots" id="personasDots" aria-hidden="true"></div>
         </div>
 
         <!-- Tab 2: Services -->
@@ -290,6 +293,7 @@
             </div>
           </div>
           <div id="servicesTrack" class="carousel-track"></div>
+          <div class="carousel-dots" id="servicesDots" aria-hidden="true"></div>
         </div>
 
         <!-- Tab 3: Spreads -->
@@ -309,6 +313,7 @@
             </div>
           </div>
           <div id="spreadsTrack" class="carousel-track"></div>
+          <div class="carousel-dots" id="spreadsDots" aria-hidden="true"></div>
         </div>
       </div>
     </section>
@@ -338,9 +343,10 @@
                 <span class="ghost-pulse-dot"></span>
                 <span id="simActionLog">Окно обновлено без нового сообщения</span>
               </div>
+              <div class="sim-step-progress" aria-hidden="true"><span id="simStepBar"></span></div>
 
               <div class="sim-stage" id="simStage">
-                <section class="sim-scene is-active" data-scene="menu" aria-label="Гримуар">
+                <section class="sim-scene" data-scene="menu" aria-label="Гримуар">
                   <div class="sim-scene-head">
                     <h4 data-i18n="sim_grim_title">Гримуар Арканов</h4>
                     <span class="sim-progress-label"><b id="simGrimCount">41</b> / 78</span>
@@ -415,6 +421,10 @@
                     </button>
                   </div>
                   <div class="sim-result" id="simResult" hidden>
+                    <div class="sim-thinking" id="simTarotThinking" hidden>
+                      <span class="sim-thinking-pulse" aria-hidden="true"><i></i><i></i><i></i></span>
+                      <span class="sim-thinking-label">Thinking</span>
+                    </div>
                     <div class="sim-result-name" id="simResultName"></div>
                     <div class="sim-result-sub" id="simResultSub"></div>
                     <p class="sim-result-text" id="simResultText"></p>
@@ -448,8 +458,12 @@
                     <li data-i18n="sim_scan_step3">Вердикт наставника готов</li>
                   </ul>
                   <div class="sim-scan-verdict" id="simScanVerdict" hidden>
+                    <div class="sim-thinking" id="simScanThinking" hidden>
+                      <span class="sim-thinking-pulse" aria-hidden="true"><i></i><i></i><i></i></span>
+                      <span class="sim-thinking-label">Thinking</span>
+                    </div>
                     <b data-i18n="sim_scan_verdict_t">Вердикт за 3 секунды</b>
-                    <p data-i18n="sim_scan_verdict">Сильный холм Юпитера - лидерская энергия. Фото удалено сразу после ответа.</p>
+                    <p id="simScanVerdictText" data-i18n="sim_scan_verdict">Сильный холм Юпитера - лидерская энергия. Фото удалено сразу после ответа.</p>
                   </div>
                   <button type="button" id="simScanAgain" class="sim-again" hidden>
                     <span data-i18n="sim_scan_again">Сканировать ещё</span> · −250 ✨
@@ -474,6 +488,31 @@
                     <span class="sim-pdf-state" id="simPdfState" data-i18n="sim_pdf_attach">Прикрепляю…</span>
                   </div>
                   <div class="sim-pdf-progress" aria-hidden="true"><span id="simPdfBar"></span></div>
+                </section>
+
+                <section class="sim-scene is-active" data-scene="chat" aria-label="Вопрос наставнику">
+                  <div class="sim-scene-head">
+                    <h4 id="simChatTitle">Вопрос Олесе</h4>
+                    <span class="vk-meta-chip" id="simChatCost">−100 ✨</span>
+                  </div>
+                  <div class="sim-chat" id="simChatBox">
+                    <div class="sim-chat-row sim-chat-row--user">
+                      <div class="sim-chat-bubble sim-chat-bubble--user" id="simChatQuestion"></div>
+                    </div>
+                    <div class="sim-thinking" id="simChatThinking" hidden>
+                      <span class="sim-thinking-pulse" aria-hidden="true"><i></i><i></i><i></i></span>
+                      <span class="sim-thinking-label">Thinking</span>
+                    </div>
+                    <div class="sim-chat-row">
+                      <div class="sim-chat-bubble" id="simChatReply" hidden></div>
+                    </div>
+                  </div>
+                  <div class="sim-prompt-box" aria-hidden="true">
+                    <span class="sim-prompt-box__text" id="simPromptGhost"></span>
+                    <span class="sim-prompt-box__caret"></span>
+                    <span class="sim-prompt-box__send">✦</span>
+                  </div>
+                  <p class="sim-chat-note" id="simChatNote">Демо: в боте ты пишешь свой вопрос - наставник отвечает потоком, как здесь.</p>
                 </section>
 
                 <section class="sim-scene sim-scene-easter" data-scene="easter" aria-label="Пасхалка">
@@ -503,9 +542,9 @@
                   <span class="phone-dock-chevron" aria-hidden="true">▲</span>
                 </button>
                 <div class="vk-kbd" id="simKbd">
-                  <button type="button" class="vk-key active" data-sim="menu">
-                    <img src="assets/icons/tarot-deck.svg" alt="" width="20" height="20" aria-hidden="true" />
-                    <span data-i18n="sim_btn_menu">Гримуар</span>
+                  <button type="button" class="vk-key active" data-sim="chat">
+                    <img src="assets/icons/sparkles-energy.svg" alt="" width="20" height="20" aria-hidden="true" />
+                    <span id="simBtnChat">Вопрос</span>
                   </button>
                   <button type="button" class="vk-key" data-sim="tarot">
                     <img src="assets/icons/card-spark.svg" alt="" width="20" height="20" aria-hidden="true" />
@@ -518,6 +557,10 @@
                   <button type="button" class="vk-key" data-sim="pdf">
                     <img src="assets/icons/pdf-grimoire.svg" alt="" width="20" height="20" aria-hidden="true" />
                     <span data-i18n="sim_btn_pdf">PDF-отчёт</span>
+                  </button>
+                  <button type="button" class="vk-key" data-sim="menu">
+                    <img src="assets/icons/tarot-deck.svg" alt="" width="20" height="20" aria-hidden="true" />
+                    <span data-i18n="sim_btn_menu">Гримуар</span>
                   </button>
                 </div>
               </div>
@@ -1066,6 +1109,6 @@
   <script src="vendor/ScrollTrigger.min.js" defer></script>
   <script src="tarot_deck.js?v=20261208-1" defer></script>
   <script src="offer-text.js?v=20261210-1" defer></script>
-  <script src="app.js?v=20261211-9" defer></script>
+  <script src="app.js?v=20261211-11" defer></script>
 </body>
 </html>
