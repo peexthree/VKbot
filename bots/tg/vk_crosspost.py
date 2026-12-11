@@ -30,8 +30,18 @@ def adapt_caption_for_vk(caption: str) -> str:
         text = re.sub(pattern, repl, text, flags=re.IGNORECASE)
 
     if "vk.me/" not in text and "vk.com/" not in text and "vk.ru/" not in text:
-        text = f"{text}\n\n🔮 Забрать бесплатную Карту Дня и 50 ✨ энергии: {VK_BOT_LINK}"
-    return text
+        text = f"{text}\n\n🔮 Забрать бесплатную Карту Дня: {VK_BOT_LINK}"
+
+    # ВКонтакте не любит простыни из 7-10 хештегов: оставляем максимум 3
+    lines = text.splitlines()
+    cleaned_lines = []
+    for line in lines:
+        tags = re.findall(r"#[\wа-яА-ЯёЁ]+", line)
+        if len(tags) > 3 and line.strip().startswith("#"):
+            cleaned_lines.append(" ".join(tags[:3]))
+        else:
+            cleaned_lines.append(line)
+    return "\n".join(cleaned_lines)
 
 
 async def _vk_call(

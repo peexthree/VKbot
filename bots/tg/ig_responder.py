@@ -67,26 +67,6 @@ CAROUSEL_QUEUE = [
         ),
     },
     {
-        "id": "carousel_12_signs_2027",
-        "publish_after": "2026-12-13",
-        "title": "Видео-карусель: 3 знака Вселенной в 2027 (бесшовная змея)",
-        "slides": [
-            "https://antitar.ru/assets/ig-carousel/pack12/slide_01.mp4",
-            "https://antitar.ru/assets/ig-carousel/pack12/slide_02.jpg",
-            "https://antitar.ru/assets/ig-carousel/pack12/slide_03.jpg",
-            "https://antitar.ru/assets/ig-carousel/pack12/slide_04.jpg",
-            "https://antitar.ru/assets/ig-carousel/pack12/slide_05.jpg",
-            "https://antitar.ru/assets/ig-carousel/pack12/slide_06.jpg",
-        ],
-        "caption": (
-            "3 ЗНАКА ВСЕЛЕННОЙ, КОТОРЫЕ НЕЛЬЗЯ ИГНОРИРОВАТЬ В 2027 🐍✨\n\n"
-            "Перед большими переменами судьба всегда предупреждает заранее — листай карусель и проверь, сколько знаков уже случились с тобой!\n\n"
-            "Сохрани, чтобы не потерять, и напиши в комментариях, какой знак замечаешь чаще всего: 1, 2 или 3 👇\n"
-            "А свой главный Старший Аркан на 2027 год забирай за 15 секунд по ссылке в шапке профиля 🔮\n\n"
-            "#таро2027 #знакивселенной #прогноз2027 #таро #арканы #эзотерика #антитар"
-        ),
-    },
-    {
         "id": "carousel_03_money_cards",
         "publish_after": "2026-12-14",
         "title": "Карусель: 5 карт Таро к скорым деньгам",
