@@ -936,14 +936,42 @@ async def publish_next_carousel_post(force: bool = False) -> dict[str, Any]:
         try:
             child_ids = []
             for slide_url in item["slides"]:
+                is_video_slide = slide_url.lower().split("?")[0].endswith(".mp4")
+                slide_data = (
+                    {
+                        "media_type": "VIDEO",
+                        "video_url": slide_url,
+                        "is_carousel_item": "true",
+                        "access_token": token,
+                    }
+                    if is_video_slide
+                    else {
+                        "image_url": slide_url,
+                        "is_carousel_item": "true",
+                        "access_token": token,
+                    }
+                )
                 async with session.post(
                     f"{GRAPH_BASE}/{ig_user_id}/media",
-                    data={"image_url": slide_url, "is_carousel_item": "true", "access_token": token},
+                    data=slide_data,
                 ) as r:
                     body = await r.json()
                     if r.status >= 400 or "id" not in body:
                         return {"ok": False, "error": f"Slide failed: {body}"}
-                    child_ids.append(body["id"])
+                    child_id = body["id"]
+                    if is_video_slide:
+                        for _ in range(30):
+                            async with session.get(
+                                f"{GRAPH_BASE}/{child_id}",
+                                params={"fields": "status_code", "access_token": token},
+                            ) as vsr:
+                                vcode = (await vsr.json()).get("status_code")
+                                if vcode == "FINISHED":
+                                    break
+                                if vcode in ("ERROR", "EXPIRED"):
+                                    return {"ok": False, "error": f"Video slide processing failed: {vcode}"}
+                            await asyncio.sleep(3)
+                    child_ids.append(child_id)
 
             async with session.post(
                 f"{GRAPH_BASE}/{ig_user_id}/media",
