@@ -14,6 +14,13 @@
   --gold-soft: rgba(235, 193, 108, 0.16);
   --vk-blue: #0077ff;
   --tg-blue: #26a5e4;
+  /* Palette rule (Realtime Colors audit, 2026-12-11): brand blues and
+     --accent are for icons, glows and large text only. White small text
+     on a colored background is allowed only on these deep variants
+     (contrast >= 4.5:1 verified): */
+  --vk-blue-deep: #0063d6;
+  --tg-blue-deep: #1479b8;
+  --accent-deep: #7c4dff;
   --radius: 20px;
   --radius-sm: 12px;
   --container: 1320px;
@@ -4319,4 +4326,166 @@ main > .section:nth-of-type(even) {
   color: #fff;
   text-shadow: 0 1px 8px rgba(0, 0, 0, 0.65);
   border-bottom-color: rgba(255, 255, 255, 0.14);
+}
+
+/* ==========================================================================
+   2026-12-11 integrations: ritual loader, final-CTA veil, featured aura
+   Local equivalents of Unicorn Studio / Uiverse / ShaderGradient patterns:
+   no external embeds, no extra runtime weight.
+   ========================================================================== */
+
+/* --- Ritual loader (Uiverse-style ring + skeleton, adapted to tokens) --- */
+.card-flip-scene {
+  position: relative;
+}
+
+.ritual-loader {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  border-radius: 16px;
+  background: rgba(15, 13, 29, 0.45);
+  backdrop-filter: blur(3px);
+  -webkit-backdrop-filter: blur(3px);
+}
+
+.ritual-loader[hidden] {
+  display: none;
+}
+
+.ritual-loader__ring {
+  width: 54px;
+  height: 54px;
+  border-radius: 50%;
+  border: 3px solid var(--gold-soft);
+  border-top-color: var(--gold);
+  animation: ritualLoaderSpin 0.9s linear infinite;
+}
+
+.ritual-loader__bar {
+  height: 10px;
+  border-radius: 999px;
+  background: linear-gradient(90deg, rgba(167, 139, 250, 0.14), rgba(235, 193, 108, 0.38), rgba(167, 139, 250, 0.14));
+  background-size: 200% 100%;
+  animation: ritualLoaderShimmer 1.4s ease-in-out infinite;
+}
+
+.ritual-loader__bar--1 {
+  width: 52%;
+}
+
+.ritual-loader__bar--2 {
+  width: 36%;
+}
+
+@keyframes ritualLoaderSpin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes ritualLoaderShimmer {
+  0% {
+    background-position: 120% 0;
+  }
+  100% {
+    background-position: -120% 0;
+  }
+}
+
+/* --- Final CTA veil canvas (Unicorn-style pilot, self-hosted) --- */
+.cta-veil-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 1;
+}
+
+@media (max-width: 767px) {
+  .cta-veil-canvas {
+    display: none;
+  }
+}
+
+/* --- Featured pricing aura (ShaderGradient pattern, pure CSS conic) --- */
+@property --featured-angle {
+  syntax: "<angle>";
+  initial-value: 0deg;
+  inherits: false;
+}
+
+@keyframes featuredAuraSpin {
+  to {
+    --featured-angle: 360deg;
+  }
+}
+
+.price-card.featured {
+  isolation: isolate;
+}
+
+.price-card.featured::before {
+  content: "";
+  position: absolute;
+  inset: -1px;
+  z-index: -1;
+  padding: 3px;
+  border-radius: 23px;
+  background: conic-gradient(
+    from var(--featured-angle),
+    transparent 0deg,
+    rgba(246, 200, 114, 0.95) 80deg,
+    rgba(139, 92, 246, 0.75) 150deg,
+    transparent 220deg,
+    transparent 360deg
+  );
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  mask-composite: exclude;
+  animation: featuredAuraSpin 7s linear infinite;
+  pointer-events: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ritual-loader__ring,
+  .ritual-loader__bar,
+  .price-card.featured::before {
+    animation: none !important;
+  }
+}
+
+/* --- Tech section: desktop glass parity with mobile (2026-12-11 fix) ---
+   The inline <style> in index.html already sets cards to rgba(12,10,24,.22),
+   but on wide screens the arcane loop stretches dark behind the 2x2 grid,
+   so cards read as opaque. Bring the bright part of the loop behind the
+   cards and drop card alpha to .20 with a light frost on desktop too. */
+#tech .section-bg-video {
+  opacity: 0.78 !important;
+  filter: saturate(1.2) brightness(1.08);
+  object-position: 32% 50%;
+}
+
+#tech .tech-card {
+  background: rgba(12, 10, 24, 0.2) !important;
+  backdrop-filter: blur(3px);
+  -webkit-backdrop-filter: blur(3px);
+}
+
+#tech .tech-card h3,
+#tech .tech-card p {
+  text-shadow: 0 1px 10px rgba(0, 0, 0, 0.5);
+}
+
+@media (max-width: 767px) {
+  #tech .section-bg-video {
+    object-position: center;
+  }
 }

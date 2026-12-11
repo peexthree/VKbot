@@ -27,7 +27,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="styles.css?v=20261209-16" />
+  <link rel="stylesheet" href="styles.css?v=20261211-2" />
 
   <script type="application/ld+json">
   {
@@ -170,6 +170,7 @@
       <video
         class="hero-bg-video"
         src="assets/video/hero_space_bg.mp4?v=3"
+        poster="assets/bg/hero-nebula.webp"
         autoplay
         muted
         loop
@@ -519,6 +520,11 @@
                   <img id="ritualCardImg" src="assets/cards/0.webp" alt="Вытянутая карта Таро" width="300" height="440" loading="lazy" data-lightbox />
                 </div>
               </div>
+              <div id="ritualLoader" class="ritual-loader" hidden aria-hidden="true">
+                <span class="ritual-loader__ring"></span>
+                <span class="ritual-loader__bar ritual-loader__bar--1"></span>
+                <span class="ritual-loader__bar ritual-loader__bar--2"></span>
+              </div>
             </div>
           </div>
           <div class="ritual-copy">
@@ -811,6 +817,7 @@
         aria-hidden="true"
         style="position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0.58; pointer-events: none; z-index: 0;"
       ></video>
+      <canvas id="ctaVeilCanvas" class="cta-veil-canvas" aria-hidden="true"></canvas>
       <div class="container">
         <div class="cta-box cta-box-with-mascot">
           <div class="cta-copy">
@@ -929,6 +936,6 @@
   <script src="vendor/ScrollTrigger.min.js" defer></script>
   <script src="tarot_deck.js?v=20261208-1" defer></script>
   <script src="offer-text.js?v=20261210-1" defer></script>
-  <script src="app.js?v=20261210-4" defer></script>
+  <script src="app.js?v=20261211-2" defer></script>
 </body>
 </html>

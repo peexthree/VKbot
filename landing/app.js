@@ -1485,6 +1485,7 @@ setupCarouselAutoScroll('spreadsTrack', 2600);
 const drawBtn = document.getElementById('drawCardBtn');
 const ritualResult = document.getElementById('ritualResult');
 const ritualCardFlip = document.getElementById('ritualCardFlip');
+const ritualLoader = document.getElementById('ritualLoader');
 let drawRequestId = 0;
 
 if (drawBtn && typeof TAROT_DECK !== 'undefined' && TAROT_DECK.length) {
@@ -1499,8 +1500,11 @@ if (drawBtn && typeof TAROT_DECK !== 'undefined' && TAROT_DECK.length) {
     if (ritualCardFlip) ritualCardFlip.classList.remove('flipped');
     drawBtn.disabled = true;
     drawBtn.textContent = currentLang === 'ru' ? 'Тяну карту...' : 'Drawing...';
+    if (ritualLoader && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      ritualLoader.hidden = false;
+    }
 
-    const minDelay = new Promise((resolve) => setTimeout(resolve, wasFlipped ? 360 : 120));
+    const minDelay = new Promise((resolve) => setTimeout(resolve, wasFlipped ? 360 : 650));
     const imgReady = new Promise((resolve) => {
       const preload = new Image();
       preload.onload = () => resolve();
@@ -1515,6 +1519,7 @@ if (drawBtn && typeof TAROT_DECK !== 'undefined' && TAROT_DECK.length) {
       renderDrawnCard();
       if (ritualCardFlip) ritualCardFlip.classList.add('flipped');
       if (ritualResult) ritualResult.classList.add('visible');
+      if (ritualLoader) ritualLoader.hidden = true;
       drawBtn.disabled = false;
       drawBtn.textContent = I18N[currentLang].ritual_btn_again;
     });
@@ -2179,4 +2184,101 @@ function initPdfPreview() {
       btn.style.boxShadow = '0 0 14px rgba(255,214,107,0.28)';
     }
   });
+})();
+
+// Final CTA veil (2026-12-11): local Unicorn-style pilot - rising gold/violet
+// motes over the velvet video loop. Lazy: starts only when the section is
+// near the viewport, pauses offscreen / on hidden tab, static fallback
+// (video loop + gradient seam) for reduced-motion and small screens.
+(function initCtaVeil() {
+  const canvas = document.getElementById('ctaVeilCanvas');
+  if (!canvas || !canvas.getContext) return;
+  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  if (window.innerWidth < 768) return;
+
+  const ctx = canvas.getContext('2d');
+  if (!ctx) return;
+  const section = canvas.closest('section') || canvas.parentElement;
+  if (!section) return;
+
+  let particles = [];
+  let rafId = null;
+  let isNearViewport = false;
+  let resizeTimer = null;
+
+  const spawnParticles = (w, h) => {
+    const count = Math.max(36, Math.min(110, Math.floor((w * h) / 16000)));
+    particles = Array.from({ length: count }, (_, i) => ({
+      x: Math.random() * w,
+      y: Math.random() * h,
+      r: Math.random() * 2.0 + 0.8,
+      vy: -(Math.random() * 0.22 + 0.06),
+      driftPhase: Math.random() * Math.PI * 2,
+      alpha: Math.random() * 0.55 + 0.3,
+      gold: i % 3 !== 0,
+    }));
+  };
+
+  const resizeVeil = () => {
+    const w = section.clientWidth;
+    const h = section.clientHeight;
+    if (!w || !h) return;
+    const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
+    canvas.width = Math.floor(w * dpr);
+    canvas.height = Math.floor(h * dpr);
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    spawnParticles(w, h);
+  };
+
+  const drawVeil = (now) => {
+    rafId = null;
+    if (!isNearViewport || document.hidden) return;
+    const w = section.clientWidth;
+    const h = section.clientHeight;
+    if (!w || !h) return;
+    ctx.clearRect(0, 0, w, h);
+    for (const p of particles) {
+      p.y += p.vy;
+      p.x += Math.sin(now / 1600 + p.driftPhase) * 0.12;
+      if (p.y < -6) {
+        p.y = h + 6;
+        p.x = Math.random() * w;
+      }
+      const twinkle = 0.72 + 0.28 * Math.sin(now / 700 + p.driftPhase * 3);
+      ctx.beginPath();
+      ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+      ctx.fillStyle = p.gold
+        ? 'rgba(235, 193, 108, ' + (p.alpha * twinkle).toFixed(3) + ')'
+        : 'rgba(167, 139, 250, ' + (p.alpha * twinkle).toFixed(3) + ')';
+      ctx.fill();
+    }
+    rafId = requestAnimationFrame(drawVeil);
+  };
+
+  const kick = () => {
+    if (isNearViewport && !document.hidden && !rafId) {
+      rafId = requestAnimationFrame(drawVeil);
+    }
+  };
+
+  resizeVeil();
+  window.addEventListener('resize', () => {
+    clearTimeout(resizeTimer);
+    resizeTimer = setTimeout(resizeVeil, 150);
+  }, { passive: true });
+  document.addEventListener('visibilitychange', kick);
+
+  if ('IntersectionObserver' in window) {
+    const veilIo = new IntersectionObserver((entries) => {
+      isNearViewport = entries[0]?.isIntersecting ?? false;
+      if (isNearViewport) {
+        if (!particles.length) resizeVeil();
+        kick();
+      }
+    }, { rootMargin: '240px 0px', threshold: 0.05 });
+    veilIo.observe(section);
+  } else {
+    isNearViewport = true;
+    kick();
+  }
 })();
