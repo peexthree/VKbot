@@ -99,6 +99,27 @@ CAROUSEL_QUEUE = [
         ),
     },
     {
+        "id": "carousel_14_doors_2027",
+        "publish_after": "2026-12-15",
+        "title": "Видео-карусель: 3 запертые двери в 2027 (Пифия vs Сен-Жермен)",
+        "slides": [
+            "https://antitar.ru/assets/ig-carousel/pack14/slide_01.mp4",
+            "https://antitar.ru/assets/ig-carousel/pack14/slide_02.jpg",
+            "https://antitar.ru/assets/ig-carousel/pack14/slide_03.jpg",
+            "https://antitar.ru/assets/ig-carousel/pack14/slide_04.jpg",
+            "https://antitar.ru/assets/ig-carousel/pack14/slide_05.jpg",
+            "https://antitar.ru/assets/ig-carousel/pack14/slide_06.jpg",
+        ],
+        "caption": (
+            "3 ЗАПЕРТЫЕ ДВЕРИ В 2027: КАКУЮ ОТКРОЕШЬ ИНТУИЦИЕЙ? 🗝️🔮\n\n"
+            "Не думай долго — выбери 1 (Золотой ключ), 2 (Серебряное зеркало) или 3 (Чёрный свиток) и листай карусель!\n"
+            "Дельфийская Пифия откроет дар, который ждёт за дверью, а Граф Сен-Жермен назовёт скрытое условие, без которого он не сработает.\n\n"
+            "Сохрани, чтобы не потерять, и напиши в комментариях номер своей двери (1, 2 или 3) и кто тебе ближе: Пифия или Сен-Жермен 👇\n"
+            "А личный прогноз на 2027 год за 15 секунд — по ссылке в шапке профиля!\n\n"
+            "#таро2027 #прогноз2027 #выберикарту #таро #арканы #эзотерика #антитар"
+        ),
+    },
+    {
         "id": "carousel_04_secrets",
         "publish_after": "2026-12-16",
         "title": "Карусель: Что он(а) скрывает от тебя?",
