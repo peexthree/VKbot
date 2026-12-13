@@ -300,7 +300,7 @@ REELS_QUEUE = [
     },
     {
         "id": "ep07_graf_wealth",
-        "publish_at_utc": "2026-12-14T14:00:00",  # Понедельник 14.12 в 19:00 (+05:00) / 17:00 МСК
+        "publish_at_utc": "2026-12-16T14:00:00",  # Среда 16.12 в 19:00 (+05:00) / 17:00 МСК
         "title": "Эпизод 07: Почему не идут деньги? (Граф)",
         "teaser_story_url": "https://antitar.ru/assets/ig-stories/teasers/teaser_ep07_graf.jpg",
         "video_url": "https://antitar.ru/assets/ig-reels/ep07_graf_wealth.mp4",
@@ -318,7 +318,7 @@ REELS_QUEUE = [
     },
     {
         "id": "ep08_zigmund_dreams",
-        "publish_at_utc": "2026-12-14T05:00:00",  # Понедельник 14.12 в 10:00 (+05:00) / 08:00 МСК
+        "publish_at_utc": "2026-12-14T14:00:00",  # Понедельник 14.12 в 19:00 (+05:00) / 17:00 МСК
         "title": "Эпизод 08: Почему снится один и тот же сон? (Зигмунд)",
         "teaser_story_url": "https://antitar.ru/assets/ig-stories/teasers/teaser_ep08_zigmund.jpg",
         "video_url": "https://antitar.ru/assets/ig-reels/ep08_zigmund_dreams.mp4",
@@ -353,8 +353,8 @@ REELS_QUEUE = [
     },
     {
         "id": "ep12_jak_lies",
-        "publish_at_utc": "2026-12-15T14:00:00",  # Вторник 15.12 в 19:00 (+05:00) / 17:00 МСК
-        "title": "Эпизод 12: 3 признака лжи (Капитан Джек Соловей + квиз 100 ✨)",
+        "publish_at_utc": "2026-12-17T14:00:00",  # Четверг 17.12 в 19:00 (+05:00) / 17:00 МСК
+        "title": "Эпизод 12: 3 признака лжи (Капитан Джек Соловей)",
         "teaser_story_url": "https://antitar.ru/assets/ig-stories/teasers/teaser_ep12_jak.jpg",
         "video_url": "https://antitar.ru/assets/ig-reels/ep12_jak_lies.mp4",
         "caption": (
@@ -367,7 +367,7 @@ REELS_QUEUE = [
     },
     {
         "id": "ep13_solstice_vanga",
-        "publish_at_utc": "2026-12-15T05:00:00",  # Вторник 15.12 в 10:00 (+05:00) / 08:00 МСК
+        "publish_at_utc": "2026-12-15T14:00:00",  # Вторник 15.12 в 19:00 (+05:00) / 17:00 МСК
         "title": "Эпизод 13: 21 декабря — Зимнее солнцестояние (Баба Ванга)",
         "teaser_story_url": "https://antitar.ru/assets/ig-stories/teasers/teaser_ep13_vanga.jpg",
         "video_url": "https://antitar.ru/assets/ig-reels/ep13_solstice_vanga.mp4",
@@ -383,7 +383,7 @@ REELS_QUEUE = [
     },
     {
         "id": "ep14_pause_2027",
-        "publish_at_utc": "2026-12-16T14:00:00",  # Среда 16.12 в 19:00 (+05:00) / 17:00 МСК
+        "publish_at_utc": "2026-12-18T14:00:00",  # Пятница 18.12 в 19:00 (+05:00) / 17:00 МСК
         "title": "Эпизод 14: Жми на паузу — твой Аркан на 2027 год (Флаффи)",
         "teaser_story_url": "https://antitar.ru/assets/ig-stories/teasers/teaser_ep14_pause.jpg",
         "video_url": "https://antitar.ru/assets/ig-reels/ep14_pause_2027.mp4",
@@ -397,7 +397,7 @@ REELS_QUEUE = [
     },
     {
         "id": "ep15_star_ibis",
-        "publish_at_utc": "2026-12-17T14:00:00",  # Четверг 17.12 в 19:00 (+05:00) / 17:00 МСК
+        "publish_at_utc": "2026-12-19T14:00:00",  # Суббота 19.12 в 19:00 (+05:00) / 17:00 МСК
         "title": "Эпизод 15: Секрет карты «Звезда» 1909 года — Ибис (Профессор Астрономии)",
         "teaser_story_url": "https://antitar.ru/assets/ig-stories/teasers/teaser_ep15_star.jpg",
         "video_url": "https://antitar.ru/assets/ig-reels/ep15_star_ibis.mp4",
@@ -1464,7 +1464,7 @@ def register_ig_responder_job(scheduler: AsyncIOScheduler) -> Optional[object]:
     """Регистрирует 5-минутный крон автоответчика, утренние сторис (10:00 MSK), промокод дня, карусели и отложенные Reels."""
     scheduler.add_job(
         send_daily_story_promo,
-        trigger=CronTrigger(hour=7, minute=0, timezone=datetime.timezone.utc),
+        trigger=CronTrigger(hour=6, minute=0, timezone=datetime.timezone.utc),  # 11:00 (+05:00) / 09:00 МСК
         id="tg_ig_daily_story_promo",
         replace_existing=True,
         max_instances=1,
@@ -1475,7 +1475,7 @@ def register_ig_responder_job(scheduler: AsyncIOScheduler) -> Optional[object]:
         return None
     scheduler.add_job(
         publish_next_scheduled_story,
-        trigger=CronTrigger(hour=7, minute=0, timezone=datetime.timezone.utc),
+        trigger=CronTrigger(hour=13, minute=0, timezone=datetime.timezone.utc),  # 18:00 (+05:00) / 16:00 МСК
         id="tg_ig_daily_story",
         replace_existing=True,
         max_instances=1,
@@ -1483,7 +1483,7 @@ def register_ig_responder_job(scheduler: AsyncIOScheduler) -> Optional[object]:
     )
     scheduler.add_job(
         publish_next_carousel_post,
-        trigger=CronTrigger(hour=11, minute=0, timezone=datetime.timezone.utc),
+        trigger=CronTrigger(hour=9, minute=0, timezone=datetime.timezone.utc),  # 14:00 (+05:00) / 12:00 МСК
         id="tg_ig_scheduled_carousel",
         replace_existing=True,
         max_instances=1,
@@ -1515,7 +1515,7 @@ def register_ig_responder_job(scheduler: AsyncIOScheduler) -> Optional[object]:
     )
     return scheduler.add_job(
         poll_instagram_comments,
-        trigger=IntervalTrigger(minutes=15),
+        trigger=IntervalTrigger(minutes=30),
         id="tg_ig_comment_responder",
         replace_existing=True,
         max_instances=1,
