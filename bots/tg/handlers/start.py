@@ -139,6 +139,16 @@ async def cmd_start(message: Message, command: CommandObject) -> None:
             if source_tag:
                 purchased = dict(user.get("purchased_sections") or {})
                 purchased["utm_source"] = source_tag
+                purchased["start_link"] = f"https://t.me/ANTITAR_BOT?start={args}"
+                await update_tg_user(tg_id, {"purchased_sections": purchased})
+                logger.info(f"TG start attribution: tg_id={tg_id} source={source_tag}")
+    elif args and not args.startswith("link_"):
+        purchased = dict(user.get("purchased_sections") or {})
+        if not purchased.get("utm_source"):
+            source_tag = re.sub(r"[^a-zA-Z0-9_-]", "", args)[:64]
+            if source_tag:
+                purchased["utm_source"] = source_tag
+                purchased["start_link"] = f"https://t.me/ANTITAR_BOT?start={source_tag}"
                 await update_tg_user(tg_id, {"purchased_sections": purchased})
                 logger.info(f"TG start attribution: tg_id={tg_id} source={source_tag}")
 
@@ -156,7 +166,8 @@ async def cmd_start(message: Message, command: CommandObject) -> None:
     # Мониторинг: алерт админу о новом пользователе (дедуп внутри notify_new_user)
     if existing_before is None:
         if args.startswith("ref_"):
-            source = "ref"
+            ref_val = re.sub(r"[^a-zA-Z0-9_-]", "", args.removeprefix("ref_").strip())[:28]
+            source = f"ref:{ref_val}" if ref_val else "ref"
         elif args.startswith("link_"):
             source = "link_vk"
         elif args.startswith("promo_"):

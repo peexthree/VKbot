@@ -112,10 +112,13 @@ def _home_kb() -> InlineKeyboardMarkup:
         inline_keyboard=[
             [
                 InlineKeyboardButton(text="📊 Аналитика", callback_data="tg_adm:stats"),
-                InlineKeyboardButton(text="🔍 Найти юзера", callback_data="tg_adm:search"),
+                InlineKeyboardButton(text="👥 Участники", callback_data="tg_adm:users:0"),
             ],
             [
+                InlineKeyboardButton(text="🔍 Найти юзера", callback_data="tg_adm:search"),
                 InlineKeyboardButton(text="🧭 Монитор", callback_data="tg_adm:monitor"),
+            ],
+            [
                 InlineKeyboardButton(text="🧰 Инструменты", callback_data="tg_admx:tools"),
             ],
             [
@@ -220,6 +223,7 @@ def _user_card_kb(user: dict) -> InlineKeyboardMarkup:
         )
     rows.append(
         [
+            InlineKeyboardButton(text="👥 К списку", callback_data="tg_adm:users:0"),
             InlineKeyboardButton(text="🔍 Другой юзер", callback_data="tg_adm:search"),
             InlineKeyboardButton(text="⬅️ Назад", callback_data="tg_adm:home"),
         ]
@@ -234,6 +238,7 @@ def _format_user_card(user: dict, notice: str = "") -> str:
     username = f"@{html.escape(str(user['tg_username']))}" if user.get("tg_username") else "—"
     balance = int(user.get("balance") or 0)
     registered = "✅ Да" if user.get("is_registered") else "❌ Нет"
+    sub_bot = "✅ Да" if user.get("is_subscribed", True) is not False else "❌ Отписан"
 
     now_utc = datetime.datetime.now(datetime.timezone.utc)
     vip_exp = _parse_vip_expiry(user)
@@ -243,12 +248,51 @@ def _format_user_card(user: dict, notice: str = "") -> str:
         vip_status = "⚪ Не активен"
 
     purchased = user.get("purchased_sections") or {}
-    cod_last = purchased.get("card_of_day_last_used") if isinstance(purchased, dict) else None
+    if not isinstance(purchased, dict):
+        purchased = {}
+
+    cod_last = purchased.get("card_of_day_last_used")
     cod_status = html.escape(str(cod_last)[:19].replace("T", " ")) if cod_last else "Готова"
 
-    note = purchased.get("admin_note") if isinstance(purchased, dict) else None
+    # Источник / ссылка входа
+    utm_source = purchased.get("utm_source")
+    start_link = purchased.get("start_link")
+    referrer_id = purchased.get("referrer_id")
+    if start_link:
+        source_str = f"<code>{html.escape(str(start_link))}</code>"
+    elif utm_source:
+        clean_src = html.escape(str(utm_source))
+        source_str = f"<code>https://t.me/ANTITAR_BOT?start={clean_src}</code>"
+    elif referrer_id:
+        source_str = f"Реферал от TG ID <code>{html.escape(str(referrer_id))}</code>"
+    else:
+        source_str = "Прямой вход"
+
+    created_raw = user.get("created_at")
+    created_str = _fmt_msk(str(created_raw)) if created_raw else "—"
+
+    birth_date = user.get("birth_date") or "—"
+    zodiac = user.get("zodiac_sign") or ""
+    birth_line = f"{html.escape(str(birth_date))}" + (f" ({html.escape(str(zodiac))})" if zodiac else "")
+
+    active_skin = html.escape(str(user.get("active_skin") or "olesya"))
+    owned_skins = purchased.get("skins") if isinstance(purchased.get("skins"), list) else []
+    skins_extra = f" (куплено: {len(owned_skins)})" if owned_skins else ""
+
+    referrals = int(user.get("active_referrals_count") or 0)
+
+    tags_raw = user.get("tags")
+    if isinstance(tags_raw, list):
+        tags_str = ", ".join(str(t) for t in tags_raw if t)[:160]
+    elif tags_raw:
+        tags_str = str(tags_raw)[:160]
+    else:
+        tags_str = ""
+    tags_line = f"\n• 🏷 Теги: <i>{html.escape(tags_str)}</i>" if tags_str else ""
+
+    note = purchased.get("admin_note")
     note_line = f"\n• 📝 Заметка: <i>{html.escape(str(note))[:200]}</i>" if note else ""
-    blocked = isinstance(purchased, dict) and purchased.get("admin_blocked")
+    blocked = bool(purchased.get("admin_blocked"))
     block_line = "\n• 🚫 <b>АККАУНТ ЗАМОРОЖЕН</b>" if blocked else ""
 
     prefix = f"{notice}\n\n" if notice else ""
@@ -256,12 +300,15 @@ def _format_user_card(user: dict, notice: str = "") -> str:
         f"{prefix}"
         f"👤 <b>Карточка пользователя</b>\n\n"
         f"• Имя: <b>{name}</b> ({username})\n"
-        f"• TG ID: <code>{tg_id}</code>\n"
-        f"• VK ID: <code>{vk_id}</code>\n"
-        f"• Регистрация: {registered}\n"
-        f"• Баланс: <b>{balance} ✨</b>\n"
+        f"• TG ID: <code>{tg_id}</code> | VK ID: <code>{vk_id}</code>\n"
+        f"• 📅 Вход: <code>{created_str}</code>\n"
+        f"• 🔗 Источник: {source_str}\n"
+        f"• Регистрация: {registered} | Рассылка: {sub_bot}\n"
+        f"• 🎂 Дата рождения: {birth_line}\n"
+        f"• 🎭 Наставник: <code>{active_skin}</code>{skins_extra}\n"
+        f"• Баланс: <b>{balance} ✨</b> | 🤝 Рефералов: <b>{referrals}</b>\n"
         f"• VIP: {vip_status}\n"
-        f"• Карта дня КД: <code>{cod_status}</code>{note_line}{block_line}"
+        f"• Карта дня КД: <code>{cod_status}</code>{tags_line}{note_line}{block_line}"
     )
 
 
@@ -371,6 +418,68 @@ def _monitor_kb() -> InlineKeyboardMarkup:
             ],
         ]
     )
+
+
+@router.callback_query(F.data.startswith("tg_adm:users:"))
+async def cb_admin_users_list(callback: CallbackQuery) -> None:
+    if not callback.from_user or not _is_admin(callback.from_user.id):
+        await callback.answer("Нет доступа", show_alert=True)
+        return
+    await callback.answer()
+    try:
+        page = max(0, int((callback.data or "").removeprefix("tg_adm:users:")))
+    except ValueError:
+        page = 0
+
+    users = await get_all_users()
+    # Сортируем от новых к старым (created_at desc, fallback id desc)
+    def _sort_key(u: dict) -> tuple:
+        created = str(u.get("created_at") or "")
+        uid = int(u.get("id") or 0) if str(u.get("id") or "").isdigit() else 0
+        return (created, uid)
+
+    sorted_users = sorted(users or [], key=_sort_key, reverse=True)
+    total = len(sorted_users)
+    per_page = 8
+    total_pages = max(1, (total + per_page - 1) // per_page)
+    page = min(page, total_pages - 1)
+    chunk = sorted_users[page * per_page : (page + 1) * per_page]
+
+    lines = [f"👥 <b>Участники (от новых к старым)</b>\nВсего: <b>{total}</b> · Стр. <b>{page + 1}/{total_pages}</b>\n"]
+    rows: list[list[InlineKeyboardButton]] = []
+
+    for idx, u in enumerate(chunk, start=page * per_page + 1):
+        name = str(u.get("first_name") or "Без имени").strip()
+        bal = int(u.get("balance") or 0)
+        plat = "TG" if u.get("tg_id") else "VK"
+        purchased = u.get("purchased_sections") if isinstance(u.get("purchased_sections"), dict) else {}
+        src = purchased.get("utm_source") or (f"ref:{purchased['referrer_id']}" if purchased.get("referrer_id") else "")
+        src_badge = f" · {src}" if src else ""
+        created_short = _fmt_msk(str(u.get("created_at") or "")) if u.get("created_at") else "—"
+
+        lines.append(
+            f"{idx}. <b>{html.escape(name[:22])}</b> [{plat}] · {bal} ✨ · <code>{created_short}</code>"
+            + (f" · <i>{html.escape(str(src)[:20])}</i>" if src else "")
+        )
+        token = _user_target_token(u)
+        btn_label = f"{idx}. {name[:18]} ({bal} ✨{src_badge[:14]})"
+        rows.append([InlineKeyboardButton(text=btn_label, callback_data=f"tg_adm:card:{token}")])
+
+    nav_row: list[InlineKeyboardButton] = []
+    if page > 0:
+        nav_row.append(InlineKeyboardButton(text="⬅️ Пред.", callback_data=f"tg_adm:users:{page - 1}"))
+    if page + 1 < total_pages:
+        nav_row.append(InlineKeyboardButton(text="След. ➡️", callback_data=f"tg_adm:users:{page + 1}"))
+    if nav_row:
+        rows.append(nav_row)
+
+    rows.append([
+        InlineKeyboardButton(text="🔄 Обновить", callback_data=f"tg_adm:users:{page}"),
+        InlineKeyboardButton(text="⬅️ В админ-панель", callback_data="tg_adm:home"),
+    ])
+
+    if callback.message:
+        await ghost_edit(callback.message, "\n".join(lines), reply_markup=InlineKeyboardMarkup(inline_keyboard=rows))
 
 
 @router.callback_query(F.data == "tg_adm:monitor")
