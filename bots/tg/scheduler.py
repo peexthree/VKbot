@@ -14,6 +14,7 @@ from loguru import logger
 
 from ai.logic import filter_forbidden_content, generate_text
 from bots.tg.autoposter import register_autoposter_job
+from bots.tg.channel_gate import send_daily_channel_sub_bonuses
 from bots.tg.ig_responder import register_ig_responder_job
 from cache import redis_client
 from database import get_all_users, update_tg_user
@@ -116,6 +117,15 @@ def start_tg_scheduler(bot: Bot) -> AsyncIOScheduler:
         trigger=CronTrigger(hour=6, minute=0, timezone=datetime.timezone.utc),
         args=[bot],
         id="tg_daily_whisper",
+        replace_existing=True,
+        max_instances=1,
+        coalesce=True,
+    )
+    _scheduler.add_job(
+        send_daily_channel_sub_bonuses,
+        trigger=CronTrigger(hour=8, minute=0, timezone=datetime.timezone.utc),
+        args=[bot],
+        id="tg_daily_channel_sub_bonus",
         replace_existing=True,
         max_instances=1,
         coalesce=True,

@@ -8,20 +8,26 @@
 гейт работает в режиме fail-open (не блокирует пользователей).
 """
 
+import asyncio
+import datetime
 import os
 import time
 from typing import Any, Awaitable, Callable
 
 from aiogram import BaseMiddleware, Bot, F, Router
+from aiogram.enums import ParseMode
+from aiogram.exceptions import TelegramForbiddenError, TelegramRetryAfter
 from aiogram.types import CallbackQuery, InlineKeyboardButton, InlineKeyboardMarkup, TelegramObject
 from loguru import logger
 
 from bots.tg.ui import ghost_edit
 from cache import redis_client
+from database import add_energy_by_account, get_all_users, update_tg_user
 
 CHANNEL_USERNAME = os.getenv("TG_REQUIRED_CHANNEL", "@antitar_channel").strip()
 CHANNEL_URL = f"https://t.me/{CHANNEL_USERNAME.lstrip('@')}"
 SUB_GATE_ENABLED = os.getenv("TG_SUB_GATE_ENABLED", "1").strip().lower() not in ("0", "false", "off")
+CHANNEL_DAILY_BONUS = int(os.getenv("TG_CHANNEL_DAILY_BONUS", "50"))
 
 # Префиксы callback_data, которые считаются «магическим действием» (расклад / услуга / мистика)
 _GATED_CALLBACK_PREFIXES = (
@@ -167,3 +173,105 @@ async def cb_check_subscription(callback: CallbackQuery):
             f"Пока не вижу подписку на {CHANNEL_USERNAME}. Подпишись и нажми ещё раз!",
             show_alert=True,
         )
+
+
+async def _strict_is_channel_member(bot: Bot, tg_id: int) -> bool:
+    """Строгая проверка подписки для начисления бонуса (fail-closed: при ошибке API бонус не выдаётся)."""
+    if not CHANNEL_USERNAME:
+        return False
+    try:
+        member = await bot.get_chat_member(chat_id=CHANNEL_USERNAME, user_id=tg_id)
+        status = str(getattr(member, "status", "") or "").lower()
+        if "." in status:
+            status = status.split(".")[-1]
+        return status in ("member", "administrator", "creator")
+    except Exception as exc:
+        logger.debug(f"[ChannelBonus] get_chat_member({CHANNEL_USERNAME}, {tg_id}) failed: {exc}")
+        return False
+
+
+async def send_daily_channel_sub_bonuses(bot: Bot) -> None:
+    """Ежедневно автоматически начисляет +50 энергии всем подписчикам @antitar_channel и шлёт уведомление."""
+    if not SUB_GATE_ENABLED or CHANNEL_DAILY_BONUS <= 0 or not CHANNEL_USERNAME:
+        return
+
+    today_str = datetime.datetime.now(datetime.timezone.utc).date().isoformat()
+    lock_key = f"tg_cron:channel_sub_bonus:{today_str}"
+    try:
+        acquired = await redis_client.set(lock_key, "1", ex=23 * 3600, nx=True)
+        if not acquired:
+            logger.info(f"[ChannelBonus] already ran today ({today_str})")
+            return
+    except Exception as e:
+        logger.warning(f"[ChannelBonus] redis lock error: {e}")
+
+    try:
+        users = await get_all_users()
+    except Exception as e:
+        logger.error(f"[ChannelBonus] failed to fetch users: {e}")
+        return
+
+    targets = [
+        u for u in (users or [])
+        if u.get("tg_id") and u.get("account_id") and u.get("is_registered") and u.get("is_subscribed", True) is not False
+    ]
+    if not targets:
+        return
+
+    kb = InlineKeyboardMarkup(
+        inline_keyboard=[
+            [InlineKeyboardButton(text="🔮 Сделать расклад", callback_data="tg:tarot_menu")],
+        ]
+    )
+    msg_text = (
+        f"🎁 <b>Вам начислен бонус +{CHANNEL_DAILY_BONUS} ✨ за подписку на канал {CHANNEL_USERNAME}!</b>\n\n"
+        "Энергия уже на вашем балансе — заходите вытянуть карту дня или задать вопрос любому из 20 ИИ-наставников."
+    )
+
+    awarded = 0
+    for user in targets:
+        tg_id = int(user["tg_id"])
+        account_id = user["account_id"]
+
+        if not await _strict_is_channel_member(bot, tg_id):
+            await asyncio.sleep(0.03)
+            continue
+
+        try:
+            await add_energy_by_account(account_id, CHANNEL_DAILY_BONUS)
+        except Exception as exc:
+            logger.warning(f"[ChannelBonus] add_energy failed for tg_id={tg_id}: {exc}")
+            continue
+
+        try:
+            await bot.send_message(
+                chat_id=tg_id,
+                text=msg_text,
+                parse_mode=ParseMode.HTML,
+                reply_markup=kb,
+            )
+            awarded += 1
+        except TelegramRetryAfter as e:
+            await asyncio.sleep(min(float(e.retry_after) + 0.5, 10.0))
+            try:
+                await bot.send_message(
+                    chat_id=tg_id,
+                    text=msg_text,
+                    parse_mode=ParseMode.HTML,
+                    reply_markup=kb,
+                )
+                awarded += 1
+            except Exception:
+                pass
+        except TelegramForbiddenError:
+            try:
+                await update_tg_user(tg_id, {"is_subscribed": False})
+            except Exception:
+                pass
+        except Exception as exc:
+            logger.debug(f"[ChannelBonus] send_message failed for tg_id={tg_id}: {exc}")
+
+        await asyncio.sleep(0.06)
+
+    logger.info(f"[ChannelBonus] awarded +{CHANNEL_DAILY_BONUS} energy to {awarded}/{len(targets)} TG users")
+
