@@ -1,5 +1,6 @@
 from aiogram import Router
 
+from bots.tg.channel_gate import ChannelSubGateMiddleware, router as channel_gate_router
 from bots.tg.reading_delivery import router as reading_delivery_router
 from .admin import router as admin_router
 from .admin_extra import router as admin_extra_router
@@ -27,6 +28,8 @@ def get_root_router() -> Router:
     root.callback_query.outer_middleware(BanGuardMiddleware())
     root.message.outer_middleware(ActivityMonitorMiddleware())
     root.callback_query.outer_middleware(ActivityMonitorMiddleware())
+    root.callback_query.outer_middleware(ChannelSubGateMiddleware())
+    root.include_router(channel_gate_router)
     root.include_router(admin_router)
     root.include_router(admin_extra_router)
     root.include_router(admin_ig_router)
