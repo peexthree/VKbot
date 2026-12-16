@@ -145,7 +145,13 @@ class ChannelSubGateMiddleware(BaseMiddleware):
         except Exception:
             pass
         if event.message:
-            await ghost_edit(event.message, text, reply_markup=_sub_gate_kb())
+            await ghost_edit(
+                bot,
+                event.message.chat.id,
+                text,
+                message_id=event.message.message_id,
+                reply_markup=_sub_gate_kb(),
+            )
         return None
 
 
@@ -167,7 +173,13 @@ async def cb_check_subscription(callback: CallbackQuery):
             ]
         )
         if callback.message:
-            await ghost_edit(callback.message, text, reply_markup=kb)
+            await ghost_edit(
+                callback.bot,
+                callback.message.chat.id,
+                text,
+                message_id=callback.message.message_id,
+                reply_markup=kb,
+            )
     else:
         await callback.answer(
             f"Пока не вижу подписку на {CHANNEL_USERNAME}. Подпишись и нажми ещё раз!",

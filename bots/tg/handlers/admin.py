@@ -479,7 +479,13 @@ async def cb_admin_users_list(callback: CallbackQuery) -> None:
     ])
 
     if callback.message:
-        await ghost_edit(callback.message, "\n".join(lines), reply_markup=InlineKeyboardMarkup(inline_keyboard=rows))
+        await ghost_edit(
+            callback.bot,
+            callback.message.chat.id,
+            "\n".join(lines),
+            message_id=callback.message.message_id,
+            reply_markup=InlineKeyboardMarkup(inline_keyboard=rows),
+        )
 
 
 @router.callback_query(F.data == "tg_adm:monitor")
