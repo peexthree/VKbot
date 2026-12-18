@@ -1318,7 +1318,7 @@ async def _message_event_handler_wrapped(event: dict, skip_lock: bool = False):
             if back_branch:
                 kb.add(
                     Callback(
-                        "⬅️ К ПОДБОРКУ", payload={"cmd": "situation_res", "branch": back_branch}
+                        "⬅️ К ПОДБОРКЕ", payload={"cmd": "situation_res", "branch": back_branch}
                     ),
                     color=KeyboardButtonColor.SECONDARY,
                 )
