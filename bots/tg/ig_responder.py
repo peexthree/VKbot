@@ -367,7 +367,7 @@ REELS_QUEUE = [
     },
     {
         "id": "ep14_pause_2027",
-        "publish_at_utc": "2026-12-18T14:00:00",  # Пятница 18.12 в 19:00 (+05:00) / 17:00 МСК
+        "publish_at_utc": "2026-12-20T14:00:00",  # Воскресенье 20.12 в 19:00 (+05:00) / 17:00 МСК
         "title": "Эпизод 14: Жми на паузу — твой Аркан на 2027 год (Флаффи)",
         "teaser_story_url": "https://antitar.ru/assets/ig-stories/teasers/teaser_ep14_pause.jpg",
         "video_url": "https://antitar.ru/assets/ig-reels/ep14_pause_2027.mp4",
