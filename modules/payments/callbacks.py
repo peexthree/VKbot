@@ -326,6 +326,7 @@ async def _message_event_handler_wrapped(event: dict, skip_lock: bool = False):
         "secret_arts_cat",
         "situation_menu",
         "situation_cat",
+        "situation_res",
         "secret_arts_item",
         "spread_cut",
         "oracle_cut",
@@ -1014,20 +1015,36 @@ async def _message_event_handler_wrapped(event: dict, skip_lock: bool = False):
                 conversation_message_id=obj.get("conversation_message_id"),
             )
         elif cmd == "situation_cat":
-            from modules.keyboards import situation_items_kb
+            from modules.keyboards import situation_sub_kb
             topic = payload.get("topic", "choice")
-            titles = {
-                "love": "❤️ ОТНОШЕНИЯ И ЛЮБОВЬ\n\nПодобранные практики для ясности в чувствах и совместимости:",
-                "money": "💼 РАБОТА, ДЕНЬГИ И ДЕЛА\n\nПрактики для финансового роста, карьеры и поиска своего пути:",
-                "choice": "🤔 СЛОЖНЫЙ ВЫБОР И СОВЕТ\n\nБыстрые ответы и советы оракулов, когда нужно принять решение:",
-                "self": "✨ ПОЗНАТЬ СЕБЯ И СУДЬБУ\n\nГлубокие разборы личности, судьбы, по фото и ладони:",
+            questions = {
+                "love": "❤️ ОТНОШЕНИЯ И ЛЮБОВЬ\n\nУточните, что именно сейчас происходит?",
+                "money": "💼 РАБОТА, ДЕНЬГИ И ДЕЛА\n\nЧто сейчас для вас важнее всего?",
+                "choice": "🤔 СЛОЖНЫЙ ВЫБОР И СОВЕТ\n\nКакой формат ответа вам сейчас ближе?",
+                "self": "✨ ПОЗНАТЬ СЕБЯ И СУДЬБУ\n\nЧерез что хотите заглянуть в себя?",
             }
             att = await upload_local_photo(bot.api, "uslugi/services.jpeg", peer_id=vk_id)
             await ghost_edit(
                 bot.api,
                 peer_id,
-                titles.get(topic, titles["choice"]),
-                keyboard=situation_items_kb(topic),
+                questions.get(topic, questions["choice"]),
+                keyboard=situation_sub_kb(topic),
+                attachment=att,
+                conversation_message_id=obj.get("conversation_message_id"),
+            )
+        elif cmd == "situation_res":
+            from modules.keyboards import situation_result_kb
+            branch = payload.get("branch", "choice_fast")
+            text = (
+                "🎯 ИДЕАЛЬНО ПОДОЙДЁТ ПОД ВАШ ЗАПРОС\n\n"
+                "Выберите вариант ниже — сразу откроется описание и запуск:"
+            )
+            att = await upload_local_photo(bot.api, "uslugi/services.jpeg", peer_id=vk_id)
+            await ghost_edit(
+                bot.api,
+                peer_id,
+                text,
+                keyboard=situation_result_kb(branch),
                 attachment=att,
                 conversation_message_id=obj.get("conversation_message_id"),
             )

@@ -13,8 +13,9 @@ from bots.tg.keyboards import (
     catalog_hub_kb,
     community_hub_kb,
     main_menu_kb,
-    situation_items_kb,
     situation_menu_kb,
+    situation_result_kb,
+    situation_sub_kb,
     wallet_hub_kb,
 )
 from bots.tg.profile_utils import (
@@ -307,17 +308,37 @@ async def cb_situation_topic(callback: CallbackQuery) -> None:
     if not callback.from_user or not callback.message or not callback.bot:
         return
     topic = (callback.data or "").split(":")[-1]
-    titles = {
-        "love": "❤️ <b>ОТНОШЕНИЯ И ЛЮБОВЬ</b>\n\nПодобранные практики для ясности в чувствах и совместимости:",
-        "money": "💼 <b>РАБОТА, ДЕНЬГИ И ДЕЛА</b>\n\nПрактики для финансового роста, карьеры и поиска своего пути:",
-        "choice": "🤔 <b>СЛОЖНЫЙ ВЫБОР И СОВЕТ</b>\n\nБыстрые ответы и советы оракулов, когда нужно принять решение:",
-        "self": "✨ <b>ПОЗНАТЬ СЕБЯ И СУДЬБУ</b>\n\nГлубокие разборы личности, судьбы, по фото и ладони:",
+    questions = {
+        "love": "❤️ <b>ОТНОШЕНИЯ И ЛЮБОВЬ</b>\n\nУточните, что именно сейчас происходит?",
+        "money": "💼 <b>РАБОТА, ДЕНЬГИ И ДЕЛА</b>\n\nЧто сейчас для вас важнее всего?",
+        "choice": "🤔 <b>СЛОЖНЫЙ ВЫБОР И СОВЕТ</b>\n\nКакой формат ответа вам сейчас ближе?",
+        "self": "✨ <b>ПОЗНАТЬ СЕБЯ И СУДЬБУ</b>\n\nЧерез что хотите заглянуть в себя?",
     }
     await ghost_edit(
         callback.bot,
         callback.message.chat.id,
-        titles.get(topic, titles["choice"]),
-        reply_markup=situation_items_kb(topic),
+        questions.get(topic, questions["choice"]),
+        reply_markup=situation_sub_kb(topic),
+        photo_path=resolve_asset_path("uslugi/services.jpeg") or resolve_asset_path("uslugi/main_menu.jpeg"),
+        message_id=callback.message.message_id,
+    )
+
+
+@router.callback_query(F.data.startswith("tg:sit_res:"))
+async def cb_situation_result(callback: CallbackQuery) -> None:
+    await callback.answer()
+    if not callback.from_user or not callback.message or not callback.bot:
+        return
+    branch = (callback.data or "").split(":")[-1]
+    text = (
+        "🎯 <b>ИДЕАЛЬНО ПОДОЙДЁТ ПОД ВАШ ЗАПРОС</b>\n\n"
+        "Выберите вариант ниже — сразу откроется описание и запуск:"
+    )
+    await ghost_edit(
+        callback.bot,
+        callback.message.chat.id,
+        text,
+        reply_markup=situation_result_kb(branch),
         photo_path=resolve_asset_path("uslugi/services.jpeg") or resolve_asset_path("uslugi/main_menu.jpeg"),
         message_id=callback.message.message_id,
     )

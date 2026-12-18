@@ -75,52 +75,146 @@ def situation_menu_kb() -> InlineKeyboardMarkup:
     )
 
 
-def situation_items_kb(topic: str) -> InlineKeyboardMarkup:
-    """Подборка конкретных услуг под жизненную ситуацию в Telegram (от быстрого к глубокому)."""
-    mapping = {
+def situation_sub_kb(topic: str) -> InlineKeyboardMarkup:
+    """Шаг 2 дерева в Telegram: уточняющий вопрос по выбранной теме."""
+    sub_questions = {
         "love": [
-            [InlineKeyboardButton(text="⚡ Пауза или Конец (400 ✨)", callback_data="tg:spread:tarot_pause_end")],
-            [InlineKeyboardButton(text="💍 Судьбоносная встреча (400 ✨)", callback_data="tg:spread:tarot_fiance")],
-            [InlineKeyboardButton(text="👁 Отношение к Вам (500 ✨)", callback_data="tg:spread:tarot_attitude")],
-            [InlineKeyboardButton(text="💔 Скучает ли партнер (700 ✨)", callback_data="tg:spread:tarot_misses")],
-            [InlineKeyboardButton(text="🔮 Наше Будущее (800 ✨)", callback_data="tg:spread:tarot_future")],
-            [InlineKeyboardButton(text="❤️ Моя Будущая Любовь (1000 ✨)", callback_data="tg:spread:tarot_future_love")],
-            [InlineKeyboardButton(text="🔥 Сексуальность и Страсть (1000 ✨)", callback_data="tg:svc:sex")],
-            [InlineKeyboardButton(text="💖 Наши Отношения VIP (1900 ✨)", callback_data="tg:spread:tarot_relationship")],
+            [InlineKeyboardButton(text="⚡ Пауза, ссора или расставание", callback_data="tg:sit_res:love_crisis")],
+            [InlineKeyboardButton(text="👀 Его/её чувства, мысли и планы", callback_data="tg:sit_res:love_feelings")],
+            [InlineKeyboardButton(text="💍 Поиск любви / будущая встреча", callback_data="tg:sit_res:love_search")],
+            [InlineKeyboardButton(text="🔥 Страсть, близость, совместимость", callback_data="tg:sit_res:love_passion")],
         ],
         "money": [
-            [InlineKeyboardButton(text="✨ Быстрый ответ (100 ✨)", callback_data="tg:micro_insight")],
-            [InlineKeyboardButton(text="❄️ Прогноз на сезон (800 ✨)", callback_data="tg:spread:tarot_winter")],
-            [InlineKeyboardButton(text="💰 Денежный поток (900 ✨)", callback_data="tg:svc:money")],
-            [InlineKeyboardButton(text="🎨 Калейдоскоп событий (1200 ✨)", callback_data="tg:spread:tarot_kaleidoscope")],
-            [InlineKeyboardButton(text="🌟 Путь Души (1200 ✨)", callback_data="tg:svc:final")],
-            [InlineKeyboardButton(text="⏳ Хроно-прогноз", callback_data="tg:chrono")],
-            [InlineKeyboardButton(text="👑 Новое Я VIP (2900 ✨)", callback_data="tg:spread:tarot_new_me")],
+            [InlineKeyboardButton(text="💰 Деньги и финансовый рост", callback_data="tg:sit_res:money_flow")],
+            [InlineKeyboardButton(text="📅 Что ждёт в ближайшее время", callback_data="tg:sit_res:money_forecast")],
+            [InlineKeyboardButton(text="🌟 Предназначение и перемены", callback_data="tg:sit_res:money_path")],
         ],
         "choice": [
-            [InlineKeyboardButton(text="✨ Быстрый ответ (100 ✨)", callback_data="tg:micro_insight")],
-            [InlineKeyboardButton(text="🌙 Сонник (разбор сна)", callback_data="tg:dream")],
-            [InlineKeyboardButton(text="🔮 Спроси у звезд (500 ✨)", callback_data="tg:oracle")],
-            [InlineKeyboardButton(text="🃏 Анти-Таро (500 ✨)", callback_data="tg:antitaro")],
-            [InlineKeyboardButton(text="🏺 Оракул Египта", callback_data="tg:egyptian_oracle")],
-            [InlineKeyboardButton(text="🌑 Теневой Оракул", callback_data="tg:shadow_oracle")],
-            [InlineKeyboardButton(text="📜 Славянский Чарослов", callback_data="tg:charoslov")],
+            [InlineKeyboardButton(text="⚡ Нужен быстрый ответ сейчас", callback_data="tg:sit_res:choice_fast")],
+            [InlineKeyboardButton(text="🌙 Приснился необычный сон", callback_data="tg:sit_res:choice_dream")],
+            [InlineKeyboardButton(text="🏺 Глубокий знак от оракулов", callback_data="tg:sit_res:choice_oracles")],
         ],
         "self": [
-            [InlineKeyboardButton(text="🌑 Теневая сторона (700 ✨)", callback_data="tg:svc:shadow")],
-            [InlineKeyboardButton(text="✋ Хиромантия (по ладони)", callback_data="tg:palmistry")],
-            [InlineKeyboardButton(text="👁 Окуломантия (по глазу)", callback_data="tg:oculomancy")],
-            [InlineKeyboardButton(text="🧭 Карма-Навигатор", callback_data="tg:karma")],
-            [InlineKeyboardButton(text="🐺 Тотем-Проводник", callback_data="tg:totem")],
-            [InlineKeyboardButton(text="🗺 Астро-Карты", callback_data="tg:astro_geo")],
-            [InlineKeyboardButton(text="✨ Сигил-Мастер (талисман)", callback_data="tg:sigil")],
-            [InlineKeyboardButton(text="⚗️ Цифровой Алхимик", callback_data="tg:alchemist")],
+            [InlineKeyboardButton(text="✋ Разбор по фото ладони или глаз", callback_data="tg:sit_res:self_photo")],
+            [InlineKeyboardButton(text="🧭 Карма, характер, скрытые грани", callback_data="tg:sit_res:self_karma")],
+            [InlineKeyboardButton(text="🗺 Астрология и личный талисман", callback_data="tg:sit_res:self_astro")],
         ],
     }
-    rows = list(mapping.get(topic, mapping["choice"]))
+    rows = list(sub_questions.get(topic, sub_questions["choice"]))
     rows.append(
         [
             InlineKeyboardButton(text="⬅️ К темам", callback_data="tg:situation_menu"),
+            InlineKeyboardButton(text="🏠 В меню", callback_data="tg:menu"),
+        ]
+    )
+    return InlineKeyboardMarkup(inline_keyboard=rows)
+
+
+def situation_result_kb(branch: str) -> InlineKeyboardMarkup:
+    """Шаг 3 дерева в Telegram: 1-3 точные услуги под ответ пользователя."""
+    branches = {
+        "love_crisis": (
+            "love",
+            [
+                [InlineKeyboardButton(text="⚡ Пауза или Конец (400 ✨)", callback_data="tg:spread:tarot_pause_end")],
+                [InlineKeyboardButton(text="💔 Скучает ли партнер (700 ✨)", callback_data="tg:spread:tarot_misses")],
+            ],
+        ),
+        "love_feelings": (
+            "love",
+            [
+                [InlineKeyboardButton(text="👁 Отношение к Вам (500 ✨)", callback_data="tg:spread:tarot_attitude")],
+                [InlineKeyboardButton(text="🔮 Наше Будущее (800 ✨)", callback_data="tg:spread:tarot_future")],
+                [InlineKeyboardButton(text="💖 Наши Отношения VIP (1900 ✨)", callback_data="tg:spread:tarot_relationship")],
+            ],
+        ),
+        "love_search": (
+            "love",
+            [
+                [InlineKeyboardButton(text="💍 Судьбоносная встреча (400 ✨)", callback_data="tg:spread:tarot_fiance")],
+                [InlineKeyboardButton(text="❤️ Моя Будущая Любовь (1000 ✨)", callback_data="tg:spread:tarot_future_love")],
+            ],
+        ),
+        "love_passion": (
+            "love",
+            [
+                [InlineKeyboardButton(text="🔥 Сексуальность и Страсть (1000 ✨)", callback_data="tg:svc:sex")],
+                [InlineKeyboardButton(text="💖 Наши Отношения VIP (1900 ✨)", callback_data="tg:spread:tarot_relationship")],
+            ],
+        ),
+        "money_flow": (
+            "money",
+            [
+                [InlineKeyboardButton(text="💰 Денежный поток (900 ✨)", callback_data="tg:svc:money")],
+                [InlineKeyboardButton(text="✨ Быстрый ответ (100 ✨)", callback_data="tg:micro_insight")],
+            ],
+        ),
+        "money_forecast": (
+            "money",
+            [
+                [InlineKeyboardButton(text="❄️ Прогноз на сезон (800 ✨)", callback_data="tg:spread:tarot_winter")],
+                [InlineKeyboardButton(text="🎨 Калейдоскоп событий (1200 ✨)", callback_data="tg:spread:tarot_kaleidoscope")],
+                [InlineKeyboardButton(text="⏳ Хроно-прогноз", callback_data="tg:chrono")],
+            ],
+        ),
+        "money_path": (
+            "money",
+            [
+                [InlineKeyboardButton(text="🌟 Путь Души (1200 ✨)", callback_data="tg:svc:final")],
+                [InlineKeyboardButton(text="👑 Новое Я VIP (2900 ✨)", callback_data="tg:spread:tarot_new_me")],
+            ],
+        ),
+        "choice_fast": (
+            "choice",
+            [
+                [InlineKeyboardButton(text="✨ Быстрый ответ (100 ✨)", callback_data="tg:micro_insight")],
+                [InlineKeyboardButton(text="🔮 Спроси у звезд (500 ✨)", callback_data="tg:oracle")],
+            ],
+        ),
+        "choice_dream": (
+            "choice",
+            [
+                [InlineKeyboardButton(text="🌙 Сонник (разбор сна)", callback_data="tg:dream")],
+            ],
+        ),
+        "choice_oracles": (
+            "choice",
+            [
+                [InlineKeyboardButton(text="🃏 Анти-Таро (500 ✨)", callback_data="tg:antitaro")],
+                [InlineKeyboardButton(text="🏺 Оракул Египта", callback_data="tg:egyptian_oracle")],
+                [InlineKeyboardButton(text="🌑 Теневой Оракул", callback_data="tg:shadow_oracle")],
+                [InlineKeyboardButton(text="📜 Славянский Чарослов", callback_data="tg:charoslov")],
+            ],
+        ),
+        "self_photo": (
+            "self",
+            [
+                [InlineKeyboardButton(text="✋ Хиромантия (по ладони)", callback_data="tg:palmistry")],
+                [InlineKeyboardButton(text="👁 Окуломантия (по глазу)", callback_data="tg:oculomancy")],
+            ],
+        ),
+        "self_karma": (
+            "self",
+            [
+                [InlineKeyboardButton(text="🌑 Теневая сторона (700 ✨)", callback_data="tg:svc:shadow")],
+                [InlineKeyboardButton(text="🧭 Карма-Навигатор", callback_data="tg:karma")],
+                [InlineKeyboardButton(text="🐺 Тотем-Проводник", callback_data="tg:totem")],
+            ],
+        ),
+        "self_astro": (
+            "self",
+            [
+                [InlineKeyboardButton(text="🗺 Астро-Карты", callback_data="tg:astro_geo")],
+                [InlineKeyboardButton(text="✨ Сигил-Мастер (талисман)", callback_data="tg:sigil")],
+                [InlineKeyboardButton(text="⚗️ Цифровой Алхимик", callback_data="tg:alchemist")],
+            ],
+        ),
+    }
+    parent_topic, rows = branches.get(branch, branches["choice_fast"])
+    rows = list(rows)
+    rows.append(
+        [
+            InlineKeyboardButton(text="⬅️ Назад", callback_data=f"tg:situation:{parent_topic}"),
             InlineKeyboardButton(text="🏠 В меню", callback_data="tg:menu"),
         ]
     )
