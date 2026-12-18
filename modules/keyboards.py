@@ -92,11 +92,12 @@ def main_menu_kb(vk_id: int, user: dict | None = None) -> str:
 def services_menu_kb() -> str:
     """Единый корневой каталог услуг по категориям (Кабинеты) - строго до 6 рядов VK API"""
     kb = Keyboard(inline=True)
-    # Ряд 1: Быстрый старт для новичков
-    kb.add(Callback("✨ Быстрый ответ на вопрос (100 ✨)", payload={"cmd": "secret_arts_item", "key": "micro_insight"}), color=KeyboardButtonColor.POSITIVE)
+    # Ряд 1: Подбор по жизненной ситуации (каталог-навигатор)
+    kb.add(Callback("🎯 Подобрать по моей ситуации", payload={"cmd": "situation_menu"}), color=KeyboardButtonColor.POSITIVE)
     kb.row()
-    # Ряд 2: Самый популярный раздел Раскладов Таро на всю ширину
+    # Ряд 2: Расклады Таро + Быстрый ответ
     kb.add(Callback("🔮 Расклады Таро", payload={"cmd": "secret_arts_cat", "cat": "tarot_spreads"}), color=KeyboardButtonColor.POSITIVE)
+    kb.add(Callback("✨ Быстрый ответ (100 ✨)", payload={"cmd": "secret_arts_item", "key": "micro_insight"}), color=KeyboardButtonColor.POSITIVE)
     kb.row()
     # Ряд 3: Биометрия и Артефакты
     kb.add(Callback("👁 По фото и ладони", payload={"cmd": "secret_arts_cat", "cat": "biometrics"}), color=KeyboardButtonColor.PRIMARY)
@@ -117,6 +118,55 @@ def services_menu_kb() -> str:
 def secret_arts_menu_kb() -> str:
     """Устаревшее имя, ведет на единое меню услуг"""
     return services_menu_kb()
+
+
+def situation_menu_kb() -> str:
+    """Навигатор подбора услуг по жизненной ситуации"""
+    buttons = [
+        ("❤️ Отношения и любовь", {"cmd": "situation_cat", "topic": "love"}, KeyboardButtonColor.POSITIVE),
+        ("💼 Работа, деньги и дела", {"cmd": "situation_cat", "topic": "money"}, KeyboardButtonColor.PRIMARY),
+        ("🤔 Сложный выбор и совет", {"cmd": "situation_cat", "topic": "choice"}, KeyboardButtonColor.PRIMARY),
+        ("✨ Познать себя и судьбу", {"cmd": "situation_cat", "topic": "self"}, KeyboardButtonColor.PRIMARY),
+    ]
+    return vertical_kb(buttons, nav_buttons=[
+        ("⬅️ В КАТАЛОГ", "services_menu", KeyboardButtonColor.SECONDARY),
+        ("🏠 В МЕНЮ", "main_menu", KeyboardButtonColor.SECONDARY),
+    ])
+
+
+def situation_items_kb(topic: str) -> str:
+    """Подборка услуг под конкретную жизненную ситуацию"""
+    mapping = {
+        "love": [
+            ("❤️ Любовь и совместимость", {"cmd": "secret_arts_cat", "cat": "energy_sync"}, KeyboardButtonColor.POSITIVE),
+            ("🔮 Расклады Таро на отношения", {"cmd": "secret_arts_cat", "cat": "tarot_spreads"}, KeyboardButtonColor.PRIMARY),
+            ("✨ Быстрый ответ (100 ✨)", {"cmd": "secret_arts_item", "key": "micro_insight"}, KeyboardButtonColor.PRIMARY),
+            ("👁 По фото и ладони", {"cmd": "secret_arts_cat", "cat": "biometrics"}, KeyboardButtonColor.PRIMARY),
+        ],
+        "money": [
+            ("💰 Денежный поток (900 ✨)", {"cmd": "secret_arts_item", "key": "money"}, KeyboardButtonColor.POSITIVE),
+            ("🧭 Ваш путь в жизни (1200 ✨)", {"cmd": "secret_arts_item", "key": "final"}, KeyboardButtonColor.PRIMARY),
+            ("🔮 Расклады Таро", {"cmd": "secret_arts_cat", "cat": "tarot_spreads"}, KeyboardButtonColor.PRIMARY),
+            ("✨ Быстрый ответ (100 ✨)", {"cmd": "secret_arts_item", "key": "micro_insight"}, KeyboardButtonColor.PRIMARY),
+        ],
+        "choice": [
+            ("✨ Быстрый ответ (100 ✨)", {"cmd": "secret_arts_item", "key": "micro_insight"}, KeyboardButtonColor.POSITIVE),
+            ("🔮 Спроси у звезд (500 ✨)", {"cmd": "secret_arts_item", "key": "oracle"}, KeyboardButtonColor.PRIMARY),
+            ("🃏 Анти-Таро (500 ✨)", {"cmd": "secret_arts_item", "key": "antitaro"}, KeyboardButtonColor.PRIMARY),
+            ("🏺 Советы оракулов", {"cmd": "secret_arts_cat", "cat": "oracles"}, KeyboardButtonColor.PRIMARY),
+        ],
+        "self": [
+            ("👁 По фото и ладони", {"cmd": "secret_arts_cat", "cat": "biometrics"}, KeyboardButtonColor.POSITIVE),
+            ("🧭 Прогноз судьбы", {"cmd": "secret_arts_cat", "cat": "destiny"}, KeyboardButtonColor.PRIMARY),
+            ("👹 Ваши демоны (700 ✨)", {"cmd": "secret_arts_item", "key": "shadow"}, KeyboardButtonColor.PRIMARY),
+            ("🎨 Артефакты", {"cmd": "secret_arts_cat", "cat": "artifacts"}, KeyboardButtonColor.PRIMARY),
+        ],
+    }
+    buttons = mapping.get(topic, mapping["choice"])
+    return vertical_kb(buttons, nav_buttons=[
+        ("⬅️ К ТЕМАМ", "situation_menu", KeyboardButtonColor.SECONDARY),
+        ("🏠 В МЕНЮ", "main_menu", KeyboardButtonColor.SECONDARY),
+    ])
 
 def category_menu_kb(category_key: str, user_purchased: dict = None, vip_unlimited: bool = False) -> str:
     """Меню конкретного кабинета (категории услуг)"""
@@ -150,7 +200,7 @@ def category_menu_kb(category_key: str, user_purchased: dict = None, vip_unlimit
         buttons.append(("🧭 Ваш путь в жизни (1200 ✨)", {"cmd": "secret_arts_item", "key": "final"}, KeyboardButtonColor.PRIMARY))
         buttons.append(("🔮 Спроси у звезд (500 ✨)", {"cmd": "secret_arts_item", "key": "oracle"}, KeyboardButtonColor.PRIMARY))
         buttons.append(("🃏 Анти-Таро (500 ✨)", {"cmd": "secret_arts_item", "key": "antitaro"}, KeyboardButtonColor.PRIMARY))
-        buttons.append(("✨ Микро-инсайт (100 ✨)", {"cmd": "secret_arts_item", "key": "micro_insight"}, KeyboardButtonColor.PRIMARY))
+        buttons.append(("✨ Быстрый ответ (100 ✨)", {"cmd": "secret_arts_item", "key": "micro_insight"}, KeyboardButtonColor.PRIMARY))
 
     return vertical_kb(buttons, nav_buttons=[
         ("⬅️ НАЗАД В КАТАЛОГ", "services_menu", KeyboardButtonColor.SECONDARY)
@@ -204,7 +254,7 @@ def profile_menu_kb(user: dict | None = None) -> str:
     """Меню Профиля"""
     buttons = [
         ("✨ Баланс энергии", "balance", KeyboardButtonColor.PRIMARY),
-        ("🎭 Зал пророков", {"cmd": "profile_action", "action": "change_skin"}, KeyboardButtonColor.PRIMARY),
+        ("🎭 Наставники", {"cmd": "profile_action", "action": "change_skin"}, KeyboardButtonColor.PRIMARY),
     ]
     status = user.get("verification_status") if user else None
     if status not in ("linked", "merged"):

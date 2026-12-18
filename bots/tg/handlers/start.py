@@ -13,6 +13,8 @@ from bots.tg.keyboards import (
     catalog_hub_kb,
     community_hub_kb,
     main_menu_kb,
+    situation_items_kb,
+    situation_menu_kb,
     wallet_hub_kb,
 )
 from bots.tg.profile_utils import (
@@ -266,14 +268,56 @@ async def cb_catalog(callback: CallbackQuery) -> None:
         "🔮 <b>КАТАЛОГ И УСЛУГИ</b>\n\n"
         "Выбери направление:\n"
         "• <b>Расклады Таро</b> — ответы на вопросы о любви, будущем и выборе\n"
-        "• <b>Натальные разборы и PDF</b> — глубокий анализ судьбы, кармы и совместимости\n"
-        "• <b>Тайные знания</b> — Хиромантия по фото ладони, Сонник и Оракул"
+        "• <b>Прогноз судьбы и PDF</b> — глубокий анализ судьбы, кармы и совместимости\n"
+        "• <b>По фото, ладони и снам</b> — Хиромантия по фото ладони, Сонник и Оракул"
     )
     await ghost_edit(
         callback.bot,
         callback.message.chat.id,
         text,
         reply_markup=catalog_hub_kb(),
+        photo_path=resolve_asset_path("uslugi/services.jpeg") or resolve_asset_path("uslugi/main_menu.jpeg"),
+        message_id=callback.message.message_id,
+    )
+
+
+@router.callback_query(F.data == "tg:situation_menu")
+async def cb_situation_menu(callback: CallbackQuery) -> None:
+    await callback.answer()
+    if not callback.from_user or not callback.message or not callback.bot:
+        return
+    await set_fsm_state(platform_key("tg", callback.from_user.id), "")
+    text = (
+        "🎯 <b>ПОДБОР ПО ВАШЕЙ СИТУАЦИИ</b>\n\n"
+        "Выберите тему, которая сейчас волнует больше всего — покажу самые подходящие расклады и разборы:"
+    )
+    await ghost_edit(
+        callback.bot,
+        callback.message.chat.id,
+        text,
+        reply_markup=situation_menu_kb(),
+        photo_path=resolve_asset_path("uslugi/services.jpeg") or resolve_asset_path("uslugi/main_menu.jpeg"),
+        message_id=callback.message.message_id,
+    )
+
+
+@router.callback_query(F.data.startswith("tg:situation:"))
+async def cb_situation_topic(callback: CallbackQuery) -> None:
+    await callback.answer()
+    if not callback.from_user or not callback.message or not callback.bot:
+        return
+    topic = (callback.data or "").split(":")[-1]
+    titles = {
+        "love": "❤️ <b>ОТНОШЕНИЯ И ЛЮБОВЬ</b>\n\nПодобранные практики для ясности в чувствах и совместимости:",
+        "money": "💼 <b>РАБОТА, ДЕНЬГИ И ДЕЛА</b>\n\nПрактики для финансового роста, карьеры и поиска своего пути:",
+        "choice": "🤔 <b>СЛОЖНЫЙ ВЫБОР И СОВЕТ</b>\n\nБыстрые ответы и советы оракулов, когда нужно принять решение:",
+        "self": "✨ <b>ПОЗНАТЬ СЕБЯ И СУДЬБУ</b>\n\nГлубокие разборы личности, судьбы, по фото и ладони:",
+    }
+    await ghost_edit(
+        callback.bot,
+        callback.message.chat.id,
+        titles.get(topic, titles["choice"]),
+        reply_markup=situation_items_kb(topic),
         photo_path=resolve_asset_path("uslugi/services.jpeg") or resolve_asset_path("uslugi/main_menu.jpeg"),
         message_id=callback.message.message_id,
     )
@@ -374,7 +418,7 @@ async def cb_profile(callback: CallbackQuery) -> None:
     profile_kb = InlineKeyboardMarkup(
         inline_keyboard=[
             [
-                InlineKeyboardButton(text="🎭 Зал пророков", web_app=WebAppInfo(url=build_tma_url("guides"))),
+                InlineKeyboardButton(text="🎭 Наставники", web_app=WebAppInfo(url=build_tma_url("guides"))),
                 InlineKeyboardButton(text="⚙️ Настройки", callback_data="tg:settings"),
             ],
             [
@@ -409,7 +453,7 @@ async def cb_link_info(callback: CallbackQuery) -> None:
     profile_kb = InlineKeyboardMarkup(
         inline_keyboard=[
             [
-                InlineKeyboardButton(text="🎭 Зал пророков", web_app=WebAppInfo(url=build_tma_url("guides"))),
+                InlineKeyboardButton(text="🎭 Наставники", web_app=WebAppInfo(url=build_tma_url("guides"))),
                 InlineKeyboardButton(text="⚙️ Настройки", callback_data="tg:settings"),
             ],
             [

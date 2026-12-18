@@ -123,11 +123,11 @@ async def card_of_day_logic(
                 err_msg = (
                     "Сегодняшнее напутствие уже открыто ✨\n\n"
                     "Возвращайся завтра за новой картой, а если нужен точный ответ прямо сейчас — "
-                    "загляни в Микро-инсайт или выбери расклад в Услугах."
+                    "загляни в «Быстрый ответ» или выбери расклад в Услугах."
                 )
                 kb_cd = Keyboard(inline=True)
                 kb_cd.add(
-                    Callback("✨ Микро-инсайт (100 ✨)", payload={"cmd": "secret_arts_item", "key": "micro_insight"}),
+                    Callback("✨ Быстрый ответ (100 ✨)", payload={"cmd": "secret_arts_item", "key": "micro_insight"}),
                     color=KeyboardButtonColor.POSITIVE,
                 )
                 kb_cd.row()

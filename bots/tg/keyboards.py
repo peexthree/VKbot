@@ -50,12 +50,65 @@ def catalog_hub_kb() -> InlineKeyboardMarkup:
     """Подменю-хаб «Каталог и Услуги»."""
     return InlineKeyboardMarkup(
         inline_keyboard=[
+            [InlineKeyboardButton(text="🎯 Подобрать по моей ситуации", callback_data="tg:situation_menu")],
             [InlineKeyboardButton(text="🎴 Расклады Таро", callback_data="tg:tarot_menu")],
             [InlineKeyboardButton(text="🌌 Прогноз судьбы и PDF", callback_data="tg:services")],
             [InlineKeyboardButton(text="👁 По фото, ладони и снам", callback_data="tg:mystic")],
             [InlineKeyboardButton(text="⬅️ В главное меню", callback_data="tg:menu")],
         ]
     )
+
+
+def situation_menu_kb() -> InlineKeyboardMarkup:
+    """Навигатор подбора услуг по жизненной ситуации в Telegram."""
+    return InlineKeyboardMarkup(
+        inline_keyboard=[
+            [InlineKeyboardButton(text="❤️ Отношения и любовь", callback_data="tg:situation:love")],
+            [InlineKeyboardButton(text="💼 Работа, деньги и дела", callback_data="tg:situation:money")],
+            [InlineKeyboardButton(text="🤔 Сложный выбор и совет", callback_data="tg:situation:choice")],
+            [InlineKeyboardButton(text="✨ Познать себя и судьбу", callback_data="tg:situation:self")],
+            [
+                InlineKeyboardButton(text="⬅️ В каталог", callback_data="tg:catalog"),
+                InlineKeyboardButton(text="🏠 В меню", callback_data="tg:menu"),
+            ],
+        ]
+    )
+
+
+def situation_items_kb(topic: str) -> InlineKeyboardMarkup:
+    """Подборка услуг под конкретную жизненную ситуацию в Telegram."""
+    mapping = {
+        "love": [
+            [InlineKeyboardButton(text="🎴 Расклады Таро на отношения", callback_data="tg:tarot_menu")],
+            [InlineKeyboardButton(text="🌌 Совместимость и PDF-разборы", callback_data="tg:services")],
+            [InlineKeyboardButton(text="✨ Быстрый ответ (100 ✨)", callback_data="tg:micro_insight")],
+            [InlineKeyboardButton(text="👁 По фото, ладони и снам", callback_data="tg:mystic")],
+        ],
+        "money": [
+            [InlineKeyboardButton(text="🌌 Денежный поток и прогноз судьбы", callback_data="tg:services")],
+            [InlineKeyboardButton(text="🎴 Расклады Таро", callback_data="tg:tarot_menu")],
+            [InlineKeyboardButton(text="✨ Быстрый ответ (100 ✨)", callback_data="tg:micro_insight")],
+        ],
+        "choice": [
+            [InlineKeyboardButton(text="✨ Быстрый ответ (100 ✨)", callback_data="tg:micro_insight")],
+            [InlineKeyboardButton(text="🎴 Расклады Таро", callback_data="tg:tarot_menu")],
+            [InlineKeyboardButton(text="👁 Оракулы и Сонник", callback_data="tg:mystic")],
+            [InlineKeyboardButton(text="🃏 Бесплатная Карта дня", callback_data="tg:card_of_day")],
+        ],
+        "self": [
+            [InlineKeyboardButton(text="👁 По фото, ладони и снам", callback_data="tg:mystic")],
+            [InlineKeyboardButton(text="🌌 Натальная карта и прогноз судьбы", callback_data="tg:services")],
+            [InlineKeyboardButton(text="🎴 Глубокие расклады Таро", callback_data="tg:tarot_menu")],
+        ],
+    }
+    rows = list(mapping.get(topic, mapping["choice"]))
+    rows.append(
+        [
+            InlineKeyboardButton(text="⬅️ К темам", callback_data="tg:situation_menu"),
+            InlineKeyboardButton(text="🏠 В меню", callback_data="tg:menu"),
+        ]
+    )
+    return InlineKeyboardMarkup(inline_keyboard=rows)
 
 
 def wallet_hub_kb() -> InlineKeyboardMarkup:

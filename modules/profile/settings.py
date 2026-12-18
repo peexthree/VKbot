@@ -58,7 +58,7 @@ async def _send_skins_page(
     effect_text = effect.split(":", 1)[-1].strip() if ":" in effect else effect
 
     message_text = (
-        f"🎭 ЗАЛ ПРОРОКОВ [{page + 1}/{total_items}]\n\n"
+        f"🎭 НАСТАВНИКИ [{page + 1}/{total_items}]\n\n"
         f"👤 {full_name}\n\n"
         f"✨ КОНЦЕПЦИЯ: {concept_text}\n\n"
         f"🎭 СТИЛЬ: {style_text}\n\n"

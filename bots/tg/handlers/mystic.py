@@ -209,7 +209,7 @@ _MYSTIC_PRACTICES: list[dict] = [
     },
     {
         "key": "micro_insight",
-        "title": "✨ Микро-инсайт",
+        "title": "✨ Быстрый ответ на вопрос",
         "cost": MICRO_INSIGHT_COST,
         "desc": "Быстрый и точный совет твоего Проводника на ближайшие несколько часов.",
         "image": "uslugi/Fluffy_holding_sacred_seal_202607122311.jpeg",
@@ -291,7 +291,7 @@ def _mystic_menu_kb() -> InlineKeyboardMarkup:
     return InlineKeyboardMarkup(
         inline_keyboard=[
             [InlineKeyboardButton(text="⭐ Карта Судьбы (Бесплатно)", callback_data="tg:destiny_card")],
-            [InlineKeyboardButton(text="✨ Микро-инсайт (100 ✨)", callback_data="tg:micro_insight")],
+            [InlineKeyboardButton(text="✨ Быстрый ответ (100 ✨)", callback_data="tg:micro_insight")],
             [InlineKeyboardButton(text="👁 Окуломантия (1200 ✨)", callback_data="tg:oculomancy")],
             [InlineKeyboardButton(text="✋ Хиромантия (1200 ✨)", callback_data="tg:palmistry")],
             [InlineKeyboardButton(text="🌙 Сонник (300 ✨)", callback_data="tg:dream")],
@@ -512,7 +512,7 @@ async def cb_mystic_menu(callback: CallbackQuery) -> None:
         cost_line = f"⚠️ Не хватает энергии (нужно <b>{effective_cost} ✨</b>, баланс <b>{balance} ✨</b>)"
 
     text = (
-        f"✋ <b>Тайные знания и Оракулы ({idx + 1}/{len(_MYSTIC_PRACTICES)})</b>\n\n"
+        f"👁 <b>По фото, ладони и снам ({idx + 1}/{len(_MYSTIC_PRACTICES)})</b>\n\n"
         f"<b>{html.escape(practice['title'])}</b>\n"
         f"{html.escape(practice['desc'])}\n\n"
         f"{cost_line}"

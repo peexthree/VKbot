@@ -288,7 +288,7 @@ async def _render_skins_menu(callback: CallbackQuery) -> None:
     await ghost_edit(
         callback.bot,
         callback.message.chat.id,
-        f"🎭 <b>Зал пророков</b>\n\n"
+        f"🎭 <b>Наставники</b>\n\n"
         f"Сейчас тебя ведёт: <b>{html.escape(_skin_label(active))}</b>\n"
         f"✅ — активен  |  ✨ — открыт  |  🔒 — закрыт\n\n"
         f"Выбери проводника, чтобы посмотреть описание, активировать или открыть:",
