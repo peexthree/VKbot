@@ -28,14 +28,17 @@ def main_menu_kb(*, is_vk_linked: bool) -> InlineKeyboardMarkup:
     rows = [
         [
             InlineKeyboardButton(text="🃏 Карта дня", callback_data="tg:card_of_day"),
-            InlineKeyboardButton(text="🔮 Каталог и Услуги", callback_data="tg:catalog"),
+            InlineKeyboardButton(text="🎯 Подобрать услугу", callback_data="tg:situation_menu"),
         ],
         [
-            InlineKeyboardButton(text="👤 Мой профиль", callback_data="tg:profile"),
+            InlineKeyboardButton(text="🔮 Все услуги", callback_data="tg:catalog"),
             InlineKeyboardButton(text="📖 Мои расклады", web_app=WebAppInfo(url=build_tma_url("grimoire"))),
         ],
         [
+            InlineKeyboardButton(text="👤 Мой профиль", callback_data="tg:profile"),
             InlineKeyboardButton(text="💎 Энергия и VIP", callback_data="tg:wallet"),
+        ],
+        [
             InlineKeyboardButton(text="🤝 Круг и Помощь", callback_data="tg:community"),
         ],
     ]
@@ -90,7 +93,8 @@ def situation_sub_kb(topic: str) -> InlineKeyboardMarkup:
             [InlineKeyboardButton(text="🌟 Предназначение и перемены", callback_data="tg:sit_res:money_path")],
         ],
         "choice": [
-            [InlineKeyboardButton(text="⚡ Нужен быстрый ответ сейчас", callback_data="tg:sit_res:choice_fast")],
+            [InlineKeyboardButton(text="⚖️ Да / Нет · Стоит ли делать?", callback_data="tg:sit_res:choice_yesno")],
+            [InlineKeyboardButton(text="⚡ Нужен быстрый совет на сейчас", callback_data="tg:sit_res:choice_fast")],
             [InlineKeyboardButton(text="🌙 Приснился необычный сон", callback_data="tg:sit_res:choice_dream")],
             [InlineKeyboardButton(text="🏺 Глубокий знак от оракулов", callback_data="tg:sit_res:choice_oracles")],
         ],
@@ -152,9 +156,9 @@ def situation_result_kb(branch: str) -> InlineKeyboardMarkup:
         "money_forecast": (
             "money",
             [
+                [InlineKeyboardButton(text="⏳ Хроно-прогноз (700 ✨)", callback_data="tg:chrono")],
                 [InlineKeyboardButton(text="❄️ Прогноз на сезон (800 ✨)", callback_data="tg:spread:tarot_winter")],
                 [InlineKeyboardButton(text="🎨 Калейдоскоп событий (1200 ✨)", callback_data="tg:spread:tarot_kaleidoscope")],
-                [InlineKeyboardButton(text="⏳ Хроно-прогноз", callback_data="tg:chrono")],
             ],
         ),
         "money_path": (
@@ -162,6 +166,14 @@ def situation_result_kb(branch: str) -> InlineKeyboardMarkup:
             [
                 [InlineKeyboardButton(text="🌟 Путь Души (1200 ✨)", callback_data="tg:svc:final")],
                 [InlineKeyboardButton(text="👑 Новое Я VIP (2900 ✨)", callback_data="tg:spread:tarot_new_me")],
+            ],
+        ),
+        "choice_yesno": (
+            "choice",
+            [
+                [InlineKeyboardButton(text="🔮 Спроси у звезд (500 ✨)", callback_data="tg:oracle")],
+                [InlineKeyboardButton(text="🃏 Анти-Таро (500 ✨)", callback_data="tg:antitaro")],
+                [InlineKeyboardButton(text="✨ Быстрый ответ (100 ✨)", callback_data="tg:micro_insight")],
             ],
         ),
         "choice_fast": (
@@ -174,39 +186,38 @@ def situation_result_kb(branch: str) -> InlineKeyboardMarkup:
         "choice_dream": (
             "choice",
             [
-                [InlineKeyboardButton(text="🌙 Сонник (разбор сна)", callback_data="tg:dream")],
+                [InlineKeyboardButton(text="🌙 Сонник (1000 ✨)", callback_data="tg:dream")],
             ],
         ),
         "choice_oracles": (
             "choice",
             [
-                [InlineKeyboardButton(text="🃏 Анти-Таро (500 ✨)", callback_data="tg:antitaro")],
-                [InlineKeyboardButton(text="🏺 Оракул Египта", callback_data="tg:egyptian_oracle")],
-                [InlineKeyboardButton(text="🌑 Теневой Оракул", callback_data="tg:shadow_oracle")],
-                [InlineKeyboardButton(text="📜 Славянский Чарослов", callback_data="tg:charoslov")],
+                [InlineKeyboardButton(text="📜 Славянский Чарослов (600 ✨)", callback_data="tg:charoslov")],
+                [InlineKeyboardButton(text="🏺 Оракул Египта (700 ✨)", callback_data="tg:egyptian_oracle")],
+                [InlineKeyboardButton(text="🌑 Теневой Оракул (700 ✨)", callback_data="tg:shadow_oracle")],
             ],
         ),
         "self_photo": (
             "self",
             [
-                [InlineKeyboardButton(text="✋ Хиромантия (по ладони)", callback_data="tg:palmistry")],
-                [InlineKeyboardButton(text="👁 Окуломантия (по глазу)", callback_data="tg:oculomancy")],
+                [InlineKeyboardButton(text="✋ Хиромантия по ладони (1200 ✨)", callback_data="tg:palmistry")],
+                [InlineKeyboardButton(text="👁 Окуломантия по глазу (1200 ✨)", callback_data="tg:oculomancy")],
             ],
         ),
         "self_karma": (
             "self",
             [
                 [InlineKeyboardButton(text="🌑 Теневая сторона (700 ✨)", callback_data="tg:svc:shadow")],
-                [InlineKeyboardButton(text="🧭 Карма-Навигатор", callback_data="tg:karma")],
-                [InlineKeyboardButton(text="🐺 Тотем-Проводник", callback_data="tg:totem")],
+                [InlineKeyboardButton(text="🧭 Карма-Навигатор (900 ✨)", callback_data="tg:karma")],
+                [InlineKeyboardButton(text="🐺 Тотем-Проводник (900 ✨)", callback_data="tg:totem")],
             ],
         ),
         "self_astro": (
             "self",
             [
-                [InlineKeyboardButton(text="🗺 Астро-Карты", callback_data="tg:astro_geo")],
-                [InlineKeyboardButton(text="✨ Сигил-Мастер (талисман)", callback_data="tg:sigil")],
-                [InlineKeyboardButton(text="⚗️ Цифровой Алхимик", callback_data="tg:alchemist")],
+                [InlineKeyboardButton(text="⚗️ Цифровой Алхимик (700 ✨)", callback_data="tg:alchemist")],
+                [InlineKeyboardButton(text="🗺 Астро-Карты (900 ✨)", callback_data="tg:astro_geo")],
+                [InlineKeyboardButton(text="✨ Сигил-Мастер (1000 ✨)", callback_data="tg:sigil")],
             ],
         ),
     }
