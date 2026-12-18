@@ -135,31 +135,45 @@ def situation_menu_kb() -> str:
 
 
 def situation_items_kb(topic: str) -> str:
-    """Подборка услуг под конкретную жизненную ситуацию"""
+    """Подборка конкретных услуг под жизненную ситуацию (от быстрого к глубокому)"""
     mapping = {
         "love": [
-            ("❤️ Любовь и совместимость", {"cmd": "secret_arts_cat", "cat": "energy_sync"}, KeyboardButtonColor.POSITIVE),
-            ("🔮 Расклады Таро на отношения", {"cmd": "secret_arts_cat", "cat": "tarot_spreads"}, KeyboardButtonColor.PRIMARY),
-            ("✨ Быстрый ответ (100 ✨)", {"cmd": "secret_arts_item", "key": "micro_insight"}, KeyboardButtonColor.PRIMARY),
-            ("👁 По фото и ладони", {"cmd": "secret_arts_cat", "cat": "biometrics"}, KeyboardButtonColor.PRIMARY),
+            ("⚡ Пауза или Конец (400 ✨)", {"cmd": "secret_arts_item", "key": "tarot_pause_end"}, KeyboardButtonColor.POSITIVE),
+            ("💍 Судьбоносная встреча (400 ✨)", {"cmd": "secret_arts_item", "key": "tarot_fiance"}, KeyboardButtonColor.PRIMARY),
+            ("👁 Отношение к Вам (500 ✨)", {"cmd": "secret_arts_item", "key": "tarot_attitude"}, KeyboardButtonColor.PRIMARY),
+            ("💔 Скучает ли партнер (700 ✨)", {"cmd": "secret_arts_item", "key": "tarot_misses"}, KeyboardButtonColor.PRIMARY),
+            ("🔮 Наше Будущее (800 ✨)", {"cmd": "secret_arts_item", "key": "tarot_future"}, KeyboardButtonColor.PRIMARY),
+            ("❤️ Будущая Любовь (1000 ✨)", {"cmd": "secret_arts_item", "key": "tarot_future_love"}, KeyboardButtonColor.PRIMARY),
+            ("🔥 Страсть и притяжение (1000 ✨)", {"cmd": "secret_arts_item", "key": "sex"}, KeyboardButtonColor.PRIMARY),
+            ("💖 Наши Отношения VIP (1900 ✨)", {"cmd": "secret_arts_item", "key": "tarot_relationship"}, KeyboardButtonColor.POSITIVE),
         ],
         "money": [
-            ("💰 Денежный поток (900 ✨)", {"cmd": "secret_arts_item", "key": "money"}, KeyboardButtonColor.POSITIVE),
-            ("🧭 Ваш путь в жизни (1200 ✨)", {"cmd": "secret_arts_item", "key": "final"}, KeyboardButtonColor.PRIMARY),
-            ("🔮 Расклады Таро", {"cmd": "secret_arts_cat", "cat": "tarot_spreads"}, KeyboardButtonColor.PRIMARY),
-            ("✨ Быстрый ответ (100 ✨)", {"cmd": "secret_arts_item", "key": "micro_insight"}, KeyboardButtonColor.PRIMARY),
+            ("✨ Быстрый ответ (100 ✨)", {"cmd": "secret_arts_item", "key": "micro_insight"}, KeyboardButtonColor.POSITIVE),
+            ("❄️ Прогноз на сезон (800 ✨)", {"cmd": "secret_arts_item", "key": "tarot_winter"}, KeyboardButtonColor.PRIMARY),
+            ("💰 Денежный поток (900 ✨)", {"cmd": "secret_arts_item", "key": "money"}, KeyboardButtonColor.PRIMARY),
+            ("🎨 Калейдоскоп событий (1200 ✨)", {"cmd": "secret_arts_item", "key": "tarot_kaleidoscope"}, KeyboardButtonColor.PRIMARY),
+            ("🌟 Путь Души (1200 ✨)", {"cmd": "secret_arts_item", "key": "final"}, KeyboardButtonColor.PRIMARY),
+            ("⏳ Хроно-прогноз", {"cmd": "secret_arts_item", "key": "chrono"}, KeyboardButtonColor.PRIMARY),
+            ("👑 Новое Я VIP (2900 ✨)", {"cmd": "secret_arts_item", "key": "tarot_new_me"}, KeyboardButtonColor.POSITIVE),
         ],
         "choice": [
             ("✨ Быстрый ответ (100 ✨)", {"cmd": "secret_arts_item", "key": "micro_insight"}, KeyboardButtonColor.POSITIVE),
+            ("🌙 Сонник (разбор сна)", {"cmd": "secret_arts_item", "key": "dream"}, KeyboardButtonColor.PRIMARY),
             ("🔮 Спроси у звезд (500 ✨)", {"cmd": "secret_arts_item", "key": "oracle"}, KeyboardButtonColor.PRIMARY),
             ("🃏 Анти-Таро (500 ✨)", {"cmd": "secret_arts_item", "key": "antitaro"}, KeyboardButtonColor.PRIMARY),
-            ("🏺 Советы оракулов", {"cmd": "secret_arts_cat", "cat": "oracles"}, KeyboardButtonColor.PRIMARY),
+            ("🏺 Оракул Египта", {"cmd": "secret_arts_item", "key": "egyptian_oracle"}, KeyboardButtonColor.PRIMARY),
+            ("🌑 Теневой Оракул", {"cmd": "secret_arts_item", "key": "shadow_oracle"}, KeyboardButtonColor.PRIMARY),
+            ("📜 Славянский Чарослов", {"cmd": "secret_arts_item", "key": "charoslov"}, KeyboardButtonColor.PRIMARY),
         ],
         "self": [
-            ("👁 По фото и ладони", {"cmd": "secret_arts_cat", "cat": "biometrics"}, KeyboardButtonColor.POSITIVE),
-            ("🧭 Прогноз судьбы", {"cmd": "secret_arts_cat", "cat": "destiny"}, KeyboardButtonColor.PRIMARY),
-            ("👹 Ваши демоны (700 ✨)", {"cmd": "secret_arts_item", "key": "shadow"}, KeyboardButtonColor.PRIMARY),
-            ("🎨 Артефакты", {"cmd": "secret_arts_cat", "cat": "artifacts"}, KeyboardButtonColor.PRIMARY),
+            ("🌑 Теневая сторона (700 ✨)", {"cmd": "secret_arts_item", "key": "shadow"}, KeyboardButtonColor.PRIMARY),
+            ("✋ Хиромантия (по ладони)", {"cmd": "secret_arts_item", "key": "palmistry"}, KeyboardButtonColor.POSITIVE),
+            ("👁 Окуломантия (по глазу)", {"cmd": "secret_arts_item", "key": "oculomancy"}, KeyboardButtonColor.PRIMARY),
+            ("🧭 Карма-Навигатор", {"cmd": "secret_arts_item", "key": "karma"}, KeyboardButtonColor.PRIMARY),
+            ("🐺 Тотем-Проводник", {"cmd": "secret_arts_item", "key": "totem"}, KeyboardButtonColor.PRIMARY),
+            ("🗺 Астро-Карты", {"cmd": "secret_arts_item", "key": "astro_geo"}, KeyboardButtonColor.PRIMARY),
+            ("✨ Сигил-Мастер (талисман)", {"cmd": "secret_arts_item", "key": "sigil"}, KeyboardButtonColor.PRIMARY),
+            ("⚗️ Цифровой Алхимик", {"cmd": "secret_arts_item", "key": "alchemist"}, KeyboardButtonColor.PRIMARY),
         ],
     }
     buttons = mapping.get(topic, mapping["choice"])
