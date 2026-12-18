@@ -121,6 +121,7 @@ def _service_carousel_kb(idx: int, key: str, cost: int, is_free: bool, can_affor
         rows.append([InlineKeyboardButton(text=f"✨ Открыть разбор ({cost} ✨)", callback_data=f"tg:svc_go:{key}")])
     else:
         rows.append([InlineKeyboardButton(text="💎 Пополнить энергию", callback_data="tg:topup")])
+        rows.append([InlineKeyboardButton(text="👥 Пригласить друга (+150 ✨)", callback_data="tg:referral")])
     rows.append([InlineKeyboardButton(text="⬅️ Назад в каталог", callback_data="tg:catalog")])
     rows.append([InlineKeyboardButton(text="⬅️ В главное меню", callback_data="tg:menu")])
     return InlineKeyboardMarkup(inline_keyboard=rows)
@@ -136,7 +137,7 @@ def _services_menu_kb() -> InlineKeyboardMarkup:
     return InlineKeyboardMarkup(inline_keyboard=rows)
 
 
-def _service_detail_kb(key: str, cost: int, is_free: bool, can_afford: bool) -> InlineKeyboardMarkup:
+def _service_detail_kb(key: str, cost: int, is_free: bool, can_afford: bool, back_branch: str = "") -> InlineKeyboardMarkup:
     rows = []
     if is_free:
         rows.append(
@@ -150,7 +151,13 @@ def _service_detail_kb(key: str, cost: int, is_free: bool, can_afford: bool) -> 
         rows.append(
             [InlineKeyboardButton(text="💎 Пополнить энергию", callback_data="tg:topup")]
         )
-    rows.append([InlineKeyboardButton(text="⬅️ К списку услуг", callback_data="tg:services")])
+        rows.append(
+            [InlineKeyboardButton(text="👥 Пригласить друга (+150 ✨)", callback_data="tg:referral")]
+        )
+    if back_branch:
+        rows.append([InlineKeyboardButton(text="⬅️ К подборке", callback_data=f"tg:sit_res:{back_branch}")])
+    else:
+        rows.append([InlineKeyboardButton(text="⬅️ К списку услуг", callback_data="tg:services")])
     return InlineKeyboardMarkup(inline_keyboard=rows)
 
 
@@ -416,7 +423,9 @@ async def cb_service_detail(callback: CallbackQuery) -> None:
     if not callback.from_user or not callback.message or not callback.bot:
         return
 
-    key = (callback.data or "").split(":", 2)[-1]
+    parts = (callback.data or "").split(":")
+    key = parts[2] if len(parts) > 2 else ""
+    back_branch = parts[3] if len(parts) > 3 else ""
     svc = SERVICE_SECTIONS.get(key)
     if not svc:
         return
@@ -446,7 +455,7 @@ async def cb_service_detail(callback: CallbackQuery) -> None:
         callback.bot,
         callback.message.chat.id,
         text,
-        reply_markup=_service_detail_kb(key, cost, is_free, can_afford),
+        reply_markup=_service_detail_kb(key, cost, is_free, can_afford, back_branch=back_branch),
         photo_path=_existing_photo(svc.get("image")),
         message_id=callback.message.message_id,
     )
@@ -458,7 +467,9 @@ async def cb_service_go(callback: CallbackQuery) -> None:
         await callback.answer()
         return
 
-    key = (callback.data or "").split(":", 2)[-1]
+    parts = (callback.data or "").split(":")
+    key = parts[2] if len(parts) > 2 else ""
+    back_branch = parts[3] if len(parts) > 3 else ""
     svc = SERVICE_SECTIONS.get(key)
     if not svc:
         await callback.answer("Раздел не найден", show_alert=True)

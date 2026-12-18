@@ -116,40 +116,46 @@ def situation_sub_kb(topic: str) -> InlineKeyboardMarkup:
 
 def situation_result_kb(branch: str) -> InlineKeyboardMarkup:
     """Шаг 3 дерева в Telegram: 1-3 точные услуги под ответ пользователя."""
+    def _sp(label: str, key: str):
+        return [InlineKeyboardButton(text=label, callback_data=f"tg:spread:{key}:{branch}")]
+
+    def _sv(label: str, key: str):
+        return [InlineKeyboardButton(text=label, callback_data=f"tg:svc:{key}:{branch}")]
+
     branches = {
         "love_crisis": (
             "love",
             [
-                [InlineKeyboardButton(text="⚡ Пауза или Конец (400 ✨)", callback_data="tg:spread:tarot_pause_end")],
-                [InlineKeyboardButton(text="💔 Скучает ли партнер (700 ✨)", callback_data="tg:spread:tarot_misses")],
+                _sp("⚡ Пауза или Конец (400 ✨)", "tarot_pause_end"),
+                _sp("💔 Скучает ли партнер (700 ✨)", "tarot_misses"),
             ],
         ),
         "love_feelings": (
             "love",
             [
-                [InlineKeyboardButton(text="👁 Отношение к Вам (500 ✨)", callback_data="tg:spread:tarot_attitude")],
-                [InlineKeyboardButton(text="🔮 Наше Будущее (800 ✨)", callback_data="tg:spread:tarot_future")],
-                [InlineKeyboardButton(text="💖 Наши Отношения VIP (1900 ✨)", callback_data="tg:spread:tarot_relationship")],
+                _sp("👁 Отношение к Вам (500 ✨)", "tarot_attitude"),
+                _sp("🔮 Наше Будущее (800 ✨)", "tarot_future"),
+                _sp("💖 Наши Отношения VIP (1900 ✨)", "tarot_relationship"),
             ],
         ),
         "love_search": (
             "love",
             [
-                [InlineKeyboardButton(text="💍 Судьбоносная встреча (400 ✨)", callback_data="tg:spread:tarot_fiance")],
-                [InlineKeyboardButton(text="❤️ Моя Будущая Любовь (1000 ✨)", callback_data="tg:spread:tarot_future_love")],
+                _sp("💍 Судьбоносная встреча (400 ✨)", "tarot_fiance"),
+                _sp("❤️ Моя Будущая Любовь (1000 ✨)", "tarot_future_love"),
             ],
         ),
         "love_passion": (
             "love",
             [
-                [InlineKeyboardButton(text="🔥 Сексуальность и Страсть (1000 ✨)", callback_data="tg:svc:sex")],
-                [InlineKeyboardButton(text="💖 Наши Отношения VIP (1900 ✨)", callback_data="tg:spread:tarot_relationship")],
+                _sv("🔥 Сексуальность и Страсть (1000 ✨)", "sex"),
+                _sp("💖 Наши Отношения VIP (1900 ✨)", "tarot_relationship"),
             ],
         ),
         "money_flow": (
             "money",
             [
-                [InlineKeyboardButton(text="💰 Денежный поток (900 ✨)", callback_data="tg:svc:money")],
+                _sv("💰 Денежный поток (900 ✨)", "money"),
                 [InlineKeyboardButton(text="✨ Быстрый ответ (100 ✨)", callback_data="tg:micro_insight")],
             ],
         ),
@@ -157,15 +163,15 @@ def situation_result_kb(branch: str) -> InlineKeyboardMarkup:
             "money",
             [
                 [InlineKeyboardButton(text="⏳ Хроно-прогноз (700 ✨)", callback_data="tg:chrono")],
-                [InlineKeyboardButton(text="❄️ Прогноз на сезон (800 ✨)", callback_data="tg:spread:tarot_winter")],
-                [InlineKeyboardButton(text="🎨 Калейдоскоп событий (1200 ✨)", callback_data="tg:spread:tarot_kaleidoscope")],
+                _sp("❄️ Прогноз на сезон (800 ✨)", "tarot_winter"),
+                _sp("🎨 Калейдоскоп событий (1200 ✨)", "tarot_kaleidoscope"),
             ],
         ),
         "money_path": (
             "money",
             [
-                [InlineKeyboardButton(text="🌟 Путь Души (1200 ✨)", callback_data="tg:svc:final")],
-                [InlineKeyboardButton(text="👑 Новое Я VIP (2900 ✨)", callback_data="tg:spread:tarot_new_me")],
+                _sv("🌟 Путь Души (1200 ✨)", "final"),
+                _sp("👑 Новое Я VIP (2900 ✨)", "tarot_new_me"),
             ],
         ),
         "choice_yesno": (
@@ -207,7 +213,7 @@ def situation_result_kb(branch: str) -> InlineKeyboardMarkup:
         "self_karma": (
             "self",
             [
-                [InlineKeyboardButton(text="🌑 Теневая сторона (700 ✨)", callback_data="tg:svc:shadow")],
+                _sv("🌑 Теневая сторона (700 ✨)", "shadow"),
                 [InlineKeyboardButton(text="🧭 Карма-Навигатор (900 ✨)", callback_data="tg:karma")],
                 [InlineKeyboardButton(text="🐺 Тотем-Проводник (900 ✨)", callback_data="tg:totem")],
             ],

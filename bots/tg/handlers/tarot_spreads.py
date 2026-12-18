@@ -64,7 +64,7 @@ def _tarot_menu_kb() -> InlineKeyboardMarkup:
     return InlineKeyboardMarkup(inline_keyboard=rows)
 
 
-def _spread_detail_kb(key: str, cost: int, can_afford: bool) -> InlineKeyboardMarkup:
+def _spread_detail_kb(key: str, cost: int, can_afford: bool, back_branch: str = "") -> InlineKeyboardMarkup:
     rows = []
     if can_afford:
         rows.append(
@@ -74,7 +74,13 @@ def _spread_detail_kb(key: str, cost: int, can_afford: bool) -> InlineKeyboardMa
         rows.append(
             [InlineKeyboardButton(text="💎 Пополнить энергию", callback_data="tg:topup")]
         )
-    rows.append([InlineKeyboardButton(text="⬅️ К списку раскладов", callback_data="tg:tarot_menu")])
+        rows.append(
+            [InlineKeyboardButton(text="👥 Пригласить друга (+150 ✨)", callback_data="tg:referral")]
+        )
+    if back_branch:
+        rows.append([InlineKeyboardButton(text="⬅️ К подборке", callback_data=f"tg:sit_res:{back_branch}")])
+    else:
+        rows.append([InlineKeyboardButton(text="⬅️ К списку раскладов", callback_data="tg:tarot_menu")])
     return InlineKeyboardMarkup(inline_keyboard=rows)
 
 
@@ -127,7 +133,9 @@ async def cb_spread_detail(callback: CallbackQuery) -> None:
     if not callback.from_user or not callback.message or not callback.bot:
         return
 
-    key = (callback.data or "").split(":", 2)[-1]
+    parts = (callback.data or "").split(":")
+    key = parts[2] if len(parts) > 2 else ""
+    back_branch = parts[3] if len(parts) > 3 else ""
     spread = TAROT_SPREADS.get(key)
     if not spread:
         return
@@ -159,7 +167,7 @@ async def cb_spread_detail(callback: CallbackQuery) -> None:
         callback.bot,
         callback.message.chat.id,
         text,
-        reply_markup=_spread_detail_kb(key, cost, can_afford),
+        reply_markup=_spread_detail_kb(key, cost, can_afford, back_branch=back_branch),
         photo_path=photo,
         message_id=callback.message.message_id,
     )
@@ -171,7 +179,9 @@ async def cb_spread_execute(callback: CallbackQuery) -> None:
         await callback.answer()
         return
 
-    key = (callback.data or "").split(":", 2)[-1]
+    parts = (callback.data or "").split(":")
+    key = parts[2] if len(parts) > 2 else ""
+    back_branch = parts[3] if len(parts) > 3 else ""
     spread = TAROT_SPREADS.get(key)
     if not spread:
         await callback.answer("Расклад не найден", show_alert=True)
