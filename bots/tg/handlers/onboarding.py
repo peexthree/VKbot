@@ -44,9 +44,9 @@ class _OnboardingStepFilter(BaseFilter):
 def _choose_skin_kb() -> InlineKeyboardMarkup:
     return InlineKeyboardMarkup(
         inline_keyboard=[
-            [InlineKeyboardButton(text="✨ Олеся (душевная подруга)", callback_data="tg_ob:skin:olesya")],
-            [InlineKeyboardButton(text="🖤 Александр (готика и арканы)", callback_data="tg_ob:skin:sheps_alex")],
-            [InlineKeyboardButton(text="🧠 Вольф Мессинг (строгий менталист)", callback_data="tg_ob:skin:messing")],
+            [InlineKeyboardButton(text="🌸 Олеся — мягко и бережно", callback_data="tg_ob:skin:olesya")],
+            [InlineKeyboardButton(text="🕯 Александр — глубоко и прямо", callback_data="tg_ob:skin:sheps_alex")],
+            [InlineKeyboardButton(text="🧠 Вольф Мессинг — чётко и по делу", callback_data="tg_ob:skin:messing")],
             [InlineKeyboardButton(text="⏭ Пропустить в меню", callback_data="tg_ob:skip")],
         ]
     )
@@ -74,8 +74,8 @@ async def start_onboarding(bot, chat_id: int, tg_id: int, first_name: str = "", 
         bot,
         chat_id,
         f"{prefix}🌙 <b>Добро пожаловать в АНТИ-ТАР, {name}!</b>\n\n"
-        f"Шаг 1 из 4: выбери своего первого ИИ-проводника.\n"
-        f"Ты сможешь сменить его в любой момент в «Зале пророков»:",
+        f"Здесь можно получить расклад Таро, бесплатную Карту дня или спокойный разбор важной жизненной ситуации.\n\n"
+        f"Выбери наставника, с которым тебе комфортнее общаться (потом его можно сменить в любой момент):",
         reply_markup=_choose_skin_kb(),
         photo_path=resolve_asset_path("uslugi/main_menu.jpeg"),
     )
@@ -122,20 +122,26 @@ async def cb_ob_skin(callback: CallbackQuery) -> None:
     if skin not in _FREE_SKINS:
         skin = "olesya"
     tg_id = callback.from_user.id
-    await update_tg_user(tg_id, {"active_skin": skin})
-    await set_fsm_state(
-        platform_key("tg", tg_id),
-        json.dumps({"step": "tg_ob_date", "skin": skin}),
+    await set_fsm_state(platform_key("tg", tg_id), "")
+    user = (
+        await update_tg_user(tg_id, {"active_skin": skin, "is_registered": True})
+        or await get_user_by_tg(tg_id)
+        or {}
     )
+    name = html.escape(user.get("first_name") or "Путник")
+    balance = int(user.get("balance") or 0)
+    status_phrase = html.escape(get_skin_status_phrase(skin))
+    channel_url = html.escape(get_tg_channel_url())
     await ghost_edit(
         callback.bot,
         callback.message.chat.id,
-        "📅 <b>Шаг 2 из 4: Дата рождения</b>\n\n"
-        "Напиши свою дату рождения в формате <code>ДД.ММ.ГГГГ</code> "
-        "(например, <code>15.04.1990</code>):",
-        reply_markup=InlineKeyboardMarkup(
-            inline_keyboard=[[InlineKeyboardButton(text="⏭ Пропустить", callback_data="tg_ob:skip")]]
-        ),
+        f"✨ <b>Готово, {name}! Наставник выбран.</b>\n\n"
+        f"💬 <i>«{status_phrase}»</i>\n\n"
+        f"⚡ Твой баланс: <b>{balance} ✨</b>\n"
+        f"Начни с бесплатной <b>🃏 Карты дня</b> — нажми кнопку ниже.\n\n"
+        f"📢 <a href=\"{channel_url}\">Наш Telegram-канал</a> — прогнозы дня и промокоды.",
+        reply_markup=main_menu_kb(is_vk_linked=bool(user.get("vk_id"))),
+        photo_path=resolve_asset_path("uslugi/main_menu.jpeg"),
         message_id=callback.message.message_id,
     )
 

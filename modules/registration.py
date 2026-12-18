@@ -222,20 +222,17 @@ async def start_handler(message: Message, skip_lock: bool = False):
 
         welcome_text = (
             "✨ ДОБРО ПОЖАЛОВАТЬ В АНТИ-ТАР ✨\n\n"
-            f"Здравствуй, {first_name}. Я — твой проводник в мир самопознания и глубоких инсайтов.\n\n"
-            "Здесь мы отбросим лишнее, чтобы услышать истинный голос твоего сердца и шепот звезд.\n\n"
-            "Выбери того, кто будет оберегать тебя на этом пути. Сейчас тебе доступны трое сильных проводников, "
-            "которые помогут тебе вскрыть слои реальности."
+            f"Здравствуй, {first_name}! Здесь можно получить расклад Таро, бесплатную Карту дня "
+            "или спокойный разбор важной жизненной ситуации.\n\n"
+            "Выбери наставника, с которым тебе комфортнее общаться (потом его можно сменить в любой момент):"
         )
 
         kb = Keyboard(inline=True)
-        kb.add(Callback("🌸 ОЛЕСЯ", payload={"cmd": "choose_onboarding_skin", "skin": "olesya"}), color=KeyboardButtonColor.PRIMARY)
+        kb.add(Callback("🌸 Олеся — мягко и бережно", payload={"cmd": "choose_onboarding_skin", "skin": "olesya"}), color=KeyboardButtonColor.PRIMARY)
         kb.row()
-        kb.add(Callback("🕯 АЛЕКСАНДР", payload={"cmd": "choose_onboarding_skin", "skin": "sheps_alex"}), color=KeyboardButtonColor.PRIMARY)
+        kb.add(Callback("🕯 Александр — глубоко и прямо", payload={"cmd": "choose_onboarding_skin", "skin": "sheps_alex"}), color=KeyboardButtonColor.PRIMARY)
         kb.row()
-        kb.add(Callback("🧠 ВОЛЬФ МЕССИНГ", payload={"cmd": "choose_onboarding_skin", "skin": "messing"}), color=KeyboardButtonColor.PRIMARY)
-        kb.row()
-        kb.add(Callback("🎭 ЗАЛ ПРОРОКОВ", payload={"cmd": "skin_page", "idx": 0}), color=KeyboardButtonColor.SECONDARY)
+        kb.add(Callback("🧠 Вольф Мессинг — чётко и по делу", payload={"cmd": "choose_onboarding_skin", "skin": "messing"}), color=KeyboardButtonColor.PRIMARY)
 
         # Загружаем фото Олеси для велком-месседжа
         att = await upload_local_photo(bot.api, SKIN_ASSETS["olesya"], peer_id=vk_id)
@@ -280,50 +277,29 @@ async def process_onboarding_skin_logic(vk_id: int, peer_id: int, skin: str, con
         # crafted payload писал в active_skin любое значение
         if skin not in {"olesya", "sheps_alex", "messing"}:
             skin = "olesya"
-        user = await update_user(vk_id, {"active_skin": skin})
+        # Быстрый вход без обязательной анкеты: сразу регистрируем и пускаем к Карте дня.
+        # Если ВК отдал дату/город — тихо сохраняем в профиль.
+        temp_data = await get_temp_birth_data(vk_id) or {}
+        bdate = temp_data.get("date") or ""
+        btime = temp_data.get("time") or "12:00"
+        city = temp_data.get("city") or ""
+
+        updates = {"active_skin": skin, "is_registered": True}
+        if bdate and bdate != "Не указана":
+            core_profile = f"{bdate} {btime} {city}".strip()
+            updates["core_profile"] = core_profile
+            await redis_client.set(f"user:core_profile:{vk_id}", core_profile, ex=86400)
+
+        if not user.get("welcome_bonus_received"):
+            updates["balance"] = (user.get("balance", 0) or 0) + 50
+            updates["welcome_bonus_received"] = True
+
+        user = await update_user(vk_id, updates)
         if not user:
             raise UserStorageError("Выбор проводника не сохранен")
 
-        # Получаем временные данные из Redis
-        temp_data = await get_temp_birth_data(vk_id) or {}
-        bdate = temp_data.get("date")
-        city = temp_data.get("city")
-
-        # Если данных не хватает (пустые или отсутствуют), отправляем на ручной ввод
-        if not bdate or not city or bdate == "Не указана" or city == "Не указан":
-            state_dict = await get_fsm_step(vk_id) or {}
-            state_dict.update({"step": "waiting_birth_date", "conv_id": conversation_message_id})
-            await set_user_state(vk_id, json.dumps(state_dict))
-            text = (
-                "Твой выбор согревает сердце. Чтобы настроить твою личную карту звездного неба, "
-                "мне нужны твои данные.\n\n"
-                "Напиши свою ДАТУ рождения (например, 15.04.1990):"
-            )
-            return await ghost_edit(bot.api, peer_id, text, conversation_message_id=conversation_message_id)
-
-        state_dict = await get_fsm_step(vk_id) or {}
-        state_dict.update({
-            "step": "confirm_data",
-            "date": bdate,
-            "time": temp_data.get("time", "12:00"),
-            "city": city
-        })
-        await set_user_state(vk_id, json.dumps(state_dict))
-
-        kb = Keyboard(inline=True)
-        kb.add(Callback("✅ ВЕРНО", payload={"cmd": "confirm_registration"}), color=KeyboardButtonColor.POSITIVE)
-        kb.row()
-        kb.add(Callback("🔄 ИЗМЕНИТЬ", payload={"cmd": "edit_onboarding_data"}), color=KeyboardButtonColor.NEGATIVE)
-
-        text = (
-            f"Твой выбор согревает сердце. Теперь давай настроим твою личную карту звездного неба.\n\n"
-            f"Твои данные:\n"
-            f"☾ Дата рождения: {bdate}\n"
-            f"☾ Город рождения: {city}\n\n"
-                "Скажи, всё ли верно указано? Данные будут стерты через 24 часа в целях безопасности."
-        )
-
-        await ghost_edit(bot.api, peer_id, text, conversation_message_id=conversation_message_id, keyboard=kb.get_json())
+        await set_user_state(vk_id, "")
+        await send_onboarding_teaser(vk_id, peer_id, conversation_message_id=conversation_message_id)
     except UserStorageError:
         logger.error(f"Не удалось продолжить онбординг vk_id={vk_id}")
         await ghost_edit(
@@ -538,32 +514,30 @@ async def send_onboarding_teaser(vk_id: int, peer_id: int, conversation_message_
 
     active_skin = user.get("active_skin", "olesya")
 
-    # Берем данные из Redis
+    # Берем данные из Redis (если подтянулись из профиля ВК)
     temp_data = await get_temp_birth_data(vk_id) or {}
-    core_profile = f"{temp_data.get('date')} {temp_data.get('time')} {temp_data.get('city')}"
-    # Сохраняем core_profile в Redis на 24 часа для контекста ИИ
-    if core_profile.strip():
+    parts = [p for p in (temp_data.get("date"), temp_data.get("time"), temp_data.get("city")) if p]
+    core_profile = " ".join(parts).strip()
+    if core_profile:
         from cache import redis_client
         await redis_client.set(f"user:core_profile:{vk_id}", core_profile, ex=86400)
 
-    # Ритуал интеграции
+    # Короткий ритуал настройки (без долгого ожидания)
     ritual_steps = [
-        "✨ Настраиваюсь на твою уникальную энергию...",
-        "🌙 Изучаю положение звезд в момент твоего рождения...",
-        "🔮 Перемешиваю карты для твоего первого расклада...",
-        "🕯 Вхожу в поток твоего предназначения..."
+        "✨ Настраиваюсь на тебя...",
+        "🔮 Готовлю твою первую Карту дня..."
     ]
 
     for step in ritual_steps:
-        await ghost_edit(bot.api, peer_id, f"✨ ТВОЕ ПУТЕШЕСТВИЕ НАЧИНАЕТСЯ ✨\n\n{step}", conversation_message_id=conversation_message_id)
-        await asyncio.sleep(1.5)
+        await ghost_edit(bot.api, peer_id, f"✨ ДОБРО ПОЖАЛОВАТЬ ✨\n\n{step}", conversation_message_id=conversation_message_id)
+        await asyncio.sleep(1.0)
 
     await start_dynamic_typing(bot.api, peer_id, conversation_message_id=conversation_message_id)
 
+    profile_hint = f" Его данные: {core_profile}." if core_profile else ""
     teaser_prompt = (
-        f"Пользователь только что зарегистрировался. Его данные: {core_profile}. "
-        f"Сгенерируй ОДНУ короткую, нежную, но попадающую в самое сердце фразу о его главной силе или таланте на основе даты рождения. "
-        f"Это должен быть светлый 'инсайт', чтобы он почувствовал твою глубину. "
+        f"Пользователь только что зашел в бота и выбрал тебя своим наставником.{profile_hint} "
+        f"Сгенерируй ОДНУ короткую, теплую и вдохновляющую фразу-напутствие на сегодня. "
         f"Стиль: {active_skin}. Коротко, без приветствий. Без жирного шрифта."
     )
 

@@ -72,16 +72,16 @@ def main_menu_kb(vk_id: int, user: dict | None = None) -> str:
     kb.row()
 
     # Ряд 3 (Горизонтальный)
-    kb.add(Callback("📖 Гримуар", payload={"cmd": "profile_action", "action": "grimoire"}), color=KeyboardButtonColor.PRIMARY)
+    kb.add(Callback("📖 Мои расклады", payload={"cmd": "profile_action", "action": "grimoire"}), color=KeyboardButtonColor.PRIMARY)
     kb.add(Callback("👥 Мой круг", payload={"cmd": "profile_action", "action": "syndicate"}), color=KeyboardButtonColor.PRIMARY)
     kb.row()
 
     # Ряд 4
-    kb.add(Callback("🎭 Зал пророков", payload={"cmd": "hall_of_prophets"}), color=KeyboardButtonColor.PRIMARY)
+    kb.add(Callback("🎭 Наставники", payload={"cmd": "hall_of_prophets"}), color=KeyboardButtonColor.PRIMARY)
     kb.row()
 
     # Ряд 5
-    kb.add(Callback("🧭 Путеводитель", payload={"cmd": "guide"}), color=KeyboardButtonColor.PRIMARY)
+    kb.add(Callback("❓ Как пользоваться", payload={"cmd": "guide"}), color=KeyboardButtonColor.PRIMARY)
     kb.row()
 
     # Ряд 6 (Последний)
@@ -93,21 +93,21 @@ def services_menu_kb() -> str:
     """Единый корневой каталог услуг по категориям (Кабинеты) - строго до 6 рядов VK API"""
     kb = Keyboard(inline=True)
     # Ряд 1: Быстрый старт для новичков
-    kb.add(Callback("✨ Быстрый старт: Микро-инсайт (100 ✨)", payload={"cmd": "secret_arts_item", "key": "micro_insight"}), color=KeyboardButtonColor.POSITIVE)
+    kb.add(Callback("✨ Быстрый ответ на вопрос (100 ✨)", payload={"cmd": "secret_arts_item", "key": "micro_insight"}), color=KeyboardButtonColor.POSITIVE)
     kb.row()
     # Ряд 2: Самый популярный раздел Раскладов Таро на всю ширину
     kb.add(Callback("🔮 Расклады Таро", payload={"cmd": "secret_arts_cat", "cat": "tarot_spreads"}), color=KeyboardButtonColor.POSITIVE)
     kb.row()
     # Ряд 3: Биометрия и Артефакты
-    kb.add(Callback("👁 Биометрия", payload={"cmd": "secret_arts_cat", "cat": "biometrics"}), color=KeyboardButtonColor.PRIMARY)
+    kb.add(Callback("👁 По фото и ладони", payload={"cmd": "secret_arts_cat", "cat": "biometrics"}), color=KeyboardButtonColor.PRIMARY)
     kb.add(Callback("🎨 Артефакты", payload={"cmd": "secret_arts_cat", "cat": "artifacts"}), color=KeyboardButtonColor.PRIMARY)
     kb.row()
     # Ряд 4: Проекции Судьбы и Древние Оракулы
-    kb.add(Callback("🧭 Судьба", payload={"cmd": "secret_arts_cat", "cat": "destiny"}), color=KeyboardButtonColor.PRIMARY)
-    kb.add(Callback("🏺 Оракулы", payload={"cmd": "secret_arts_cat", "cat": "oracles"}), color=KeyboardButtonColor.PRIMARY)
+    kb.add(Callback("🧭 Прогноз судьбы", payload={"cmd": "secret_arts_cat", "cat": "destiny"}), color=KeyboardButtonColor.PRIMARY)
+    kb.add(Callback("🏺 Советы оракулов", payload={"cmd": "secret_arts_cat", "cat": "oracles"}), color=KeyboardButtonColor.PRIMARY)
     kb.row()
     # Ряд 5: Энергия и Слияние
-    kb.add(Callback("❤️ Энергия и Слияние", payload={"cmd": "secret_arts_cat", "cat": "energy_sync"}), color=KeyboardButtonColor.PRIMARY)
+    kb.add(Callback("❤️ Любовь и совместимость", payload={"cmd": "secret_arts_cat", "cat": "energy_sync"}), color=KeyboardButtonColor.PRIMARY)
     kb.row()
     # Ряд 6: Навигация
     kb.add(Callback("⭐ Тарифы", payload={"cmd": "tariff_page", "idx": 0}), color=KeyboardButtonColor.SECONDARY)

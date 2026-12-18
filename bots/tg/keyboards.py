@@ -32,7 +32,7 @@ def main_menu_kb(*, is_vk_linked: bool) -> InlineKeyboardMarkup:
         ],
         [
             InlineKeyboardButton(text="👤 Мой профиль", callback_data="tg:profile"),
-            InlineKeyboardButton(text="📖 Гримуар", web_app=WebAppInfo(url=build_tma_url("grimoire"))),
+            InlineKeyboardButton(text="📖 Мои расклады", web_app=WebAppInfo(url=build_tma_url("grimoire"))),
         ],
         [
             InlineKeyboardButton(text="💎 Энергия и VIP", callback_data="tg:wallet"),
@@ -51,8 +51,8 @@ def catalog_hub_kb() -> InlineKeyboardMarkup:
     return InlineKeyboardMarkup(
         inline_keyboard=[
             [InlineKeyboardButton(text="🎴 Расклады Таро", callback_data="tg:tarot_menu")],
-            [InlineKeyboardButton(text="🌌 Натальные разборы и PDF", callback_data="tg:services")],
-            [InlineKeyboardButton(text="✋ Тайные знания (Ладонь, Сонник, Оракул)", callback_data="tg:mystic")],
+            [InlineKeyboardButton(text="🌌 Прогноз судьбы и PDF", callback_data="tg:services")],
+            [InlineKeyboardButton(text="👁 По фото, ладони и снам", callback_data="tg:mystic")],
             [InlineKeyboardButton(text="⬅️ В главное меню", callback_data="tg:menu")],
         ]
     )
