@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import asyncio
 import os
 import re
 import tempfile
@@ -179,32 +180,88 @@ async def crosspost_carousel_to_vk(
 
             attachments: list[str] = []
             for idx, slide_url in enumerate(slides[:10], start=1):
-                async with session.get(slide_url) as ir:
-                    if ir.status >= 400:
+                is_video = slide_url.lower().split("?")[0].endswith((".mp4", ".mov"))
+                try:
+                    if is_video:
+                        # Видео-слайд (обложка видео-карусели) грузим через video.save (wallpost=0)
+                        fd, tmp_v = tempfile.mkstemp(prefix=f"vk_cslide_{idx}_", suffix=".mp4")
+                        os.close(fd)
+                        try:
+                            async with session.get(slide_url) as vr:
+                                if vr.status >= 400:
+                                    logger.warning(f"VK carousel slide {idx} download HTTP {vr.status}")
+                                    continue
+                                with open(tmp_v, "wb") as out_f:
+                                    async for chunk in vr.content.iter_chunked(65536):
+                                        out_f.write(chunk)
+                            vs_resp = await _vk_call(
+                                session,
+                                "video.save",
+                                token,
+                                {"group_id": group_id, "name": f"АНТИ-ТАР · Слайд {idx}", "wallpost": 0},
+                            )
+                            v_up = vs_resp.get("upload_url")
+                            vid = vs_resp.get("video_id")
+                            if v_up and vid:
+                                with open(tmp_v, "rb") as vf:
+                                    vform = aiohttp.FormData()
+                                    vform.add_field("video_file", vf, filename=f"slide_{idx:02d}.mp4", content_type="video/mp4")
+                                    async with session.post(v_up, data=vform) as vur:
+                                        vbody = await vur.json(content_type=None)
+                                        if vur.status < 400 and "error" not in vbody:
+                                            attachments.append(f"video-{group_id}_{vid}")
+                                        else:
+                                            logger.warning(f"VK carousel video slide {idx} upload failed: {vbody}")
+                        finally:
+                            if os.path.exists(tmp_v):
+                                try:
+                                    os.remove(tmp_v)
+                                except OSError:
+                                    pass
+                        await asyncio.sleep(0.45)
                         continue
-                    img_bytes = await ir.read()
 
-                form = aiohttp.FormData()
-                form.add_field("photo", img_bytes, filename=f"slide_{idx:02d}.jpg", content_type="image/jpeg")
-                async with session.post(upload_url, data=form) as ur:
-                    up = await ur.json(content_type=None)
-                if not up.get("photo") or up.get("photo") == "[]":
-                    continue
+                    async with session.get(slide_url) as ir:
+                        if ir.status >= 400:
+                            logger.warning(f"VK carousel slide {idx} HTTP {ir.status}: {slide_url}")
+                            continue
+                        img_bytes = await ir.read()
 
-                saved = await _vk_call(
-                    session,
-                    "photos.saveWallPhoto",
-                    token,
-                    {
-                        "group_id": group_id,
-                        "photo": up["photo"],
-                        "server": up["server"],
-                        "hash": up["hash"],
-                    },
-                )
-                if isinstance(saved, list) and saved:
-                    ph = saved[0]
-                    attachments.append(f"photo{ph['owner_id']}_{ph['id']}")
+                    saved = None
+                    for attempt in range(2):
+                        form = aiohttp.FormData()
+                        form.add_field("photo", img_bytes, filename=f"slide_{idx:02d}.jpg", content_type="image/jpeg")
+                        async with session.post(upload_url, data=form) as ur:
+                            up = await ur.json(content_type=None)
+                        if not up.get("photo") or up.get("photo") == "[]":
+                            logger.warning(f"VK carousel slide {idx} empty photo upload (attempt {attempt + 1}): {up}")
+                            await asyncio.sleep(0.6)
+                            continue
+
+                        await asyncio.sleep(0.4)
+                        saved = await _vk_call(
+                            session,
+                            "photos.saveWallPhoto",
+                            token,
+                            {
+                                "group_id": group_id,
+                                "photo": up["photo"],
+                                "server": up["server"],
+                                "hash": up["hash"],
+                            },
+                        )
+                        if isinstance(saved, list) and saved:
+                            break
+                        await asyncio.sleep(0.6)
+
+                    if isinstance(saved, list) and saved:
+                        ph = saved[0]
+                        attachments.append(f"photo{ph['owner_id']}_{ph['id']}")
+                    else:
+                        logger.warning(f"VK carousel slide {idx} failed to save: {saved}")
+                except Exception as slide_err:
+                    logger.warning(f"VK carousel slide {idx} error: {slide_err}")
+                    await asyncio.sleep(0.6)
 
             if not attachments:
                 return {"ok": False, "error": "No slides uploaded to VK"}
