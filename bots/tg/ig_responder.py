@@ -1479,8 +1479,16 @@ async def publish_next_scheduled_teaser() -> dict[str, Any]:
     return {"ok": False, "error": "no_due_teasers"}
 
 
+# Глобальная пауза всех обращений к Instagram Graph API (до снятия блокировки).
+# Чтобы включить обратно — установить IG_API_ENABLED=1 в переменных окружения Render.
+IG_API_PAUSED = os.getenv("IG_API_ENABLED", "0").strip().lower() not in ("1", "true", "yes")
+
+
 def register_ig_responder_job(scheduler: AsyncIOScheduler) -> Optional[object]:
     """Регистрирует 5-минутный крон автоответчика, утренние сторис (10:00 MSK), промокод дня, карусели и отложенные Reels."""
+    if IG_API_PAUSED:
+        logger.warning("IG API PAUSED (IG_API_ENABLED != 1): all Instagram jobs skipped")
+        return None
     scheduler.add_job(
         send_daily_story_promo,
         trigger=CronTrigger(hour=6, minute=0, timezone=datetime.timezone.utc),  # 11:00 (+05:00) / 09:00 МСК
