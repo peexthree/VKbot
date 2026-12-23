@@ -5597,3 +5597,257 @@ main > .section:nth-of-type(even) {
     animation: none;
   }
 }
+
+/* === Liquid Glass pack (Glisse principles, pure CSS): rim light, clear/regular glass, press ===
+   Technique: specular rim from top-left light via layered inset shadows + gradient edge,
+   frost via backdrop-filter. No JS, no SVG displacement (Chromium-only anyway). */
+
+/* Clear glass over hero video: lighter frost, boosted saturation/brightness, bright rim top-left */
+.hero .portal-cta__inner {
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.10), rgba(18, 14, 34, 0.18) 55%, rgba(10, 8, 24, 0.28));
+  backdrop-filter: blur(8px) saturate(165%) brightness(1.12);
+  -webkit-backdrop-filter: blur(8px) saturate(165%) brightness(1.12);
+  border: 1px solid rgba(255, 255, 255, 0.20);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.45),
+    inset 1px 0 0 rgba(255, 255, 255, 0.18),
+    inset 0 -1px 0 rgba(255, 255, 255, 0.08),
+    inset -1px 0 0 rgba(255, 255, 255, 0.05),
+    0 10px 34px rgba(0, 0, 0, 0.38);
+}
+
+/* Regular glass trust pills: denser frost (text sits on them), rim light all around top-left */
+.trust-pill-btn {
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.14), rgba(255, 255, 255, 0.05));
+  backdrop-filter: blur(16px) saturate(150%) brightness(1.06);
+  -webkit-backdrop-filter: blur(16px) saturate(150%) brightness(1.06);
+  border: 1px solid rgba(255, 255, 255, 0.28);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.40),
+    inset 1px 0 0 rgba(255, 255, 255, 0.16),
+    inset 0 -1px 0 rgba(255, 255, 255, 0.07),
+    0 6px 18px rgba(0, 0, 0, 0.30);
+}
+
+.trust-pill-btn:hover,
+.trust-pill-btn.is-active {
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.50),
+    inset 1px 0 0 rgba(255, 255, 255, 0.22),
+    inset 0 -1px 0 rgba(255, 255, 255, 0.10),
+    0 8px 24px rgba(139, 92, 246, 0.28),
+    0 0 14px rgba(235, 193, 108, 0.22);
+}
+
+/* Trust popover: regular glass sheet */
+.hero-trust-popover {
+  background: linear-gradient(180deg, rgba(30, 24, 58, 0.42), rgba(14, 11, 30, 0.38));
+  backdrop-filter: blur(18px) saturate(150%);
+  -webkit-backdrop-filter: blur(18px) saturate(150%);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.28),
+    inset 1px 0 0 rgba(255, 255, 255, 0.10),
+    0 16px 40px rgba(0, 0, 0, 0.42);
+}
+
+/* Header on scroll: frost + lit bottom rim line */
+.header.is-scrolled {
+  background: linear-gradient(180deg, rgba(16, 13, 30, 0.58), rgba(7, 7, 12, 0.66));
+  backdrop-filter: blur(16px) saturate(150%) brightness(1.05);
+  -webkit-backdrop-filter: blur(16px) saturate(150%) brightness(1.05);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.14);
+  box-shadow:
+    inset 0 -1px 0 rgba(255, 255, 255, 0.10),
+    inset 0 1px 0 rgba(255, 255, 255, 0.08),
+    0 8px 28px rgba(0, 0, 0, 0.24);
+}
+
+/* Modal sheet: frosted glass panel with rim light (backdrop blur behind it) */
+.modal-backdrop {
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+}
+
+.modal {
+  background: linear-gradient(180deg, rgba(38, 32, 66, 0.82), rgba(19, 17, 35, 0.88));
+  backdrop-filter: blur(20px) saturate(150%);
+  -webkit-backdrop-filter: blur(20px) saturate(150%);
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.26),
+    inset 1px 0 0 rgba(255, 255, 255, 0.10),
+    inset 0 -1px 0 rgba(255, 255, 255, 0.06),
+    0 28px 70px rgba(0, 0, 0, 0.75);
+}
+
+/* Phone dock toggle: small regular-glass pill */
+.phone-dock-toggle {
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.22),
+    0 4px 14px rgba(0, 0, 0, 0.30);
+}
+
+/* Press feedback (Glisse usePress equivalent in CSS): compress + brighten on press */
+.portal-cta__half {
+  transition: color 0.22s ease, opacity 0.22s ease, background 0.25s ease, transform 0.14s ease, filter 0.14s ease;
+}
+
+.portal-cta__half:active {
+  transform: scale(0.96);
+  filter: brightness(1.22) saturate(1.25);
+}
+
+.trust-pill-btn:active {
+  transform: scale(0.96);
+  filter: brightness(1.18);
+}
+
+.vk-key {
+  transition: background 0.15s, border-color 0.15s, transform 0.13s ease, filter 0.13s ease, box-shadow 0.15s ease;
+}
+
+.vk-key:active {
+  transform: scale(0.95);
+  filter: brightness(1.25);
+}
+
+.lang-btn:active,
+.showcase-tab:active,
+.filter-pill:active {
+  transform: scale(0.96);
+}
+
+.sim-fan-card:active {
+  filter: brightness(1.12);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .portal-cta__half:active,
+  .trust-pill-btn:active,
+  .vk-key:active,
+  .lang-btn:active,
+  .showcase-tab:active,
+  .filter-pill:active {
+    transform: none;
+  }
+}
+
+/* ==========================================================================
+   IMPECCABLE + MOBILE-NATIVE + EMIL-DESIGN-ENG POLISH (2026-12-23)
+   ========================================================================== */
+
+/* 1. Native mobile feel: kill tap highlight flash & pull-to-refresh hijack */
+html {
+  -webkit-tap-highlight-color: transparent;
+  overscroll-behavior-y: none;
+}
+
+body {
+  overscroll-behavior-y: none;
+}
+
+/* 2. Safe areas for notched / Dynamic Island iPhones & Android gesture bars */
+.header {
+  padding-top: env(safe-area-inset-top, 0px);
+}
+
+footer,
+.footer {
+  padding-bottom: calc(32px + env(safe-area-inset-bottom, 0px));
+}
+
+/* 3. Stable mobile hero height (100svh prevents URL-bar CLS jump) */
+.hero {
+  min-height: 100svh;
+}
+
+/* 4. Zero 300ms tap delay + prevent accidental text selection on controls */
+button,
+a.btn,
+.btn,
+.btn-primary,
+.btn-secondary,
+.btn-tg,
+.btn-vk,
+.portal-cta__half,
+.showcase-tab,
+.filter-pill,
+.lang-btn,
+.trust-pill-btn,
+.vk-key,
+.nav a {
+  touch-action: manipulation;
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+/* 5. Prevent iOS auto-zoom on form inputs (minimum 16px) */
+input,
+textarea,
+select {
+  font-size: max(16px, 1rem);
+}
+
+/* 6. Tabular numerals (fix-layout-shift: zero horizontal jitter on counters/prices) */
+.price,
+.price-val,
+.stat-num,
+.metric-val,
+.energy-badge,
+.counter,
+[data-count] {
+  font-variant-numeric: tabular-nums;
+}
+
+/* 7. Emil Kowalski exponential easing + tactile press feedback */
+.btn,
+.btn-primary,
+.btn-secondary,
+.btn-tg,
+.btn-vk,
+.persona-card,
+.service-card,
+.pricing-card {
+  transition-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.btn:active,
+.btn-primary:active,
+.btn-secondary:active,
+.btn-tg:active,
+.btn-vk:active {
+  transform: scale(0.97);
+  transition-duration: 90ms;
+}
+
+/* 8. Crisp keyboard focus-visible rings without ugly mouse-click outlines */
+a:focus-visible,
+button:focus-visible,
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible {
+  outline: 2px solid var(--gold);
+  outline-offset: 3px;
+  border-radius: 6px;
+}
+
+/* 9. Touch-safe horizontal carousels */
+.showcase-track,
+.personas-track,
+.tarot-fan,
+.carousel-track {
+  touch-action: pan-x pan-y;
+  -webkit-overflow-scrolling: touch;
+}
+
+/* 10. Respect reduced motion globally */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
