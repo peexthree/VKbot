@@ -1308,7 +1308,7 @@ function updateGrimCounter() {
   const countEl = document.getElementById('simGrimCount');
   if (countEl) countEl.textContent = String(total);
   const bar = document.getElementById('simGrimBar');
-  if (bar) bar.style.width = (total / 78 * 100).toFixed(1) + '%';
+  if (bar) bar.style.transform = 'scaleX(' + (total / 78).toFixed(3) + ')';
 }
 
 function resetTarotRound() {
@@ -1564,7 +1564,7 @@ function renderSim(key) {
   const stepBar = document.getElementById('simStepBar');
   if (stepBar) {
     const idx = SIM_ORDER.indexOf(key);
-    stepBar.style.width = (idx >= 0 ? ((idx + 1) / SIM_ORDER.length) * 100 : 100) + '%';
+    stepBar.style.transform = 'scaleX(' + (idx >= 0 ? ((idx + 1) / SIM_ORDER.length).toFixed(3) : '1') + ')';
   }
 
   if (key === 'menu') playSimVideo(document.getElementById('simGrimVideo'), 'assets/ui/grimoire-demo.webm');
@@ -2901,7 +2901,7 @@ function initPdfPreview() {
     if (!container || !activeBtn) return;
     const indicator = container.querySelector('.pill-indicator');
     if (!indicator) return;
-    indicator.style.left = activeBtn.offsetLeft + 'px';
+    indicator.style.transform = 'translateX(' + activeBtn.offsetLeft + 'px)';
     indicator.style.width = activeBtn.offsetWidth + 'px';
   }
 
@@ -2926,43 +2926,6 @@ function initPdfPreview() {
   document.querySelectorAll('.lang-btn, .showcase-tab').forEach((b) => {
     langObserver.observe(b, { childList: true, characterData: true, subtree: true });
   });
-
-  // --- Scramble decode on section kickers (once, when scrolled into view) ---
-  const SCRAMBLE_CHARS = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789#/*+<>%&@$';
-  function scrambleEl(el) {
-    if (reduced()) return;
-    const finalText = el.textContent.trim();
-    if (!finalText) return;
-    let frame = 0;
-    const totalFrames = 18;
-    const timer = setInterval(() => {
-      frame += 1;
-      const settled = Math.floor((frame / totalFrames) * finalText.length);
-      let out = finalText.slice(0, settled);
-      for (let i = settled; i < finalText.length; i++) {
-        const ch = finalText[i];
-        out += ch === ' ' || ch === '/' ? ch : SCRAMBLE_CHARS[Math.floor(Math.random() * SCRAMBLE_CHARS.length)];
-      }
-      el.textContent = out;
-      if (frame >= totalFrames) {
-        clearInterval(timer);
-        el.textContent = finalText;
-      }
-    }, 28);
-  }
-
-  const kickers = document.querySelectorAll('.section-kicker');
-  if ('IntersectionObserver' in window && !reduced()) {
-    const kickerIo = new IntersectionObserver((entries) => {
-      entries.forEach((e) => {
-        if (e.isIntersecting) {
-          scrambleEl(e.target);
-          kickerIo.unobserve(e.target);
-        }
-      });
-    }, { threshold: 0.4 });
-    kickers.forEach((k) => kickerIo.observe(k));
-  }
 
   // --- Magnetic hero CTA (desktop only) ---
   const heroCta = document.querySelector('.hero-cta .portal-cta');
