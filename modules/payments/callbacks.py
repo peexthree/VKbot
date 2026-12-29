@@ -203,6 +203,7 @@ async def _message_event_handler_wrapped(event: dict, skip_lock: bool = False):
 
         if not is_registered or cmd == "start":
             allowed_onboarding_cmds = [
+                "quick_start_card",
                 "choose_onboarding_skin",
                 "confirm_registration",
                 "edit_onboarding_data",
@@ -354,6 +355,7 @@ async def _message_event_handler_wrapped(event: dict, skip_lock: bool = False):
         "get_referral",
         "back_to_forecast",
         "check_shadow_repost",
+        "quick_start_card",
         "choose_onboarding_skin",
         "confirm_registration",
         "skip_birth_time",
@@ -448,6 +450,94 @@ async def _message_event_handler_wrapped(event: dict, skip_lock: bool = False):
             from modules.utils import ADMIN_ID as _ADMIN_ID_GUARD
             if vk_id != _ADMIN_ID_GUARD:
                 return
+        elif cmd == "ny2027_gift":
+            # Внутри _message_event_handler_wrapped уже держится acquire_lock(vk_id);
+            # используем отдельный распределённый ключ для защиты от гонки VK+TG.
+            from cache import acquire_distributed_lock, release_distributed_lock
+            from database import add_energy
+
+            user_ny = await get_user(vk_id, strict=True)
+            if not user_ny:
+                await ghost_edit(
+                    bot.api,
+                    peer_id,
+                    "⚠️ Профиль не найден. Напиши «Начать» и попробуй снова.",
+                    conversation_message_id=obj.get("conversation_message_id"),
+                )
+                return
+
+            account_id = str(user_ny.get("account_id") or f"vk_{vk_id}")
+            ny_lock = f"ny2027_gift:{account_id}"
+            if not await acquire_distributed_lock(ny_lock, ttl=15):
+                return
+            try:
+                user_ny = await get_user(vk_id, strict=True) or user_ny
+                purchased_ny = dict(user_ny.get("purchased_sections") or {})
+                if purchased_ny.get("ny2027_gift_claimed"):
+                    await ghost_edit(
+                        bot.api,
+                        peer_id,
+                        "🎄 Ты уже забрал(а) свой новогодний подарок +2027 ✨!",
+                        conversation_message_id=obj.get("conversation_message_id"),
+                    )
+                    return
+
+                ny_amount = 2027
+                now_ny = datetime.datetime.now(datetime.timezone.utc)
+                purchased_ny["ny2027_gift_claimed"] = True
+                purchased_ny["ny2027_gift_claimed_at"] = now_ny.isoformat()
+
+                credited = await add_energy(vk_id, ny_amount)
+                if not credited:
+                    new_bal = int(user_ny.get("balance") or 0) + ny_amount
+                    await update_user(
+                        vk_id,
+                        {
+                            "balance": new_bal,
+                            "purchased_sections": purchased_ny,
+                            "last_active_date": now_ny.isoformat(),
+                        },
+                    )
+                    final_bal = new_bal
+                else:
+                    await update_user(
+                        vk_id,
+                        {
+                            "purchased_sections": purchased_ny,
+                            "last_active_date": now_ny.isoformat(),
+                        },
+                    )
+                    refreshed = await get_user(vk_id, strict=True) or user_ny
+                    final_bal = int(refreshed.get("balance") or (int(user_ny.get("balance") or 0) + ny_amount))
+
+                kb_ny = Keyboard(inline=True)
+                kb_ny.add(Callback("🔮 РАСКЛАДЫ ТАРО", payload={"cmd": "secret_arts_cat", "cat": "tarot_spreads"}), color=KeyboardButtonColor.POSITIVE)
+                kb_ny.row()
+                kb_ny.add(Callback("🃏 КАРТА ДНЯ", payload={"cmd": "card_of_day_menu"}), color=KeyboardButtonColor.PRIMARY)
+                kb_ny.add(Callback("🏠 В МЕНЮ", payload={"cmd": "main_menu"}), color=KeyboardButtonColor.SECONDARY)
+
+                await ghost_edit(
+                    bot.api,
+                    peer_id,
+                    f"🎄✨ НОВОГОДНИЙ ПОДАРОК ПОЛУЧЕН! ✨🎄\n\n"
+                    f"На твой счёт зачислено +{ny_amount} ✨ энергии.\n"
+                    f"⚡ Текущий баланс: {final_bal} ✨\n\n"
+                    f"С наступающим 2027 годом! Используй энергию на любой расклад, прогноз или разбор 💫",
+                    keyboard=kb_ny.get_json(),
+                    conversation_message_id=obj.get("conversation_message_id"),
+                )
+                logger.success(f"🎄 VK NY2027 gift claimed: vk_id={vk_id} +{ny_amount} energy")
+            except Exception as e:
+                logger.error(f"VK NY2027 gift error for vk_id={vk_id}: {e}")
+                await ghost_edit(
+                    bot.api,
+                    peer_id,
+                    "Звёзды сегодня туманны, попробуй через минуту.",
+                    conversation_message_id=obj.get("conversation_message_id"),
+                )
+            finally:
+                await release_distributed_lock(ny_lock)
+            return
             await set_fsm_state(vk_id, "")
             await show_admin_console(peer_id)
             return
@@ -1663,6 +1753,22 @@ async def _message_event_handler_wrapped(event: dict, skip_lock: bool = False):
                     conversation_message_id=obj.get("conversation_message_id"),
                 )
             )
+        elif cmd == "quick_start_card":
+            u_qs = await get_user(vk_id, strict=True) or {}
+            qs_updates = {"active_skin": u_qs.get("active_skin") or "olesya", "is_registered": True}
+            if not u_qs.get("welcome_bonus_received"):
+                qs_updates["balance"] = int(u_qs.get("balance") or 0) + 350
+                qs_updates["welcome_bonus_received"] = True
+            await update_user(vk_id, qs_updates)
+            await set_user_state(vk_id, "")
+            await card_of_day_logic(
+                vk_id,
+                peer_id,
+                skip_lock=True,
+                event_id=event_id,
+                conversation_message_id=obj.get("conversation_message_id"),
+            )
+            return
         elif cmd == "choose_onboarding_skin":
             from modules import registration as reg_mod
 

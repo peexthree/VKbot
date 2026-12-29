@@ -527,3 +527,92 @@ async def msg_promo_code(message: Message) -> None:
         text,
         reply_markup=_store_back_kb(),
     )
+
+
+NY2027_GIFT_AMOUNT = 2027
+
+
+@router.callback_query(F.data == "tg:ny2027_gift")
+async def cb_ny2027_gift(callback: CallbackQuery) -> None:
+    """Единоразовое получение новогоднего подарка +2027 энергии по кнопке."""
+    if not callback.from_user or not callback.message or not callback.bot:
+        return
+
+    tg_id = callback.from_user.id
+    user = await get_user_by_tg(tg_id, strict=True)
+    if not user:
+        await callback.answer("⚠️ Профиль не найден. Нажми /start и попробуй снова.", show_alert=True)
+        return
+
+    account_id = str(user.get("account_id") or f"tg_{tg_id}")
+    lock_key = f"ny2027_gift:{account_id}"
+    if not await acquire_distributed_lock(lock_key, ttl=15):
+        await callback.answer("⏳ Подарок уже зачисляется...", show_alert=False)
+        return
+
+    try:
+        fresh = await get_user_by_tg(tg_id, strict=True) or user
+        purchased = dict(fresh.get("purchased_sections") or {})
+        if purchased.get("ny2027_gift_claimed"):
+            await callback.answer(
+                f"🎄 Ты уже забрал(а) свой новогодний подарок +{NY2027_GIFT_AMOUNT} ✨!",
+                show_alert=True,
+            )
+            return
+
+        now_utc = datetime.datetime.now(datetime.timezone.utc)
+        purchased["ny2027_gift_claimed"] = True
+        purchased["ny2027_gift_claimed_at"] = now_utc.isoformat()
+
+        credited = False
+        if fresh.get("account_id"):
+            credited = await add_energy_by_account(str(fresh["account_id"]), NY2027_GIFT_AMOUNT)
+        if not credited:
+            new_bal = int(fresh.get("balance") or 0) + NY2027_GIFT_AMOUNT
+            updated = await update_tg_user(
+                tg_id,
+                {
+                    "balance": new_bal,
+                    "purchased_sections": purchased,
+                    "last_active_date": now_utc.date().isoformat(),
+                },
+            )
+            if not updated:
+                await callback.answer(_SOFT_ERROR, show_alert=True)
+                return
+            final_balance = int(updated.get("balance") or new_bal)
+        else:
+            updated = await update_tg_user(
+                tg_id,
+                {
+                    "purchased_sections": purchased,
+                    "last_active_date": now_utc.date().isoformat(),
+                },
+            )
+            after = await get_user_by_tg(tg_id, strict=True) or updated or fresh
+            final_balance = int(after.get("balance") or (int(fresh.get("balance") or 0) + NY2027_GIFT_AMOUNT))
+
+        await callback.answer(f"🎄 +{NY2027_GIFT_AMOUNT} ✨ зачислено!", show_alert=False)
+        kb = InlineKeyboardMarkup(
+            inline_keyboard=[
+                [InlineKeyboardButton(text="🔮 Открыть расклады Таро", callback_data="tg:tarot_menu")],
+                [InlineKeyboardButton(text="🃏 Вытянуть Карту дня", callback_data="tg:card_of_day")],
+                [InlineKeyboardButton(text="🏠 В главное меню", callback_data="tg:menu")],
+            ]
+        )
+        await ghost_edit(
+            callback.bot,
+            callback.message.chat.id,
+            f"🎄✨ <b>Новогодний подарок получен!</b>\n\n"
+            f"На твой счёт зачислено <b>+{NY2027_GIFT_AMOUNT} ✨ энергии</b>.\n"
+            f"⚡ Текущий баланс: <b>{final_balance} ✨</b>\n\n"
+            f"С наступающим 2027 годом! Используй энергию на любой расклад, прогноз или разбор 💫",
+            reply_markup=kb,
+            message_id=callback.message.message_id,
+        )
+        logger.success(f"🎄 NY2027 gift claimed: tg_id={tg_id} +{NY2027_GIFT_AMOUNT} energy")
+    except Exception as e:
+        logger.error(f"NY2027 gift claim failed for tg_id={tg_id}: {e}")
+        await callback.answer(_SOFT_ERROR, show_alert=True)
+    finally:
+        await release_distributed_lock(lock_key)

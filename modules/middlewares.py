@@ -89,6 +89,7 @@ class ThrottleMiddleware(BaseMiddleware[Message]):
                     payload = json.loads(self.event.payload)
                     cmd = payload.get("cmd")
                     allowed_onboarding_cmds = [
+                        "quick_start_card",
                         "choose_onboarding_skin",
                         "confirm_registration",
                         "edit_onboarding_data",

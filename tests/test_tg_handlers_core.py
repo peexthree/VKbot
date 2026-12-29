@@ -70,12 +70,19 @@ async def test_cb_ob_skin_rejects_paid_skin():
         answer=AsyncMock(),
     )
     with (
-        patch.object(onboarding, "update_tg_user", AsyncMock()) as upd_mock,
+        patch.object(onboarding, "get_user_by_tg", AsyncMock(return_value={"balance": 50})),
+        patch.object(onboarding, "update_tg_user", AsyncMock(return_value={"balance": 400})) as upd_mock,
         patch.object(onboarding, "set_fsm_state", AsyncMock()),
         patch.object(onboarding, "ghost_edit", AsyncMock()),
     ):
         await onboarding.cb_ob_skin(cb)
-    upd_mock.assert_awaited_once_with(55, {"active_skin": "olesya"})
+    upd_mock.assert_awaited_once()
+    call_tg_id, call_updates = upd_mock.call_args.args
+    assert call_tg_id == 55
+    assert call_updates["active_skin"] == "olesya"
+    assert call_updates["is_registered"] is True
+    assert call_updates["welcome_bonus_received"] is True
+    assert call_updates["balance"] == 400
 
 
 @pytest.mark.asyncio

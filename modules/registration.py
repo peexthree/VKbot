@@ -224,10 +224,12 @@ async def start_handler(message: Message, skip_lock: bool = False):
             "✨ ДОБРО ПОЖАЛОВАТЬ В АНТИ-ТАР ✨\n\n"
             f"Здравствуй, {first_name}! Здесь можно получить расклад Таро, бесплатную Карту дня "
             "или спокойный разбор важной жизненной ситуации.\n\n"
-            "Выбери наставника, с которым тебе комфортнее общаться (потом его можно сменить в любой момент):"
+            "Нажми «🃏 БЕСПЛАТНАЯ КАРТА ДНЯ», чтобы начать прямо сейчас — или выбери наставника ниже:"
         )
 
         kb = Keyboard(inline=True)
+        kb.add(Callback("🃏 БЕСПЛАТНАЯ КАРТА ДНЯ", payload={"cmd": "quick_start_card"}), color=KeyboardButtonColor.POSITIVE)
+        kb.row()
         kb.add(Callback("🌸 Олеся — мягко и бережно", payload={"cmd": "choose_onboarding_skin", "skin": "olesya"}), color=KeyboardButtonColor.PRIMARY)
         kb.row()
         kb.add(Callback("🕯 Александр — глубоко и прямо", payload={"cmd": "choose_onboarding_skin", "skin": "sheps_alex"}), color=KeyboardButtonColor.PRIMARY)
@@ -291,7 +293,7 @@ async def process_onboarding_skin_logic(vk_id: int, peer_id: int, skin: str, con
             await redis_client.set(f"user:core_profile:{vk_id}", core_profile, ex=86400)
 
         if not user.get("welcome_bonus_received"):
-            updates["balance"] = (user.get("balance", 0) or 0) + 50
+            updates["balance"] = (user.get("balance", 0) or 0) + 350
             updates["welcome_bonus_received"] = True
 
         user = await update_user(vk_id, updates)
@@ -547,15 +549,23 @@ async def send_onboarding_teaser(vk_id: int, peer_id: int, conversation_message_
     if not teaser_text or teaser_text == "ERROR_RPM_LIMIT":
         teaser_text = "Твоя энергия уникальна. Я чувствую в тебе огромный потенциал к трансформации."
 
+    balance_now = int(user.get("balance") or 0)
     final_text = (
         "✨ ТВОЙ ПУТЬ ОТКРЫТ ✨\n\n"
         f"{teaser_text}\n\n"
-        "Я дарю тебе 50 Энергии звезд для первых шагов. Твоя первая Карта дня уже ждет бесплатно — "
-        "жми «🃏 Карта дня», чтобы получить знак Вселенной прямо сейчас!"
+        f"🎁 Подарок за знакомство: на счету уже {balance_now} ✨ — этого хватит на твой первый полноценный расклад Таро! "
+        "А бесплатная Карта дня доступна прямо сейчас.\n\n"
+        "С чего начнём?"
     )
 
-    from modules.keyboards import get_main_inline_keyboard, get_main_reply_keyboard
-    kb_json = await get_main_inline_keyboard(vk_id, user)
+    from modules.keyboards import get_main_reply_keyboard
+    first_kb = Keyboard(inline=True)
+    first_kb.add(Callback("🃏 БЕСПЛАТНАЯ КАРТА ДНЯ", payload={"cmd": "card_of_day_menu"}), color=KeyboardButtonColor.POSITIVE)
+    first_kb.row()
+    first_kb.add(Callback("🔮 ПЕРВЫЙ РАСКЛАД ТАРО", payload={"cmd": "secret_arts_cat", "cat": "tarot_spreads"}), color=KeyboardButtonColor.PRIMARY)
+    first_kb.row()
+    first_kb.add(Callback("🏠 ОТКРЫТЬ ВСЁ МЕНЮ", payload={"cmd": "main_menu"}), color=KeyboardButtonColor.SECONDARY)
+    kb_json = first_kb.get_json()
     reply_kb = get_main_reply_keyboard(vk_id)
 
     await ghost_edit(bot.api, peer_id, final_text, conversation_message_id=conversation_message_id, keyboard=kb_json)

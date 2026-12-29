@@ -910,24 +910,16 @@ async def main():
                         except Exception as e:
                             logger.error(f"Ошибка: {str(e)}")
                 sem = asyncio.Semaphore(5)
+                from database import is_user_inactive
+
                 async def sem_process_user(u):
                     async with sem:
-                        # ПРОВЕРКА НА ИНАКТИВНОСТЬ (БОЛЕЕ 7 ДНЕЙ)
-                        last_active = u.get("last_active_date")
-                        # FIX (аудит 2026-11-10): purchased читался и не использовался
-
-                        if last_active:
-                            try:
-                                # Обрабатываем как ISO строку (может быть с Z или без)
-                                last_active_clean = last_active.replace('Z', '+00:00')
-                                last_date = datetime.datetime.fromisoformat(last_active_clean)
-                                # Приводим now к тому же типу (offset-aware)
-                                days_since = (now - last_date).days
-                                if days_since > 7:
-                                    # logger.debug(f"Skipping user {u.get('vk_id')} due to {days_since} days of inactivity")
-                                    return
-                            except Exception as e:
-                                logger.error(f"Error checking inactivity for user {u.get('vk_id')}: {e}")
+                        # Не тратим AI-токены и пуши на незарегистрированных пользователей
+                        if not u.get("is_registered"):
+                            return
+                        # ПРОВЕРКА НА ИНАКТИВНОСТЬ (БОЛЕЕ 7 ДНЕЙ, включая фоллбэк на created_at)
+                        if is_user_inactive(u, days=7, now=now):
+                            return
 
                         await process_user_transit(u)
                 await asyncio.gather(*(sem_process_user(u) for u in users))

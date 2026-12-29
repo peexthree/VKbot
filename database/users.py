@@ -163,9 +163,231 @@ async def delete_user(vk_id: int):
     if not URL or not KEY or core.session is None: return False
     try:
         async with core.session.delete(f"{URL}/rest/v1/{TABLE_NAME}?vk_id=eq.{vk_id}", headers=HEADERS) as r:
-            return r.status in (200, 204)
+            if r.status in (200, 204):
+                core._invalidate_user_caches(vk_id=vk_id)
+                return True
     except Exception as e: logger.error(f"Ошибка в delete_user: {e}")
     return False
+
+
+async def delete_user_by_account_id(account_id: str) -> bool:
+    """Полностью удаляет запись пользователя по account_id."""
+    if not URL or not KEY or core.session is None or not account_id:
+        return False
+    try:
+        async with core.session.delete(
+            f"{URL}/rest/v1/{TABLE_NAME}?account_id=eq.{account_id}",
+            headers=HEADERS,
+        ) as r:
+            if r.status in (200, 204):
+                core._invalidate_user_caches(account_id=str(account_id))
+                return True
+    except Exception as e:
+        logger.error(f"Ошибка в delete_user_by_account_id: {e}")
+    return False
+
+
+async def delete_user_record(user: Dict[str, Any]) -> bool:
+    """Полностью удаляет пользователя из таблицы (VK, TG или объединённый профиль)."""
+    if not isinstance(user, dict):
+        return False
+    account_id = user.get("account_id")
+    vk_id = user.get("vk_id")
+    tg_id = user.get("tg_id")
+
+    ok = False
+    if account_id:
+        ok = await delete_user_by_account_id(str(account_id))
+    elif vk_id is not None:
+        ok = await delete_user(int(vk_id))
+    elif tg_id is not None:
+        ok = await delete_tg_user(int(tg_id))
+
+    if ok:
+        core._invalidate_user_caches(
+            user,
+            vk_id=int(vk_id) if vk_id is not None else None,
+            tg_id=int(tg_id) if tg_id is not None else None,
+            account_id=str(account_id) if account_id else None,
+        )
+    return ok
+
+
+def get_user_last_activity(user: Dict[str, Any]) -> datetime.datetime | None:
+    """Возвращает самую свежую дату активности пользователя в UTC (last_active_date / stats_last_action_at / created_at)."""
+    if not isinstance(user, dict):
+        return None
+    candidates: list[datetime.datetime] = []
+    dt_last = _parse_iso_dt_utc(user.get("last_active_date"))
+    if dt_last is not None:
+        candidates.append(dt_last)
+    purchased = user.get("purchased_sections")
+    if isinstance(purchased, dict):
+        dt_stats = _parse_iso_dt_utc(purchased.get("stats_last_action_at"))
+        if dt_stats is not None:
+            candidates.append(dt_stats)
+    if candidates:
+        return max(candidates)
+    return _parse_iso_dt_utc(user.get("created_at"))
+
+
+def is_user_inactive(
+    user: Dict[str, Any],
+    days: int = 7,
+    now: datetime.datetime | None = None,
+) -> bool:
+    """True, если пользователь не проявлял активность дольше `days` дней."""
+    now_utc = now or datetime.datetime.now(datetime.timezone.utc)
+    if now_utc.tzinfo is None:
+        now_utc = now_utc.replace(tzinfo=datetime.timezone.utc)
+    last_dt = get_user_last_activity(user)
+    if last_dt is None:
+        return False
+    return (now_utc - last_dt) > datetime.timedelta(days=days)
+
+
+def _configured_admin_ids() -> set[str]:
+    import os
+
+    ids: set[str] = set()
+    for env_name in ("ADMIN_ID", "TG_ADMIN_ID", "VK_ADMIN_ID", "VK_ADMIN_IDS"):
+        raw = os.getenv(env_name, "")
+        for item in raw.split(","):
+            clean = item.strip()
+            if clean:
+                ids.add(clean)
+    return ids
+
+
+# Платные флаги в purchased_sections: любой из них = пользователь платил/покупал
+_PAID_SECTION_FLAGS = ("sex", "money", "shadow", "final", "all", "oracle_access", "transit_sub")
+# Максимум энергии, который бывает у «нетронутого» новичка: стартовые 50 +
+# приветственные 350 + пара ежедневных бонусов. Больше - значит были подарки
+# от админа, промокоды или пополнения, такой профиль не мусор.
+JUNK_MAX_BALANCE = 600
+_FREE_SKINS = {"olesya", "sheps_alex", "messing"}
+
+
+def is_junk_account(user: Dict[str, Any]) -> bool:
+    """True, если профиль ни разу не использовали: 0 карт/раскладов, 0 оплат, без подарков.
+
+    Только такие профили можно удалять безвозвратно. Пользовавшиеся, но
+    пропавшие люди становятся «спящими» (кроны и AI их пропускают), а не
+    удаляются: это база для возврата и защита от абуза welcome-бонуса
+    через «удалили -> зарегистрировался заново».
+    """
+    if not isinstance(user, dict):
+        return False
+    purchased = user.get("purchased_sections") if isinstance(user.get("purchased_sections"), dict) else {}
+
+    if int(user.get("total_cards_received") or 0) > 0:
+        return False
+    if user.get("readings_history"):
+        return False
+    if user.get("latest_reading_text"):
+        return False
+    if user.get("has_full_chart"):
+        return False
+    if int(user.get("balance") or 0) > JUNK_MAX_BALANCE:
+        return False
+    if int(user.get("active_referrals_count") or 0) > 0:
+        return False
+    if user.get("admin_note"):
+        return False
+    if user.get("email"):
+        return False
+    skins = user.get("purchased_skins") or []
+    if isinstance(skins, list) and any(s not in _FREE_SKINS for s in skins):
+        return False
+    try:
+        if float(purchased.get("stats_total_rubles") or 0) > 0:
+            return False
+    except (TypeError, ValueError):
+        return False
+    if any(bool(purchased.get(flag)) for flag in _PAID_SECTION_FLAGS):
+        return False
+    if purchased.get("card_of_day_last_used"):
+        return False
+    return True
+
+
+def is_user_protected_from_cleanup(
+    user: Dict[str, Any],
+    now: datetime.datetime | None = None,
+) -> bool:
+    """Защищает от удаления: админов, активный VIP/подписку и любой «использованный» профиль."""
+    if not isinstance(user, dict):
+        return True
+    now_utc = now or datetime.datetime.now(datetime.timezone.utc)
+    if now_utc.tzinfo is None:
+        now_utc = now_utc.replace(tzinfo=datetime.timezone.utc)
+
+    admin_ids = _configured_admin_ids()
+    if user.get("vk_id") is not None and str(user["vk_id"]) in admin_ids:
+        return True
+    if user.get("tg_id") is not None and str(user["tg_id"]) in admin_ids:
+        return True
+
+    for exp_field in ("vip_unlimited_expires_at", "transit_sub_expires_at"):
+        exp_dt = _parse_iso_dt_utc(user.get(exp_field))
+        if exp_dt is not None and exp_dt > now_utc:
+            return True
+
+    # Удаляем только мусор: пользовались/платили/получали подарки - не трогаем
+    if not is_junk_account(user):
+        return True
+
+    return False
+
+
+def find_inactive_users_for_cleanup(
+    users: list[Dict[str, Any]],
+    days: int = 7,
+    now: datetime.datetime | None = None,
+) -> tuple[list[Dict[str, Any]], list[Dict[str, Any]]]:
+    """Разделяет неактивных (> `days` дн.) на (мусор к удалению, защищённые/спящие)."""
+    now_utc = now or datetime.datetime.now(datetime.timezone.utc)
+    to_delete: list[Dict[str, Any]] = []
+    protected: list[Dict[str, Any]] = []
+    for u in users or []:
+        if not is_user_inactive(u, days=days, now=now_utc):
+            continue
+        if is_user_protected_from_cleanup(u, now=now_utc):
+            protected.append(u)
+        else:
+            to_delete.append(u)
+    return to_delete, protected
+
+
+async def cleanup_inactive_users(
+    days: int = 7,
+    dry_run: bool = False,
+    now: datetime.datetime | None = None,
+) -> Dict[str, Any]:
+    """Удаляет из таблицы неиспользованные профили, неактивные дольше `days` дней."""
+    users = await core.get_all_users()
+    to_delete, protected = find_inactive_users_for_cleanup(users or [], days=days, now=now)
+    deleted = 0
+    failed = 0
+    if not dry_run:
+        for u in to_delete:
+            ok = await delete_user_record(u)
+            if ok:
+                deleted += 1
+                logger.info(
+                    f"🧹 Удалён неактивный пользователь (> {days} дн.): "
+                    f"vk_id={u.get('vk_id')} tg_id={u.get('tg_id')} name={u.get('first_name')!r}"
+                )
+            else:
+                failed += 1
+    return {
+        "total": len(users or []),
+        "candidates": len(to_delete),
+        "protected": len(protected),
+        "deleted": deleted,
+        "failed": failed,
+        "dry_run": dry_run,
+    }
 
 async def get_user_count():
     if not URL or not KEY or core.session is None: return 0

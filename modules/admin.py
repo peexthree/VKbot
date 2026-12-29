@@ -337,9 +337,13 @@ async def show_admin_broadcast(peer_id: int, conversation_message_id: int = None
     kb = Keyboard(inline=True)
     kb.add(Callback("📝 СОЗДАТЬ ПРИЗЫВ", payload={"cmd": "admin_cmd", "action": "broadcast_start"}), color=KeyboardButtonColor.PRIMARY)
     kb.row()
-    kb.add(Callback("🚀 НОВЫЙ АВТОПОСТ", payload={"cmd": "admin_nav", "menu": "autopost_rubrics"}), color=KeyboardButtonColor.POSITIVE)
+    kb.add(Callback("⚠️ ПРЕДУПРЕЖДЕНИЕ (3 ДНЯ)", payload={"cmd": "admin_cmd", "action": "broadcast_cleanup_warn"}), color=KeyboardButtonColor.NEGATIVE)
     kb.row()
-    kb.add(Callback("⬅️ НАЗАД", payload={"cmd": "admin_nav", "menu": "main"}), color=KeyboardButtonColor.PRIMARY)
+    kb.add(Callback("🎄 НОВЫЙ ГОД (+2027 ✨)", payload={"cmd": "admin_cmd", "action": "broadcast_ny2027"}), color=KeyboardButtonColor.POSITIVE)
+    kb.row()
+    kb.add(Callback("🚀 НОВЫЙ АВТОПОСТ", payload={"cmd": "admin_nav", "menu": "autopost_rubrics"}), color=KeyboardButtonColor.PRIMARY)
+    kb.row()
+    kb.add(Callback("⬅️ НАЗАД", payload={"cmd": "admin_nav", "menu": "main"}), color=KeyboardButtonColor.SECONDARY)
     await ghost_edit(bot.api, peer_id, text, keyboard=kb.get_json(), conversation_message_id=conversation_message_id)
 
 async def show_admin_feedbacks(peer_id: int, conversation_message_id: int = None):
@@ -615,6 +619,66 @@ async def process_admin_cmd(vk_id: int, peer_id: int, payload: dict, conversatio
                 # флуд-контрол и баны; теперь ошибки видны в логах
                 logger.warning(f"Рассылка: не доставлено vk_id={u.get('vk_id')}: {e}")
         await bot.api.messages.send(peer_id=peer_id, message=f"✅ Рассылка завершена. Доставлено: {success}/{len(users)}", random_id=random.getrandbits(63))
+        await show_admin_broadcast(peer_id, conversation_message_id)
+    elif action == "broadcast_cleanup_warn":
+        from modules.campaigns import cleanup_candidates, cleanup_warn_text, vk_audience
+
+        users = await get_all_users()
+        vk_targets = vk_audience(cleanup_candidates(users or []))
+        warn_msg = cleanup_warn_text(html=False)
+        kb_confirm = Keyboard(inline=True)
+        kb_confirm.add(Callback(f"✅ ОТПРАВИТЬ {len(vk_targets)} КАНДИДАТАМ", payload={"cmd": "admin_cmd", "action": "broadcast_cleanup_warn_go"}), color=KeyboardButtonColor.POSITIVE)
+        kb_confirm.row()
+        kb_confirm.add(Callback("❌ ОТМЕНА", payload={"cmd": "admin_nav", "menu": "broadcast"}), color=KeyboardButtonColor.SECONDARY)
+        await ghost_edit(bot.api, peer_id, f"📢 ПРЕДПРОСМОТР (только {len(vk_targets)} неиспользованным VK-профилям):\n\n{warn_msg}", keyboard=kb_confirm.get_json(), conversation_message_id=conversation_message_id)
+    elif action == "broadcast_cleanup_warn_go":
+        from modules.campaigns import cleanup_candidates, cleanup_warn_text, vk_audience
+
+        warn_msg = cleanup_warn_text(html=False)
+        kb_stay = Keyboard(inline=True)
+        kb_stay.add(Callback("🃏 КАРТА ДНЯ", payload={"cmd": "card_of_day_menu"}), color=KeyboardButtonColor.POSITIVE)
+        kb_stay.row()
+        kb_stay.add(Callback("✨ ОСТАТЬСЯ В АНТИ-ТАР", payload={"cmd": "main_menu"}), color=KeyboardButtonColor.PRIMARY)
+        users = await get_all_users()
+        vk_targets = vk_audience(cleanup_candidates(users or []))
+        success = 0
+        for u in vk_targets:
+            try:
+                await bot.api.messages.send(peer_id=u["vk_id"], message=warn_msg, keyboard=kb_stay.get_json(), random_id=random.getrandbits(63))
+                success += 1
+                await asyncio.sleep(0.05)
+            except Exception as e:
+                logger.warning(f"Cleanup warn broadcast failed vk_id={u.get('vk_id')}: {e}")
+        await bot.api.messages.send(peer_id=peer_id, message=f"✅ Адресное предупреждение отправлено: {success}/{len(vk_targets)}", random_id=random.getrandbits(63))
+        await show_admin_broadcast(peer_id, conversation_message_id)
+    elif action == "broadcast_ny2027":
+        from modules.campaigns import ny2027_text, vk_audience
+
+        users = await get_all_users()
+        vk_targets = vk_audience(users or [])
+        ny_msg = ny2027_text(html=False)
+        kb_confirm = Keyboard(inline=True)
+        kb_confirm.add(Callback(f"🎄 ОТПРАВИТЬ {len(vk_targets)} В VK", payload={"cmd": "admin_cmd", "action": "broadcast_ny2027_go"}), color=KeyboardButtonColor.POSITIVE)
+        kb_confirm.row()
+        kb_confirm.add(Callback("❌ ОТМЕНА", payload={"cmd": "admin_nav", "menu": "broadcast"}), color=KeyboardButtonColor.SECONDARY)
+        await ghost_edit(bot.api, peer_id, f"🎄 ПРЕДПРОСМОТР (получат {len(vk_targets)} VK-юзеров без живого TG):\n\n{ny_msg}", keyboard=kb_confirm.get_json(), conversation_message_id=conversation_message_id)
+    elif action == "broadcast_ny2027_go":
+        from modules.campaigns import ny2027_text, vk_audience
+
+        ny_msg = ny2027_text(html=False)
+        kb_gift = Keyboard(inline=True)
+        kb_gift.add(Callback("🎁 ЗАБРАТЬ 2027 ✨ ЭНЕРГИИ", payload={"cmd": "ny2027_gift"}), color=KeyboardButtonColor.POSITIVE)
+        users = await get_all_users()
+        vk_targets = vk_audience(users or [])
+        success = 0
+        for u in vk_targets:
+            try:
+                await bot.api.messages.send(peer_id=u["vk_id"], message=ny_msg, keyboard=kb_gift.get_json(), random_id=random.getrandbits(63))
+                success += 1
+                await asyncio.sleep(0.05)
+            except Exception as e:
+                logger.warning(f"NY2027 broadcast failed vk_id={u.get('vk_id')}: {e}")
+        await bot.api.messages.send(peer_id=peer_id, message=f"🎄 Новогодняя рассылка завершена: {success}/{len(vk_targets)}", random_id=random.getrandbits(63))
         await show_admin_broadcast(peer_id, conversation_message_id)
     elif action == "trigger_autopost":
         rubric = payload.get("rubric")

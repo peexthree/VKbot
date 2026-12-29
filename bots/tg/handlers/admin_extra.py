@@ -173,6 +173,10 @@ def _tools_kb(muted_all: bool, muted_me: bool) -> InlineKeyboardMarkup:
             InlineKeyboardButton(text="📊 Топ действий", callback_data="tg_admx:top_act"),
         ],
         [
+            InlineKeyboardButton(text="🧹 Чистка неактивных (>7д)", callback_data="tg_admx:cleanup"),
+            InlineKeyboardButton(text="🎄 Новый год (+2027 ✨)", callback_data="tg_admx:ny2027"),
+        ],
+        [
             InlineKeyboardButton(text="🎯 Рассылка по сегменту", callback_data="tg_admx:bc"),
             InlineKeyboardButton(text="⬅️ В админку", callback_data="tg_adm:home"),
         ],
@@ -815,3 +819,217 @@ async def cb_energy_prompt(callback: CallbackQuery) -> None:
     )
     title = "Начислить энергию" if mode == "give" else "Списать энергию"
     await _edit(callback, f"⚡ <b>{title}</b>\n\nОтправь целое число от 1 до {_MAX_GIVE}:", _cancel_kb())
+
+
+# ------------------------------------ чистка неактивных и Новый год 2027 ----
+
+
+async def _render_cleanup_panel(callback: CallbackQuery) -> None:
+    from database import find_inactive_users_for_cleanup
+    from modules.campaigns import INACTIVE_CLEANUP_CONFIG_KEY, cleanup_start_label
+
+    users = await get_all_users()
+    to_delete, protected = find_inactive_users_for_cleanup(users or [], days=7)
+    enabled = (await get_system_config(INACTIVE_CLEANUP_CONFIG_KEY, default="1")) == "1"
+    start_label = cleanup_start_label()
+
+    text = (
+        "🧹 <b>Чистка пустых неактивных профилей (&gt;7 дн.)</b>\n\n"
+        f"👥 Всего в базе: <b>{len(users or [])}</b>\n"
+        f"🗑 Пустые/неиспользованные &gt;7 дн. (к удалению): <b>{len(to_delete)}</b>\n"
+        f"🛡 Защищено (админы, VIP, платившие, с картами): <b>{len(protected)}</b>\n\n"
+        f"⚙️ Авточистка: <b>{'🟢 ВКЛ' if enabled else '🔴 ВЫКЛ'}</b>\n"
+        f"📅 Старт авточистки: <b>{html.escape(start_label)}</b> (после праздников, 06:00 МСК)"
+    )
+    kb = _kb(
+        [InlineKeyboardButton(text="⚠️ Предупредить кандидатов (адресно)", callback_data="tg_admx:cleanup_warn")],
+        [
+            InlineKeyboardButton(
+                text="🔴 Выключить авточистку" if enabled else "🟢 Включить авточистку",
+                callback_data="tg_admx:cleanup_toggle",
+            ),
+            InlineKeyboardButton(text="🧹 Очистить сейчас", callback_data="tg_admx:cleanup_run"),
+        ],
+        [InlineKeyboardButton(text="⬅️ К инструментам", callback_data="tg_admx:tools")],
+    )
+    await _edit(callback, text, kb)
+
+
+@router.callback_query(F.data == "tg_admx:cleanup")
+async def cb_cleanup_panel(callback: CallbackQuery) -> None:
+    if not await _guard(callback):
+        return
+    await callback.answer()
+    await _render_cleanup_panel(callback)
+
+
+@router.callback_query(F.data == "tg_admx:cleanup_toggle")
+async def cb_cleanup_toggle(callback: CallbackQuery) -> None:
+    if not await _guard(callback):
+        return
+    from bots.tg.scheduler import INACTIVE_CLEANUP_CONFIG_KEY
+
+    was_enabled = (await get_system_config(INACTIVE_CLEANUP_CONFIG_KEY, default="1")) == "1"
+    await set_system_config(INACTIVE_CLEANUP_CONFIG_KEY, "0" if was_enabled else "1")
+    await callback.answer("🔴 Авточистка выключена" if was_enabled else "🟢 Авточистка включена")
+    await _render_cleanup_panel(callback)
+
+
+@router.callback_query(F.data == "tg_admx:cleanup_warn")
+async def cb_cleanup_warn_preview(callback: CallbackQuery) -> None:
+    if not await _guard(callback):
+        return
+    from bots.tg.scheduler import INACTIVE_WARNING_TEXT_TG
+
+    await callback.answer()
+    kb = _kb(
+        [InlineKeyboardButton(text="✅ Отправить всем в TG", callback_data="tg_admx:cleanup_warn_go")],
+        [InlineKeyboardButton(text="⬅️ Назад", callback_data="tg_admx:cleanup")],
+    )
+    await _edit(
+        callback,
+        f"📢 <b>Предпросмотр предупреждения о чистке</b>\n\n"
+        f"{INACTIVE_WARNING_TEXT_TG}\n\n"
+        f"<i>К сообщению прикреплены кнопки «✨ Остаться в АНТИ-ТАР» и «🃏 Вытянуть Карту дня».</i>",
+        kb,
+    )
+
+
+@router.callback_query(F.data == "tg_admx:cleanup_warn_go")
+async def cb_cleanup_warn_go(callback: CallbackQuery) -> None:
+    if not await _guard(callback):
+        return
+    from bots.tg.scheduler import send_cleanup_warning_broadcast_tg
+
+    lock_key = "tg_adm:cleanup_warn_lock"
+    if not await acquire_distributed_lock(lock_key, ttl=300):
+        await callback.answer("⏳ Рассылка уже выполняется.", show_alert=True)
+        return
+
+    await callback.answer("⏳ Запускаю адресную рассылку...")
+    await _edit(
+        callback,
+        "⏳ <b>Адресная рассылка предупреждения кандидатам запущена...</b>\nОтчёт придёт по завершении.",
+        _back_home_kb(),
+    )
+
+    bot = callback.bot
+    chat_id = callback.message.chat.id
+
+    async def _run() -> None:
+        try:
+            res = await send_cleanup_warning_broadcast_tg(bot, force=True)
+            await bot.send_message(
+                chat_id=chat_id,
+                text=(
+                    "⚠️ <b>Адресное предупреждение о чистке завершено</b>\n\n"
+                    f"✅ Доставлено: <b>{res['sent']}/{res['total']}</b>\n"
+                    f"❌ Ошибок: <b>{res['failed']}</b>"
+                ),
+                reply_markup=_back_home_kb(),
+            )
+        finally:
+            await release_distributed_lock(lock_key)
+
+    asyncio.create_task(_run())
+
+
+@router.callback_query(F.data == "tg_admx:cleanup_run")
+async def cb_cleanup_run_confirm(callback: CallbackQuery) -> None:
+    if not await _guard(callback):
+        return
+    from database import find_inactive_users_for_cleanup
+
+    users = await get_all_users()
+    to_delete, protected = find_inactive_users_for_cleanup(users or [], days=7)
+    await callback.answer()
+    kb = _kb(
+        [InlineKeyboardButton(text=f"🗑 Да, удалить {len(to_delete)} аккаунтов", callback_data="tg_admx:cleanup_run_go")],
+        [InlineKeyboardButton(text="❌ Отмена", callback_data="tg_admx:cleanup")],
+    )
+    await _edit(
+        callback,
+        f"⚠️ <b>Подтверждение полной очистки</b>\n\n"
+        f"Будет безвозвратно удалено из таблицы: <b>{len(to_delete)}</b> неактивных (&gt;7 дн.) аккаунтов.\n"
+        f"🛡 Защищено (админы / активный VIP): <b>{len(protected)}</b>.\n\n"
+        f"Продолжить?",
+        kb,
+    )
+
+
+@router.callback_query(F.data == "tg_admx:cleanup_run_go")
+async def cb_cleanup_run_go(callback: CallbackQuery) -> None:
+    if not await _guard(callback):
+        return
+    from bots.tg.scheduler import run_inactive_users_cleanup
+
+    await callback.answer("⏳ Запускаю чистку...")
+    report = await run_inactive_users_cleanup(bot=None, force=True)
+    await _edit(
+        callback,
+        "🧹 <b>Чистка неактивных завершена</b>\n\n"
+        f"🗑 Удалено: <b>{report['deleted']}</b>\n"
+        f"🛡 Защищено: <b>{report['protected']}</b>\n"
+        f"⚠️ Ошибок: <b>{report['failed']}</b>",
+        _kb([InlineKeyboardButton(text="⬅️ Назад", callback_data="tg_admx:cleanup")]),
+    )
+
+
+@router.callback_query(F.data == "tg_admx:ny2027")
+async def cb_ny2027_preview(callback: CallbackQuery) -> None:
+    if not await _guard(callback):
+        return
+    from bots.tg.scheduler import NY2027_GIFT_AMOUNT, NY2027_GREETING_TEXT_TG
+
+    await callback.answer()
+    kb = _kb(
+        [InlineKeyboardButton(text="🎄 Отправить поздравление всем в TG", callback_data="tg_admx:ny2027_go")],
+        [InlineKeyboardButton(text="⬅️ К инструментам", callback_data="tg_admx:tools")],
+    )
+    await _edit(
+        callback,
+        f"🎄 <b>Предпросмотр новогодней рассылки 2027</b>\n\n"
+        f"{NY2027_GREETING_TEXT_TG}\n\n"
+        f"<i>Кнопка: «🎁 Забрать {NY2027_GIFT_AMOUNT} ✨ энергии» (единоразово на аккаунт).</i>\n"
+        f"<i>Также рассылка автоматически запланирована на 30.12.2026 в 12:00 МСК (если не отправить раньше вручную).</i>",
+        kb,
+    )
+
+
+@router.callback_query(F.data == "tg_admx:ny2027_go")
+async def cb_ny2027_go(callback: CallbackQuery) -> None:
+    if not await _guard(callback):
+        return
+    from bots.tg.scheduler import send_ny2027_gift_broadcast_tg
+
+    lock_key = "tg_adm:ny2027_lock"
+    if not await acquire_distributed_lock(lock_key, ttl=300):
+        await callback.answer("⏳ Новогодняя рассылка уже выполняется.", show_alert=True)
+        return
+
+    await callback.answer("🎄 Запускаю новогоднюю рассылку...")
+    await _edit(
+        callback,
+        "🎄 <b>Новогодняя рассылка (+2027 ✨) запущена...</b>\nОтчёт придёт по завершении.",
+        _back_home_kb(),
+    )
+
+    bot = callback.bot
+    chat_id = callback.message.chat.id
+
+    async def _run() -> None:
+        try:
+            res = await send_ny2027_gift_broadcast_tg(bot, force=True)
+            await bot.send_message(
+                chat_id=chat_id,
+                text=(
+                    "🎄 <b>Новогодняя рассылка (+2027 ✨) завершена</b>\n\n"
+                    f"✅ Доставлено: <b>{res['sent']}/{res['total']}</b>\n"
+                    f"❌ Ошибок: <b>{res['failed']}</b>"
+                ),
+                reply_markup=_back_home_kb(),
+            )
+        finally:
+            await release_distributed_lock(lock_key)
+
+    asyncio.create_task(_run())

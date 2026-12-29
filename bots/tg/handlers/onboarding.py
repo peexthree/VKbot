@@ -44,6 +44,7 @@ class _OnboardingStepFilter(BaseFilter):
 def _choose_skin_kb() -> InlineKeyboardMarkup:
     return InlineKeyboardMarkup(
         inline_keyboard=[
+            [InlineKeyboardButton(text="🃏 Вытянуть бесплатную Карту дня", callback_data="tg_ob:quick_card")],
             [InlineKeyboardButton(text="🌸 Олеся — мягко и бережно", callback_data="tg_ob:skin:olesya")],
             [InlineKeyboardButton(text="🕯 Александр — глубоко и прямо", callback_data="tg_ob:skin:sheps_alex")],
             [InlineKeyboardButton(text="🧠 Вольф Мессинг — чётко и по делу", callback_data="tg_ob:skin:messing")],
@@ -75,10 +76,29 @@ async def start_onboarding(bot, chat_id: int, tg_id: int, first_name: str = "", 
         chat_id,
         f"{prefix}🌙 <b>Добро пожаловать в АНТИ-ТАР, {name}!</b>\n\n"
         f"Здесь можно получить расклад Таро, бесплатную Карту дня или спокойный разбор важной жизненной ситуации.\n\n"
-        f"Выбери наставника, с которым тебе комфортнее общаться (потом его можно сменить в любой момент):",
+        f"Начни с бесплатной <b>🃏 Карты дня</b> в один клик — или сразу выбери наставника ниже (его можно сменить в любой момент):",
         reply_markup=_choose_skin_kb(),
         photo_path=resolve_asset_path("uslugi/main_menu.jpeg"),
     )
+
+
+@router.callback_query(F.data == "tg_ob:quick_card")
+async def cb_ob_quick_card(callback: CallbackQuery) -> None:
+    """Мгновенный старт: ставим Олесю по умолчанию, выдаём приветственные +350 ✨ и открываем Карту дня."""
+    if not callback.from_user or not callback.message or not callback.bot:
+        return
+    tg_id = callback.from_user.id
+    await set_fsm_state(platform_key("tg", tg_id), "")
+    existing = await get_user_by_tg(tg_id) or {}
+    updates: dict = {"active_skin": existing.get("active_skin") or "olesya", "is_registered": True}
+    if not existing.get("welcome_bonus_received"):
+        updates["balance"] = int(existing.get("balance") or 0) + 350
+        updates["welcome_bonus_received"] = True
+    await update_tg_user(tg_id, updates)
+
+    from bots.tg.handlers.card_of_day import cb_card_of_day
+
+    await cb_card_of_day(callback)
 
 
 @router.callback_query(F.data == "tg_ob:skip")
@@ -88,7 +108,13 @@ async def cb_ob_skip(callback: CallbackQuery) -> None:
         return
     tg_id = callback.from_user.id
     await set_fsm_state(platform_key("tg", tg_id), "")
-    user = await update_tg_user(tg_id, {"is_registered": True}) or await get_user_by_tg(tg_id) or {}
+    existing = await get_user_by_tg(tg_id) or {}
+    updates: dict = {"is_registered": True}
+    if not existing.get("welcome_bonus_received"):
+        updates["balance"] = int(existing.get("balance") or 0) + 350
+        updates["welcome_bonus_received"] = True
+    updated = await update_tg_user(tg_id, updates)
+    user = updated if isinstance(updated, dict) else existing
     name = html.escape(user.get("first_name") or "Путник")
     balance = int(user.get("balance") or 0)
     streak = int(user.get("visit_streak") or 0)
@@ -123,24 +149,40 @@ async def cb_ob_skin(callback: CallbackQuery) -> None:
         skin = "olesya"
     tg_id = callback.from_user.id
     await set_fsm_state(platform_key("tg", tg_id), "")
-    user = (
-        await update_tg_user(tg_id, {"active_skin": skin, "is_registered": True})
-        or await get_user_by_tg(tg_id)
-        or {}
-    )
+    existing = await get_user_by_tg(tg_id) or {}
+    updates: dict = {"active_skin": skin, "is_registered": True}
+    welcome_given = False
+    if not existing.get("welcome_bonus_received"):
+        updates["balance"] = int(existing.get("balance") or 0) + 350
+        updates["welcome_bonus_received"] = True
+        welcome_given = True
+    updated = await update_tg_user(tg_id, updates)
+    user = updated if isinstance(updated, dict) else existing
     name = html.escape(user.get("first_name") or "Путник")
     balance = int(user.get("balance") or 0)
     status_phrase = html.escape(get_skin_status_phrase(skin))
     channel_url = html.escape(get_tg_channel_url())
+    gift_line = (
+        f"🎁 <b>Подарок за знакомство: +350 ✨</b> (у тебя <b>{balance} ✨</b> — хватит на первый полноценный расклад Таро!)\n\n"
+        if welcome_given
+        else f"⚡ Твой баланс: <b>{balance} ✨</b>\n\n"
+    )
+    first_step_kb = InlineKeyboardMarkup(
+        inline_keyboard=[
+            [InlineKeyboardButton(text="🃏 Бесплатная Карта дня", callback_data="tg:card_of_day")],
+            [InlineKeyboardButton(text="🔮 Попробовать первый расклад Таро", callback_data="tg:tarot_menu")],
+            [InlineKeyboardButton(text="🏠 Открыть всё меню", callback_data="tg:menu")],
+        ]
+    )
     await ghost_edit(
         callback.bot,
         callback.message.chat.id,
         f"✨ <b>Готово, {name}! Наставник выбран.</b>\n\n"
         f"💬 <i>«{status_phrase}»</i>\n\n"
-        f"⚡ Твой баланс: <b>{balance} ✨</b>\n"
-        f"Начни с бесплатной <b>🃏 Карты дня</b> — нажми кнопку ниже.\n\n"
+        f"{gift_line}"
+        f"С чего начнём прямо сейчас?\n\n"
         f"📢 <a href=\"{channel_url}\">Наш Telegram-канал</a> — прогнозы дня и промокоды.",
-        reply_markup=main_menu_kb(is_vk_linked=bool(user.get("vk_id"))),
+        reply_markup=first_step_kb,
         photo_path=resolve_asset_path("uslugi/main_menu.jpeg"),
         message_id=callback.message.message_id,
     )

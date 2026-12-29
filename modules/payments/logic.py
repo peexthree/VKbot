@@ -44,14 +44,19 @@ def synthesize_chat_text(res_data: dict, target_section: str) -> str:
             "dream": ("🌙 СОННИК", "РАСШИФРОВКА СИМВОЛОВ СНА", "ЧТО СКРЫВАЕТ ПОДСОЗНАНИЕ", "ГЛАВНЫЙ СМЫСЛ И СОВЕТ", "ПРАКТИКА РАБОТЫ СО СНОМ"),
         }
         title_b, h1, h2, h3, h4 = headers_b.get(target_section, headers_b["dream"])
-        chat_text = (
-            f"{title_b}\n\n"
-            f"✦ {h1}:\n{res_data.get('iris_or_line_decoding', '')}\n\n"
-            f"✦ {h2}:\n{res_data.get('spiritual_vulnerability', '')}\n\n"
-            f"✦ {h3}:\n{res_data.get('intuition_unlk', '')}\n\n"
-            f"✦ {h4}:\n{res_data.get('daily_mudras', '')}"
-        )
-        return chat_text
+        # Иногда модель возвращает опечатку ключа вместо intuition_unlk (intuition_unlock / gift_reveal)
+        v1 = (res_data.get("iris_or_line_decoding") or "").strip()
+        v2 = (res_data.get("spiritual_vulnerability") or "").strip()
+        v3 = (
+            res_data.get("intuition_unlk")
+            or res_data.get("intuition_unlock")
+            or res_data.get("gift_reveal")
+            or res_data.get("intuition")
+            or ""
+        ).strip()
+        v4 = (res_data.get("daily_mudras") or res_data.get("practice") or "").strip()
+        blocks = [f"✦ {h}:\n{v}" for h, v in ((h1, v1), (h2, v2), (h3, v3), (h4, v4)) if v]
+        return f"{title_b}\n\n" + "\n\n".join(blocks)
 
     elif "message_from_abyss" in res_data:
         headers_c = {
