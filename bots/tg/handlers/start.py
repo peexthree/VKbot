@@ -528,7 +528,7 @@ async def cb_profile(callback: CallbackQuery) -> None:
         callback.message.chat.id,
         text,
         reply_markup=profile_kb,
-        photo_path=resolve_asset_path("uslugi/main_menu.jpeg"),
+        photo_path=profile_photo,
         message_id=callback.message.message_id,
     )
 

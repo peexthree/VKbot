@@ -144,10 +144,13 @@ def get_skin_asset_rel(skin_key: str) -> str:
         consts = get_consts_module()
         rel = consts.SKIN_VISUALS.get(skin_key)
         if rel:
-            return str(rel)
+            rel_str = str(rel).lstrip("/")
+            if "/" not in rel_str:
+                return f"uslugi/{rel_str}"
+            return rel_str
     except Exception:
         pass
-    return "personas/o.webp"
+    return "uslugi/ol.jpeg"
 
 
 async def redeem_promo_for_tg_user(tg_id: int, user: dict, raw_code: str) -> dict[str, Any]:
