@@ -663,17 +663,25 @@ async def process_admin_cmd(vk_id: int, peer_id: int, payload: dict, conversatio
         kb_confirm.add(Callback("❌ ОТМЕНА", payload={"cmd": "admin_nav", "menu": "broadcast"}), color=KeyboardButtonColor.SECONDARY)
         await ghost_edit(bot.api, peer_id, f"🎄 ПРЕДПРОСМОТР (получат {len(vk_targets)} VK-юзеров без живого TG):\n\n{ny_msg}", keyboard=kb_confirm.get_json(), conversation_message_id=conversation_message_id)
     elif action == "broadcast_ny2027_go":
-        from modules.campaigns import ny2027_text, vk_audience
+        from modules.campaigns import NY2027_PHOTO_REL, ny2027_text, vk_audience
+        from modules.utils import upload_local_photo
 
         ny_msg = ny2027_text(html=False)
         kb_gift = Keyboard(inline=True)
         kb_gift.add(Callback("🎁 ЗАБРАТЬ 2027 ✨ ЭНЕРГИИ", payload={"cmd": "ny2027_gift"}), color=KeyboardButtonColor.POSITIVE)
         users = await get_all_users()
         vk_targets = vk_audience(users or [])
+        ny_att = await upload_local_photo(bot.api, NY2027_PHOTO_REL, peer_id=peer_id)
         success = 0
         for u in vk_targets:
             try:
-                await bot.api.messages.send(peer_id=u["vk_id"], message=ny_msg, keyboard=kb_gift.get_json(), random_id=random.getrandbits(63))
+                await bot.api.messages.send(
+                    peer_id=u["vk_id"],
+                    message=ny_msg,
+                    attachment=ny_att or None,
+                    keyboard=kb_gift.get_json(),
+                    random_id=random.getrandbits(63),
+                )
                 success += 1
                 await asyncio.sleep(0.05)
             except Exception as e:

@@ -34,6 +34,7 @@ CLEANUP_WARN_WINDOW = (
 
 CAMPAIGN_NY2027 = "ny2027_gift"
 CAMPAIGN_CLEANUP_WARN = "cleanup_warn_2027"
+NY2027_PHOTO_REL = "uslugi/ny2027_greeting.jpeg"
 
 
 def sent_key(campaign: str, platform: str) -> str:

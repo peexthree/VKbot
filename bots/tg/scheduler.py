@@ -9,7 +9,7 @@ from typing import Optional
 from aiogram import Bot
 from aiogram.enums import ParseMode
 from aiogram.exceptions import TelegramForbiddenError, TelegramRetryAfter
-from aiogram.types import InlineKeyboardButton, InlineKeyboardMarkup
+from aiogram.types import FSInputFile, InlineKeyboardButton, InlineKeyboardMarkup
 from apscheduler.schedulers.asyncio import AsyncIOScheduler
 from apscheduler.triggers.cron import CronTrigger
 from apscheduler.triggers.interval import IntervalTrigger
@@ -19,6 +19,7 @@ from ai.logic import filter_forbidden_content, generate_text
 from bots.tg.autoposter import register_autoposter_job
 from bots.tg.channel_gate import send_daily_channel_sub_bonuses
 from bots.tg.ig_responder import register_ig_responder_job
+from bots.tg.ui import resolve_asset_path
 from cache import get_system_config, redis_client
 from database import cleanup_inactive_users, get_all_users, is_user_inactive, update_tg_user
 from modules.campaigns import (
@@ -28,6 +29,7 @@ from modules.campaigns import (
     INACTIVE_CLEANUP_CONFIG_KEY,
     INACTIVE_CLEANUP_DEFAULT_START,
     NY2027_GIFT_AMOUNT,
+    NY2027_PHOTO_REL,
     NY2027_WINDOW,
     cleanup_candidates,
     cleanup_start_date,
@@ -68,32 +70,41 @@ async def send_tg_campaign(
     reply_markup: Optional[InlineKeyboardMarkup] = None,
     *,
     users_override: Optional[list[dict]] = None,
+    photo_path: Optional[str] = None,
 ) -> dict:
-    """Рассылает HTML-сообщение с inline-кнопками пользователям Telegram (пропуская tg_blocked)."""
+    """Рассылает HTML-сообщение (или фото с подписью) с inline-кнопками пользователям Telegram."""
     users = users_override if users_override is not None else await get_all_users()
     targets = tg_audience(users or [])
+    use_photo = bool(photo_path and os.path.isfile(photo_path))
 
-    sent = 0
-    failed = 0
-    for u in targets:
-        uid = int(u["tg_id"])
-        try:
+    async def _send_one(uid: int) -> None:
+        if use_photo:
+            await bot.send_photo(
+                chat_id=uid,
+                photo=FSInputFile(photo_path),
+                caption=text,
+                parse_mode=ParseMode.HTML,
+                reply_markup=reply_markup,
+            )
+        else:
             await bot.send_message(
                 chat_id=uid,
                 text=text,
                 parse_mode=ParseMode.HTML,
                 reply_markup=reply_markup,
             )
+
+    sent = 0
+    failed = 0
+    for u in targets:
+        uid = int(u["tg_id"])
+        try:
+            await _send_one(uid)
             sent += 1
         except TelegramRetryAfter as e:
             await asyncio.sleep(min(float(e.retry_after) + 0.5, 10.0))
             try:
-                await bot.send_message(
-                    chat_id=uid,
-                    text=text,
-                    parse_mode=ParseMode.HTML,
-                    reply_markup=reply_markup,
-                )
+                await _send_one(uid)
                 sent += 1
             except Exception:
                 failed += 1
@@ -114,7 +125,7 @@ async def send_tg_campaign(
 
 
 async def send_ny2027_gift_broadcast_tg(bot: Bot, *, force: bool = False) -> dict:
-    """Отправляет новогоднее поздравление + кнопку подарка 2027 ✨ (защищено от дублей)."""
+    """Отправляет новогоднее поздравление с открыткой + кнопку подарка 2027 ✨ (защищено от дублей)."""
     key = sent_key(CAMPAIGN_NY2027, "tg")
     if not force:
         try:
@@ -130,7 +141,13 @@ async def send_ny2027_gift_broadcast_tg(bot: Bot, *, force: bool = False) -> dic
         except Exception:
             pass
 
-    res = await send_tg_campaign(bot, ny2027_text(html=True), reply_markup=ny2027_gift_kb_tg())
+    photo_path = resolve_asset_path(NY2027_PHOTO_REL)
+    res = await send_tg_campaign(
+        bot,
+        ny2027_text(html=True),
+        reply_markup=ny2027_gift_kb_tg(),
+        photo_path=photo_path,
+    )
     logger.info(f"TG NY 2027 gift broadcast done: sent={res['sent']}/{res['total']}, failed={res['failed']}")
     return res
 
