@@ -166,7 +166,6 @@ async def start_handler(message: Message, skip_lock: bool = False):
             await delete_bot_message(bot.api, vk_id, mid=last_mid)
 
         await start_dynamic_typing(bot.api, vk_id)
-        await asyncio.sleep(2) # Даем прочувствовать момент
         users_info = await bot.api.users.get(
             user_ids=[vk_id], fields=["sex", "bdate", "city"]
         )

@@ -96,9 +96,9 @@ async def cb_ob_quick_card(callback: CallbackQuery) -> None:
         updates["welcome_bonus_received"] = True
     await update_tg_user(tg_id, updates)
 
-    from bots.tg.handlers.card_of_day import cb_card_of_day
+    from bots.tg.handlers.card_of_day import cb_card_of_day_draw
 
-    await cb_card_of_day(callback)
+    await cb_card_of_day_draw(callback)
 
 
 @router.callback_query(F.data == "tg_ob:skip")

@@ -135,23 +135,8 @@ async def cb_card_of_day(callback: CallbackQuery) -> None:
         )
         return
 
-    birth_data = await get_birth_data_or_fallback(platform_key("tg", tg_id), user=user)
-    if not birth_data and not user.get("birth_date"):
-        await set_fsm_state(
-            platform_key("tg", tg_id),
-            json.dumps({"step": "tg_waiting_birth_date", "target": "card_of_day"}),
-        )
-        await ghost_edit(
-            callback.bot,
-            callback.message.chat.id,
-            "🔮 <b>Калибровка натальной линии</b>\n\n"
-            "Чтобы я могла настроиться на твою энергию, напиши свою <b>дату рождения</b> "
-            "в формате <code>ДД.ММ.ГГГГ</code> (например, <code>15.04.1990</code>):",
-            reply_markup=back_to_menu_kb(),
-            message_id=callback.message.message_id,
-        )
-        return
-
+    # Карта дня (Таро) не требует обязательной даты рождения:
+    # не тормозим новичка анкетой на первом шаге.
     await _show_sync_screen(
         callback.bot,
         callback.message.chat.id,
