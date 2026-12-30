@@ -226,9 +226,18 @@ def resolve_asset_path(rel_path: Optional[str]) -> Optional[str]:
     return None
 
 
+def _asset_cache_key(photo_path: str) -> str:
+    """Ключ кэша с размером файла: при замене картинки в репо file_id обновляется сам."""
+    norm = os.path.normpath(photo_path).replace("\\", "/")
+    try:
+        return f"{norm}:{os.path.getsize(photo_path)}"
+    except OSError:
+        return norm
+
+
 async def _resolve_photo_input(photo_path: str) -> str | FSInputFile:
     """Возвращает кешированный file_id или FSInputFile для последующего кеширования."""
-    asset_key = os.path.normpath(photo_path).replace("\\", "/")
+    asset_key = _asset_cache_key(photo_path)
     cached_id = await get_tg_file_id(asset_key)
     if cached_id:
         return cached_id
@@ -238,7 +247,7 @@ async def _resolve_photo_input(photo_path: str) -> str | FSInputFile:
 async def _cache_sent_photo_if_needed(photo_path: Optional[str], sent: Optional[Message]) -> None:
     if not photo_path or not sent or not sent.photo:
         return
-    asset_key = os.path.normpath(photo_path).replace("\\", "/")
+    asset_key = _asset_cache_key(photo_path)
     largest = sent.photo[-1]
     await set_tg_file_id(asset_key, largest.file_id)
 
@@ -318,7 +327,7 @@ async def ghost_edit(
                         text = re.sub(r"<[^>]+>", "", text)
                         continue
                     if photo_path and not force_fs_photo and ("wrong file identifier" in err_text or "file reference" in err_text):
-                        asset_key = os.path.normpath(photo_path).replace("\\", "/")
+                        asset_key = _asset_cache_key(photo_path)
                         await set_tg_file_id(asset_key, "")
                         force_fs_photo = True
                         continue
@@ -371,7 +380,7 @@ async def ghost_edit(
         except TelegramBadRequest as e:
             err_text = str(e).lower()
             if photo_path and not force_fs_photo and ("wrong file identifier" in err_text or "file reference" in err_text) and attempt == 0:
-                asset_key = os.path.normpath(photo_path).replace("\\", "/")
+                asset_key = _asset_cache_key(photo_path)
                 await set_tg_file_id(asset_key, "")
                 force_fs_photo = True
                 continue

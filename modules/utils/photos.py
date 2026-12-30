@@ -28,13 +28,23 @@ def get_user_api() -> API | None:
     _user_api = API(token.strip())
     return _user_api
 
-async def get_cached_photo(filename: str) -> str | None:
-    if filename in cover_cache:
-        return cover_cache[filename]
+def _photo_cache_key(filename: str) -> str:
+    """Ключ кэша с размером файла: при замене картинки в репо VK-аттач обновляется сам."""
+    path = filename if os.path.isabs(filename) else os.path.join("cards", filename)
     try:
-        cached_id = await redis_client.get(f"photo:{filename}")
+        return f"{filename}:{os.path.getsize(path)}"
+    except OSError:
+        return filename
+
+
+async def get_cached_photo(filename: str) -> str | None:
+    cache_key = _photo_cache_key(filename)
+    if cache_key in cover_cache:
+        return cover_cache[cache_key]
+    try:
+        cached_id = await redis_client.get(f"photo:{cache_key}")
         if cached_id:
-            cover_cache[filename] = cached_id
+            cover_cache[cache_key] = cached_id
             return cached_id
     except Exception as e:
         logger.error(f"Ошибка чтения фото из Redis: {str(e)}")
@@ -58,9 +68,10 @@ async def flush_anchors(bot_api):
 
 async def _anchor_photo_and_cache(bot_api, filename: str, photo_id: str):
     global _anchor_batch
-    cover_cache[filename] = photo_id
+    cache_key = _photo_cache_key(filename)
+    cover_cache[cache_key] = photo_id
     try:
-        await redis_client.set(f"photo:{filename}", photo_id)
+        await redis_client.set(f"photo:{cache_key}", photo_id)
     except Exception as e:
         logger.error(f"Ошибка сохранения фото в Redis: {str(e)}")
     _anchor_batch.append(photo_id)
